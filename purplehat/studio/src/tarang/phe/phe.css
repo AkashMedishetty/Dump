@@ -1,0 +1,45 @@
+/* PhE tokens, scoped to .phe so the live site's projected-light system is untouched.
+   Flat colour only: no gradients, glows, soft blurs or decorative shadows in UI chrome. */
+.phe {
+  --phe-violet: #2a0d6e;
+  --phe-blue: #2563eb;
+  --phe-warm: #f4f1eb;
+  --phe-ink: #1a1033;
+  --phe-white: #ffffff;
+
+  /* flat tints for line work and quiet surfaces (mixes, never gradients) */
+  --phe-violet-70: color-mix(in oklab, var(--phe-violet) 70%, var(--phe-warm));
+  --phe-violet-40: color-mix(in oklab, var(--phe-violet) 40%, var(--phe-warm));
+  --phe-violet-12: color-mix(in oklab, var(--phe-violet) 12%, var(--phe-warm));
+  --phe-ink-60: color-mix(in oklab, var(--phe-ink) 60%, var(--phe-warm));
+
+  /* motion: strokes draw along centre lines; UI and wordmark rise; dots fall and land on the beat */
+  --phe-ease-draw: cubic-bezier(0.65, 0, 0.35, 1);
+  --phe-ease-rise: cubic-bezier(0.33, 1, 0.68, 1);
+  --phe-ease-fall: cubic-bezier(0.55, 0, 1, 0.45);
+
+  min-height: 100svh;
+  background: var(--phe-warm);
+  color: var(--phe-ink);
+  font-family: var(--phe-sans), system-ui, sans-serif;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+.phe ::selection {
+  background: var(--phe-blue);
+  color: var(--phe-white);
+}
+
+.phe :focus-visible {
+  outline: 2px solid var(--phe-blue);
+  outline-offset: 3px;
+}
+
+/* Labels: Medium caps with wide tracking (guidelines, type usage). */
+.phe .phe-label {
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

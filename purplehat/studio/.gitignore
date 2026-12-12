@@ -1,0 +1,15 @@
+# This repo is public. Keep renders, third-party media and bulky inputs local
+# (on the Mac and the PHE drive), and commit only code, briefs and own brand assets.
+node_modules/
+out/
+newfootage/
+newmusic/
+public/music/
+public/audio/
+public/beds/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.m4a
+.DS_Store

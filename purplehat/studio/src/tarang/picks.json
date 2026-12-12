@@ -1,0 +1,1433 @@
+{
+  "version": 3,
+  "fps": 30,
+  "snapped_to": "data/music/grid.json (measured beats + 8ths, 89.1 BPM)",
+  "beat_s": 0.673,
+  "segments_total": 30,
+  "shots": [
+    {
+      "shot": 91,
+      "label": "portal 1 flash: the queue",
+      "from_frame": 470,
+      "to_frame": 482,
+      "cut_frames": [
+        470,
+        482
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0708",
+          "in_s": 6.2,
+          "out_s": 7.3,
+          "frames": 12,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.52,
+          "worst_s": 0.64,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "Guests move through gated entrance lanes marked 6, with a man in a white shirt walking through the barriers.",
+          "hero_score": 7,
+          "quality": 4,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 10.172,
+          "why": "the queue lanes under 3,420 in one hour"
+        }
+      ],
+      "alternates": [],
+      "flash": true
+    },
+    {
+      "shot": 92,
+      "label": "portal 2 flash: the hall",
+      "from_frame": 494,
+      "to_frame": 504,
+      "cut_frames": [
+        494,
+        504
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0793",
+          "in_s": 0.2,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.433,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Large seated audience on white chairs filling the hall under purple stage lighting, with rows extending into the background",
+          "hero_score": 8,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 3.717,
+          "why": "the packed hall under 800 in ten minutes"
+        }
+      ],
+      "alternates": [],
+      "flash": true
+    },
+    {
+      "shot": 93,
+      "label": "portal 3 flash: the scan",
+      "from_frame": 515,
+      "to_frame": 527,
+      "cut_frames": [
+        515,
+        527
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0702",
+          "in_s": 0.6,
+          "out_s": 1.7,
+          "frames": 12,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.52,
+          "worst_s": 0.64,
+          "focus": {
+            "x": 0.69,
+            "y": 0.42
+          },
+          "focus_why": "the orange volunteer fills the left half at 0.75 s and 1.10 s; the guest and his pass are right of centre",
+          "punch": 2.0,
+          "orange": "volunteers",
+          "orange_seen": "orange FACE volunteer across the left half (frame 0.75 s)",
+          "subject": "scan",
+          "description": "Volunteer facing a guest in black who holds a pass at a desk with wristbands and materials, another staff member standing behind the guest.",
+          "hero_score": 5,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": false,
+          "clip_duration": 2.4,
+          "why": "the pass held out over the counter, under 96 in one minute"
+        }
+      ],
+      "alternates": [],
+      "flash": true
+    },
+    {
+      "shot": 5,
+      "label": "real scans, 8ths 1-6",
+      "from_frame": 111,
+      "to_frame": 171,
+      "cut_frames": [
+        111,
+        121,
+        131,
+        141,
+        151,
+        162,
+        171
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0716",
+          "in_s": 0.1,
+          "out_s": 2.2,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": {
+            "x": 0.4,
+            "y": 0.4
+          },
+          "focus_why": "the guest in pink works the counter at 0.40-1.90 s; the orange volunteers are behind him at x > 0.65",
+          "punch": 2.0,
+          "orange": "volunteers",
+          "orange_seen": "orange heads at the bottom of frame (frame 0.10 s)",
+          "subject": "scan",
+          "description": "Man in pink shirt at check-in booth looking down at his pass/phone, staff in orange behind the desk, decorated film-themed pillar in foreground and crowd and queues behind barriers",
+          "hero_score": 5,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": false,
+          "clip_duration": 3.285,
+          "why": "scan phrase, 8th 1 of 6"
+        },
+        {
+          "index": 1,
+          "clip": "IMG_0751",
+          "in_s": 0.1,
+          "out_s": 1.4,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": {
+            "x": 0.68,
+            "y": 0.35
+          },
+          "focus_why": "the orange volunteer is left of centre at 0.65 s; hold the guest outside the booth",
+          "punch": 2.0,
+          "orange": "volunteers",
+          "orange_seen": "orange volunteer left of centre (frame 0.65 s)",
+          "subject": "scan",
+          "description": "Volunteer at a booth desk with laptop facing a guest outside the booth, with a crowd behind barriers visible through the booth opening at dusk.",
+          "hero_score": 5,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 3.068,
+          "why": "scan phrase, 8th 2 of 6"
+        },
+        {
+          "index": 2,
+          "clip": "IMG_0704",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.3,
+          "orange": "volunteers",
+          "orange_seen": "orange volunteer across the desk (frame 0.50 s)",
+          "subject": "scan",
+          "description": "Woman holding a pass at the check-in desk facing a staff member in an orange shirt, wristbands visible on the counter.",
+          "hero_score": 4,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 1.617,
+          "why": "scan phrase, 8th 3 of 6"
+        },
+        {
+          "index": 3,
+          "clip": "IMG_0771",
+          "in_s": 1.1,
+          "out_s": 2.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "scan",
+          "description": "Guest in a plaid shirt waits at the counter while a volunteer handles items at a laptop and another volunteer assists.",
+          "hero_score": 5,
+          "quality": 3,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 6.568,
+          "why": "scan phrase, 8th 4 of 6"
+        },
+        {
+          "index": 4,
+          "clip": "IMG_0715",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 11,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.367,
+          "worst_s": 0.587,
+          "focus": {
+            "x": 0.5,
+            "y": 0.45
+          },
+          "focus_why": "the guest in pink works the counter, centre; orange staff behind at x > 0.65",
+          "punch": 1.3,
+          "orange": "volunteers",
+          "orange_seen": "orange seated staff behind the desk (frame 0.50 s)",
+          "subject": "handover",
+          "description": "Staff woman in white places and adjusts a wristband on the guest's extended arm while the seated staff member continues handling the pass at the laptop.",
+          "hero_score": 7,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 13.423,
+          "why": "scan phrase, 8th 5 of 6"
+        },
+        {
+          "index": 5,
+          "clip": "IMG_0749",
+          "in_s": 0.5,
+          "out_s": 1.7,
+          "frames": 9,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.3,
+          "worst_s": 0.48,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "team",
+          "description": "Two staff members in white shirts with red lanyards seated at a desk in front of a ticket-patterned wall.",
+          "hero_score": 4,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 3.0,
+          "why": "scan phrase, 8th 6 of 6"
+        }
+      ],
+      "alternates": []
+    },
+    {
+      "shot": 6,
+      "label": "wristband on, 8ths then the snap",
+      "from_frame": 171,
+      "to_frame": 232,
+      "cut_frames": [
+        171,
+        181,
+        191,
+        201,
+        232
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0770",
+          "in_s": 2.2,
+          "out_s": 3.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": {
+            "x": 0.5,
+            "y": 0.35
+          },
+          "focus_why": "orange volunteers' backs across the bottom at 2.50-3.20 s; hold the desk and the queue above them",
+          "punch": 1.9,
+          "orange": "volunteers",
+          "orange_seen": "orange volunteers' backs across the bottom (frame 2.50 s)",
+          "subject": "handover",
+          "description": "Volunteer leans across the desk to place a wristband on the guest's wrist while another volunteer assists at the laptop.",
+          "hero_score": 7,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 6.275,
+          "why": "the lean-in, 8th 1"
+        },
+        {
+          "index": 1,
+          "clip": "IMG_0705",
+          "in_s": 0.1,
+          "out_s": 1.75,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": {
+            "x": 0.58,
+            "y": 0.36
+          },
+          "focus_why": "the orange-applied handover happens at the left at 0.30-1.50 s, so this is the guest side of the desk: the guest in red, centred",
+          "punch": 2.1,
+          "orange": "volunteers",
+          "orange_seen": "orange volunteer is the left half (frame 0.50 s)",
+          "subject": "handover",
+          "description": "Staff member in orange shirt handing over/applying wristband to woman in red dress at check-in table, water bottle and tags on table, crowd visible in background",
+          "hero_score": 5,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 1.833,
+          "why": "the band goes on, 8th 2"
+        },
+        {
+          "index": 2,
+          "clip": "IMG_0703",
+          "in_s": 2.1,
+          "out_s": 3.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.6,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "volunteers",
+          "orange_seen": null,
+          "subject": "handover",
+          "description": "Volunteer in an orange shirt seen from behind at a black check-in desk with laptop and phone, guest in front of him.",
+          "hero_score": 3,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 3.55,
+          "why": "the volunteer from behind, 8th 3"
+        },
+        {
+          "index": 3,
+          "clip": "IMG_0750",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 31,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 1.033,
+          "worst_s": 1.033,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.3,
+          "orange": "volunteers",
+          "orange_seen": "orange FACE Volunteer shirt across the desk (frame 0.50 s)",
+          "subject": "handover",
+          "description": "Volunteer in an orange FACE Volunteer shirt handing a wristband and tag to a guest at a black check-in desk.",
+          "hero_score": 6,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 2.067,
+          "why": "HERO: the team member places the band, on the beat 6.711 (f201)"
+        }
+      ],
+      "alternates": []
+    },
+    {
+      "shot": 7,
+      "label": "the team",
+      "from_frame": 232,
+      "to_frame": 262,
+      "cut_frames": [
+        232,
+        242,
+        262
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0811",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.333,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.3,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "team",
+          "description": "Two staff members seated at a black desk in front of a cinema ticket patterned wall, foreground man with glasses talking and holding a paper, second man seated behind to the left",
+          "hero_score": 3,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": false,
+          "clip_duration": 3.035,
+          "why": "PhE crew at the console, punched in"
+        },
+        {
+          "index": 1,
+          "clip": "IMG_0810",
+          "in_s": 0.8,
+          "out_s": 2.6,
+          "frames": 20,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.667,
+          "worst_s": 0.667,
+          "focus": {
+            "x": 0.5,
+            "y": 0.55
+          },
+          "focus_why": "the two white polos at the console at 1.20-1.80 s; no orange in frame",
+          "punch": 1.3,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "team",
+          "description": "Two staff in white polo shirts with red lanyards seated at a desk in front of a CINEMA TICKET backdrop, foreground man smiling and speaking with hands on the desk",
+          "hero_score": 4,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 3.768,
+          "why": "the CINEMA TICKET wall, punched in to match"
+        }
+      ],
+      "alternates": [
+        {
+          "index": 1,
+          "clip": "IMG_0812",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 20,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 0.667,
+          "worst_s": 0.667,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.3,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "team",
+          "description": "Two staff members converse at a desk against a TICKET / CINEMA backdrop, with slight head movement between them",
+          "hero_score": 3,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": false,
+          "clip_duration": 4.317,
+          "why": "alternate for the team"
+        }
+      ]
+    },
+    {
+      "shot": 14,
+      "label": "the noon rush, 8ths",
+      "from_frame": 362,
+      "to_frame": 430,
+      "cut_frames": [
+        362,
+        374,
+        387,
+        407,
+        430
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0748",
+          "in_s": 2.1,
+          "out_s": 3.3,
+          "frames": 38,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 1.267,
+          "worst_s": 2.027,
+          "focus": {
+            "x": 0.62,
+            "y": 0.5
+          },
+          "focus_why": "a small orange figure clips the left edge at 3.00 s; hold the queue right of centre",
+          "punch": 1.5,
+          "orange": "volunteers",
+          "orange_seen": "small orange figure clipping the left edge (frame 3.00 s)",
+          "subject": "queue",
+          "description": "Camera pans to a queue forming at the fenced entrance beside a white tent, with staff in orange shirts and guests waiting to enter.",
+          "hero_score": 7,
+          "quality": 4,
+          "camera_motion": "pan",
+          "vertical_safe": false,
+          "clip_duration": 6.718,
+          "why": "queue, the noon rush starts"
+        },
+        {
+          "index": 1,
+          "clip": "IMG_0747",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "Men queue at a check-in counter marked 6 under Tarang signage, a man in a red plaid shirt in the foreground.",
+          "hero_score": 6,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 1.7,
+          "why": "men queue at counter 6, the rush"
+        },
+        {
+          "index": 2,
+          "clip": "IMG_0768",
+          "in_s": 4.1,
+          "out_s": 5.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "scan",
+          "description": "Wide night shot of guests walking across the paved forecourt toward camera, with parked cars and distant lights.",
+          "hero_score": 6,
+          "quality": 3,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 16.597,
+          "why": "guests walking to the forecourt, the rush"
+        },
+        {
+          "index": 3,
+          "clip": "IMG_0765",
+          "in_s": 13.2,
+          "out_s": 14.4,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "other",
+          "orange_seen": null,
+          "subject": "wide_venue",
+          "description": "Wide view of the venue entrance with glass doors, orange carpet, illuminated ceiling and attendees walking in and out.",
+          "hero_score": 8,
+          "quality": 4,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 18.022,
+          "why": "the venue entrance, glass doors"
+        }
+      ],
+      "alternates": []
+    },
+    {
+      "shot": 10,
+      "label": "the montage",
+      "from_frame": 527,
+      "to_frame": 679,
+      "cut_frames": [
+        527,
+        538,
+        548,
+        558,
+        568,
+        578,
+        588,
+        598,
+        608,
+        618,
+        628,
+        638,
+        648,
+        658,
+        668,
+        679
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0766",
+          "in_s": 5.2,
+          "out_s": 6.4,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "wide_venue",
+          "description": "Guests walking along red carpet corridor with rope stanchions under bright starburst ceiling lights",
+          "hero_score": 8,
+          "quality": 5,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 12.893,
+          "why": "the red-carpet corridor, walking in",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 1,
+          "clip": "IMG_0786",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "lighting",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Large seated audience filling a hall with exposed ceiling rigging and orange backlighting, the camera panning across the rows.",
+          "hero_score": 8,
+          "quality": 4,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 8.933,
+          "why": "rows of attendees, orange backlight",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 2,
+          "clip": "IMG_0744",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "wide_venue",
+          "description": "Crowd of guests walking across plaza in front of white tents and entrance gate at sunset",
+          "hero_score": 6,
+          "quality": 3,
+          "camera_motion": "handheld",
+          "vertical_safe": true,
+          "clip_duration": 11.655,
+          "why": "plaza at sunset, a passer-by",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 3,
+          "clip": "IMG_0792",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Hundreds of seated attendees fill the hall, with several women in the foreground and purple stage lighting.",
+          "hero_score": 7,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 5.385,
+          "why": "the hall fills, purple",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 4,
+          "clip": "IMG_0752",
+          "in_s": 6.1,
+          "out_s": 7.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "Long queue of guests waiting behind metal barriers at the entry gates, with bright tent lights and signage in the background.",
+          "hero_score": 8,
+          "quality": 4,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 18.14,
+          "why": "queue behind the barriers",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 5,
+          "clip": "IMG_0797",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Large crowd dancing and mingling in a big hall with purple lighting, foreground guests moving to music.",
+          "hero_score": 8,
+          "quality": 4,
+          "camera_motion": "handheld",
+          "vertical_safe": true,
+          "clip_duration": 4.367,
+          "why": "crowd dancing, purple",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 6,
+          "clip": "IMG_0755",
+          "in_s": 5.5,
+          "out_s": 6.7,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "Wide static view of the arched venue building with the extensive queue stretching across the plaza.",
+          "hero_score": 9,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 7.102,
+          "why": "the arched venue, queue across the plaza",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 7,
+          "clip": "IMG_0794",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "A group in matching black and silver jackets dancing and cheering with hands raised in the foreground.",
+          "hero_score": 9,
+          "quality": 3,
+          "camera_motion": "handheld",
+          "vertical_safe": true,
+          "clip_duration": 9.127,
+          "why": "jacketed group dancing, hands up",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 8,
+          "clip": "IMG_0713",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "Wide static view of attendees waiting at Box Office Registration counters 9 and 10, with a man in a blue shirt in the foreground.",
+          "hero_score": 6,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 2.717,
+          "why": "attendees waiting, counters 9 and 10",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 9,
+          "clip": "IMG_0772",
+          "in_s": 0.1,
+          "out_s": 1.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "A line of guests stands behind railings at box office counters 7 and 8 beneath a large Tarang 2026 banner.",
+          "hero_score": 6,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 4.567,
+          "why": "line behind railings, counters 7 and 8",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 10,
+          "clip": "IMG_0767",
+          "in_s": 1.1,
+          "out_s": 2.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "A crowd of guests enters under a large illuminated archway at night, passing check-in tables in the foreground.",
+          "hero_score": 6,
+          "quality": 3,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 6.585,
+          "why": "guests entering under the illuminated arch",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 11,
+          "clip": "IMG_0762",
+          "in_s": 1.1,
+          "out_s": 2.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Large crowd gathered under a pavilion with yellow drapes and red pillars at night.",
+          "hero_score": 6,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 5.418,
+          "why": "crowd under the pavilion, yellow drapes",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 12,
+          "clip": "IMG_0764",
+          "in_s": 4.1,
+          "out_s": 5.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Women in the foreground smile and walk past, followed by men in shirts approaching through the entrance.",
+          "hero_score": 7,
+          "quality": 4,
+          "camera_motion": "handheld",
+          "vertical_safe": true,
+          "clip_duration": 19.123,
+          "why": "women smiling, walking past the camera",
+          "framing": "wide",
+          "setting": "outdoor"
+        },
+        {
+          "index": 13,
+          "clip": "IMG_0759",
+          "in_s": 4.1,
+          "out_s": 5.3,
+          "frames": 10,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.333,
+          "worst_s": 0.533,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "queue",
+          "description": "Long line of guests standing on a paved plaza outside an illuminated venue entrance at night, arched doorway behind them.",
+          "hero_score": 6,
+          "quality": 3,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 7.553,
+          "why": "long line on the plaza at night",
+          "framing": "close",
+          "setting": "indoor"
+        },
+        {
+          "index": 14,
+          "clip": "IMG_0753",
+          "in_s": 2.1,
+          "out_s": 3.3,
+          "frames": 12,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.6
+            },
+            {
+              "at": 0.5,
+              "rate": 1.0
+            },
+            {
+              "at": 1.0,
+              "rate": 1.6
+            }
+          ],
+          "consume_s": 0.4,
+          "worst_s": 0.64,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "none",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Crowd of guests walking across a paved plaza at dusk, a foreground man in a black shirt with his back to camera.",
+          "hero_score": 6,
+          "quality": 4,
+          "camera_motion": "static",
+          "vertical_safe": true,
+          "clip_duration": 6.798,
+          "why": "crowd walking across the plaza at dusk",
+          "framing": "wide",
+          "setting": "indoor"
+        }
+      ],
+      "alternates": []
+    },
+    {
+      "shot": 11,
+      "label": "payoff: the packed hall, dark",
+      "from_frame": 679,
+      "to_frame": 756,
+      "cut_frames": [
+        679,
+        756
+      ],
+      "segments": [
+        {
+          "index": 0,
+          "clip": "IMG_0785",
+          "in_s": 5.1,
+          "out_s": 7.7,
+          "frames": 77,
+          "ramp": [
+            {
+              "at": 0.0,
+              "rate": 1.0
+            }
+          ],
+          "consume_s": 2.567,
+          "worst_s": 2.567,
+          "focus": null,
+          "focus_why": null,
+          "punch": 1.15,
+          "orange": "lighting",
+          "orange_seen": null,
+          "subject": "crowd",
+          "description": "Rows of attendees seated on white chairs in a large hall with orange stage lighting and haze on the left, panning to reveal more of the crowd and venue walls",
+          "hero_score": 8,
+          "quality": 4,
+          "camera_motion": "pan",
+          "vertical_safe": true,
+          "clip_duration": 10.003,
+          "why": "the strongest packed hall, graded ~25% darker (9,379 lands on it at 23.4 s)",
+          "framing": "wide",
+          "setting": "indoor",
+          "dark": true
+        }
+      ],
+      "alternates": []
+    }
+  ]
+}
