@@ -385,7 +385,7 @@ Thank you to every organising committee, crew member, partner and guest who shar
 - **Pillar:** Moments · **Reel:** week 1, “2027. Standby... GO.”
 - **Assets:** `assets/2026-12-31_standby-2027-li/standby-2027-li_li_01_1200x1500.png`
 - **CTA:** —
-- **Hashtags:** #HappyNewYear #PurpleHatEvents #Events #Hyderabad
+- **Hashtags:** #HappyNewYear #NewYear2027 #PurpleHatEvents #Events #Hyderabad
 
 **Caption**
 
@@ -398,7 +398,7 @@ Thank you to the organising committees, delegates, crews, venues and partners we
 
 Happy New Year from all of us at PurpleHat Events. 2027: go.
 
-#HappyNewYear #PurpleHatEvents #Events #Hyderabad
+#HappyNewYear #NewYear2027 #PurpleHatEvents #Events #Hyderabad
 ```
 
 **Alt text**
@@ -520,7 +520,7 @@ We do all of it as one team. Talk to us if your 2027 or 2028 conference is in pl
 - **Pillar:** Community
 - **Assets:** `assets/2027-01-05_st-quiz-badge/st-quiz-badge_ig-story_01_1080x1920.png`
 - **On-image copy:** Quiz · Field notes — At MBSE Summit 2025, the green badge was for…
-- **Sticker:** quiz, y 1000–1420 px — Speakers (correct) / Delegates / Organising committee
+- **Sticker:** quiz, y 1020–1340 px — Speakers (correct) / Delegates / Organising committee
 - **Note:** Check against the badge photo before posting: the green tab reads SPEAKER.
 - **CTA:** Take the quiz.
 - **Alt text:** Story quiz with a photo of colour-coded badges: At MBSE Summit 2025, the green badge was for?
@@ -781,7 +781,7 @@ Happy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events. Tomorrow�
 - **Pillar:** Moments · **Reel:** week 3, “Sankranti: everyone looks up”
 - **Assets:** `assets/2027-01-14_sankranti-2027-li/sankranti-2027-li_li_01_1200x1500.png`
 - **CTA:** —
-- **Hashtags:** #Sankranti #Pongal #Telangana #PurpleHatEvents
+- **Hashtags:** #Sankranti #Pongal #Bhogi #Telangana #PurpleHatEvents
 
 **Caption**
 
@@ -790,7 +790,7 @@ Every muggu starts with dots: a grid of points, and lines drawn around them unti
 
 Happy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events.
 
-#Sankranti #Pongal #Telangana #PurpleHatEvents
+#Sankranti #Pongal #Bhogi #Telangana #PurpleHatEvents
 ```
 
 **Alt text**
@@ -947,7 +947,7 @@ Cross-post: Facebook, LinkedIn company page (native video).
 - **Pillar:** Craft
 - **Assets:** `assets/2027-01-22_offsite-not-outing-li/offsite-not-outing-li_li_01_1200x1500.png`
 - **CTA:** Message us about your Q1 or Q2 offsite.
-- **Hashtags:** #Offsite #Leadership #CorporateEvents #PurpleHatEvents
+- **Hashtags:** #Offsite #Leadership #CorporateEvents #TeamBuilding #PurpleHatEvents
 
 **Caption**
 
@@ -960,7 +960,7 @@ Both are worth doing. But they need different venues, agendas and briefs, and mo
 
 Start with the outcome: what should be different on the Monday after?
 
-#Offsite #Leadership #CorporateEvents #PurpleHatEvents
+#Offsite #Leadership #CorporateEvents #TeamBuilding #PurpleHatEvents
 ```
 
 **Alt text**
@@ -1088,7 +1088,7 @@ Happy Republic Day from all of us at PurpleHat Events.
 - **Pillar:** Moments
 - **Assets:** `assets/2027-01-26_republic-day-2027-li/republic-day-2027-li_li_01_1200x1500.png`
 - **CTA:** —
-- **Hashtags:** #RepublicDay #India #PurpleHatEvents
+- **Hashtags:** #RepublicDay #RepublicDay2027 #India #Hyderabad #PurpleHatEvents
 
 **Caption**
 
@@ -1097,7 +1097,7 @@ Many voices. One republic.
 
 Happy Republic Day from all of us at PurpleHat Events.
 
-#RepublicDay #India #PurpleHatEvents
+#RepublicDay #RepublicDay2027 #India #Hyderabad #PurpleHatEvents
 ```
 
 **Alt text**
@@ -1190,7 +1190,7 @@ Cross-post: Facebook, LinkedIn company page (native video).
 - **Pillar:** Brand · **Reel:** week 5, “Staircase”
 - **Assets:** `assets/2027-01-29_equation-li/equation-li_li_01_1200x1500.png`
 - **CTA:** —
-- **Hashtags:** #EventDesign #BrandIdentity #PurpleHatEvents
+- **Hashtags:** #EventDesign #BrandIdentity #ExperientialDesign #Events #PurpleHatEvents
 
 **Caption**
 
@@ -1199,7 +1199,7 @@ People + Places = Experiences.
 
 The idea behind our identity, and the first question in every brief we take: who needs to be in the room, which room, and what has to happen for it to switch on?
 
-#EventDesign #BrandIdentity #PurpleHatEvents
+#EventDesign #BrandIdentity #ExperientialDesign #Events #PurpleHatEvents
 ```
 
 **Alt text**
@@ -1359,7 +1359,7 @@ Cross-post: Facebook, LinkedIn company page (native video).
 - **Pillar:** Lexicon
 - **Assets:** `assets/2027-02-05_lexicon-load-in-li/lexicon-load-in-li_li_01_1200x1500.png`
 - **CTA:** Follow for more of The Lexicon.
-- **Hashtags:** #EventProduction #LiveEvents #EventProfs #PurpleHatEvents
+- **Hashtags:** #EventProduction #LiveEvents #EventProfs #Backstage #PurpleHatEvents
 
 **Caption**
 
@@ -1370,7 +1370,7 @@ Truss, stage, LED, power, signage, the registration desk. For clients, it is the
 
 Two questions worth asking any events partner: how long is the load-in window at the venue, and what happens if it shrinks?
 
-#EventProduction #LiveEvents #EventProfs #PurpleHatEvents
+#EventProduction #LiveEvents #EventProfs #Backstage #PurpleHatEvents
 ```
 
 **Alt text**
@@ -1506,10 +1506,10 @@ If you have a launch or an expo on the 2027 calendar, these are the questions wo
 ### Tue 2027-02-09 · instagram · story — Ramzan Mubarak (first day of Ramzan, moon-dependent)
 - **Pillar:** Moments
 - **Assets:** `assets/2027-02-09_st-ramzan/st-ramzan_ig-story_01_1080x1920.png`
-- **On-image copy:** Ramzan Mubarak — To long evenings and full tables.
+- **On-image copy:** Ramzan Mubarak — To long evenings and shared tables.
 - **Note:** Post on the first day of Ramzan (expected about 8–9 Feb 2027; confirm on the moon sighting). The Ramzan Nights reel runs 5 Mar.
 - **CTA:** —
-- **Alt text:** Story: Ramzan Mubarak. To long evenings and full tables. Strings of violet and blue dot-lamps hang across the lower half.
+- **Alt text:** Story: Ramzan Mubarak. To long evenings and shared tables. Strings of violet and blue dot-lamps hang across the lower half.
 
 ### Wed 2027-02-10 · linkedin · Akash · image 1200×627 — CTO notes 07 — The website is the first venue
 - **Pillar:** Point of view

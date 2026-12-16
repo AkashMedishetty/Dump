@@ -217,7 +217,7 @@ Every show starts with a call, and the GO comes at midnight.
 Thank you to every organising committee, crew member, partner and guest who shared a room with us this year. See you on the other side of the cue.`,
     hashtags: tags(H.core, '#NewYearsEve', '#NewYear2027', '#EventProfs'),
     cta: 'Turn on notifications for tomorrow’s reel.',
-    slides: [{ t: 'art', ground: 'warm', series: '31 December', right: 'Standby · 2027', kicker: 'New Year’s Eve', title: 'Standby.', tsize: 'xl', y: 930, art: { name: 'cue', y: 140, h: 760, o: { r: 70, n: 6, on: false } } }],
+    slides: [{ t: 'art', ground: 'warm', series: '31 December', right: 'Standby · 2027', kicker: 'New Year’s Eve', title: 'Standby.', tsize: 'xl', y: 930, art: { name: 'cue', y: 140, h: 760, o: { r: 52, n: 6, on: false } } }],
     alts: ['An unlit cue light, a violet outlined circle, at the centre of six concentric violet rings on warm white. Large violet word: Standby. with a blue full stop.'],
   },
   {
@@ -230,7 +230,7 @@ Before every show there is a moment when everything is ready and nothing has sta
 Thank you to the organising committees, delegates, crews, venues and partners we worked alongside in 2026. From registration desks to stage screens, every room was a team effort.
 
 Happy New Year from all of us at PurpleHat Events. 2027: go.`,
-    hashtags: ['#HappyNewYear', '#PurpleHatEvents', '#Events', '#Hyderabad'],
+    hashtags: ['#HappyNewYear', '#NewYear2027', '#PurpleHatEvents', '#Events', '#Hyderabad'],
     cta: '—',
   },
 
@@ -429,7 +429,7 @@ Happy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events. Tomorrow�
     caption: `Every muggu starts with dots: a grid of points, and lines drawn around them until they become one pattern.
 
 Happy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events.`,
-    hashtags: ['#Sankranti', '#Pongal', '#Telangana', '#PurpleHatEvents'],
+    hashtags: ['#Sankranti', '#Pongal', '#Bhogi', '#Telangana', '#PurpleHatEvents'],
     cta: '—',
   },
 
@@ -522,7 +522,7 @@ An outing is a day away. An offsite is a decision the team couldn’t make in th
 Both are worth doing. But they need different venues, agendas and briefs, and most disappointing offsites are outings that were briefed as offsites, or the other way round.
 
 Start with the outcome: what should be different on the Monday after?`,
-    hashtags: ['#Offsite', '#Leadership', '#CorporateEvents', '#PurpleHatEvents'],
+    hashtags: ['#Offsite', '#Leadership', '#CorporateEvents', '#TeamBuilding', '#PurpleHatEvents'],
     cta: 'Message us about your Q1 or Q2 offsite.',
   },
 
@@ -578,7 +578,7 @@ Happy Republic Day from all of us at PurpleHat Events.`,
     caption: `Many voices. One republic.
 
 Happy Republic Day from all of us at PurpleHat Events.`,
-    hashtags: ['#RepublicDay', '#India', '#PurpleHatEvents'],
+    hashtags: ['#RepublicDay', '#RepublicDay2027', '#India', '#Hyderabad', '#PurpleHatEvents'],
     cta: '—',
   },
   {
@@ -697,7 +697,7 @@ Nobody in the audience sees it. Everything they do see depends on it.`,
 Truss, stage, LED, power, signage, the registration desk. For clients, it is the least visible part of the budget and the one that decides whether the morning runs on time.
 
 Two questions worth asking any events partner: how long is the load-in window at the venue, and what happens if it shrinks?`,
-    hashtags: ['#EventProduction', '#LiveEvents', '#EventProfs', '#PurpleHatEvents'],
+    hashtags: ['#EventProduction', '#LiveEvents', '#EventProfs', '#Backstage', '#PurpleHatEvents'],
     cta: 'Follow for more of The Lexicon.',
   },
 
@@ -788,7 +788,7 @@ The only equation we work with. A circle, a capsule, and the moment one steps in
     caption: `People + Places = Experiences.
 
 The idea behind our identity, and the first question in every brief we take: who needs to be in the room, which room, and what has to happen for it to switch on?`,
-    hashtags: ['#EventDesign', '#BrandIdentity', '#PurpleHatEvents'],
+    hashtags: ['#EventDesign', '#BrandIdentity', '#ExperientialDesign', '#Events', '#PurpleHatEvents'],
     cta: '—',
   },
 
@@ -1025,7 +1025,7 @@ export const STORIES = [
     { sticker: { type: 'poll', y: [1000, 1260], options: ['More', 'Bigger'] }, alt: 'Story: Next year, will you run more events, or bigger ones? Poll.' }),
   story('2026-12-24', 'st-reels-coming', 'Reel support', 'Coming 1 January: a reel every Friday', { kicker: 'From 1 January', title: 'A new reel,|every Friday.', tsize: 'd2', y: 300, art: { name: 'score', y: 760, h: 1160, o: { sw: 30, seed: 52 } } },
     { reel: 1, sticker: { type: 'reminder', y: [560, 700], options: ['Optional: add a “Notify me” reminder for 1 Jan if the reel is scheduled'] }, alt: 'Story: From 1 January, a new reel every Friday. Rows of strokes and dots like a score.' }),
-  story('2026-12-25', 'st-christmas', 'Moments', 'Merry Christmas', { kicker: 'Merry Christmas', title: 'All lights|on.', tsize: 'xl', y: 980, art: { name: 'toggles', y: 140, h: 760, o: { cw: 170, all: true, seed: 25 } } },
+  story('2026-12-25', 'st-christmas', 'Moments', 'Merry Christmas', { kicker: 'Merry Christmas', title: 'All lights|on.', tsize: 'xl', y: 940, art: { name: 'toggles', y: 140, h: 760, o: { cw: 170, all: true, seed: 25 } } },
     { alt: 'Story: a field of capsule switches, every one switched on with a blue dot. Text: Merry Christmas. All lights on.' }),
   story('2026-12-26', 'st-share-lexicon-01', 'Lexicon', 'Share — The Lexicon 01', { kicker: 'New series', title: 'The Lexicon.|One event word|at a time.', tsize: 'd2', y: 300, card: 'lexicon-run-of-show' },
     { sticker: { type: 'link', y: [1250, 1340], options: ['Tap the post'] }, alt: 'Story: The Lexicon, one event word at a time, with the Run of show card below.' }),
@@ -1056,7 +1056,7 @@ export const STORIES = [
     { reel: 2, sticker: { type: 'link', y: [1250, 1340], options: ['Tap the post'] }, alt: 'Story: Twelve months, one page, with the conference cue sheet below.' }),
   story('2027-01-13', 'st-poll-kites', 'Moments', 'Poll — kites or muggulu?', { kicker: 'Poll · Sankranti week', title: 'Kites on the|terrace, or|muggulu at|the door?', tsize: 'd2', y: 300, art: { name: 'muggu', x: 290, y: 1460, w: 500, h: 460, o: { n: 5 } } },
     { reel: 3, sticker: { type: 'poll', y: [1000, 1260], options: ['Kites', 'Muggulu'] }, alt: 'Story poll: Kites on the terrace, or muggulu at the door?' }),
-  story('2027-01-14', 'st-bhogi', 'Moments', 'Bhogi — share the muggu post', { kicker: 'Happy Bhogi', title: 'Every muggu|starts with dots.', tsize: 'd2', y: 300, art: { name: 'muggu', x: 90, y: 620, w: 900, h: 860, o: { n: 9 } } },
+  story('2027-01-14', 'st-bhogi', 'Moments', 'Bhogi — share the muggu post', { kicker: 'Happy Bhogi', title: 'Every muggu|starts with dots.', tsize: 'd2', y: 300, art: { name: 'muggu', x: 90, y: 620, w: 900, h: 700, o: { n: 9 } } },
     { reel: 3, sticker: { type: 'link', y: [1300, 1390], options: ['Tap the post'] }, alt: 'Story: Happy Bhogi. Every muggu starts with dots. A large muggu of capsule loops around a grid of dots.' }),
   story('2027-01-15', 'st-reel-3', 'Reel support', 'Reel 3 share — Sankranti: everyone looks up', { kicker: 'Happy Sankranti · New reel', title: 'Yesterday we|looked down.|Today, up.', tsize: 'd2', y: 300, ground: 'white', art: { name: 'net', y: 1000, h: 920, o: { nx: 6, ny: 6, seed: 15, bg: '#FFFFFF' } } },
     { reel: 3, sticker: { type: 'link', y: [820, 940], options: ['Share the reel / link sticker to it'] }, alt: 'Story: Happy Sankranti, new reel. Yesterday we looked down. Today, up. A constellation of dots and capsules.' }),
@@ -1092,8 +1092,8 @@ export const STORIES = [
   // W8
   story('2027-02-08', 'st-share-queue', 'Craft', 'Share — Worth the queue', { kicker: 'After Friday’s floor', title: 'Worth|the queue.', tsize: 'd1', y: 300, card: 'worth-the-queue' },
     { reel: 6, sticker: { type: 'link', y: [1250, 1340], options: ['Tap the post'] }, alt: 'Story: Worth the queue, with the carousel cover below.' }),
-  story('2027-02-09', 'st-ramzan', 'Moments', 'Ramzan Mubarak (first day of Ramzan, moon-dependent)', { kicker: 'Ramzan Mubarak', title: 'To long|evenings and|full tables.', tsize: 'd2', y: 300, art: { name: 'lamps', y: 900, h: 1020 } },
-    { caption: 'Post on the first day of Ramzan (expected about 8–9 Feb 2027; confirm on the moon sighting). The Ramzan Nights reel runs 5 Mar.', alt: 'Story: Ramzan Mubarak. To long evenings and full tables. Strings of violet and blue dot-lamps hang across the lower half.' }),
+  story('2027-02-09', 'st-ramzan', 'Moments', 'Ramzan Mubarak (first day of Ramzan, moon-dependent)', { kicker: 'Ramzan Mubarak', title: 'To long|evenings and|shared tables.', tsize: 'd2', y: 300, art: { name: 'lamps', y: 900, h: 1020 } },
+    { caption: 'Post on the first day of Ramzan (expected about 8–9 Feb 2027; confirm on the moon sighting). The Ramzan Nights reel runs 5 Mar.', alt: 'Story: Ramzan Mubarak. To long evenings and shared tables. Strings of violet and blue dot-lamps hang across the lower half.' }),
   story('2027-02-10', 'st-poll-play-watch', 'Community', 'Poll — play first or watch first?', { kicker: 'Poll · Installations', title: 'At an|installation, do|you play first, or|watch first?', tsize: 'd2', y: 300, art: { name: 'ripple', y: 1460, h: 460, o: { n: 14, r: 20, fx: 0.5, w0: 1.6, dw: 0.12 } } },
     { sticker: { type: 'poll', y: [1060, 1320], options: ['Play first', 'Watch first'] }, alt: 'Story poll: At an installation, do you play first or watch first?' }),
   story('2027-02-12', 'st-reel-7', 'Reel support', 'Reel 7 share — MICE, letter by letter (+ quiz answer)', { kicker: 'Answer: Conferences · New reel', title: 'M. I. C. E.|Four letters,|opened up.', tsize: 'd2', y: 300, ground: 'white', art: { name: 'super', y: 1000, h: 920, o: { scale: 3.6, x: -120, y: 120 } } },

@@ -156,7 +156,7 @@ export const T = {
     const g = p.ground || 'white', M = S.M; let h = '';
     h += svgBox(M, 190, 150, 64, capsule(2, 2, 146, 60, { line: C.violet, sw: 3, state: 1, person: C.blue }));
     h += div(M, 300, S.w - 2 * M, p.tsize || 'd3', rt(p.title), `color:${C.violet}`);
-    if (p.body) h += div(M, p.by ?? 820, 840, 'b2', rt(p.body, { stop: false }), `color:${C.ink}`);
+    if (p.body) h += div(M, p.by ?? 820, 860, 'b1', rt(p.body, { stop: false }), `color:${C.ink};line-height:1.45`);
     h += div(M, S.h - 250, S.w - 2 * M, 'rule', '');
     h += div(M, S.h - 210, 0, 'd4', 'Akash Medishetty', `font-size:36px;letter-spacing:-.015em;color:${C.violet}`);
     h += div(M, S.h - 158, 0, 'b3', 'Chief Technology Officer, PurpleHat Events', `color:${C.g500}`);
@@ -236,7 +236,8 @@ export const T = {
     h += div(M - 4, ty + 60, S.w - 2 * M, p.tsize || 'd2', rt(p.title), `color:${col};${sz ? `font-size:${sz}px;` : ''}`);
     if (p.body) h += div(M, p.by ?? ty + 420, 860, 'b1', rt(p.body, { stop: false }), `color:${g === 'blue' ? '#fff' : C.ink}`);
     if (p.cardSrc) { const cw = p.cardW ?? 560, ch = cw * 1350 / 1080, cy = p.cardY ?? 700; h += `<img class="a" src="${p.cardSrc}" style="left:${(S.w - cw) / 2}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:24px;outline:2px solid ${g === 'blue' ? '#fff' : C.violet};outline-offset:10px">`; }
-    h += logo(M, 1430 - logoH(110), 110, { color: col, dot: g === 'blue' ? C.warm : C.blue });
+    const covered = (p.art && (p.art.y ?? 0) < 1450 && (p.art.y ?? 0) + (p.art.h ?? 700) > 1370) || (p.photo && (p.photo.y ?? 0) + (p.photo.h ?? 900) > 1370);
+    if (!covered) h += logo(M, 1430 - logoH(110), 110, { color: col, dot: g === 'blue' ? C.warm : C.blue });
     return { bg: GROUND[g], html: h, cls: g === 'blue' ? 'on-blue' : '' };
   },
 

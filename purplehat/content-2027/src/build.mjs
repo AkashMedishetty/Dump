@@ -185,7 +185,7 @@ h1{font-weight:500;font-size:clamp(40px,6vw,88px);letter-spacing:-.045em;line-he
 nav{position:sticky;top:0;z-index:5;background:var(--w);border-bottom:1px solid var(--sand);padding:12px 6vw;display:flex;gap:8px;flex-wrap:wrap}
 nav a,.f button{font:inherit;font-size:13px;color:var(--v);text-decoration:none;border:1.5px solid var(--v);border-radius:99px;padding:6px 14px;background:none;cursor:pointer}nav a:hover,.f button.on{background:var(--v);color:#fff}
 .f{margin-left:auto;display:flex;gap:8px}
-section{padding:48px 6vw 24px;border-bottom:1px solid var(--sand)}h2{font-weight:500;font-size:40px;letter-spacing:-.035em;margin:6px 0 28px;color:var(--v)}
+section{scroll-margin-top:110px;padding:48px 6vw 24px;border-bottom:1px solid var(--sand)}h2{font-weight:500;font-size:40px;letter-spacing:-.035em;margin:6px 0 28px;color:var(--v)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:22px}
 .card{background:#fff;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .card.reel{background:none;border:2px dashed #C9BFEE}
