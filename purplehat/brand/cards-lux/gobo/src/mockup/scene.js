@@ -49,7 +49,7 @@ function normalFromHeight(hgt, w, h, strength, wrap = true) {
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 
 // ------------------------------------------------------------ surfaces (procedural, studio materials)
-function surface(kind, sizeMM, px = 2048, seed = 7) {
+function surface(kind, sizeMM, px = 2048, seed = 7, rough = null) {
   const N = makeNoise(seed), R = rng(seed + 1);
   const alb = new Float32Array(px * px), hgt = new Float32Array(px * px), rgh = new Float32Array(px * px);
   const cfg = {
@@ -57,6 +57,7 @@ function surface(kind, sizeMM, px = 2048, seed = 7) {
     basalt: { base: '#1f1f22', var: 0.10, rough: [0.42, 0.62] },
     limestone: { base: '#dcd6cb', var: 0.06, rough: [0.62, 0.80] },
   }[kind];
+  if (rough) cfg.rough = rough;
   const sc = 1 / px;
   for (let j = 0; j < px; j++) for (let i = 0; i < px; i++) {
     const u = i * sc, v = j * sc, k = j * px + i;
@@ -97,7 +98,7 @@ function surface(kind, sizeMM, px = 2048, seed = 7) {
   };
 }
 function surfaceMat(kind, sizeMM, opts = {}) {
-  const s = surface(kind, sizeMM, opts.px || 2048, opts.seed || 7);
+  const s = surface(kind, sizeMM, opts.px || 2048, opts.seed || 7, opts.rough);
   return new THREE.MeshStandardMaterial({ map: s.map, roughnessMap: s.roughnessMap, roughness: 1, normalMap: s.normalMap, normalScale: new THREE.Vector2(opts.ns ?? 1, opts.ns ?? 1), metalness: 0, envMapIntensity: opts.env ?? 1 });
 }
 
@@ -241,12 +242,14 @@ if (SHOT === 'flatlay') {
 }
 
 if (SHOT === 'detail') {
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), surfaceMat('basalt', 900, { seed: 5, px: 2048, ns: 0.6 }));
+  const br = (Q.get('br') || '0.30,0.46').split(',').map(Number);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), surfaceMat('basalt', 900, { seed: 5, px: 2048, ns: 0.6, rough: br }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const { card } = cardOn(0, 0, 0, 0.16, false);
+  const { card } = cardOn(0, 0, 0, 0.16, false, { pvd: Q.get('pvd') || '#4a4a50' });
   scene.environment = envMap(renderer, { room: '#050505', panels: [
     { pos: V3(-560, 140, -80), w: 1100, h: 140, i: 9, color: '#f5f2ee', look: V3(0, 0, 0) },       // raking strip, left
-    { pos: V3(60, 420, -640), w: 2400, h: 900, i: 1.2, look: V3(0, 0, 0) },   // lifts the basalt (its mirror direction)
+    { pos: V3(60, 420, -640), w: 2400, h: 900, i: +(Q.get('p2') || 0.7), look: V3(0, 0, 0) },   // lifts the basalt (its mirror direction)
+    { pos: V3(61 + +(Q.get('sx') || 150), 381, -584), w: +(Q.get('sw') || 160), h: 1500, i: +(Q.get('sv') || 7), color: '#f4f2ef', look: V3(0, 0, 0) },   // strip softbox in the card's mirror direction: brushed sheen band
     { pos: V3(60, 380, 640), w: 1600, h: 700, i: +(Q.get('si')||0.45), look: V3(0, 0, 0) },   // soft sheen on the brushed face + bright type (card's mirror direction in PMREM space)                          // sheen panel in the mirror direction
     { pos: V3(700, 220, 500), w: 300, h: 300, i: 0.25 } ] });
   scene.environmentIntensity = 1;
@@ -278,7 +281,7 @@ if (SHOT === 'macro') {
 }
 
 if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
-  const torchOn = SHOT !== 'seq1'; const tilt = SHOT === 'seq3' ? 50 : 0;
+  const torchOn = SHOT !== 'seq1'; const tilt = SHOT === 'seq3' ? 50 : 0; var SHAPE = SHOT === 'hero', SPILL = +(Q.get('spill') || 0);
   // charcoal plaster wall at z = 0, honed basalt plinth top at y = 0
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1400), surfaceMat('plaster', 1300, { seed: 9, px: 2048, ns: 1.4 }));
   wall.position.set(0, 500, 0); wall.receiveShadow = true; scene.add(wall);
@@ -296,14 +299,24 @@ if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
   torch.quaternion.setFromUnitVectors(V3(0, 1, 0), axis); torch.position.copy(tail).addScaledVector(axis, 0); scene.add(torch);
   const led = head.clone().addScaledVector(axis, -2);
   // torch beam: spot light at the LED; spot.map tints the light passing the resin apertures Electric Blue
-  const L = new THREE.SpotLight('#fff3e6', torchOn ? 2.6e7 : 0, 0, 13 * PI / 180, 0.32, 2);
+  const L = new THREE.SpotLight('#fff3e6', torchOn ? 2.6e7 : 0, 0, (SHAPE ? 21 : 13) * PI / 180, SHAPE ? 0.15 : 0.32, 2);
   L.castShadow = true; L.shadow.mapSize.set(4096, 4096); L.shadow.camera.near = 20; L.shadow.camera.far = 3000; L.shadow.bias = -0.00002; L.shadow.normalBias = 0.0;
   L.position.copy(led); L.target.position.copy(led).addScaledVector(axis, 1000); scene.add(L, L.target);
   const [mc, mx] = canvas(1024, 1024); const mapTex = new THREE.CanvasTexture(mc); mapTex.colorSpace = THREE.SRGBColorSpace; L.map = mapTex;
   const dotsW = D.dots.map(d => ({ c: card.userData.localToWorld(d.cx, d.cy, THICK / 2), e: card.userData.localToWorld(d.cx + d.r + 0.2, d.cy, THICK / 2) }));
   const drawMap = () => {
     scene.updateMatrixWorld(true); L.shadow.updateMatrices(L); const cam = L.shadow.camera;
-    mx.fillStyle = '#ffffff'; mx.fillRect(0, 0, 1024, 1024); mx.fillStyle = '#2f6dff';
+    const P = v => { const q = v.clone().project(cam); return [(q.x * 0.5 + 0.5) * 1024, (1 - (q.y * 0.5 + 0.5)) * 1024]; };
+    if (SHAPE) {
+      // hero: the beam is flagged to the card silhouette (inflated ~2 mm, soft edge), like a framed profile spot,
+      // so the wall shows only the gobo image plus a faint halo; no floor glare in front of the card
+      mx.fillStyle = `rgb(${SPILL},${SPILL},${SPILL})`; mx.fillRect(0, 0, 1024, 1024);
+      const g = +(Q.get('gi') || -1.0), yb = TH - 3 - 2.4;   // bottom edge stops above the plinth slot (no grazing floor light)
+      const cc = [[-g, -g], [TW + g, -g], [TW + g, yb], [-g, yb]].map(([x, y]) => P(card.userData.localToWorld(x, y, THICK / 2)));
+      const pxmm = Math.hypot(cc[1][0] - cc[0][0], cc[1][1] - cc[0][1]) / (TW + 2 * g);
+      mx.save(); mx.filter = `blur(${(+(Q.get('gb') || 0.9) * pxmm).toFixed(1)}px)`; mx.fillStyle = '#ffffff'; mx.beginPath(); cc.forEach(([x, y], i) => i ? mx.lineTo(x, y) : mx.moveTo(x, y)); mx.closePath(); mx.fill(); mx.restore();
+    } else { mx.fillStyle = '#ffffff'; mx.fillRect(0, 0, 1024, 1024); }
+    mx.fillStyle = '#2f6dff';
     for (const d of dotsW) {
       const p = d.c.clone().project(cam), e = d.e.clone().project(cam);
       const x = (p.x * 0.5 + 0.5) * 1024, y = (1 - (p.y * 0.5 + 0.5)) * 1024, r = Math.hypot((e.x - p.x) * 512, (e.y - p.y) * 512);
@@ -317,7 +330,7 @@ if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
   scene.environment = envMap(renderer, { room: '#020203', panels: [{ pos: V3(300, 1600, 1400), w: 1600, h: 900, i: torchOn ? 0.5 : 0.9, color: '#e8ebf2', look: V3(0, 0, 300) }, { pos: V3(-1500, 500, 900), w: 400, h: 900, i: 0.25, color: '#e8ebf2' }] });
   scene.environmentIntensity = torchOn ? 1.4 : 2.0;
   lights.push(areaSpot(scene, { center: V3(500, 1500, 1500), look: V3(0, 0, 450), w: 900, h: 600, intensity: torchOn ? 5.0e6 : 8.0e6, color: '#e6e9f0', angle: 0.55, nbias: 0.5 }));
-  if (SHOT === 'hero') Object.assign(SH, { cam: { pos: V3(250, 110, 1080), target: V3(-28, 66, 300), fov: 25, focus: 820, fstop: 13 } });
+  if (SHOT === 'hero') { const cp = V3(250, 110, 1080); Object.assign(SH, { cam: { pos: cp, target: V3(-28, 66, 300), fov: 25, focus: +(Q.get('fd') || cp.distanceTo(V3(0, 26, 600))), fstop: +(Q.get('fs') || 16) } }); }
   else Object.assign(SH, { cam: { pos: V3(470, 190, 1430), target: V3(-30, 72, 300), fov: 27, focus: 1500, fstop: 8 } });
   post = { ...post, exposure: torchOn ? 1.0 : 1.0, tone: THREE.AgXToneMapping, bloom: [0.05, 0.35, 0.97], vignette: 0.30, grain: 0.028 };
 }
