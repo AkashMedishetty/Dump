@@ -1,10 +1,12 @@
 // node render.mjs [filter]  — renders jobs.json (PDF via Chromium print, PNG via screenshot)
 import fs from 'fs'; import path from 'path';
-import { chromium } from '/home/user/lemomo-ai/lemo-opuscar/node_modules/playwright-core/index.mjs';
+import { createRequire } from 'module';
+const req = createRequire(import.meta.url);
+let chromium; try { ({ chromium } = req('playwright')); } catch (e) { ({ chromium } = req('/opt/node-tools/node_modules/playwright')); }
 const ROOT = process.env.GUIDE_OUT ? path.resolve(process.env.GUIDE_OUT) : path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const jobs = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/jobs.json')));
 const filt = process.argv[2] ? new RegExp(process.argv[2]) : null; const kind = process.argv[3] || 'both';
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const errs = [];
 async function open(ctx, rel) { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(rel + ': ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(rel + ': ' + m.text()); }); await p.goto('file://' + path.join(ROOT, rel)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150); return p; }
 if (kind !== 'png') for (const j of jobs.pdf) {
