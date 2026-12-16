@@ -115,7 +115,7 @@ export function blob(g, x, y, r, col, sx = 1, sy = 1, ground = false, rot = 0) {
 /** capsule switch (place + person). on = 0..1 (person travels left -> right and turns blue) */
 export function toggle(g, x, y, w, h, on, o = {}) {
   const { line: lc = C.violet, fill = null, onFill = null, person = C.blue, off = null, lw = Math.max(2, h * 0.07), a = 1 } = o;
-  if (a <= 0) return;
+  if (a <= 0 || h < 6 || w < 6) return;
   g.save(); g.globalAlpha *= a;
   const e = clamp(on);
   if (fill || onFill) { pillPath(g, x, y, w, h); g.fillStyle = onFill && e > 0.5 ? onFill : fill || 'transparent'; if (fill || e > 0.5) g.fill(); }
@@ -123,7 +123,7 @@ export function toggle(g, x, y, w, h, on, o = {}) {
   const inner = h - lw * 2, D = inner * 0.64, travel = w / 2 - h / 2;
   const px = x - travel + 2 * travel * e;
   if (e > 0.02 || !off) circle(g, px, y, D / 2, e > 0.02 ? person : off);
-  else { g.beginPath(); g.arc(px, y, D / 2 - lw / 2, 0, TAU); g.strokeStyle = off; g.lineWidth = lw; g.stroke(); }
+  else { g.beginPath(); g.arc(px, y, Math.max(0.5, D / 2 - lw / 2), 0, TAU); g.strokeStyle = off; g.lineWidth = lw; g.stroke(); }
   g.restore();
 }
 

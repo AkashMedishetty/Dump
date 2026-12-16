@@ -24,7 +24,7 @@ function caption(g, K, t, c, t0, t1, o = {}) {
   const { y = 1268, gr, total = 5 } = o;
   const p = K.seg(t, t0, t0 + 0.6), q = K.seg(t, t1 - 0.2, t1 + 0.15);
   if (p <= 0 || q >= 1) return;
-  K.rise(g, `${String(c.n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, K.SAFE.x0, y, { size: 28, weight: 600, ls: 0.14, color: K.C.blue }, p, q);
+  K.rise(g, `${String(c.n).padStart(2, '0')} / ${String(total).padStart(2, '0')}`, K.SAFE.x0, y, { size: 28, weight: 600, ls: 0.14, color: gr.bg === K.C.blue ? K.C.white : K.C.blue }, p, q);
   K.rise(g, c.title, K.SAFE.x0, y + 82, { size: 70, weight: 500, ls: -0.03, color: gr.fg }, K.seg(t, t0 + 0.06, t0 + 0.7), q);
   const dl = K.wrap(g, c.desc || '', K.SAFE.w - 40, 36, 500, -0.005);
   dl.slice(0, 2).forEach((l, i) => K.rise(g, l, K.SAFE.x0, y + 140 + i * 46, { size: 36, weight: 500, ls: -0.005, color: gr.sub }, K.seg(t, t0 + 0.14 + i * 0.05, t0 + 0.8 + i * 0.05), q));
@@ -80,7 +80,7 @@ function plenary(spec, K, ev) {
   // camera per callout (figure coords): [cx, cy, zoom]
   const cam0 = [450, 430, 1.0];
   const camKeys = [[0, ...cam0]];
-  CO.forEach((c, i) => { camKeys.push([T.cs[i], ...(i ? camKeys[camKeys.length - 1].slice(1) : cam0)]); camKeys.push([T.cs[i] + 0.9, ...(c.focus || cam0)]); });
+  CO.forEach((c, i) => { camKeys.push([T.cs[i], ...(i ? camKeys[camKeys.length - 1].slice(1) : cam0)]); camKeys.push([T.cs[i] + 1.3, ...(c.focus || cam0)]); });
   camKeys.push([T.pull, ...camKeys[camKeys.length - 1].slice(1)], [T.pull + 1.1, 450, 420, 0.86]);
   const camAt = t => { let k = 1; while (k < camKeys.length - 1 && camKeys[k][0] < t) k++; const a = camKeys[k - 1], z = camKeys[k]; const u = K.emph(clamp((t - a[0]) / Math.max(1e-6, z[0] - a[0]))); return [lerp(a[1], z[1], u), lerp(a[2], z[2], u), lerp(a[3], z[3], u)]; };
   const active = t => { let a = -1; for (let i = 0; i < NC; i++) if (t >= T.cs[i]) a = i; return t >= T.pull ? -1 : a; };
@@ -173,7 +173,7 @@ function plenary(spec, K, ev) {
     K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
     K.endcard(g, t, T.end, b, { ox: W / 2 + (stage.x + 140 - cam[0]) * cam[2], oy: VC + (stage.y - cam[1]) * cam[2], spec });
   }
-  return { dur, draw, cover: T.cs[1] + 2.0 };
+  return { dur, draw, cover: T.pull + 1.9 };
 }
 const L_drop = (K, tl) => K.L.drop(tl, { H: 700, h1: 40, e: 0.35 });
 
@@ -272,6 +272,72 @@ function mice(spec, K, ev) {
     K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
     K.endcard(g, t, T.end, b, { ox: SAFE.x0 + 40, oy: 690, spec });
   }
-  return { dur, draw, cover: T.ss[1] + 2.2 };
+  return { dur, draw, cover: T.fin + 2.4 };
 }
 FIGS.mice = mice;
+
+// ====================================================================================== layers (generic)
+// A service as a stack of isometric capsule plates: they drop in and stack, lift apart, and each one is called out
+// in turn (caption below, the plate turns blue); then they close back into one. Works for any service: give
+// spec.hook, spec.callouts [{n, title, desc}], spec.figTitle, spec.figLabel. Plate glyphs cycle through the pattern language.
+function layers(spec, K, ev) {
+  const { C, W, H, SAFE, seg, clamp, lerp, decel, accel, emph, inout, wobble, spring } = K;
+  const gr = K.GROUNDS[spec.ground || 'white'];
+  const bpm = spec.music?.bpm || 120, B = K.grid(bpm), b = B.beat;
+  const CO = spec.callouts, N = CO.length, per = spec.per || 4;
+  const AC = gr.bg === C.blue ? C.white : C.blue;
+  const T = { hookOut: B(3.5), build: B(5), open: B(5) + N * 0.18 + 0.3, c0: 0 };
+  T.c0 = T.open + 0.9; T.cs = CO.map((_, i) => T.c0 + i * per * b); T.close = T.c0 + N * per * b; T.end = T.close + 5 * b;
+  const dur = T.end + 3.9;
+  const glyphs = spec.glyphs || ['grid', 'rhythm', 'toggle', 'rings', 'people', 'grid', 'rhythm'];
+  ev.push({ t: B(2), type: 'land', i: 2, pitch: 'A5' }, { t: T.hookOut, type: 'whoosh', dur: 0.5, v: 0.5 });
+  CO.forEach((c, i) => ev.push({ t: T.build + i * 0.18 + 0.35, type: 'stamp', pitch: ['D3', 'F#3', 'A3', 'D4', 'F#4', 'A4', 'D5'][i], v: 0.55 }));
+  ev.push({ t: T.open, type: 'whoosh', dur: 0.8, v: 0.4 });
+  CO.forEach((c, i) => ev.push({ t: T.cs[i], type: 'click', v: 0.9 }, { t: T.cs[i] + 0.25, type: 'note', inst: 'glock', pitch: ['A5', 'B5', 'C#6', 'D6', 'E6', 'F#6', 'A6'][i], v: 0.8 }));
+  ev.push({ t: T.close, type: 'stamp', pitch: 'D3', v: 0.9 }, { t: T.close + b, type: 'hit', chord: 'Gmaj9' });
+  K.endcardEvents(ev, T.end, b);
+  const PW = 520, sc = 0.82;
+  function plateY(i, t) {
+    const drop = K.L.drop(t - (T.build + i * 0.18 + 0.35), { H: 900, h1: 30, e: 0.3 });
+    const stackY = 1010 - i * 34, openY = 1050 - i * (560 / Math.max(1, N - 1)) * (N > 4 ? 1 : 0.9);
+    const o = emph(seg(t, T.open, T.open + 0.9)) * (1 - emph(seg(t, T.close - 0.1, T.close + 0.5)));
+    return { y: lerp(stackY, openY, o) + drop.y * 0.9, a: drop.o };
+  }
+  function glyph(g, kind, act, i) {
+    const col = act ? C.blue : C.violet, c2 = act ? C.blue : '#C9C3D3';
+    if (kind === 'grid') for (let x = -180; x <= 180; x += 60) for (let y = -180; y <= 180; y += 60) K.circle(g, x, y, 10, (x + y) % 120 === 0 ? col : c2);
+    else if (kind === 'rhythm') for (let r = -2; r <= 2; r++) { const L = [180, 90, 240, 130, 200][r + 2]; K.line(g, -200, r * 80, -200 + L, r * 80, col, 16); K.circle(g, -200 + L + 32, r * 80, 9, r === 0 ? C.blue : col); }
+    else if (kind === 'toggle') K.toggle(g, 0, 0, 380, 160, act ? 1 : 0, { line: col, fill: null, person: C.blue, off: col, lw: 10 });
+    else if (kind === 'rings') for (let r = 60; r <= 220; r += 50) K.ringS(g, 0, 0, r, r === 110 ? C.blue : col, 6);
+    else if (kind === 'people') { const R = K.rng(5 + i); for (let k = 0; k < 16; k++) K.circle(g, (R() - 0.5) * 380, (R() - 0.5) * 380, 16, k % 5 === 0 ? C.blue : col); }
+  }
+  function draw(g, t) {
+    let A = -1; for (let i = 0; i < N; i++) if (t >= T.cs[i] && t < T.close) A = i;
+    for (let i = 0; i < N; i++) {
+      if (t < T.build + i * 0.18 + 0.35 - 0.5) continue;
+      const p = plateY(i, t), act = A === i, lift = act ? 22 * emph(seg(t, T.cs[i], T.cs[i] + 0.4)) : 0;
+      g.save(); g.globalAlpha = p.a; g.translate(W / 2 + (act ? 0 : 0), p.y - lift); g.scale(sc, sc * 0.54); g.rotate(Math.PI / 4);
+      // plate thickness (a darker offset copy), then the face
+      g.save(); g.translate(14, 14); g.beginPath(); g.roundRect(-PW / 2, -PW / 2, PW, PW, 90); g.fillStyle = act ? C.blue2 : C.violet; g.fill(); g.restore();
+      g.beginPath(); g.roundRect(-PW / 2, -PW / 2, PW, PW, 90); g.fillStyle = act ? C.sky : C.white; g.fill(); g.strokeStyle = act ? C.blue : C.violet; g.lineWidth = 5; g.stroke();
+      glyph(g, glyphs[i % glyphs.length], act, i);
+      g.restore();
+      // number tag on the right corner of the plate
+      const op = emph(seg(t, T.open + 0.4, T.open + 0.9)) * (1 - seg(t, T.close - 0.2, T.close + 0.1));
+      if (op > 0) { const x = W / 2 + PW * sc * 0.707 + 30, y = p.y - lift; K.line(g, x - 40, y, x, y, act ? AC : gr.rule, 3, op); K.circle(g, x + 22, y, 22 * op, act ? AC : gr.bg); K.ringS(g, x + 22, y, 21, act ? AC : gr.stroke, 3, op);
+        K.text(g, String(i + 1), x + 22, y + 8, { size: 22, weight: 600, color: act ? gr.bg : gr.stroke, align: 'center', alpha: op }); }
+    }
+    if (t < T.hookOut + 0.8) {
+      const pos = hookTitle(g, K, t, spec.hook, { b, out: T.hookOut, color: gr.fg, y: 760 });
+      const d = K.L.drop(t - B(2), { H: 700, h1: 40, e: 0.35 });
+      if (t < T.hookOut + 0.3) K.blob(g, pos[0], pos[1] + d.y - accel(seg(t, T.hookOut, T.hookOut + 0.3)) * 200, 15, AC, d.sx, d.sy, true);
+    }
+    CO.forEach((c, i) => caption(g, K, t, c, T.cs[i] + 0.15, T.cs[i + 1] ?? T.close, { gr, total: N, y: 1268 }));
+    K.rise(g, spec.figTitle, SAFE.x0, 1330, { size: 84, weight: 500, ls: -0.03, color: gr.fg }, seg(t, T.close + 0.3, T.close + 0.9), seg(t, T.end - 0.1, T.end + 0.3));
+    K.rise(g, spec.figLabel, SAFE.x0, 1404, { size: 30, weight: 600, ls: 0.12, color: AC }, seg(t, T.close + 0.5, T.close + 1.1), seg(t, T.end - 0.1, T.end + 0.3));
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    K.endcard(g, t, T.end, b, { ox: W / 2, oy: 1010 - (N - 1) * 34, spec });
+  }
+  return { dur, draw, cover: T.cs[Math.min(2, N - 1)] + 1.5 };
+}
+FIGS.layers = layers;

@@ -1,0 +1,110 @@
+{
+ "week": 43,
+ "slug": "anatomy-index",
+ "title": "Seven figures, one company",
+ "series": "Anatomy · Index",
+ "template": "anatomy",
+ "ground": "white",
+ "ground_name": "White",
+ "figure": "layers",
+ "hook": [
+  "Seven figures.",
+  "One company."
+ ],
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Conferences & PCO",
+   "desc": "Fig. 01"
+  },
+  {
+   "n": 2,
+   "title": "MICE",
+   "desc": "Fig. 02"
+  },
+  {
+   "n": 3,
+   "title": "Corporate Events",
+   "desc": "Fig. 03"
+  },
+  {
+   "n": 4,
+   "title": "Event Management",
+   "desc": "Fig. 04"
+  },
+  {
+   "n": 5,
+   "title": "Branding & Design",
+   "desc": "Fig. 05"
+  },
+  {
+   "n": 6,
+   "title": "Websites & Apps",
+   "desc": "Fig. 06"
+  },
+  {
+   "n": 7,
+   "title": "Experiential Installations",
+   "desc": "Fig. 07"
+  }
+ ],
+ "figTitle": "PurpleHat Events",
+ "figLabel": "Fig. 01–07 · Index",
+ "per": 2,
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "D",
+   "Bm7",
+   "Gmaj7",
+   "A"
+  ],
+  "room": 0.45,
+  "layers": [
+   {
+    "kind": "kick",
+    "from": 2.5,
+    "to": 14.5,
+    "beats": [
+     0,
+     2
+    ],
+    "vel": 0.5
+   },
+   {
+    "kind": "clap",
+    "from": 2.5,
+    "to": 14.5,
+    "beats": [
+     1,
+     3
+    ],
+    "vel": 0.16
+   },
+   {
+    "kind": "hats",
+    "from": 2.5,
+    "to": 14.5,
+    "step": 0.5,
+    "off": 0.5,
+    "vel": 0.09
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 15.5,
+    "every": 2,
+    "vel": 0.4
+   },
+   {
+    "kind": "pad",
+    "from": 2.0,
+    "to": 18.5,
+    "vel": 0.1,
+    "oct": 3
+   }
+  ]
+ },
+ "blur": 4
+}

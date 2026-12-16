@@ -1,0 +1,68 @@
+{
+ "week": 34,
+ "slug": "lab-live-poll",
+ "title": "Live poll, live room",
+ "series": "Lab · 05",
+ "template": "lab",
+ "ground": "white",
+ "ground_name": "White",
+ "sim": "poll",
+ "requires": "lab/poll",
+ "line": "Ask the room.",
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Ask",
+   "desc": "A question appears on the stage screen."
+  },
+  {
+   "n": 2,
+   "title": "Vote",
+   "desc": "Each answer flies from a seat as a dot."
+  },
+  {
+   "n": 3,
+   "title": "See",
+   "desc": "Capsule bars fill while the room watches."
+  }
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm9",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.6,
+  "wet": 0.24,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 22,
+    "vel": 0.12,
+    "oct": 3,
+    "attack": 1.2,
+    "bright": 2200
+   },
+   {
+    "kind": "pulse",
+    "from": 1.5,
+    "to": 16,
+    "step": 2,
+    "vel": 0.25
+   },
+   {
+    "kind": "hats",
+    "from": 7.5,
+    "to": 16,
+    "step": 0.5,
+    "off": 0.25,
+    "vel": 0.07
+   }
+  ]
+ },
+ "blur": 4
+}

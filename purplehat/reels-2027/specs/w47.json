@@ -1,0 +1,75 @@
+{
+ "week": 47,
+ "slug": "lab-follow-your-dot",
+ "title": "Follow your dot",
+ "series": "Lab · 07",
+ "template": "lab",
+ "ground": "white",
+ "ground_name": "White",
+ "sim": "floor",
+ "layout": "lanes",
+ "requires": "lab/floor lanes layout",
+ "line": "Five halls. One floor.",
+ "visitors": 6,
+ "seed": 47,
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Hall",
+   "desc": "Each guest is routed to their own hall."
+  },
+  {
+   "n": 2,
+   "title": "Lane",
+   "desc": "The floor lights ahead, fades behind."
+  },
+  {
+   "n": 3,
+   "title": "Seat",
+   "desc": "Everyone sat before the doors close."
+  }
+ ],
+ "final": [
+  "The floor",
+  "shows the way."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm9",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.6,
+  "wet": 0.24,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 22,
+    "vel": 0.12,
+    "oct": 3,
+    "attack": 1.2,
+    "bright": 2200
+   },
+   {
+    "kind": "pulse",
+    "from": 1.5,
+    "to": 16,
+    "step": 2,
+    "vel": 0.25
+   },
+   {
+    "kind": "hats",
+    "from": 7.5,
+    "to": 16,
+    "step": 0.5,
+    "off": 0.25,
+    "vel": 0.07
+   }
+  ]
+ },
+ "blur": 4
+}

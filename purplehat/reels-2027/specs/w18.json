@@ -1,0 +1,45 @@
+{
+ "week": 18,
+ "slug": "dot-study-staircase-up",
+ "title": "Staircase II: up",
+ "series": "Dot Study · 03",
+ "template": "dotstudy",
+ "ground": "blue",
+ "ground_name": "Electric Blue",
+ "study": "staircase",
+ "dir": "up",
+ "name": "Up",
+ "sub": "The same steps, climbed.",
+ "loop": true,
+ "blur": 5,
+ "music": {
+  "bpm": 80,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm7",
+   "Gmaj7",
+   "A6"
+  ],
+  "bar": 4,
+  "room": 0.5,
+  "loop": true,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 12,
+    "vel": 0.1,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 0,
+    "to": 12,
+    "every": 4,
+    "vel": 0.3
+   }
+  ]
+ }
+}

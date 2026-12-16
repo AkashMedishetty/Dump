@@ -107,12 +107,26 @@ if (!flag('no-video')) {
   ff('-framerate', String(FPS), '-i', path.join(frames, 'f%05d.png'), '-c:v', 'libx264', '-preset', 'slow', '-crf', String(spec.crf ?? 18),
      '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-tune', 'animation', '-movflags', '+faststart', '-r', String(FPS), silent);
   // two-pass loudnorm to -14 LUFS integrated, true peak -1.2 dB
-  const LN = 'loudnorm=I=-14:TP=-1.2:LRA=11';
+  const LN = 'loudnorm=I=-14:TP=-1.5:LRA=11';
   const r1 = spawnSync('ffmpeg', ['-hide_banner', '-i', wav, '-af', LN + ':print_format=json', '-f', 'null', '-'], { encoding: 'utf8' });
   const m = JSON.parse(r1.stderr.slice(r1.stderr.lastIndexOf('{'), r1.stderr.lastIndexOf('}') + 1));
   const ln2 = `${LN}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
-  const aac = path.join(work, 'score.m4a');
-  ff('-i', wav, '-af', ln2 + ',alimiter=limit=0.84:attack=1:release=60:level=disabled,aresample=48000', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', aac);
+  const aac = path.join(work, 'score.m4a'), ln = path.join(work, 'score-ln.wav');
+  ff('-i', wav, '-af', ln2 + ',aresample=48000', '-c:a', 'pcm_s24le', ln);
+  // correction pass: measure the encoded result (integrated loudness + true peak) and trim gain / ceiling until it is
+  // within 0.3 LU of -14 LUFS with true peak at or below -1.2 dBTP
+  const meas = f => { const e = spawnSync('ffmpeg', ['-hide_banner', '-i', f, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr; const S = e.slice(e.lastIndexOf('Summary'));
+    return { I: +/I:\s+(-?[\d.]+) LUFS/.exec(S)[1], TP: +/Peak:\s+(-?[\d.]+) dBFS/.exec(S)[1] }; };
+  let gain = 0, ceil = -2.0, r;
+  for (let k = 0; k < 6; k++) {
+    ff('-i', ln, '-af', `volume=${gain.toFixed(2)}dB,alimiter=limit=${Math.pow(10, ceil / 20).toFixed(4)}:attack=1:release=60:level=disabled,aresample=48000`, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', aac);
+    r = meas(aac);
+    const okI = Math.abs(r.I + 14) <= 0.3, okT = r.TP <= -1.2;
+    if (okI && okT) break;
+    if (!okT) ceil -= Math.max(0.3, r.TP + 1.25);
+    if (!okI) gain += -14 - r.I;
+  }
+  console.log(`  master: gain ${gain.toFixed(2)} dB, ceiling ${ceil.toFixed(2)} dB -> ${r.I} LUFS, TP ${r.TP} dBTP`);
   ff('-i', silent, '-i', aac, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest', '-movflags', '+faststart', full);
   const chk = spawnSync('ffmpeg', ['-hide_banner', '-i', full, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const I = /I:\s+(-?[\d.]+) LUFS/.exec(chk.slice(chk.lastIndexOf('Summary')))?.[1], TP = /Peak:\s+(-?[\d.]+) dBFS/.exec(chk.slice(chk.lastIndexOf('Summary')))?.[1];

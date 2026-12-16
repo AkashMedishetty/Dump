@@ -1,0 +1,78 @@
+{
+ "week": 42,
+ "slug": "lab-constellation",
+ "title": "Constellation",
+ "series": "Lab · 06",
+ "template": "lab",
+ "ground": "blue",
+ "ground_name": "Electric Blue",
+ "sim": "constellation",
+ "line": "Strangers, then not.",
+ "zones": [
+  "Founders",
+  "Builders",
+  "Investors"
+ ],
+ "people": 48,
+ "seed": 42,
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Arrive",
+   "desc": "Every badge is a dot on the lobby wall."
+  },
+  {
+   "n": 2,
+   "title": "Drift",
+   "desc": "Shared interests pull dots together."
+  },
+  {
+   "n": 3,
+   "title": "Connect",
+   "desc": "A line appears when two people should talk."
+  }
+ ],
+ "final": [
+  "A room that",
+  "introduces itself."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm9",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.6,
+  "wet": 0.24,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 20,
+    "vel": 0.12,
+    "oct": 3,
+    "attack": 1.2,
+    "bright": 2200
+   },
+   {
+    "kind": "pulse",
+    "from": 1.5,
+    "to": 14,
+    "step": 2,
+    "vel": 0.25
+   },
+   {
+    "kind": "hats",
+    "from": 7.5,
+    "to": 14,
+    "step": 0.5,
+    "off": 0.25,
+    "vel": 0.07
+   }
+  ]
+ },
+ "blur": 4
+}

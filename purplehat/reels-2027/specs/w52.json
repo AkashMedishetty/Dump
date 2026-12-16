@@ -1,0 +1,53 @@
+{
+ "week": 52,
+ "slug": "seasons-greetings",
+ "title": "Season's greetings",
+ "series": "Moments",
+ "template": "moment",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "motif": "lamps",
+ "strings": 3,
+ "lampsPer": 10,
+ "greet": [
+  "Season's greetings."
+ ],
+ "sub": "See you in 2028.",
+ "music": {
+  "bpm": 90,
+  "start": 0,
+  "prog": [
+   "Dmaj9",
+   "Bm9",
+   "Gmaj7",
+   "A6"
+  ],
+  "room": 0.55,
+  "wet": 0.22,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 14,
+    "vel": 0.11,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 11,
+    "every": 4,
+    "vel": 0.3
+   },
+   {
+    "kind": "shaker",
+    "from": 2.5,
+    "to": 10,
+    "step": 0.5,
+    "vel": 0.06
+   }
+  ]
+ },
+ "blur": 4
+}

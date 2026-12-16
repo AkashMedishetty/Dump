@@ -1,0 +1,78 @@
+{
+ "week": 16,
+ "slug": "lab-networking-made-visible",
+ "title": "Networking, made visible",
+ "series": "Lab · 02",
+ "template": "lab",
+ "ground": "white",
+ "ground_name": "White",
+ "sim": "constellation",
+ "line": "Who should you meet?",
+ "zones": [
+  "AI & data",
+  "Systems",
+  "Health"
+ ],
+ "people": 42,
+ "seed": 12,
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Choose",
+   "desc": "At registration, each delegate picks what they want to talk about."
+  },
+  {
+   "n": 2,
+   "title": "Match",
+   "desc": "Their dot drifts towards people who picked the same."
+  },
+  {
+   "n": 3,
+   "title": "Meet",
+   "desc": "Lines form; the wall shows who should find whom."
+  }
+ ],
+ "final": [
+  "A room that",
+  "introduces itself."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm9",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.6,
+  "wet": 0.24,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 20,
+    "vel": 0.12,
+    "oct": 3,
+    "attack": 1.2,
+    "bright": 2200
+   },
+   {
+    "kind": "pulse",
+    "from": 1.5,
+    "to": 14,
+    "step": 2,
+    "vel": 0.25
+   },
+   {
+    "kind": "hats",
+    "from": 7.5,
+    "to": 14,
+    "step": 0.5,
+    "off": 0.25,
+    "vel": 0.07
+   }
+  ]
+ },
+ "blur": 4
+}

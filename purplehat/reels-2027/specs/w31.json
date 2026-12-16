@@ -1,0 +1,101 @@
+{
+ "week": 31,
+ "slug": "show-call-how-we-write-a-cue",
+ "title": "How we write a cue",
+ "series": "Show Call · 05",
+ "template": "showcall",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "clock": {
+  "start": "19:59:52",
+  "left": "Anatomy of a cue",
+  "right": "Opening 20:00"
+ },
+ "standbyLead": 1.0,
+ "cues": [
+  {
+   "q": "Q14",
+   "dept": "Lighting",
+   "text": "House to half",
+   "at": 2
+  },
+  {
+   "q": "Q15",
+   "dept": "Sound",
+   "text": "Sting",
+   "at": 4
+  },
+  {
+   "q": "Q16",
+   "dept": "Video",
+   "text": "Title card",
+   "at": 6
+  },
+  {
+   "q": "Q17",
+   "dept": "Stage",
+   "text": "Host walks on",
+   "at": 8
+  }
+ ],
+ "big": "GO.",
+ "bigSize": 300,
+ "line": [
+  "Number. Department.",
+  "Action. Trigger."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Bm",
+   "G",
+   "D",
+   "A"
+  ],
+  "room": 0.4,
+  "layers": [
+   {
+    "kind": "pulse",
+    "from": 0,
+    "to": 8,
+    "step": 1,
+    "vel": 0.33
+   },
+   {
+    "kind": "drone",
+    "from": 0,
+    "to": 8,
+    "chord": "B5",
+    "oct": 2,
+    "vel": 0.12,
+    "bright": 700
+   },
+   {
+    "kind": "hats",
+    "from": 4,
+    "to": 8,
+    "step": 0.25,
+    "vel": 0.07
+   },
+   {
+    "kind": "pad",
+    "from": 8,
+    "to": 14,
+    "vel": 0.12,
+    "oct": 3
+   },
+   {
+    "kind": "arp",
+    "inst": "vibes",
+    "from": 8,
+    "to": 12.5,
+    "step": 1,
+    "oct": 4,
+    "vel": 0.25,
+    "gain": 0.6
+   }
+  ]
+ },
+ "blur": 4
+}

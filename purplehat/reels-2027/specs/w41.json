@@ -1,0 +1,54 @@
+{
+ "week": 41,
+ "slug": "dot-study-seven-steps",
+ "title": "Seven steps",
+ "series": "Dot Study · 06",
+ "template": "dotstudy",
+ "ground": "white",
+ "ground_name": "White",
+ "study": "staircase",
+ "steps": 7,
+ "stepNames": [
+  "Event Mgmt",
+  "PCO",
+  "MICE",
+  "Corporate",
+  "Installations",
+  "Branding",
+  "Web & Apps"
+ ],
+ "name": "Seven",
+ "sub": "Seven services, one bounce.",
+ "loop": true,
+ "blur": 5,
+ "music": {
+  "bpm": 80,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm7",
+   "Gmaj7",
+   "A6"
+  ],
+  "bar": 4,
+  "room": 0.5,
+  "loop": true,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 12,
+    "vel": 0.1,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 0,
+    "to": 12,
+    "every": 4,
+    "vel": 0.3
+   }
+  ]
+ }
+}

@@ -24,7 +24,7 @@ function staircase(spec, K, ev) {
   const NS = spec.steps || 7, cyc = NS + 1, loopBeats = cyc * 2, dur = loopBeats * b;
   const x0 = 215, x1 = 865, y0 = 440, y1 = 1215, sw = spec.stepW || 214, sh = 78, rD = 31;
   const steps = Array.from({ length: NS }, (_, k) => { const u = k / (NS - 1); return { x: lerp(x0, x1, u), y: up ? lerp(y1, y0, u) : lerp(y0, y1, u) }; });
-  const names = spec.stepNames || null;
+  const names = spec.stepNames || null, DOT = gr.bg === C.blue ? C.white : C.blue;
   const PIT = spec.pitches || (up ? ['D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'E5', 'F#5', 'A5'] : ['A5', 'F#5', 'E5', 'D5', 'B4', 'A4', 'F#4', 'E4', 'D4']);
   // dot i of cycle c launches at beat c*cyc + i; contact k at launch + 1 + k; exits at launch + NS + 1
   const runs = []; for (let c = -1; c <= 2; c++) for (let i = 0; i < 3; i++) runs.push({ c, i, L: (c * cyc + i) * b });
@@ -56,10 +56,10 @@ function staircase(spec, K, ev) {
       const sw2 = lastC >= 0 ? decel(seg(t, lastC, lastC + 0.18)) : 1;
       const on = cnt % 2 === 1 ? sw2 : 1 - sw2 * (cnt > 0 ? 1 : 0);
       const state = cnt === 0 ? 0 : on;
-      K.toggle(g, s.x, s.y + dip, sw, sh, state, { line: gr.stroke, fill: gr.bg, person: C.blue, off: gr.stroke, lw: 6 });
+      K.toggle(g, s.x, s.y + dip, sw, sh, state, { line: gr.stroke, fill: gr.bg, person: DOT, off: gr.stroke, lw: 6 });
       if (names) K.text(g, names[k].toUpperCase(), s.x - sw / 2 + 6, s.y + dip + sh / 2 + 34, { size: 20, weight: 600, ls: 0.12, color: gr.sub });
     });
-    for (const r of runs) { for (const off of [0, dur]) { const d = dotAt(r, t + off); if (d) K.blob(g, d.x, d.y, rD, C.blue, d.sx, d.sy, true); } }
+    for (const r of runs) { for (const off of [0, dur]) { const d = dotAt(r, t + off); if (d) K.blob(g, d.x, d.y, rD, DOT, d.sx, d.sy, true); } }
     frame(g, K, spec, gr);
   }
   return { dur, draw, cover: 3.5 * b, loop: true };

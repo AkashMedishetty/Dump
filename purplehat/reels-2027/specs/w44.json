@@ -1,0 +1,55 @@
+{
+ "week": 44,
+ "slug": "diwali",
+ "title": "Diwali",
+ "series": "Moments",
+ "template": "moment",
+ "ground": "blue",
+ "ground_name": "Electric Blue",
+ "motif": "lamps",
+ "strings": 4,
+ "lampsPer": 9,
+ "fast": true,
+ "greet": [
+  "A room full of light",
+  "starts with one."
+ ],
+ "sub": "Happy Diwali.",
+ "music": {
+  "bpm": 96,
+  "start": 0,
+  "prog": [
+   "Dmaj9",
+   "Gmaj7",
+   "Bm9",
+   "Asus4"
+  ],
+  "room": 0.55,
+  "wet": 0.22,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 14,
+    "vel": 0.11,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 11,
+    "every": 4,
+    "vel": 0.3
+   },
+   {
+    "kind": "shaker",
+    "from": 2.5,
+    "to": 10,
+    "step": 0.5,
+    "vel": 0.06
+   }
+  ]
+ },
+ "blur": 4
+}

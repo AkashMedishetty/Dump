@@ -1,0 +1,113 @@
+{
+ "week": 15,
+ "slug": "show-call-changeover",
+ "title": "Changeover",
+ "series": "Show Call · 02",
+ "template": "showcall",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "clock": {
+  "start": "11:29:48",
+  "left": "Changeover",
+  "right": "Session 3 · 11:30"
+ },
+ "standbyLead": 1.0,
+ "cues": [
+  {
+   "q": "Q1",
+   "dept": "Stage",
+   "text": "Lectern reset",
+   "at": 2
+  },
+  {
+   "q": "Q2",
+   "dept": "Sound",
+   "text": "Mics swapped",
+   "at": 4
+  },
+  {
+   "q": "Q3",
+   "dept": "Video",
+   "text": "Deck loaded",
+   "at": 6
+  },
+  {
+   "q": "Q4",
+   "dept": "Sound",
+   "text": "Walk-in sting",
+   "at": 8
+  },
+  {
+   "q": "Q5",
+   "dept": "Stage",
+   "text": "Chair to stage",
+   "at": 10
+  },
+  {
+   "q": "Q6",
+   "dept": "Front of house",
+   "text": "Session 3",
+   "at": 12
+  }
+ ],
+ "big": "On time.",
+ "bigSize": 230,
+ "line": [
+  "Twelve minutes.",
+  "Nobody noticed."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Bm",
+   "G",
+   "D",
+   "A"
+  ],
+  "room": 0.4,
+  "layers": [
+   {
+    "kind": "pulse",
+    "from": 0,
+    "to": 12,
+    "step": 1,
+    "vel": 0.33
+   },
+   {
+    "kind": "drone",
+    "from": 0,
+    "to": 12,
+    "chord": "B5",
+    "oct": 2,
+    "vel": 0.12,
+    "bright": 700
+   },
+   {
+    "kind": "hats",
+    "from": 8,
+    "to": 12,
+    "step": 0.25,
+    "vel": 0.07
+   },
+   {
+    "kind": "pad",
+    "from": 12,
+    "to": 18,
+    "vel": 0.12,
+    "oct": 3
+   },
+   {
+    "kind": "arp",
+    "inst": "vibes",
+    "from": 12,
+    "to": 16.5,
+    "step": 1,
+    "oct": 4,
+    "vel": 0.25,
+    "gain": 0.6
+   }
+  ]
+ },
+ "blur": 4
+}

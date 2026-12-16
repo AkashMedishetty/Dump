@@ -1,0 +1,85 @@
+{
+ "week": 50,
+ "slug": "field-notes-2027-logged",
+ "title": "2027, logged",
+ "series": "Field Notes · 09",
+ "template": "logbook",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "role": "Delegate",
+ "kicker": "Logbook",
+ "requires": "client list of 2027 events (badges below are placeholders and must be replaced)",
+ "badges": [
+  {
+   "name": "Event name",
+   "lines": [
+    "Venue",
+    "City"
+   ],
+   "date": "2027"
+  },
+  {
+   "name": "Event name",
+   "lines": [
+    "Venue",
+    "City"
+   ],
+   "date": "2027"
+  },
+  {
+   "name": "Event name",
+   "lines": [
+    "Venue",
+    "City"
+   ],
+   "date": "2027"
+  },
+  {
+   "name": "Event name",
+   "lines": [
+    "Venue",
+    "City"
+   ],
+   "date": "2027"
+  }
+ ],
+ "line": [
+  "2027,",
+  "logged."
+ ],
+ "music": {
+  "bpm": 100,
+  "start": 0.15,
+  "prog": [
+   "Dmaj7",
+   "Bm9",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.5,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 14,
+    "vel": 0.1,
+    "oct": 3
+   },
+   {
+    "kind": "bass",
+    "from": 1.45,
+    "to": 12,
+    "every": 4,
+    "vel": 0.35
+   },
+   {
+    "kind": "shaker",
+    "from": 2.5,
+    "to": 9.8,
+    "step": 0.5,
+    "vel": 0.07
+   }
+  ]
+ },
+ "blur": 4
+}

@@ -1,0 +1,107 @@
+{
+ "week": 26,
+ "slug": "show-call-plan-b",
+ "title": "Plan B is a plan",
+ "series": "Show Call · 04",
+ "template": "showcall",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "clock": {
+  "start": "18:39:50",
+  "left": "Rain · 18:40",
+  "right": "Dinner 19:30"
+ },
+ "standbyLead": 1.0,
+ "cues": [
+  {
+   "q": "Q1",
+   "dept": "Stage",
+   "text": "Canopy up",
+   "at": 2
+  },
+  {
+   "q": "Q2",
+   "dept": "Power",
+   "text": "Power to dry side",
+   "at": 4
+  },
+  {
+   "q": "Q3",
+   "dept": "Front of house",
+   "text": "Reroute guests",
+   "at": 6
+  },
+  {
+   "q": "Q4",
+   "dept": "Sound",
+   "text": "Music indoors",
+   "at": 8
+  },
+  {
+   "q": "Q5",
+   "dept": "Catering",
+   "text": "Dessert moves",
+   "at": 10
+  }
+ ],
+ "big": "Dry.",
+ "bigSize": 230,
+ "line": [
+  "Nobody",
+  "got wet."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Bm",
+   "G",
+   "D",
+   "A"
+  ],
+  "room": 0.4,
+  "layers": [
+   {
+    "kind": "pulse",
+    "from": 0,
+    "to": 10,
+    "step": 1,
+    "vel": 0.33
+   },
+   {
+    "kind": "drone",
+    "from": 0,
+    "to": 10,
+    "chord": "B5",
+    "oct": 2,
+    "vel": 0.12,
+    "bright": 700
+   },
+   {
+    "kind": "hats",
+    "from": 6,
+    "to": 10,
+    "step": 0.25,
+    "vel": 0.07
+   },
+   {
+    "kind": "pad",
+    "from": 10,
+    "to": 16,
+    "vel": 0.12,
+    "oct": 3
+   },
+   {
+    "kind": "arp",
+    "inst": "vibes",
+    "from": 10,
+    "to": 14.5,
+    "step": 1,
+    "oct": 4,
+    "vel": 0.25,
+    "gain": 0.6
+   }
+  ]
+ },
+ "blur": 4
+}

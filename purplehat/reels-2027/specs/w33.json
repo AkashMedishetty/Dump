@@ -1,0 +1,55 @@
+{
+ "week": 33,
+ "slug": "independence-day",
+ "title": "Independence Day",
+ "series": "Moments",
+ "template": "moment",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "motif": "year",
+ "big": "15 August",
+ "bigSize": 170,
+ "standby": "Standby",
+ "standbyTag": "15 Aug",
+ "lines": [
+  "Free to gather.",
+  "Happy Independence Day."
+ ],
+ "blur": 5,
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "D",
+   "Bm7",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.55,
+  "wet": 0.22,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 14,
+    "vel": 0.11,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 11,
+    "every": 4,
+    "vel": 0.3
+   },
+   {
+    "kind": "shaker",
+    "from": 2.5,
+    "to": 10,
+    "step": 0.5,
+    "vel": 0.06
+   }
+  ]
+ }
+}

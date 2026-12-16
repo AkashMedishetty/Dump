@@ -1,0 +1,107 @@
+{
+ "week": 51,
+ "slug": "show-call-last-call",
+ "title": "Last call of the year",
+ "series": "Show Call · 08",
+ "template": "showcall",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "clock": {
+  "start": "23:59:50",
+  "left": "Show clock",
+  "right": "2028 00:00"
+ },
+ "standbyLead": 1.0,
+ "cues": [
+  {
+   "q": "Q48",
+   "dept": "Show",
+   "text": "Count-in",
+   "at": 2
+  },
+  {
+   "q": "Q49",
+   "dept": "Show",
+   "text": "Diwali",
+   "at": 4
+  },
+  {
+   "q": "Q50",
+   "dept": "Show",
+   "text": "2027, logged",
+   "at": 6
+  },
+  {
+   "q": "Q51",
+   "dept": "Show",
+   "text": "This one",
+   "at": 8
+  },
+  {
+   "q": "Q52",
+   "dept": "Show",
+   "text": "Standby 2028",
+   "at": 10
+  }
+ ],
+ "big": "GO.",
+ "bigSize": 300,
+ "line": [
+  "Fifty-two Fridays.",
+  "Every one called."
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Bm",
+   "G",
+   "D",
+   "A"
+  ],
+  "room": 0.4,
+  "layers": [
+   {
+    "kind": "pulse",
+    "from": 0,
+    "to": 10,
+    "step": 1,
+    "vel": 0.33
+   },
+   {
+    "kind": "drone",
+    "from": 0,
+    "to": 10,
+    "chord": "B5",
+    "oct": 2,
+    "vel": 0.12,
+    "bright": 700
+   },
+   {
+    "kind": "hats",
+    "from": 6,
+    "to": 10,
+    "step": 0.25,
+    "vel": 0.07
+   },
+   {
+    "kind": "pad",
+    "from": 10,
+    "to": 16,
+    "vel": 0.12,
+    "oct": 3
+   },
+   {
+    "kind": "arp",
+    "inst": "vibes",
+    "from": 10,
+    "to": 14.5,
+    "step": 1,
+    "oct": 4,
+    "vel": 0.25,
+    "gain": 0.6
+   }
+  ]
+ },
+ "blur": 4
+}

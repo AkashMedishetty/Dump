@@ -1,0 +1,108 @@
+{
+ "week": 13,
+ "slug": "anatomy-corporate-events",
+ "title": "Corporate Events",
+ "series": "Anatomy · Fig. 03",
+ "template": "anatomy",
+ "ground": "white",
+ "ground_name": "White",
+ "figure": "layers",
+ "hook": [
+  "Annual day.",
+  "Launch.",
+  "Town hall."
+ ],
+ "callouts": [
+  {
+   "n": 1,
+   "title": "The story",
+   "desc": "What the room should feel and remember when it leaves."
+  },
+  {
+   "n": 2,
+   "title": "The stage",
+   "desc": "Set, screens, light and sound, built around the story."
+  },
+  {
+   "n": 3,
+   "title": "The room",
+   "desc": "Seating, flow and timing for every guest."
+  },
+  {
+   "n": 4,
+   "title": "The guests",
+   "desc": "Invites, arrivals, badges and the welcome."
+  },
+  {
+   "n": 5,
+   "title": "The moment",
+   "desc": "The one beat the whole evening is built to land."
+  }
+ ],
+ "figTitle": "Corporate Events",
+ "figLabel": "Fig. 03 / 07 · Corporate Events",
+ "per": 4,
+ "glyphs": [
+  "rhythm",
+  "grid",
+  "toggle",
+  "people",
+  "rings"
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "D",
+   "Bm7",
+   "Gmaj7",
+   "A"
+  ],
+  "room": 0.45,
+  "layers": [
+   {
+    "kind": "kick",
+    "from": 2.5,
+    "to": 14.5,
+    "beats": [
+     0,
+     2
+    ],
+    "vel": 0.5
+   },
+   {
+    "kind": "clap",
+    "from": 2.5,
+    "to": 14.5,
+    "beats": [
+     1,
+     3
+    ],
+    "vel": 0.16
+   },
+   {
+    "kind": "hats",
+    "from": 2.5,
+    "to": 14.5,
+    "step": 0.5,
+    "off": 0.5,
+    "vel": 0.09
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 15.5,
+    "every": 2,
+    "vel": 0.4
+   },
+   {
+    "kind": "pad",
+    "from": 2.0,
+    "to": 18.5,
+    "vel": 0.1,
+    "oct": 3
+   }
+  ]
+ },
+ "blur": 4
+}

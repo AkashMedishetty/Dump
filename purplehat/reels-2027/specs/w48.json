@@ -1,0 +1,45 @@
+{
+ "week": 48,
+ "slug": "dot-study-count-in",
+ "title": "Count-in",
+ "series": "Dot Study · 07",
+ "template": "dotstudy",
+ "ground": "blue",
+ "ground_name": "Electric Blue",
+ "study": "breath",
+ "requires": "dotstudy/breath",
+ "name": "Count-in",
+ "sub": "One, two, three, GO.",
+ "loop": true,
+ "blur": 5,
+ "music": {
+  "bpm": 90,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm7",
+   "Gmaj7",
+   "A6"
+  ],
+  "bar": 4,
+  "room": 0.5,
+  "loop": true,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 10.67,
+    "vel": 0.1,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 0,
+    "to": 10.67,
+    "every": 4,
+    "vel": 0.3
+   }
+  ]
+ }
+}

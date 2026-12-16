@@ -1,0 +1,68 @@
+{
+ "week": 27,
+ "slug": "lab-wall-that-waves-back",
+ "title": "The wall that waves back",
+ "series": "Lab · 04",
+ "template": "lab",
+ "ground": "blue",
+ "ground_name": "Electric Blue",
+ "sim": "wall",
+ "requires": "lab/wall",
+ "line": "Hello, wall.",
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Sense",
+   "desc": "A depth sensor reads people as they pass."
+  },
+  {
+   "n": 2,
+   "title": "Wave",
+   "desc": "Capsule switches flip in a wave that follows them."
+  },
+  {
+   "n": 3,
+   "title": "Greet",
+   "desc": "Every arrival gets their own hello."
+  }
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm9",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.6,
+  "wet": 0.24,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 22,
+    "vel": 0.12,
+    "oct": 3,
+    "attack": 1.2,
+    "bright": 2200
+   },
+   {
+    "kind": "pulse",
+    "from": 1.5,
+    "to": 16,
+    "step": 2,
+    "vel": 0.25
+   },
+   {
+    "kind": "hats",
+    "from": 7.5,
+    "to": 16,
+    "step": 0.5,
+    "off": 0.25,
+    "vel": 0.07
+   }
+  ]
+ },
+ "blur": 4
+}

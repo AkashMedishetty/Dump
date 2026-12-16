@@ -4,7 +4,7 @@
 // spec: clock {start "HH:MM:SS", left, right}, cues [{q, dept, text, at}], big, line, standbyLead (s)
 export default function showcall(spec, K, ev) {
   const { C, W, H, SAFE, seg, clamp, lerp, decel, accel, emph, inout, wobble, spring, bump } = K;
-  const gr = K.GROUNDS[spec.ground || 'ink'];
+  const gr = K.GROUNDS[spec.ground || 'warm'];
   const bpm = spec.music?.bpm || 120, b = 60 / bpm;
   const cues = spec.cues, N = cues.length, lead = spec.standbyLead ?? 1.0;
   const tLast = cues[N - 1].at;

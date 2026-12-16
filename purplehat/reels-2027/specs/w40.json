@@ -1,0 +1,62 @@
+{
+ "week": 40,
+ "slug": "bathukamma",
+ "title": "Bathukamma",
+ "series": "Moments",
+ "template": "moment",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "motif": "set",
+ "items": [
+  "Gunugu",
+  "Tangedu",
+  "Banti",
+  "Chamanti",
+  "Gummadi"
+ ],
+ "lines": [
+  "Flower",
+  "by flower."
+ ],
+ "greet": [
+  "Bathukamma",
+  "Subhakankshalu."
+ ],
+ "music": {
+  "bpm": 100,
+  "start": 0,
+  "prog": [
+   "D",
+   "G",
+   "Bm7",
+   "A"
+  ],
+  "room": 0.55,
+  "wet": 0.22,
+  "layers": [
+   {
+    "kind": "pad",
+    "from": 0,
+    "to": 14,
+    "vel": 0.11,
+    "oct": 3,
+    "attack": 1.0
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 11,
+    "every": 4,
+    "vel": 0.3
+   },
+   {
+    "kind": "shaker",
+    "from": 2.5,
+    "to": 10,
+    "step": 0.5,
+    "vel": 0.06
+   }
+  ]
+ },
+ "blur": 4
+}

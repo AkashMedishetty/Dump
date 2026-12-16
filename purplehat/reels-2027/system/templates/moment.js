@@ -17,7 +17,7 @@ function year(spec, K, ev) {
   const bpm = spec.music?.bpm || 120, B = K.grid(bpm, 0), b = B.beat;
   const big = spec.big || '2027', S = spec.bigSize || 360;
   const lines = spec.lines || ['Fifty-two Fridays.', 'Every one called.'];
-  const T = { blink: [B(1), B(2)], go: B(3), land0: B(4), period: B(4 + big.length), lines: B(5 + big.length), exit: B(16), end: B(17) };
+  const T = { blink: [B(1), B(2)], go: B(3), land0: B(4), period: B(4 + big.length), lines: B(5 + big.length), exit: B(Math.max(16, 11 + big.length)), end: B(Math.max(17, 12 + big.length)) };
   const dur = spec.dur || T.end + 6;
   // layout: the characters + a full stop (the cue dot), centred
   const cv = document.createElement('canvas').getContext('2d');
@@ -189,3 +189,98 @@ function kites(spec, K, ev) {
   return { dur, draw, cover: T.l2 + 1.6 };
 }
 MOTIFS.kites = kites;
+
+// shared: greeting lines + end card for the simple motifs
+function greetBlock(g, K, t, spec, gr, T, b, y0 = 1260) {
+  [].concat(spec.greet || []).forEach((l, i) => K.rise(g, l, K.SAFE.x0, y0 + i * 100, { size: 92, weight: 500, ls: -0.03, color: i ? (gr.bg === K.C.blue ? K.C.warm : K.C.violet) : gr.fg },
+    K.seg(t, T.greet + i * b * 0.5, T.greet + i * b * 0.5 + 0.7), K.seg(t, T.end - 0.2, T.end + 0.2)));
+  if (spec.sub) K.rise(g, spec.sub, K.SAFE.x0, y0 + [].concat(spec.greet || []).length * 100 + 10, { size: 38, color: gr.sub }, K.seg(t, T.greet + 0.5, T.greet + 1.1), K.seg(t, T.end - 0.2, T.end + 0.2));
+}
+
+// ====================================================================================== lamps
+// strings of lamps (dots hanging from round-capped strokes) light one by one on 16ths, in waves
+function lamps(spec, K, ev) {
+  const { C, W, SAFE, seg, clamp, lerp, decel, emph, spring } = K;
+  const gr = K.GROUNDS[spec.ground || 'warm'];
+  const bpm = spec.music?.bpm || 96, B = K.grid(bpm), b = B.beat;
+  const NSt = spec.strings || 3, per = spec.lampsPer || 9;
+  const T = { light: B(1), greet: B(10), end: B(17) }; const dur = spec.dur || T.end + 3.9;
+  const ON = gr.bg === C.blue ? C.warm : C.blue, OFF = gr.rule, WIRE = gr.bg === C.blue ? '#7FA5F5' : C.sand2;
+  const strings = Array.from({ length: NSt }, (_, s) => ({ y: 470 + s * 190, sag: 70 + s * 18, x0: -40, x1: W + 40, ph: s * 0.7 }));
+  const lampsL = []; strings.forEach((st, s) => { for (let k = 0; k < per; k++) { const u = (k + 0.5) / per; lampsL.push({ s, u, t: T.light + (s * per + k) * b / 4 * (spec.fast ? 0.5 : 1) * (s % 2 ? 1 : 1) }); } });
+  const at = (st, u, t) => { const x = lerp(st.x0, st.x1, u), y = st.y + st.sag * 4 * u * (1 - u) + 6 * Math.sin(t * 1.3 + st.ph + u * 3); return [x, y]; };
+  lampsL.forEach((l, k) => { if (k % 2 === 0) ev.push({ t: l.t, type: 'note', inst: k % 4 ? 'glock' : 'vibes', pitch: ['D6', 'E6', 'F#6', 'A6', 'B6'][k % 5], v: 0.5 }); });
+  ev.push({ t: T.greet, type: 'chord', name: 'Dmaj9', inst: 'vibes', dur: 3, v: 0.8 }); K.endcardEvents(ev, T.end, b);
+  function draw(g, t) {
+    strings.forEach(st => { const p = emph(seg(t, 0, 0.9)); g.save(); g.strokeStyle = WIRE; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); for (let k = 0; k <= 40; k++) { const u = k / 40 * p, q = at(st, u, t); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.stroke(); g.restore(); });
+    for (const l of lampsL) { const q = at(strings[l.s], l.u, t), y = q[1] + 34, on = seg(t, l.t, l.t + 0.12), ap = seg(t, l.u * 0.6, l.u * 0.6 + 0.4);
+      if (ap <= 0) continue; K.line(g, q[0], q[1], q[0], y - 16, WIRE, 3, decel(ap));
+      if (on > 0) { K.circle(g, q[0], y, 17 * spring(t - l.t, 3, 0.45), ON); const r = seg(t, l.t, l.t + 0.8); if (r < 1) K.ringS(g, q[0], y, 17 + 40 * decel(r), ON, 3 * (1 - r), 1 - r); }
+      else K.ringS(g, q[0], y, 14 * decel(ap), OFF, 3); }
+    greetBlock(g, K, t, spec, gr, T, b);
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    const last = lampsL[lampsL.length - 1], lq = at(strings[last.s], last.u, t);
+    K.endcard(g, t, T.end, b, { ox: W / 2, oy: 900, spec });
+  }
+  return { dur, draw, cover: T.greet + 1.6 };
+}
+MOTIFS.lamps = lamps;
+
+// ====================================================================================== splash
+// dots fly in and burst into flat, full-frame circles in the brand colours (never violet as a ground)
+function splash(spec, K, ev) {
+  const { C, W, H, SAFE, seg, clamp, lerp, decel, accel, emph, spring } = K;
+  const bpm = spec.music?.bpm || 120, B = K.grid(bpm), b = B.beat;
+  const cols = (spec.colors || ['blue', 'warm', 'white', 'blue', 'warm', 'blue']).map(c => C[c]);
+  const N = cols.length, T = { s0: B(1), greet: B(1 + N * 2) + 0.1, end: 0 }; T.end = T.greet + 7 * b; const dur = spec.dur || T.end + 3.9;
+  const R = K.rng(9), pts = cols.map(() => [200 + R() * 680, 500 + R() * 800]);
+  const bursts = cols.map((c, i) => ({ c, t: T.s0 + i * 2 * b, p: pts[i] }));
+  bursts.forEach((s, i) => ev.push({ t: s.t - 0.35, type: 'whoosh', dur: 0.35, v: 0.3 }, { t: s.t, type: 'pop', v: 1 }, { t: s.t, type: 'stamp', pitch: ['D4', 'F#4', 'A4', 'B4', 'D5', 'E5'][i % 6], v: 0.7 }));
+  ev.push({ t: T.greet, type: 'hit', chord: 'Dadd9' }); K.endcardEvents(ev, T.end, b);
+  const groundAt = t => { let c = C.warm; for (const s of bursts) if (t >= s.t + 0.5) c = s.c; return c; };
+  function draw(g, t) {
+    const gcol = groundAt(t); g.fillStyle = gcol; g.fillRect(0, 0, W, H);
+    for (const s of bursts) {
+      const fly = seg(t, s.t - 0.35, s.t), grow = seg(t, s.t, s.t + 0.5);
+      if (fly > 0 && grow < 1) { if (grow <= 0) K.circle(g, lerp(s.p[0], s.p[0], fly), lerp(H + 60, s.p[1], decel(fly)), 26, s.c === gcol ? C.violet : s.c);
+        else K.circle(g, s.p[0], s.p[1], 26 + 2300 * accel(grow) * 0.5 + 1800 * decel(grow) * 0.5, s.c); }
+    }
+    const gr = gcol === C.blue ? K.GROUNDS.blue : gcol === C.white ? K.GROUNDS.white : K.GROUNDS.warm;
+    greetBlock(g, K, t, spec, gr, T, b, 1100);
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    K.endcard(g, t, T.end, b, { ox: W / 2, oy: H / 2, spec });
+  }
+  return { dur, draw, cover: T.greet + 1.4 };
+}
+MOTIFS.splash = splash;
+
+// ====================================================================================== set
+// N named dots drop, one per beat, into one capsule and settle together
+function set(spec, K, ev) {
+  const { C, W, SAFE, seg, clamp, lerp, decel, emph, spring, wobble } = K;
+  const gr = K.GROUNDS[spec.ground || 'warm'];
+  const bpm = spec.music?.bpm || 100, B = K.grid(bpm), b = B.beat;
+  const names = spec.items, N = names.length;
+  const T = { d0: B(1), greet: B(2 + N + 2), end: 0 }; T.end = T.greet + 7 * b; const dur = spec.dur || T.end + 3.9;
+  const cw = 860, ch = 210, cx = W / 2, cy = 820, r = Math.min(48, (cw - ch * 0.4) / N / 2.4);
+  const slot = i => [cx - cw / 2 + ch * 0.5 + (cw - ch) * (i / Math.max(1, N - 1)), cy];
+  names.forEach((n, i) => ev.push({ t: T.d0 + i * b, type: 'bounce', pitch: ['D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6'][i % 8], v: 0.9 }));
+  ev.push({ t: T.d0 + N * b + 0.3, type: 'click', v: 0.8 }, { t: T.greet, type: 'chord', name: 'Dmaj9', inst: 'vibes', dur: 3, v: 0.8 }); K.endcardEvents(ev, T.end, b);
+  function draw(g, t) {
+    const cp = spring(t - 0.05, 2.4, 0.6), settle = emph(seg(t, T.d0 + N * b, T.d0 + N * b + 0.5));
+    K.pillS(g, cx, cy, cw * cp, ch * clamp(cp * 1.2), gr.stroke, 8);
+    names.forEach((n, i) => {
+      const td = T.d0 + i * b, [x, y] = slot(i); if (t < td - 0.45) return;
+      const d = K.L.drop(t - td, { H: 520, h1: 40 }), sx = d.sx, sy = d.sy;
+      K.blob(g, x, y + r + d.y, r, i === N - 1 ? (gr.bg === C.blue ? C.white : C.blue) : (gr.bg === C.blue ? C.warm : C.violet), sx, sy, true);
+      K.rise(g, n.toUpperCase(), x, cy - ch / 2 - 40 - (i % 2) * 40, { size: 24, weight: 600, ls: 0.14, color: gr.fg, align: 'center' }, seg(t, td, td + 0.4), seg(t, T.end - 0.2, T.end + 0.2));
+    });
+    if (settle > 0) K.circle(g, cx + cw / 2 - ch / 2, cy, 0);
+    [].concat(spec.lines || []).forEach((l, i) => K.rise(g, l, SAFE.x0, 1090 + i * 96, { size: 88, weight: 500, ls: -0.03, color: gr.fg }, seg(t, T.d0 + N * b + 0.4 + i * b * 0.5, T.d0 + N * b + 1.0 + i * b * 0.5), seg(t, T.greet - 0.3, T.greet)));
+    greetBlock(g, K, t, spec, gr, T, b, 1150);
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    K.endcard(g, t, T.end, b, { ox: cx, oy: cy, spec });
+  }
+  return { dur, draw, cover: T.d0 + N * b + 1.2 };
+}
+MOTIFS.set = set;

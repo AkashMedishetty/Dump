@@ -23,6 +23,7 @@ function regTarget(x, y, col = K) {
 }
 const slugText = (x, y, s, o = {}) => `<text x="${f2(x)}" y="${f2(y)}" font-family="'DM Sans'" font-size="${o.size || 1.9}" font-weight="${o.weight || 400}" fill="${o.fill || K}" text-anchor="${o.anchor || 'start'}" letter-spacing="0.04">${s}</text>`;
 
+const wrap = (s, n) => { const out = []; let cur = ''; for (const w of s.split(' ')) { if ((cur + ' ' + w).trim().length > n) { out.push(cur.trim()); cur = w; } else cur += ' ' + w; } if (cur.trim()) out.push(cur.trim()); return out; };
 /** One plate page. art is drawn in card coords (0..89, 0..51). */
 function platePage({ title, sub, art, col = K, view = 'FRONT VIEW (face ply)', bleedGuide = false, notes = [] }) {
   const ox = SLUG, oy = SLUG;
@@ -31,10 +32,9 @@ function platePage({ title, sub, art, col = K, view = 'FRONT VIEW (face ply)', b
 <g transform="translate(${ox} ${oy})">${art}${guide}</g>
 ${cropMarks(ox, oy, CARD.w, CARD.h, col === K ? K : K)}
 ${regTarget(6.5, PH / 2)}${regTarget(PW - 6.5, PH / 2)}
-${slugText(ox, 6.2, `PhE · CORE · ${title}`, { weight: 500, size: 2.1 })}
-${slugText(ox, 9.0, sub, { size: 1.7 })}
-${slugText(ox, PH - 6.6, `Trim ${CARD.w} × ${CARD.h} mm · corner r ${CARD.r.toFixed(2)} · bleed ${CARD.bleed} mm · ${view}`, { size: 1.7 })}
-${notes.map((n, i) => slugText(ox, PH - 4.2 + i * 2.3, n, { size: 1.7 })).join('')}
+${slugText(ox + 2, 4.2, `PhE \u00B7 CORE \u00B7 ${title}`, { weight: 500, size: 2.0 })}
+${wrap(sub, 98).map((l, i) => slugText(ox + 2, 6.7 + i * 2.15, l, { size: 1.6 })).join('')}
+${[`Trim ${CARD.w} \u00D7 ${CARD.h} mm \u00B7 corner r ${CARD.r.toFixed(2)} \u00B7 bleed ${CARD.bleed} mm \u00B7 ${view}`, ...notes.flatMap(n => wrap(n, 98))].map((l, i) => slugText(ox + 2, PH - 10.4 + i * 2.15, l, { size: 1.6 })).join('')}
 </svg>`;
 }
 
@@ -51,7 +51,7 @@ export function plateJobs() {
     file: 'core-01-PUNCH-face-ply.pdf',
     pages: [platePage({
       title: 'PLATE 1 · PUNCH (face ply only)', sub: `3 × Ø${(HOLES[0].r * 2).toFixed(2)} mm round steel punch through the 0.45 mm face ply. Do not punch core or back ply. 100% K = cut.`,
-      art: punchHoles(K) + HOLES.map(hh => `<path d="M${f2(hh.x - 0.4)} ${f2(hh.y)}h0.8M${f2(hh.x)} ${f2(hh.y - 0.4)}v0.8" stroke="#fff" stroke-width="0.05"/>`).join(''),
+      art: punchHoles(K),
       notes: [`Centres (mm from trim top-left): ${HOLES.map(hh => `${hh.x.toFixed(2)}, ${hh.y.toFixed(2)}`).join('  ·  ')}.  Tolerance ±0.10 mm. Punch FIRST; pin-register all later plates to these holes.`],
     })],
   });
@@ -72,7 +72,7 @@ export function plateJobs() {
     platePage({ title: 'PLATE 3 · LP-BACK · plate film (100% K)', sub: 'Same artwork as page 1 in black for plate exposure.', art: backType(K), view: 'BACK VIEW (back ply)' })],
   });
   // adhesive maps (front view). Glue everywhere except a 0.6 mm dry ring round each hole (no squeeze-out into the wells)
-  const glueFace = `<defs><mask id="gm"><path d="${trimPath()}" fill="#fff"/>${HOLES.map(hh => `<circle cx="${f2(hh.x)}" cy="${f2(hh.y)}" r="${(hh.r + 0.6).toFixed(3)}" fill="#000"/>`).join('')}</mask></defs><rect x="-3" y="-3" width="${CARD.w + 6}" height="${CARD.h + 6}" fill="${K}" mask="url(#gm)"/>`;
+  const glueFace = `<defs><mask id="gm"><rect x="-3" y="-3" width="${CARD.w + 6}" height="${CARD.h + 6}" fill="#fff"/>${HOLES.map(hh => `<circle cx="${f2(hh.x)}" cy="${f2(hh.y)}" r="${(hh.r + 0.6).toFixed(3)}" fill="#000"/>`).join('')}</mask></defs><rect x="-3" y="-3" width="${CARD.w + 6}" height="${CARD.h + 6}" fill="${K}" mask="url(#gm)"/>`;
   const glueBack = `<defs><mask id="gb"><rect x="-3" y="-3" width="${CARD.w + 6}" height="${CARD.h + 6}" fill="#fff"/><circle cx="${f2(nf.x)}" cy="${f2(nf.y)}" r="${(NFC.recess / 2).toFixed(2)}" fill="#000"/></mask></defs><rect x="-3" y="-3" width="${CARD.w + 6}" height="${CARD.h + 6}" fill="${K}" mask="url(#gb)"/>`;
   jobs.push({
     file: 'core-04-MOUNT-adhesive.pdf',

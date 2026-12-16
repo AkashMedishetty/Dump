@@ -1,0 +1,108 @@
+{
+ "week": 49,
+ "slug": "anatomy-five-things-to-send-us",
+ "title": "Five things to send us",
+ "series": "Anatomy · Brief",
+ "template": "anatomy",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "figure": "layers",
+ "hook": [
+  "Planning 2028?",
+  "Send us",
+  "five things."
+ ],
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Purpose",
+   "desc": "Why the event exists, in one line."
+  },
+  {
+   "n": 2,
+   "title": "Audience",
+   "desc": "Who is in the room, and how many."
+  },
+  {
+   "n": 3,
+   "title": "Date window",
+   "desc": "Fixed, or a range of weeks."
+  },
+  {
+   "n": 4,
+   "title": "City & venue",
+   "desc": "Booked, shortlisted, or open."
+  },
+  {
+   "n": 5,
+   "title": "Budget range",
+   "desc": "A range is enough to start."
+  }
+ ],
+ "figTitle": "Send us five things.",
+ "figLabel": "The brief · DM or write to us",
+ "per": 4,
+ "glyphs": [
+  "rings",
+  "people",
+  "rhythm",
+  "grid",
+  "toggle"
+ ],
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "D",
+   "Bm7",
+   "Gmaj7",
+   "A"
+  ],
+  "room": 0.45,
+  "layers": [
+   {
+    "kind": "kick",
+    "from": 2.5,
+    "to": 14.5,
+    "beats": [
+     0,
+     2
+    ],
+    "vel": 0.5
+   },
+   {
+    "kind": "clap",
+    "from": 2.5,
+    "to": 14.5,
+    "beats": [
+     1,
+     3
+    ],
+    "vel": 0.16
+   },
+   {
+    "kind": "hats",
+    "from": 2.5,
+    "to": 14.5,
+    "step": 0.5,
+    "off": 0.5,
+    "vel": 0.09
+   },
+   {
+    "kind": "bass",
+    "from": 2.5,
+    "to": 15.5,
+    "every": 2,
+    "vel": 0.4
+   },
+   {
+    "kind": "pad",
+    "from": 2.0,
+    "to": 18.5,
+    "vel": 0.1,
+    "oct": 3
+   }
+  ]
+ },
+ "blur": 4
+}

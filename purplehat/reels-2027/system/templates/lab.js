@@ -5,7 +5,7 @@
 //           spec.layout = 'grid' (default) or 'lanes' (wayfinding: tiles light ahead of each visitor, not behind).
 import { caption } from './anatomy.js';
 export default function lab(spec, K, ev) {
-  const F = { floor }[spec.sim || 'floor'];
+  const F = { floor, constellation }[spec.sim || 'floor'];
   return F(spec, K, ev);
 }
 
@@ -103,5 +103,44 @@ function floor(spec, K, ev) {
     const mp = toScreen(0, 0, c);
     K.endcard(g, t, T.end, b, { ox: mp[0], oy: mp[1] - 22, spec });
   }
-  return { dur, draw, cover: T.cs[1] + 1.2 };
+  return { dur, draw, cover: T.final + 1.6 };
+}
+
+// constellation: delegates (dots) pick interests, drift towards the people who share them, and the room draws the lines.
+function constellation(spec, K, ev) {
+  const { C, W, H, SAFE, seg, clamp, lerp, decel, accel, emph, inout, spring } = K;
+  const gr = K.GROUNDS[spec.ground || 'white'];
+  const bpm = spec.music?.bpm || 120, B = K.grid(bpm), b = B.beat;
+  const CO = spec.callouts || [], NC = CO.length;
+  const T = { line: B(2), c0: B(8) }; T.cs = CO.map((_, i) => T.c0 + i * 5 * b); T.meet = T.c0 + NC * 5 * b; T.end = T.meet + 6 * b;
+  const dur = T.end + 3.9, blue = gr.bg === C.blue;
+  const GC = blue ? [C.white, C.violet, C.warm] : [C.blue, C.violet, '#9B93AE'];
+  const zones = (spec.zones || ['Group A', 'Group B', 'Group C']).map((n, i) => ({ n, x: [310, 750, 420][i], y: [520, 760, 1010][i] }));
+  const R = K.rng(spec.seed || 12), NP = spec.people || 42;
+  const P = Array.from({ length: NP }, (_, k) => { const gI = k % 3, a = R() * 6.28, d = 40 + R() * 120; return { gI, x0: 110 + R() * 860, y0: 380 + R() * 800, tx: zones[gI].x + Math.cos(a) * d * 1.3, ty: zones[gI].y + Math.sin(a) * d * 0.75, ph: R() * 6.28, tc: T.cs[0] + R() * 1.8 }; });
+  const pos = (p, t) => { const m = emph(seg(t, (T.cs[1] ?? T.c0) - 0.2 + (p.ph % 1) * 0.6, (T.cs[1] ?? T.c0) + 1.6 + (p.ph % 1) * 0.6)); return [lerp(p.x0, p.tx, m) + 10 * Math.sin(t * 0.9 + p.ph), lerp(p.y0, p.ty, m) + 8 * Math.cos(t * 1.1 + p.ph)]; };
+  P.forEach((p, k) => { if (k % 3 === 0) ev.push({ t: p.tc, type: 'pluck', pitch: ['D5', 'F#5', 'A5'][p.gI], v: 0.5, pan: (p.x0 - 540) / 600 }); });
+  ev.push({ t: 0.5, type: 'pluck', pitch: 'A5', v: 0.8 }, { t: T.line, type: 'chord', name: 'Dmaj7', inst: 'vibes', dur: 2.5, v: 0.5 });
+  CO.forEach((c, i) => ev.push({ t: T.cs[i], type: 'click', v: 0.9 }));
+  ev.push({ t: T.meet, type: 'hit', chord: 'Dadd9' }); K.endcardEvents(ev, T.end, b);
+  function draw(g, t) {
+    const lk = seg(t, (T.cs[2] ?? T.meet) - 0.2, (T.cs[2] ?? T.meet) + 1.2);
+    // zones
+    zones.forEach((z, i) => { const zp = seg(t, (T.cs[1] ?? T.c0) + 1.0 + i * 0.12, (T.cs[1] ?? T.c0) + 1.6 + i * 0.12); if (zp <= 0) return; K.rise(g, z.n.toUpperCase(), z.x, z.y + 148, { size: 22, weight: 600, ls: 0.14, color: gr.fg, align: 'center' }, zp, seg(t, T.end - 0.2, T.end + 0.2)); });
+    // lines between people with the same interest
+    const pp = P.map(p => pos(p, t));
+    if (lk > 0) for (let i = 0; i < NP; i++) for (let j = i + 1; j < NP; j++) { if (P[i].gI !== P[j].gI) continue; const d = Math.hypot(pp[i][0] - pp[j][0], pp[i][1] - pp[j][1]); if (d < 190) K.line(g, pp[i][0], pp[i][1], pp[j][0], pp[j][1], GC[P[i].gI], 2.5 * (1 - d / 190) + 0.5, decel(lk), 0.8); }
+    // the hook pair
+    const hk = seg(t, 0.4, 0.9) * (1 - seg(t, T.c0, T.c0 + 0.4)); if (hk > 0) K.line(g, pp[0][0], pp[0][1], pp[3][0], pp[3][1], C.blue, 4, decel(hk));
+    P.forEach((p, k) => { const ap = decel(seg(t, k * 0.01, k * 0.01 + 0.4)), ch = seg(t, p.tc, p.tc + 0.25); K.circle(g, pp[k][0], pp[k][1], 14 * ap, ch > 0.5 ? GC[p.gI] : (blue ? '#7FA5F5' : '#C9C3D3')); if (ch > 0 && ch < 1) K.ringS(g, pp[k][0], pp[k][1], 14 + 26 * ch, GC[p.gI], 3, 1 - ch); });
+    const mp = seg(t, T.meet, T.meet + 1.2); if (mp > 0 && mp < 1) zones.forEach(z => K.ringS(g, z.x, z.y, 60 + 260 * decel(mp), GC[0], 4 * (1 - mp), 1 - mp));
+    K.rise(g, spec.line, SAFE.x0, 1330, { size: 84, weight: 500, ls: -0.03, color: gr.fg }, seg(t, T.line, T.line + 0.7), seg(t, T.c0 - 0.4, T.c0));
+    CO.forEach((cc, i) => caption(g, K, t, cc, T.cs[i] + 0.15, T.cs[i + 1] ?? T.meet, { gr, total: NC, y: 1250 }));
+    [].concat(spec.final || []).forEach((l, i) => K.rise(g, l, SAFE.x0, 1300 + i * 92, { size: 84, weight: 500, ls: -0.03, color: gr.fg }, seg(t, T.meet + 0.3 + i * b * 0.5, T.meet + 0.9 + i * b * 0.5), seg(t, T.end - 0.2, T.end + 0.2)));
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    const cp = seg(t, 0.3, 0.9) * (1 - seg(t, T.end, T.end + 0.3));
+    if (cp > 0) { g.save(); g.globalAlpha = cp; const w = K.measure(g, 'CONCEPT STUDY', 22, 600, 0.14) + 56; K.pillS(g, SAFE.x0 + w / 2, 338, w, 46, gr.fg, 2.5); K.circle(g, SAFE.x0 + 22, 338, 7, gr.fg); K.label(g, 'Concept study', SAFE.x0 + 38, 346, { size: 22, color: gr.fg }); g.restore(); }
+    K.endcard(g, t, T.end, b, { ox: zones[0].x, oy: zones[0].y, spec });
+  }
+  return { dur, draw, cover: T.meet + 1.5 };
 }
