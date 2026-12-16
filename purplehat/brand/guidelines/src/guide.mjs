@@ -1,9 +1,10 @@
 // PurpleHat Events — Brand Guidelines (A4 landscape, HTML -> PDF)
 import fs from 'fs'; import path from 'path';
-import { C, FONT, baseCSS, write, f2, mark, markG, markH, markInner, lockup, lockupG, LOCK, pillLockup, pattern, photo, T, appIconInner, W, H, SW, RD, STROKES, DOTS, dot, arcsOf, icon, ICONS, contrast, hexRgb, uid, BRAND, G, ACCENT } from './lib.mjs';
+import { ROOT, C, FONT, baseCSS, write, f2, mark, markG, markH, markInner, lockup, lockupG, LOCK, pillLockup, pattern, photo, T, appIconInner, W, H, SW, RD, STROKES, DOTS, dot, arcsOf, icon, ICONS, contrast, hexRgb, uid, BRAND, G, ACCENT } from './lib.mjs';
 import { card, PERSON, tag, TAG, ticket, ticketShape, TICKET, badge, BADGE, lanyard, envelope, DL } from './print.mjs';
 import { social, SOCIAL, slide, slideCSS, SLIDES, SERVICES, SERVICE_ICONS } from './screen.mjs';
 import { flat, cardMock, LH_CSS, LH_SHEET } from './deliverables.mjs';
+import { CARD_MOCKUPS } from './card-mockups.mjs';
 
 const pages = [];
 function page(section, title, body, o = {}) { pages.push({ section, title, body, ...o }); }
@@ -37,10 +38,7 @@ function opener(sec, num, title, lead, art, o = {}) {
   const mw = 560, mh = markH(mw);
   page('cover', 'Cover', `
 <div style="position:absolute;inset:0;background:${C.violet}"></div>
-${full(markG((PW - mw) / 2, (PH - mh) / 2 - 14, mw, { color: C.warm, dot: C.blue }))}
-<div style="position:absolute;left:72px;top:64px;color:${C.warm}" class="kick">Brand Guidelines</div>
-<div style="position:absolute;right:72px;top:64px;color:${C.v200};text-align:right" class="kick">Edition 2.0 · October 2026</div>
-<div style="position:absolute;left:0;right:0;bottom:64px;text-align:center;color:${C.v200}" class="kick">PurpleHat Events · Events for a more connected tomorrow.</div>`, { dark: true, noChrome: true });
+${full(markG((PW - mw) / 2, (PH - mh) / 2, mw, { color: C.warm, dot: C.blue }))}`, { dark: true, noChrome: true });
 }
 
 // ===================================================================================== 01 BRAND
@@ -223,7 +221,102 @@ ${t(`<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6
 </div>`;
 })());
 
-// ===================================================================================== 03 IDENTITY
+// ===================================================================================== 03 CAPSULE
+/** Opener art: a full-page pattern seen through a vertical capsule window on the right (the capsule as frame). */
+const capWindow = (fn, o = {}) => { const id = uid('cw'), x = o.x ?? 600, y = 58, w = o.w ?? 452, h = PH - 2 * y, dx = o.dx ?? 0, dy = o.dy ?? 0, ring = o.ring ?? C.v600;
+  return `<defs><clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}"/></clipPath></defs>
+<g clip-path="url(#${id})"><g transform="translate(${dx} ${dy})">${fn()}</g></g>
+<rect x="${x - 14}" y="${y - 14}" width="${w + 28}" height="${h + 28}" rx="${w / 2 + 14}" fill="none" stroke="${ring}" stroke-width="1.5"/>`; };
+
+opener('03 Capsule', '03', 'The Capsule', 'A place that holds a person: the brand’s signature device. It frames images, carries labels, marks progress and becomes architecture — arches, pods, stages.', (() => {
+  const c = 210, L = 520, x = 540, y = 300; let s = '';
+  s += capsule(x, y, L, c, { line: C.warm, sw: c * CAP.fine, state: 'on', person: C.blue });
+  [0, 0.34, 0.67].forEach((t, i) => { s += capsule(x + i * 182, y - 150, 150, 58, { line: C.v400, sw: 2, state: t, person: 'none', personLine: C.v400 }); });
+  [['Apart', 0], ['Arriving', 1], ['In', 2]].forEach(([t, i]) => { s += T(x + i * 182 + 75, y - 168, t, { size: 10.5, fill: C.v400, caps: true, ls: 0.22, anchor: 'middle', weight: 500 }); });
+  s += T(x + L - c / 2, y + c + 40, 'On', { size: 10.5, fill: C.warm, caps: true, ls: 0.22, anchor: 'middle', weight: 500 });
+  return s;
+})(), { listStyle: 'max-width:340px' });
+
+{ // proportions — every number comes from the logo
+  const X0 = 70, Y0 = 120, Lc = 440, Hc = 190, sw = Hc * CAP.regular, inner = Hc - sw, D = inner * CAP.dot, g = inner * CAP.gap;
+  const pc = { cx: X0 + Lc - Hc / 2, cy: Y0 + Hc / 2 };
+  const dim = (x1, y1, x2, y2, t, o = {}) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.blue}" stroke-width="1"/><circle cx="${x1}" cy="${y1}" r="2.2" fill="${C.blue}"/><circle cx="${x2}" cy="${y2}" r="2.2" fill="${C.blue}"/>` + T(o.tx ?? (x1 + x2) / 2, o.ty ?? (y1 + y2) / 2 - 7, t, { size: 10.5, fill: C.blue, anchor: o.anchor || 'middle', weight: 500 });
+  const k = 1.9, pX = 520, pY = 300, Pst = STROKES.find(p => p.id === 'P').pts[0], dP = dot('dot-P');
+  page('03 Capsule', 'Proportions', `
+<div style="position:absolute;left:0;top:0;width:300px">${head('03 · The Capsule', 'Drawn from the mark', 'The capsule borrows its numbers from the logo. The gap between the P’s stroke and its dot sets the gap between a capsule and its person; nothing is eyeballed.')}
+<table class="spec">
+<tr><td>Logo gap ÷ dot Ø</td><td>${GAP_RATIO.toFixed(2)}</td></tr>
+<tr><td>Person Ø ÷ inner height</td><td>${CAP.dot.toFixed(2)}</td></tr>
+<tr><td>Gap ÷ inner height</td><td>${CAP.gap.toFixed(2)}</td></tr>
+<tr><td>Line — bold (logo weight)</td><td>h ÷ ${(1 / CAP.bold).toFixed(1)}</td></tr>
+<tr><td>Line — regular</td><td>h ÷ 12</td></tr>
+<tr><td>Line — fine</td><td>h ÷ 24</td></tr>
+<tr><td>Ends</td><td>always full round (r = h ÷ 2)</td></tr></table>
+${bullets(['Length is free: 1 h (a circle) to about 4 h.', 'The person is always centred across the capsule.', 'Only the person may be Electric Blue.'])}</div>
+<div style="position:absolute;left:330px;top:0;right:0;bottom:0;background:#fff;border-radius:18px">
+${svg(664, 638, `${capsule(X0, Y0, Lc, Hc, { line: C.violet, sw, state: 'on' })}
+${dim(X0, Y0 + Hc + 34, X0 + Lc, Y0 + Hc + 34, 'L  (1 h – 4 h)')}
+${dim(X0 + Lc + 34, Y0, X0 + Lc + 34, Y0 + Hc, 'h', { tx: X0 + Lc + 48, ty: Y0 + Hc / 2 + 4, anchor: 'start' })}
+${dim(pc.cx - D / 2, pc.cy, pc.cx + D / 2, pc.cy, '0.64', { ty: pc.cy - 10 })}
+<line x1="${pc.cx + D / 2}" y1="${pc.cy + 22}" x2="${X0 + Lc - sw / 2}" y2="${pc.cy + 22}" stroke="${C.warm}" stroke-width="5"/>
+${T(pc.cx + D / 2 + g / 2 - 1, pc.cy + 46, '0.18', { size: 10.5, fill: C.warm, anchor: 'middle', weight: 600 })}
+<line x1="40" y1="${pY - 40}" x2="624" y2="${pY - 40}" stroke="${C.g200}"/>
+${T(40, pY - 12, 'FROM THE LOGO', { size: 9.5, fill: C.g500, ls: 0.22, weight: 600 })}
+<g transform="translate(40 ${pY + 10}) scale(${k})">${markInner({ color: C.violet, dot: C.blue, only: ['P', 'dot-P'] })}</g>
+${dim(40 + (Pst[0] + 40) * k, pY + 10 + (Pst[1] + SW / 2) * k, 40 + (Pst[0] + 40) * k, pY + 10 + (dP.cy - RD) * k, `gap ${f2(LOGO_GAP)} u`, { tx: 40 + (Pst[0] + 48) * k, ty: pY + 10 + (Pst[1] + 18) * k, anchor: 'start' })}
+${T(330, pY + 70, 'The P stroke comes to rest; a gap of', { size: 12, fill: C.g700 })}
+${T(330, pY + 89, `${GAP_RATIO.toFixed(2)} × the dot’s diameter; then the dot.`, { size: 12, fill: C.g700 })}
+${T(330, pY + 116, 'The capsule repeats that pause all the way', { size: 12, fill: C.g700 })}
+${T(330, pY + 135, 'round its person.', { size: 12, fill: C.violet, weight: 500 })}
+${[['bold', 'Bold'], ['regular', 'Regular'], ['fine', 'Fine']].map(([w, n], i) => capsule(330 + i * 98, pY + 178, 84, 40, { line: C.violet, weight: w, state: 'on' }) + T(330 + i * 98, pY + 236, n, { size: 10, fill: C.g500 })).join('')}
+`)}</div>`);
+}
+
+page('03 Capsule', 'States', (() => {
+  const st = [['Apart', 'apart', 'An invitation. The person is outside, on the way.'], ['Arriving', 'arrive', 'Registration, check-in, the doors opening.'], ['In', 'in', 'Inside the place: the session is underway.'], ['Moving', 0.5, 'Progress — a schedule, an upload, a countdown.'], ['On', 'on', 'The experience. The only state with a blue person.']];
+  const cell = ([n, s, d], i) => `<div class="tile" style="background:${i === 4 ? C.violet : '#fff'};justify-content:flex-start;align-items:flex-start;padding:26px 22px 22px">
+<div style="font-size:10px;letter-spacing:.22em;color:${i === 4 ? C.v200 : C.blue};font-weight:600">0${i + 1}</div>
+<div style="font-size:22px;color:${i === 4 ? C.warm : C.violet};font-weight:500;letter-spacing:-.01em;margin:4px 0 26px">${n}</div>
+${svg(150, 64, capsule(6, 6, 138, 52, { line: i === 4 ? C.warm : C.violet, weight: 'regular', state: s, person: s === 'on' ? C.blue : 'none', personLine: i === 4 ? C.warm : C.violet }), 'overflow:visible')}
+<div style="height:26px"></div>${svg(64, 150, capsule(6, 6, 52, 138, { line: i === 4 ? C.warm : C.violet, weight: 'regular', state: s, person: s === 'on' ? C.blue : 'none', personLine: i === 4 ? C.warm : C.violet }), 'overflow:visible')}
+<div class="small" style="position:absolute;left:22px;right:22px;bottom:20px;color:${i === 4 ? C.v200 : C.g500}">${d}</div></div>`;
+  return `<div style="position:absolute;left:0;top:0;width:994px">${head('03 · The Capsule', 'Five states', 'The person travels left to right (or top to bottom). Read in order, the states tell the story of every event we make — and they are the key frames of the brand’s motion.')}</div>
+<div style="position:absolute;left:0;right:0;top:140px;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px">${st.map(cell).join('')}</div>`;
+})());
+
+page('03 Capsule', 'Frames & labels', (() => {
+  const c1 = chip(0, 0, 'Register', { h: 46, dotInner: arrowIn(0) }), c2 = chip(0, 0, 'Hall A · Keynote', { h: 46, bg: C.warm, fg: C.violet, line: C.violet, dotInner: arrowIn(-90) }),
+    c3 = chip(0, 0, 'Live now', { h: 46, bg: C.blue, fg: '#fff', dotc: '#fff', lead: true }), c4 = chip(0, 0, 'Day 2 of 3', { h: 46, bg: '#fff', fg: C.violet, line: C.g300, dotc: C.violet });
+  const chipRow = [c1, c2, c3, c4].map(c => svg(c.w + 4, 50, `<g transform="translate(2 2)">${c.svg}</g>`)).join('');
+  return `<div style="position:absolute;left:0;top:0;width:300px">${head('03 · The Capsule', 'Frames & labels', 'As a frame, the capsule crops photography into a place; as a label, it carries a word and a person at the end — an arrow, a status, a number.')}
+${bullets(['Frames: horizontal for venues and rooms, vertical for people and speakers.', 'A frame may hold a blue person at its ON end — never more than one per layout.', 'Labels: text in DM Sans 500 (Satoshi), the person is the action.', 'Minimum label height: 28 px on screen, 6 mm in print.'])}</div>
+<div style="position:absolute;left:330px;top:0;right:0;bottom:0;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1.35fr 1fr;gap:12px">
+<div class="tile" style="background:${C.sand};padding:0">${svg(380, 250, capsuleFrame(20, 40, 340, 170, { person: C.blue, photoO: { seed: 21, tone: 'night' } }))}<div class="tcap">Horizontal frame · venue, room, stage</div></div>
+<div class="tile" style="background:${C.violet};padding:0">${svg(240, 330, capsuleFrame(50, 20, 140, 290, { ring: C.v600, photoO: { seed: 8, tone: 'night', crowd: false } }) + figure(120, 300, 170, '#120632'))}<div class="tcap" style="color:${C.v200}">Vertical frame · speakers, people</div></div>
+<div class="tile" style="grid-column:1 / span 2;background:#fff;flex-direction:row;flex-wrap:wrap;gap:18px;align-content:center">${chipRow}<div class="tcap">Labels · wayfinding, buttons, status, progress</div></div>
+</div>`;
+})());
+
+[['On stage', 'LED wall, IMAG screens and lectern: the capsule switches on as the show starts.', stageScene, true],
+ ['Entrance arch', 'The capsule at architectural scale — guests walk through the place into the experience. Totems carry the labels.', archScene, false],
+ ['Installation pod', 'A walk-in capsule for experiential builds: step inside, and the person switches on.', podScene, true]].forEach(([n, d, fn, dark], i) =>
+  page('03 Capsule', `In space · ${n}`, `${full(fn(PW, PH))}<div class="pt-cap"><span class="n">S${String(i + 1).padStart(2, '0')}</span><b>${n}</b><span>${d}</span></div>`, { noChrome: true, dark }));
+
+page('03 Capsule', 'Capsule — don’ts', (() => {
+  const t = (inner, n) => `<div class="tile" style="background:#fff">${svg(220, 120, inner)}<div class="tcap" style="color:${C.ink}">${X} ${n}</div></div>`;
+  const base = { line: C.violet, weight: 'regular' };
+  return `<div style="position:absolute;left:0;top:0;width:994px">${head('03 · The Capsule', 'Keep it a capsule', 'Six ways to break the device. Each one loses the idea — a place, with room for a person.')}</div>
+<div style="position:absolute;left:0;right:0;top:140px;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px">
+${t(`<rect x="20" y="25" width="180" height="70" rx="14" fill="none" stroke="${C.violet}" stroke-width="5.8"/><circle cx="165" cy="60" r="20" fill="${C.blue}"/>`, 'Square the ends')}
+${t(capsule(20, 25, 180, 70, { ...base, state: 'on' }).replace(/cy="60"/, 'cy="44"'), 'Push the person off-centre')}
+${t(`<rect x="20" y="25" width="180" height="70" rx="35" fill="none" stroke="${C.violet}" stroke-width="5.8"/><circle cx="165" cy="60" r="33" fill="${C.blue}"/>`, 'Let the person touch the line')}
+${t(capsule(20, 25, 180, 70, { ...base, state: 'on' }) + `<circle cx="91" cy="60" r="20" fill="${C.blue}"/>`, 'Two blue people in one place')}
+${t(`<rect x="20" y="25" width="180" height="70" rx="35" fill="${C.violet}"/><circle cx="165" cy="60" r="20" fill="none" stroke="${C.warm}" stroke-width="5"/><rect x="20" y="25" width="180" height="70" rx="35" fill="none" stroke="${C.blue}" stroke-width="8" opacity=".5"/>`, 'Add outlines, glows or extra rings')}
+${t(`<g transform="rotate(-18 110 60)">${capsule(20, 25, 180, 70, { ...base, state: 'on' })}</g>`, 'Tilt it — horizontal or vertical only')}
+</div>`;
+})());
+
+// ===================================================================================== 04 IDENTITY
 const SW_ = [
   ['PurpleHat Violet', C.violet, 'C95 M100 Y0 K25', 'Pantone 2685 C', 'Primary. Logo, headlines, large fields.'],
   ['Electric Blue', C.blue, ACCENT.cmyk, ACCENT.pms, 'Accent. Dots, links, highlights, CTAs.'],
@@ -372,28 +465,34 @@ page('04 Identity', 'Layout grids', (() => {
 })());
 
 // ===================================================================================== 04 APPLICATIONS
-{ // the Signature card: hero page with callouts + finishing spec, then the alternates
-  const kB = 6.1, kN = 4.1, bx = 360, by = 6, nx = 640, ny = 360;
-  const mk = (n, x, y) => `<div style="position:absolute;left:${f2(x - 11)}px;top:${f2(y - 11)}px;width:22px;height:22px;border-radius:11px;background:${C.white};border:1.5px solid ${C.blue};color:${C.blue};font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px ${C.warm}">${n}</div>`;
-  const SPEC = [
-    ['1', 'The person', 'One Electric Blue dot, switched ON in its toggle: the brand’s whole idea at 6.2 mm. Pigment foil matched to Pantone 2727 C.'],
-    ['2', 'The ripple', '34 capsule contours in Violet (Pantone 2685 C), letterpress. Spacing breathes ±18% on a sine and the field leans back to where the person came from; hairlines thicken from 0.13 to 0.35 mm outward.'],
-    ['3', 'The place', 'The PhE mark rests in a capsule-shaped clearing in the field, letterpress Violet with foil dots.'],
-    ['4', 'The edge', 'Triplex board: 2 × 350 gsm natural white + an Electric Blue core (≈ 1,050 gsm). Every edge shows a line of blue; 2.5 mm die-cut corners.'],
-    ['5', 'The rhythm', 'The rule under the title is the logo’s own stroke → gap → dot, at logo proportion.'],
-    ['6', 'The echo', 'A miniature of the brand side, cropped by the corner: the ripple starts here.'],
-  ];
+{ // Business cards — every page here is driven by CARD_MOCKUPS (src/card-mockups.mjs): drop new mockup PNGs in there.
+  const have = m => fs.existsSync(path.join(ROOT, m.src));
+  const heroes = CARD_MOCKUPS.filter(m => m.kind === 'hero' && have(m)), details = CARD_MOCKUPS.filter(m => m.kind === 'detail' && have(m));
+  const capc = m => m.dark ? C.v200 : C.g500, tc = m => m.dark ? C.warm : C.violet;
+  // overview: up to 4 options, newest first
+  const ov = heroes.slice(0, 4), cols = ov.length > 2 ? 2 : ov.length || 1;
   page('05 Applications', 'Business cards', `
-<div style="position:absolute;left:0;top:0;width:330px">${head('05 · Applications', 'The Signature card', 'One person, switched on, sending ripples through a room. The card is the brand idea you can hold — made with three inks, one foil and a blue edge.')}
-<div style="margin-top:6px">${SPEC.map(([n, k, v]) => `<div style="display:grid;grid-template-columns:26px 1fr;gap:8px;padding:7px 0;border-top:1px solid ${C.sand}"><span style="width:18px;height:18px;border-radius:9px;border:1.3px solid ${C.blue};color:${C.blue};font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px">${n}</span><div><b style="font-size:11.5px;color:${C.violet};font-weight:600">${k}</b><div class="small" style="margin-top:2px;line-height:1.45">${v}</div></div></div>`).join('')}</div></div>
-<div style="position:absolute;left:${bx - 18}px;top:-18px;right:0;bottom:0;background:${C.sand};border-radius:18px"></div>
-<div style="position:absolute;left:${bx + 8}px;top:${by + 16}px">${cardMock('A', 'back', 89, 51, kB)}</div>
-<div style="position:absolute;left:${nx}px;top:${ny + 18}px">${cardMock('A', 'front', 89, 51, kN)}</div>
-${mk(1, bx + 8 + 62.3 * kB + 18, by + 16 + 25.5 * kB - 24)}${mk(2, bx + 8 + 84 * kB, by + 16 + 7 * kB)}${mk(3, bx + 8 + 5 * kB, by + 16 + 34 * kB)}${mk(4, bx + 8 + 30 * kB, by + 16 + 51 * kB + 14)}
-${mk(5, nx + 21 * kN, ny + 18 + 18.6 * kN)}${mk(6, nx + 76 * kN, ny + 18 + 37 * kN)}
-<div class="small" style="position:absolute;left:${bx + 8}px;top:${ny + 40}px;width:250px;line-height:1.5">89 × 51 mm (also 85 × 55 mm), 3 mm bleed, die line supplied: cards/PhE-BusinessCard-A-Signature-Ripple-*.pdf.<br><br>Name, title and contact lines are set from one baseline grid; phone, email and web are placeholders — replace before print.</div>`);
+<div style="position:absolute;left:0;top:0;width:300px">${head('05 · Applications', 'Business cards', 'The card is the brand you can hold. PhE is always the hero; finishes do the talking — deboss, foil, die-cuts, coloured cores.')}
+${bullets(['89 × 51 mm and 85 × 55 mm, 3 mm bleed, crop marks; separation plates (foil, deboss, die) supplied with every signature card.', 'Name side stays quiet: name, title, three contact lines, the mark small.', 'Text never below 6.5 pt. Contact details are placeholders until confirmed.', 'Proof every finish on the chosen stock before the run.'])}</div>
+<div style="position:absolute;left:330px;top:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:1fr;gap:12px">
+${ov.map((m, i) => `<div class="tile" style="background:${m.bg};padding:0"><img src="${m.src}" style="width:100%;height:100%;object-fit:cover;display:block"><div class="tcap" style="background:${m.dark ? 'rgba(26,16,51,.82)' : 'rgba(255,255,255,.92)'};color:${tc(m)};padding:5px 12px;border-radius:12px;left:10px;right:auto;bottom:10px"><b style="font-weight:600">${String(i + 1).padStart(2, '0')}</b>&nbsp; ${m.title}</div></div>`).join('')}
+</div>`);
+  // one full-page spread per option
+  heroes.forEach((m, i) => page('05 Applications', `Business card · ${m.title}`, `<div style="position:absolute;inset:0;background:${m.bg}"></div>
+<img src="${m.src}" style="position:absolute;left:0;top:0;width:1123px;height:702px;object-fit:contain;object-position:50% 50%">
+<div style="position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;align-items:center;gap:22px;padding:0 64px;border-top:1px solid ${m.dark ? 'rgba(244,241,235,.12)' : 'rgba(26,16,51,.08)'}">
+<span style="font-size:10px;letter-spacing:.22em;color:${C.blue};font-weight:600">${String(i + 1).padStart(2, '0')}</span>
+<b style="font-size:20px;color:${tc(m)};font-weight:500;letter-spacing:-.01em;white-space:nowrap">${m.title}</b>
+<span style="font-size:11.5px;line-height:1.4;color:${capc(m)};flex:1">${m.spec}${m.files ? `<br><span style="opacity:.8">${m.files}</span>` : ''}</span></div>`, { noChrome: true, dark: !!m.dark }));
+  // detail close-ups, two per page
+  for (let i = 0; i < details.length; i += 2) {
+    const pair = details.slice(i, i + 2);
+    page('05 Applications', 'Business cards — details', `<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(${pair.length},1fr)">
+${pair.map(m => `<div style="position:relative;background:${m.bg};overflow:hidden"><img src="${m.src}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%">
+<div class="pt-cap" style="left:28px;bottom:28px"><b>${m.title}</b><span>${m.spec}</span></div></div>`).join('')}</div>`, { noChrome: true, dark: true });
+  }
   page('05 Applications', 'Business cards — alternates', `
-<div style="position:absolute;left:0;top:0;width:994px">${head('05 · Applications', 'Alternates', 'For short runs and quick turnarounds. Same sizes and bleed as the Signature card; B prints on any good uncoated stock, C needs a capsule die-cut.')}</div>
+<div style="position:absolute;left:0;top:0;width:994px">${head('05 · Applications', 'Alternates', 'For short runs and quick turnarounds. Same sizes and bleed as the signature cards; B prints on any good uncoated stock, C needs a capsule die-cut.')}</div>
 <div style="position:absolute;left:0;right:0;top:150px;bottom:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px">
 ${['B', 'C'].map(d => `<div class="tile" style="background:${C.sand};gap:22px;padding-bottom:40px">${cardMock(d, 'back', 89, 51, 4.2)}${cardMock(d, 'front', 89, 51, 4.2)}<div class="tcap" style="color:${C.violet}"><b>${d}</b> — ${{ B: 'Warm White, blue dots', C: 'Capsule die-cut toggle' }[d]}</div></div>`).join('')}</div>`);
 }

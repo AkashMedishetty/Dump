@@ -1,0 +1,3551 @@
+{
+ "title": "PurpleHat Events: Instagram reels 2027",
+ "brand": "PhE",
+ "city": "Hyderabad",
+ "cadence": "One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 2027.",
+ "posting_time": "Fridays 19:00 IST suggested (test 12:30 vs 19:00 in Jan-Feb)",
+ "website": "purplehatevents.in (to confirm)",
+ "contact": "placeholders until confirmed (+91 00000 00000, hello@purplehat.events)",
+ "pillars": {
+  "anatomy": {
+   "name": "Anatomy",
+   "short": "ANATOMY",
+   "template": "anatomy",
+   "ground": "White #FFFFFF",
+   "role": "Service explainers. One service per reel, drawn as an exploded figure (Fig. 01-07) built only from the brand's strokes, pills and dots, with numbered callouts. Teaches what we do; saves well.",
+   "sound": "Measured: marimba arpeggio, soft kick, a click on every callout. 120 bpm.",
+   "key": "anatomy",
+   "weeks": [
+    2,
+    7,
+    13,
+    19,
+    24,
+    30,
+    38,
+    43,
+    49
+   ]
+  },
+  "showcall": {
+   "name": "Show Call",
+   "short": "SHOW CALL",
+   "template": "showcall",
+   "ground": "Night Ink #1A1033 (see open items)",
+   "role": "Behind the scenes, told the way a stage manager calls a show: clocks, cue rows, STANDBY -> GO. The craft clients never see. Code-rendered cue sheets; some weeks use load-in footage.",
+   "sound": "Sub pulse, clock tick, a clean cue tone on every GO, chord hit at the end.",
+   "key": "showcall",
+   "weeks": [
+    4,
+    15,
+    20,
+    26,
+    31,
+    39,
+    45,
+    51
+   ]
+  },
+  "dots": {
+   "name": "Dot Studies",
+   "short": "DOT STUDY",
+   "template": "dotstudy",
+   "ground": "Warm White / Electric Blue",
+   "role": "10-15 s seamless loops: the three dots of the mark doing one physical thing, landing on the beat. Pure brand, replayable, the series that teaches the audience our animation device.",
+   "sound": "Every contact is a pitched mallet note; nothing else but a little room.",
+   "key": "dots",
+   "weeks": [
+    5,
+    9,
+    18,
+    25,
+    32,
+    41,
+    48
+   ]
+  },
+  "lab": {
+   "name": "Lab",
+   "short": "LAB",
+   "template": "lab",
+   "ground": "Electric Blue / White",
+   "role": "Event tech and installation studies: interactive floors, walls, networking and wayfinding, shown as clean simulations (labelled \"concept study\") until real builds can be filmed.",
+   "sound": "Glassy plucks for every trigger, airy pad, ripple tones.",
+   "key": "lab",
+   "weeks": [
+    6,
+    16,
+    21,
+    27,
+    34,
+    42,
+    47
+   ]
+  },
+  "field": {
+   "name": "Field Notes",
+   "short": "FIELD NOTES",
+   "template": "logbook",
+   "ground": "Warm White",
+   "role": "Proof from real events only: OPAI 2025, MBSE Summit 2025, ANMPICON 2025, TG ASICON 2026. Mostly needs footage from the events; the code-rendered \"Logbook\" format uses names, places and dates only.",
+   "sound": "Felt piano chords, badge-printer and lanyard foley.",
+   "key": "field",
+   "weeks": [
+    8,
+    11,
+    17,
+    23,
+    28,
+    35,
+    37,
+    46,
+    50
+   ]
+  },
+  "moments": {
+   "name": "Moments",
+   "short": "MOMENTS",
+   "template": "moment",
+   "ground": "Warm White / Electric Blue / Night Ink",
+   "role": "Hyderabad's calendar: New Year, Sankranti, Ramzan, Holi, Ugadi, conference season, monsoon, Bonalu, Bathukamma, Diwali, year end. Greetings told with the brand device, never clip-art.",
+   "sound": "Warm bells and vibraphone; slower, more air.",
+   "key": "moments",
+   "weeks": [
+    1,
+    3,
+    10,
+    12,
+    14,
+    22,
+    29,
+    33,
+    36,
+    40,
+    44,
+    52
+   ]
+  }
+ },
+ "rendered_now": "Weeks 1-9 (Jan + Feb 2027): MP4 with sound, silent MP4, cover PNG, contact sheet in out/wNN/",
+ "rules": [
+  "Flat colour only. No violet backgrounds, no gradients, glows or soft blurs.",
+  "Logo drawn from brand/code/phe-logo.js; never retraced.",
+  "Only real events: OPAI 2025, MBSE Summit 2025, ANMPICON 2025, TG ASICON 2026. No invented clients, numbers or testimonials."
+ ],
+ "weeks": [
+  {
+   "week": 1,
+   "date": "2027-01-01",
+   "weekday": "Friday",
+   "month": "January",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "2027. Standby... GO.",
+   "slug": "2027-standby-go",
+   "production": "code-rendered",
+   "template": "moment/year",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Warm White, silence; one Electric Blue cue dot blinks twice beside \"STANDBY · 2027\".",
+   "concept": "The year opens the way every show opens: on a call. GO drops the cue dot; each bounce stamps a digit of 2027 at full width. The digits clear into three dots that land as the PhE mark. Sets up the 52-week series.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Cue dot blinks on the beat; label STANDBY · 2027.",
+     "sound": "Two soft cue ticks, room tone."
+    },
+    {
+     "t": "1.7",
+     "picture": "Label snaps to GO; the dot falls.",
+     "sound": "Cue tone; air."
+    },
+    {
+     "t": "2.1-4.4",
+     "picture": "Four bounces; each contact stamps one digit, 2 · 0 · 2 · 7, edge to edge.",
+     "sound": "Four mallet hits rising D-F#-A-D, kick under each."
+    },
+    {
+     "t": "4.4-8.0",
+     "picture": "Digits hold; one stroke underlines them; line: \"Fifty-two Fridays. Every one called.\"",
+     "sound": "Vibraphone chord; shaker."
+    },
+    {
+     "t": "8.0-10.0",
+     "picture": "The digits collapse into three dots that hop into place.",
+     "sound": "Three hops, xylophone."
+    },
+    {
+     "t": "10.0-15.0",
+     "picture": "The mark draws from its dots; lockup; tagline. Hold.",
+     "sound": "Harp strokes, bell, tail."
+    }
+   ],
+   "on_screen_text": [
+    "STANDBY · 2027",
+    "GO",
+    "2027",
+    "Fifty-two Fridays. Every one called.",
+    "Events for a more connected tomorrow."
+   ],
+   "caption": "Standby... GO. 2027 starts the way every show does: on a call.\n\nHere is to a year of rooms worth gathering in. Happy New Year from PurpleHat Events, Hyderabad.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#HappyNewYear2027",
+    "#NewYear"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 15 s. Loop-safe end.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "New Year (1 Jan, fixed)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 2,
+   "date": "2027-01-08",
+   "weekday": "Friday",
+   "month": "January",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 01",
+   "title": "Conferences & PCO",
+   "slug": "conferences-pco",
+   "production": "code-rendered",
+   "template": "anatomy/plenary",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"What does a PCO actually do?\" in huge type; the full stop is a blue dot that drops.",
+   "concept": "A plenary hall seen from above, built from the brand shapes (stage pill, rows of delegate dots). It explodes into five layers, each a numbered callout: what a Professional Conference Organiser runs.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Question in two lines; the blue dot drops as the full stop.",
+     "sound": "Tick + low thump."
+    },
+    {
+     "t": "1.6-4.0",
+     "picture": "Plan view of the hall assembles: stage pill, screens, rows of dots fill on 16ths.",
+     "sound": "Marimba arpeggio, clicks per row."
+    },
+    {
+     "t": "4.0-15.0",
+     "picture": "Camera travels down the figure; five callouts land on the beat: 01 Programme & abstracts, 02 Registration & badging, 03 Hall, stage & AV, 04 Speakers & sessions, 05 Delegate journey.",
+     "sound": "Kick on 1, click on each callout."
+    },
+    {
+     "t": "15.0-18.0",
+     "picture": "Pull back: the whole figure, title \"Conferences & PCO — Fig. 01 / 07\".",
+     "sound": "Chord."
+    },
+    {
+     "t": "18.0-21.0",
+     "picture": "End card: mark drops in, PurpleHat Events.",
+     "sound": "Three dot landings."
+    }
+   ],
+   "on_screen_text": [
+    "What does a PCO actually do?",
+    "01 Programme & abstracts",
+    "02 Registration & badging",
+    "03 Hall, stage & AV",
+    "04 Speakers & sessions",
+    "05 Delegate journey",
+    "Conferences & PCO · Fig. 01 / 07"
+   ],
+   "caption": "PCO = Professional Conference Organiser. One partner for the whole conference: the programme, the delegates, the hall and everything between.\n\nFig. 01 of 07: the services of PurpleHat Events, drawn one at a time.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#Conferences",
+    "#PCO",
+    "#MedicalConferences"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~21 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 3,
+   "date": "2027-01-15",
+   "weekday": "Friday",
+   "month": "January",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Sankranti: everyone looks up",
+   "slug": "sankranti-everyone-looks-up",
+   "production": "code-rendered",
+   "template": "moment/kites",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Electric Blue sky; three Warm White strings whip up from the bottom edge.",
+   "concept": "Sankranti week in Hyderabad is the one time the whole city looks up. The three dots fly as kites on round-capped strings, dance, one string is cut, and the free dot drifts down to land as the dot of the E.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Strings shoot up; the three dots climb on them.",
+     "sound": "Wind, plucked strings."
+    },
+    {
+     "t": "2.0-7.0",
+     "picture": "Kites sway and loop; \"Sankranti week.\" then \"Everyone looks up.\"",
+     "sound": "Bells, light groove."
+    },
+    {
+     "t": "7.0-9.5",
+     "picture": "Two strings cross; one is cut; the dot floats free.",
+     "sound": "Snap, a falling glide."
+    },
+    {
+     "t": "9.5-12.5",
+     "picture": "It drifts down onto the mark as the E dot.",
+     "sound": "Landing bell."
+    },
+    {
+     "t": "12.5-15.0",
+     "picture": "\"Happy Sankranti, Hyderabad.\" + logo.",
+     "sound": "Chord, tail."
+    }
+   ],
+   "on_screen_text": [
+    "Sankranti week.",
+    "Everyone looks up.",
+    "Happy Sankranti, Hyderabad."
+   ],
+   "caption": "Bhogi, Sankranti, Kanuma: the week the whole city looks up.\n\nHappy Sankranti from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Sankranti",
+    "#MakarSankranti",
+    "#KiteFestival"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. 15 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Bhogi / Sankranti / Kanuma, about 13-15 Jan 2027 (confirm exact dates)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 4,
+   "date": "2027-01-22",
+   "weekday": "Friday",
+   "month": "January",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 01",
+   "title": "Doors",
+   "slug": "doors",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A clock reads 19:29:50 with a blinking blue cue light: STANDBY.",
+   "concept": "The last ten seconds before doors, called the way a stage manager calls them. The reel runs in real time: five cue rows go STANDBY -> GO on the beat; each GO switches its capsule on. At 19:30:00 the doors open.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Clock 19:29:50, cue light blinking; \"STANDBY\".",
+     "sound": "Sub pulse, clock tick."
+    },
+    {
+     "t": "1.5-11.5",
+     "picture": "Cue list: Q1 House to half, Q2 Walk-in music out, Q3 LED wall: opener, Q4 Presenter mic live, Q5 Doors. Each goes GO on a downbeat; the playhead dot moves down.",
+     "sound": "Tick per second, cue tone per GO."
+    },
+    {
+     "t": "11.5-14.0",
+     "picture": "19:30:00 — every capsule on; \"DOORS\".",
+     "sound": "Hit + chord."
+    },
+    {
+     "t": "14.0-20.0",
+     "picture": "\"You will never hear the call.\" then the mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "19:29:50",
+    "STANDBY",
+    "Q1 House to half",
+    "Q2 Walk-in music out",
+    "Q3 LED wall: opener",
+    "Q4 Presenter mic live",
+    "Q5 Doors",
+    "GO",
+    "You will never hear the call."
+   ],
+   "caption": "Ten seconds before doors, in real time. Somebody calls every one of these cues, so that you never hear them.\n\nShow Call: how a PurpleHat show is run, one cue at a time.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction",
+    "#ShowCaller"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink ground. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 5,
+   "date": "2027-01-29",
+   "weekday": "Friday",
+   "month": "January",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 01",
+   "title": "Staircase",
+   "slug": "staircase",
+   "production": "code-rendered",
+   "template": "dotstudy/staircase",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A blue dot falls into frame and hits the first step on the downbeat.",
+   "concept": "A staircase of violet capsules. The three dots bounce down it one beat apart, each contact a note, and the last step hands them back to the top. A seamless loop: watch it twice.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "First dot lands on the top capsule.",
+     "sound": "Mallet note."
+    },
+    {
+     "t": "0.0-12.0",
+     "picture": "Three dots bounce step to step, offset by a beat; a melody falls with them. Small label \"Dot Study 01 · Staircase\".",
+     "sound": "One note per contact, D major."
+    },
+    {
+     "t": "12.0",
+     "picture": "Last frame matches the first.",
+     "sound": "Loop."
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 01",
+    "Staircase"
+   ],
+   "caption": "Dot Study 01. The three dots of our mark are its animation device: they drop, bounce and land on the beat.\n\nSound on. Watch it twice.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 12 s seamless loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 6,
+   "date": "2027-02-05",
+   "weekday": "Friday",
+   "month": "February",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 01",
+   "title": "The floor that answers",
+   "slug": "the-floor-that-answers",
+   "production": "code-rendered",
+   "template": "lab/floor",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Top-down: a field of dark capsules; one dot steps in and the capsule under it switches ON.",
+   "concept": "Concept study of an interactive floor: every tile is a capsule switch. Visitors (dots) walk; tiles switch on under them and ripple outwards; when two paths cross, the floor draws a line between them. Callouts: Sense, Think, Answer.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "First step switches the first tile on.",
+     "sound": "Glass pluck."
+    },
+    {
+     "t": "1.5-8.0",
+     "picture": "More visitors; trails of ON tiles; ripples. \"Every step is an input.\"",
+     "sound": "Plucks per tile, airy pad."
+    },
+    {
+     "t": "8.0-14.0",
+     "picture": "Callouts: 01 Sense (depth camera), 02 Think (tracking software), 03 Answer (light, sound, projection).",
+     "sound": "Clicks."
+    },
+    {
+     "t": "14.0-17.0",
+     "picture": "Two paths meet: a line joins them, all tiles pulse once. \"People + places = experiences.\"",
+     "sound": "Chord swell."
+    },
+    {
+     "t": "17.0-20.0",
+     "picture": "End card: Experiential Installations.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "Every step is an input.",
+    "01 Sense",
+    "02 Think",
+    "03 Answer",
+    "People + places = experiences.",
+    "Concept study"
+   ],
+   "caption": "Lab 01: a floor that answers. Each tile is a switch; every visitor is an input; the room responds.\n\nA concept study from our Experiential Installations team.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#InteractiveFloor",
+    "#Projection"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. ~20 s. Labelled \"Concept study\".",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 7,
+   "date": "2027-02-12",
+   "weekday": "Friday",
+   "month": "February",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 02",
+   "title": "MICE, letter by letter",
+   "slug": "mice-letter-by-letter",
+   "production": "code-rendered",
+   "template": "anatomy/mice",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Four huge letters M I C E slam in on four beats.",
+   "concept": "MICE is the industry acronym nobody explains. Each letter opens into its word and a small machine made of brand shapes: Meetings (a table of dots), Incentives (a dot climbing to a podium pill), Conferences (rows facing a stage), Exhibitions (a grid of booths).",
+   "script": [
+    {
+     "t": "0.0-1.5",
+     "picture": "M, I, C, E stamp in on four beats.",
+     "sound": "Four kicks."
+    },
+    {
+     "t": "1.5-14.0",
+     "picture": "Each letter expands into its word and figure for ~3 s; numbered 01-04.",
+     "sound": "Marimba motif per letter."
+    },
+    {
+     "t": "14.0-17.0",
+     "picture": "All four collapse back into MICE; \"Meetings · Incentives · Conferences · Exhibitions\".",
+     "sound": "Chord."
+    },
+    {
+     "t": "17.0-20.0",
+     "picture": "End card.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "M",
+    "I",
+    "C",
+    "E",
+    "Meetings",
+    "Incentives",
+    "Conferences",
+    "Exhibitions",
+    "MICE · Fig. 02 / 07"
+   ],
+   "caption": "MICE: Meetings, Incentives, Conferences, Exhibitions. Four kinds of gathering, one team to plan the travel, stays, rooms and moments in between.\n\nAnatomy, Fig. 02 of 07.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#MICE",
+    "#CorporateTravel",
+    "#Incentives"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 8,
+   "date": "2027-02-19",
+   "weekday": "Friday",
+   "month": "February",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 01",
+   "title": "Logbook: four badges",
+   "slug": "logbook-four-badges",
+   "production": "code-rendered",
+   "template": "logbook",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A delegate badge slides out of a printer slot, the lanyard snaps taut.",
+   "concept": "Our recent rooms, as the badges a delegate would have worn: OPAI 2025 (Hyderabad), MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Badge 1 prints and swings on its lanyard.",
+     "sound": "Printer whirr, lanyard click."
+    },
+    {
+     "t": "1.5-13.0",
+     "picture": "Badges 2-4 print one per bar and stack; each shows event, place, date.",
+     "sound": "Felt piano chord per badge."
+    },
+    {
+     "t": "13.0-16.5",
+     "picture": "The stack fans out; \"Four rooms. One call.\"",
+     "sound": "Chord."
+    },
+    {
+     "t": "16.5-20.0",
+     "picture": "End card: \"Your badge next?\"",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "OPAI 2025 · Hyderabad",
+    "MBSE Summit 2025 · INCOSE India · PCCOE Pune",
+    "ANMPICON 2025 · AIG Hospital, Hyderabad",
+    "TG ASICON 2026 · ESCI, Gachibowli · 11-13 Sept 2026",
+    "Four rooms. One call."
+   ],
+   "caption": "Field Notes 01: the logbook. Four rooms from 2025-26, in the badges their delegates wore.\n\nPlanning a conference for 2027? We would like to print your badge next.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#OPAI2025",
+    "#MBSESummit",
+    "#ANMPICON",
+    "#ASICON"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; only TG ASICON 2026 dates are confirmed in the brief.",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 9,
+   "date": "2027-02-26",
+   "weekday": "Friday",
+   "month": "February",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 02",
+   "title": "Orbit",
+   "slug": "orbit",
+   "production": "code-rendered",
+   "template": "dotstudy/orbit",
+   "duration_s": null,
+   "ground": null,
+   "hook": "On Electric Blue, three dots already circling a Warm White capsule, mid-swing.",
+   "concept": "The Orbit pattern from the guidelines, alive: people circling the place they are heading to. The dots orbit at three radii, slingshot in on the beat and click the capsule ON, then release and orbit again. Seamless loop.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Three dots orbit the capsule; rings breathe.",
+     "sound": "Low pulse."
+    },
+    {
+     "t": "0.0-12.0",
+     "picture": "One by one they fall in; the capsule toggles ON at the downbeat; release; repeat.",
+     "sound": "Mallet per entry, toggle click."
+    },
+    {
+     "t": "12.0",
+     "picture": "Loop point.",
+     "sound": ""
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 02",
+    "Orbit"
+   ],
+   "caption": "Dot Study 02: people circling the place they are heading to. Sound on.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. 12 s seamless loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 10,
+   "date": "2027-03-05",
+   "weekday": "Friday",
+   "month": "March",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Ramzan nights",
+   "slug": "ramzan-nights",
+   "production": "code-rendered",
+   "template": "moment/lamps",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Night Ink sky; a string of lamps (dots on a stroke) lights one by one.",
+   "concept": "Hyderabad's Ramzan nights, told with restraint: strings of dot-lamps light across the frame like the lanes around the old city after iftar, then gather into the mark. Greeting: \"Ramzan Mubarak.\"",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "First lamp lights.",
+     "sound": "Bell."
+    },
+    {
+     "t": "1.5-8.0",
+     "picture": "Strings of lamps light in waves.",
+     "sound": "Vibraphone, soft pulse."
+    },
+    {
+     "t": "8.0-12.0",
+     "picture": "Greeting line.",
+     "sound": "Chord."
+    },
+    {
+     "t": "12.0-15.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Ramzan Mubarak.",
+    "From all of us at PurpleHat Events."
+   ],
+   "caption": "Ramzan Mubarak, Hyderabad. Wishing you long evenings, full tables and good company.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Ramzan",
+    "#RamadanMubarak",
+    "#HyderabadNights"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. 15 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Ramzan about 8 Feb - 9 Mar 2027; Eid al-Fitr about 10 Mar (moon-dependent). Option: post an Eid greeting off-cycle.",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 11,
+   "date": "2027-03-12",
+   "weekday": "Friday",
+   "month": "March",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 02",
+   "title": "OPAI 2025: the room before",
+   "slug": "opai-2025-the-room-before",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "A locked-off wide of the empty OPAI 2025 hall; a blue dot (overlay) marks the stage.",
+   "concept": "Before / after: the empty room at load-in, then the same frames full. Overlay callouts drawn in the brand shapes mark what we built (to be confirmed with the client). The code system renders the overlays and end card.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Empty hall, overlay dot.",
+     "sound": "Room tone."
+    },
+    {
+     "t": "1.5-8.0",
+     "picture": "Matched cuts empty -> full on the beat.",
+     "sound": "Piano + kick."
+    },
+    {
+     "t": "8.0-14.0",
+     "picture": "Detail shots: registration, stage, signage, with callout pills.",
+     "sound": "Clicks."
+    },
+    {
+     "t": "14.0-18.0",
+     "picture": "End card.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "OPAI 2025 · Hyderabad",
+    "The room before.",
+    "The room during."
+   ],
+   "caption": "OPAI 2025, Hyderabad: the same room, twelve hours apart.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#OPAI2025"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "9:16 footage + code overlays. ~18 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Locked-off wide of the empty hall from the back (tripod, 9:16, eye height): hold 10 s",
+    "The same framing during the event (same tripod mark): hold 10 s",
+    "Registration desk: empty, then with the first delegates (two matched shots)",
+    "Stage from the side wing: empty, then lit with a speaker",
+    "Signage / wayfinding detail, 3-4 close-ups, 3 s each",
+    "Crew on headset at the desk (faces only with consent)",
+    "Delegate badge in hand, macro"
+   ],
+   "notes": "Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope.",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 12,
+   "date": "2027-03-19",
+   "weekday": "Friday",
+   "month": "March",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Holi, in three colours",
+   "slug": "holi-in-three-colours",
+   "production": "code-rendered",
+   "template": "moment/splash",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A dot bursts into a flat Electric Blue circle that floods the frame.",
+   "concept": "Holi with a brand twist: only our three colours. Dots fly in and burst into flat full-frame circles - blue, violet, Warm White - each wipe on the beat, until the last circle shrinks back into the E dot. No gradients, no powder clip-art.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "First burst.",
+     "sound": "Pop + kick."
+    },
+    {
+     "t": "1.0-9.0",
+     "picture": "Circle wipes on every beat, alternating colours; type \"Happy Holi.\"",
+     "sound": "Percussion groove."
+    },
+    {
+     "t": "9.0-12.0",
+     "picture": "Collapse into the mark.",
+     "sound": "Riser, hit."
+    },
+    {
+     "t": "12.0-14.0",
+     "picture": "Hold.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Happy Holi.",
+    "In three colours."
+   ],
+   "caption": "Happy Holi! We only own three colours, so we used all of them.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Holi",
+    "#HappyHoli"
+   ],
+   "cta": "Send this to the person who runs your events.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue / Violet shapes / Warm White. 14 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Holi about 22 Mar 2027 (confirm)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 13,
+   "date": "2027-03-26",
+   "weekday": "Friday",
+   "month": "March",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 03",
+   "title": "Corporate Events",
+   "slug": "corporate-events",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"Annual day. Launch. Town hall. Offsite.\" stack on four beats.",
+   "concept": "A corporate event exploded into its layers like a technical drawing: the story, the stage, the room, the guests, the moment. Each layer is a capsule plate lifting off the one below, labelled.",
+   "script": [
+    {
+     "t": "0.0-1.6",
+     "picture": "Four formats stack.",
+     "sound": "Kicks."
+    },
+    {
+     "t": "1.6-14.0",
+     "picture": "Five plates lift and are labelled 01-05.",
+     "sound": "Marimba, clicks."
+    },
+    {
+     "t": "14.0-17.0",
+     "picture": "Plates drop back into one; \"Corporate Events · Fig. 03 / 07\".",
+     "sound": "Chord."
+    },
+    {
+     "t": "17.0-20.0",
+     "picture": "End card.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "Annual day. Launch. Town hall. Offsite.",
+    "01 The story",
+    "02 The stage",
+    "03 The room",
+    "04 The guests",
+    "05 The moment"
+   ],
+   "caption": "Every corporate event is five things stacked on top of each other. Fig. 03 of 07.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#CorporateEvents",
+    "#AnnualDay",
+    "#ProductLaunch"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 14,
+   "date": "2027-04-02",
+   "weekday": "Friday",
+   "month": "April",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Ugadi: six tastes, one year",
+   "slug": "ugadi-six-tastes-one-year",
+   "production": "code-rendered",
+   "template": "moment/set",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Six dots drop into a capsule, one per beat.",
+   "concept": "Ugadi pachadi holds six tastes - sweet, sour, salt, bitter, heat and tang - for the year ahead. Six dots, each named, drop into one capsule and settle together.",
+   "script": [
+    {
+     "t": "0.0-6.0",
+     "picture": "Six dots drop, each labelled.",
+     "sound": "Six mallet notes."
+    },
+    {
+     "t": "6.0-10.0",
+     "picture": "They settle; \"Six tastes. One year.\"",
+     "sound": "Chord."
+    },
+    {
+     "t": "10.0-14.0",
+     "picture": "\"Ugadi Subhakankshalu.\" + mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Sweet",
+    "Sour",
+    "Salt",
+    "Bitter",
+    "Heat",
+    "Tang",
+    "Six tastes. One year.",
+    "Ugadi Subhakankshalu."
+   ],
+   "caption": "Six tastes, one year. Ugadi Subhakankshalu from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Ugadi",
+    "#TeluguNewYear"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 14 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Ugadi about 7 Apr 2027 (confirm); posted the Friday before",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 15,
+   "date": "2027-04-09",
+   "weekday": "Friday",
+   "month": "April",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 02",
+   "title": "Changeover",
+   "slug": "changeover",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Clock: \"SESSION 2 ENDS\" and a countdown on the stage manager screen.",
+   "concept": "The changeover between two sessions, as cues: lectern reset, mics swapped, slides loaded, walk-in sting, chair cue. Everything that happens while the audience checks its phone.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Clock + STANDBY.",
+     "sound": "Pulse."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Six cues GO on the beat.",
+     "sound": "Ticks, tones."
+    },
+    {
+     "t": "12.0-15.0",
+     "picture": "\"Session 3. On time.\"",
+     "sound": "Hit."
+    },
+    {
+     "t": "15.0-19.0",
+     "picture": "End card.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Changeover",
+    "Q1 Lectern reset",
+    "Q2 Mics swapped",
+    "Q3 Deck loaded",
+    "Q4 Walk-in sting",
+    "Q5 Chair to stage",
+    "Q6 Session 3",
+    "On time."
+   ],
+   "caption": "Changeover: the minutes between sessions where a conference is won or lost.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction"
+   ],
+   "cta": "Send this to the person who runs your events.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. ~19 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 16,
+   "date": "2027-04-16",
+   "weekday": "Friday",
+   "month": "April",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 02",
+   "title": "Networking, made visible",
+   "slug": "networking-made-visible",
+   "production": "code-rendered",
+   "template": "lab/constellation",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A room of scattered dots; two of them draw a line to each other.",
+   "concept": "Concept study: delegates choose interests at registration; on a lobby wall their dots drift towards people with the same interests and lines connect. The room learns who should meet whom.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Two dots connect.",
+     "sound": "Pluck."
+    },
+    {
+     "t": "1.5-10.0",
+     "picture": "Constellation grows; capsule zones form.",
+     "sound": "Plucks, pad."
+    },
+    {
+     "t": "10.0-15.0",
+     "picture": "Callouts: 01 Choose, 02 Match, 03 Meet.",
+     "sound": "Clicks."
+    },
+    {
+     "t": "15.0-19.0",
+     "picture": "End card.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "Who should you meet?",
+    "01 Choose",
+    "02 Match",
+    "03 Meet",
+    "Concept study"
+   ],
+   "caption": "Lab 02: a lobby wall that shows who you should meet.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#Networking",
+    "#DelegateExperience"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~19 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 17,
+   "date": "2027-04-23",
+   "weekday": "Friday",
+   "month": "April",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 03",
+   "title": "MBSE Summit 2025, Pune",
+   "slug": "mbse-summit-2025-pune",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Hand clips a delegate badge; cut to the full hall at PCCOE Pune.",
+   "concept": "A 15-second cut of the MBSE Summit 2025 (INCOSE India) at PCCOE Pune on a 120 bpm grid; the code system adds the brand chrome, callouts and end card.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Badge clip.",
+     "sound": "Click."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Eight 1.25 s shots on the beat.",
+     "sound": "Groove."
+    },
+    {
+     "t": "12.0-16.0",
+     "picture": "End card.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "MBSE Summit 2025",
+    "INCOSE India · PCCOE Pune"
+   ],
+   "caption": "MBSE Summit 2025 with INCOSE India at PCCOE Pune.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#MBSE",
+    "#INCOSE",
+    "#Pune"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "9:16 footage + overlays. 16 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Badge clipped to lanyard, macro",
+    "Wide of the hall from the back, full",
+    "Speaker at lectern, side angle",
+    "Delegates at registration",
+    "Signage / stage branding detail",
+    "Q&A mic in the aisle",
+    "Crew at FOH desk",
+    "Empty hall after strike"
+   ],
+   "notes": "Needs event footage and client confirmation of PurpleHat scope at the summit.",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 18,
+   "date": "2027-04-30",
+   "weekday": "Friday",
+   "month": "April",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 03",
+   "title": "Staircase II: up",
+   "slug": "staircase-ii-up",
+   "production": "code-rendered",
+   "template": "dotstudy/staircase",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A dot springs off the bottom step, upwards.",
+   "concept": "The staircase, reversed: the dots climb on rising notes, each hop a little higher. Rhymes with Study 01.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Dots climb capsule steps; loop.",
+     "sound": "Rising notes."
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 03",
+    "Up"
+   ],
+   "caption": "Dot Study 03: what goes down must go up.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. 12 s loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 19,
+   "date": "2027-05-07",
+   "weekday": "Friday",
+   "month": "May",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 04",
+   "title": "Event Management",
+   "slug": "event-management",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"One event. Every moving part.\" with the dots splitting into many.",
+   "concept": "Event management as layers: venue, vendors, run of show, people, the day. Each plate is one accountable list.",
+   "script": [
+    {
+     "t": "0.0-1.6",
+     "picture": "Title.",
+     "sound": "Kick."
+    },
+    {
+     "t": "1.6-14.0",
+     "picture": "Five plates lift and label.",
+     "sound": "Marimba."
+    },
+    {
+     "t": "14.0-20.0",
+     "picture": "Fig. 04 / 07, end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "One event. Every moving part.",
+    "01 Venue",
+    "02 Vendors",
+    "03 Run of show",
+    "04 People",
+    "05 The day"
+   ],
+   "caption": "Event management is a promise that every moving part has an owner. Fig. 04 of 07.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 20,
+   "date": "2027-05-14",
+   "weekday": "Friday",
+   "month": "May",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 03",
+   "title": "Load-in, 6 a.m.",
+   "slug": "load-in-6-a-m",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Time-lapse: an empty ballroom at 06:00, clock overlay.",
+   "concept": "A full load-in compressed to 18 s, with the code-rendered cue sheet overlay ticking each department to GO.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Empty room, 06:00.",
+     "sound": "Pulse."
+    },
+    {
+     "t": "1.5-14.0",
+     "picture": "Time-lapse; cues tick: truss, LED, lighting, staging, registration, focus.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "14.0-18.0",
+     "picture": "Doors; end card.",
+     "sound": "Hit."
+    }
+   ],
+   "on_screen_text": [
+    "06:00",
+    "Q1 Truss",
+    "Q2 LED wall",
+    "Q3 Lights",
+    "Q4 Stage",
+    "Q5 Registration",
+    "Q6 Focus",
+    "Doors"
+   ],
+   "caption": "Load-in, from first truss to doors.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction",
+    "#Timelapse",
+    "#LoadIn"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Footage + overlay. 18 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Locked-off time-lapse of the ballroom from a high corner, 1 frame / 2 s, from 06:00 to doors (GoPro or phone on a clamp)",
+    "Second angle from the stage looking out, same interval",
+    "Close inserts: a truss pin, a cable snap, a lamp on (1 s each)",
+    "Clock or phone screen showing the time at each department sign-off"
+   ],
+   "notes": "Film at the next conference load-in (Q2).",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 21,
+   "date": "2027-05-21",
+   "weekday": "Friday",
+   "month": "May",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 03",
+   "title": "Wayfinding that breathes",
+   "slug": "wayfinding-that-breathes",
+   "production": "code-rendered",
+   "template": "lab/floor",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Lanes of capsules light up ahead of a walking dot, like a runway.",
+   "concept": "Concept study: floor lanes that light the way to the hall you are registered for and fade behind you.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "A dot enters; its lane lights ahead.",
+     "sound": "Pluck."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Several dots, several lanes, colour-coded only by blue vs violet.",
+     "sound": "Plucks."
+    },
+    {
+     "t": "12.0-18.0",
+     "picture": "Callouts + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Follow your dot.",
+    "Concept study"
+   ],
+   "caption": "Lab 03: wayfinding that lights only your way.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#Wayfinding"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. ~18 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 22,
+   "date": "2027-05-28",
+   "weekday": "Friday",
+   "month": "May",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Telangana Formation Day",
+   "slug": "telangana-formation-day",
+   "production": "code-rendered",
+   "template": "moment/year",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"2 June\" in huge type; the three dots land under it.",
+   "concept": "A simple, proud greeting for the state the company is from: date, line, mark.",
+   "script": [
+    {
+     "t": "0.0-4.0",
+     "picture": "Date stamps in.",
+     "sound": "Hits."
+    },
+    {
+     "t": "4.0-9.0",
+     "picture": "\"Proudly from Telangana.\"",
+     "sound": "Chord."
+    },
+    {
+     "t": "9.0-13.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "2 June",
+    "Telangana Formation Day",
+    "Proudly from Hyderabad."
+   ],
+   "caption": "Happy Telangana Formation Day.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#TelanganaFormationDay"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 13 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Telangana Formation Day, 2 June (fixed); posted the Friday before",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 23,
+   "date": "2027-06-04",
+   "weekday": "Friday",
+   "month": "June",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 04",
+   "title": "ANMPICON 2025, AIG Hospital",
+   "slug": "anmpicon-2025-aig-hospital",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Macro of a lanyard turning to reveal ANMPICON 2025.",
+   "concept": "A calm, clinical cut of ANMPICON 2025 at AIG Hospital, Hyderabad: registration, sessions, the hall. Brand chrome, callouts and end card from the code system.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Lanyard.",
+     "sound": "Click."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Shots on the beat.",
+     "sound": "Piano."
+    },
+    {
+     "t": "12.0-16.0",
+     "picture": "End card.",
+     "sound": "Landings."
+    }
+   ],
+   "on_screen_text": [
+    "ANMPICON 2025",
+    "AIG Hospital · Hyderabad"
+   ],
+   "caption": "ANMPICON 2025 at AIG Hospital, Hyderabad.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#ANMPICON",
+    "#MedicalConference"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Footage + overlays. 16 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Lanyard macro, slow turn",
+    "Registration in use",
+    "Hall wide",
+    "Speaker close",
+    "Signage detail",
+    "Crew at desk",
+    "Hall empty after"
+   ],
+   "notes": "Hospital venue: check filming permissions and patient-area restrictions.",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 24,
+   "date": "2027-06-11",
+   "weekday": "Friday",
+   "month": "June",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 05",
+   "title": "Branding & Design",
+   "slug": "branding-design",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A grid draws itself; a single stroke snaps onto it.",
+   "concept": "How an event identity is built: grid, mark, type, colour, applications. Five plates, ending on our own mark.",
+   "script": [
+    {
+     "t": "0.0-1.6",
+     "picture": "Grid + stroke.",
+     "sound": "Tick."
+    },
+    {
+     "t": "1.6-14.0",
+     "picture": "Five plates: 01 Grid 02 Mark 03 Type 04 Colour 05 Applications.",
+     "sound": "Marimba."
+    },
+    {
+     "t": "14.0-20.0",
+     "picture": "Fig. 05 / 07 + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "01 Grid",
+    "02 Mark",
+    "03 Type",
+    "04 Colour",
+    "05 Applications"
+   ],
+   "caption": "Every event deserves an identity, not a banner. Fig. 05 of 07.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#BrandDesign",
+    "#EventBranding"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 25,
+   "date": "2027-06-18",
+   "weekday": "Friday",
+   "month": "June",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 04",
+   "title": "Monsoon",
+   "slug": "monsoon",
+   "production": "code-rendered",
+   "template": "dotstudy/orbit",
+   "duration_s": null,
+   "ground": null,
+   "hook": "One dot falls like the first raindrop and rings outwards.",
+   "concept": "Hyderabad's first rain: dots fall, land on capsule puddles and ring out; the rhythm thickens then thins. Loop.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Drops, rings, loop.",
+     "sound": "Each drop a note."
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 04",
+    "Monsoon"
+   ],
+   "caption": "Dot Study 04: first rain.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity",
+    "#Monsoon"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. 12 s loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "Renders now as an Orbit variant; a dedicated \"rain\" study is listed in README as a module to add.",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 26,
+   "date": "2027-06-25",
+   "weekday": "Friday",
+   "month": "June",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 04",
+   "title": "Plan B is a plan",
+   "slug": "plan-b-is-a-plan",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"RAIN · 18:40\" flashes on the cue screen.",
+   "concept": "An outdoor dinner, a forecast that changes, and the calm rain call: cues for canopy, power, guest routing, music, the moment moved indoors. A competence reel for monsoon season.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "RAIN alert.",
+     "sound": "Tone."
+    },
+    {
+     "t": "1.5-13.0",
+     "picture": "Six cues GO.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "13.0-18.0",
+     "picture": "\"Nobody got wet.\" + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "RAIN · 18:40",
+    "Q1 Canopy up",
+    "Q2 Power to dry side",
+    "Q3 Reroute guests",
+    "Q4 Music indoors",
+    "Q5 Dessert moves",
+    "Nobody got wet."
+   ],
+   "caption": "Every outdoor event in June has a Plan B. Ours is written before the forecast changes.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction",
+    "#Monsoon"
+   ],
+   "cta": "Send this to the person who runs your events.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. ~18 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 27,
+   "date": "2027-07-02",
+   "weekday": "Friday",
+   "month": "July",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 04",
+   "title": "The wall that waves back",
+   "slug": "the-wall-that-waves-back",
+   "production": "code-rendered",
+   "template": "lab/floor",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A wall of capsules; a dot passes and they flip on like a wave.",
+   "concept": "Concept study: an entrance wall that greets every arriving guest with a wave of switches.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Wave.",
+     "sound": "Plucks."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Guests pass; waves follow them.",
+     "sound": "Plucks."
+    },
+    {
+     "t": "12.0-18.0",
+     "picture": "Callouts; end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Hello, wall.",
+    "Concept study"
+   ],
+   "caption": "Lab 04: an entrance wall that waves back.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#EntranceDesign"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. ~18 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 28,
+   "date": "2027-07-09",
+   "weekday": "Friday",
+   "month": "July",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 05",
+   "title": "TG ASICON 2026: the build",
+   "slug": "tg-asicon-2026-the-build",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Time-lapse of the hall at ESCI, Gachibowli filling with structure.",
+   "concept": "The build of TG ASICON 2026 (11-13 Sept 2026, ESCI Gachibowli) as a cue sheet over footage.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Empty hall.",
+     "sound": "Pulse."
+    },
+    {
+     "t": "1.5-13.0",
+     "picture": "Build time-lapse + cues.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "13.0-17.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "TG ASICON 2026",
+    "ESCI · Gachibowli",
+    "11-13 Sept 2026"
+   ],
+   "caption": "TG ASICON 2026 at ESCI, Gachibowli: the build.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#ASICON",
+    "#Anaesthesiology"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Footage + overlays. 17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Any build time-lapse or phone clips from Sept 2026 load-in",
+    "Registration in use",
+    "Hall wide during sessions",
+    "Exhibition stalls (no third-party logos in focus)",
+    "Crew portraits on headset"
+   ],
+   "notes": "Uses archive footage from Sept 2026; avoid showing sponsor/exhibitor logos without permission.",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 29,
+   "date": "2027-07-16",
+   "weekday": "Friday",
+   "month": "July",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Bonalu",
+   "slug": "bonalu",
+   "production": "code-rendered",
+   "template": "moment/lamps",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A single lamp lights at the centre of a Warm White frame.",
+   "concept": "A restrained Bonalu greeting for Hyderabad: lamps light in a circle, one line of type, the mark.",
+   "script": [
+    {
+     "t": "0.0-6.0",
+     "picture": "Lamps light in a circle.",
+     "sound": "Bells."
+    },
+    {
+     "t": "6.0-10.0",
+     "picture": "Greeting.",
+     "sound": "Chord."
+    },
+    {
+     "t": "10.0-13.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Bonalu Subhakankshalu."
+   ],
+   "caption": "Bonalu greetings, Hyderabad.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Bonalu"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 13 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Ashada Bonalu, Jul-Aug 2027 (confirm Sundays)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 30,
+   "date": "2027-07-23",
+   "weekday": "Friday",
+   "month": "July",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 06",
+   "title": "Websites & Apps",
+   "slug": "websites-apps",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A phone-shaped capsule draws itself in one stroke.",
+   "concept": "The event app and website as layers: register, schedule, ticket, live, after. Five plates.",
+   "script": [
+    {
+     "t": "0.0-1.6",
+     "picture": "Phone stroke.",
+     "sound": "Tick."
+    },
+    {
+     "t": "1.6-14.0",
+     "picture": "Five plates.",
+     "sound": "Marimba."
+    },
+    {
+     "t": "14.0-20.0",
+     "picture": "Fig. 06 / 07, end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "01 Register",
+    "02 Schedule",
+    "03 Ticket",
+    "04 Live",
+    "05 After"
+   ],
+   "caption": "The event before the event: its website and app. Fig. 06 of 07.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#EventApp",
+    "#WebDesign"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 31,
+   "date": "2027-07-30",
+   "weekday": "Friday",
+   "month": "July",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 05",
+   "title": "How we write a cue",
+   "slug": "how-we-write-a-cue",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A single cue row, enormous: \"Q14 · LX · House to half · GO on applause\".",
+   "concept": "Anatomy of one line of a run of show: number, department, action, trigger. Then thirty of them scroll past.",
+   "script": [
+    {
+     "t": "0.0-6.0",
+     "picture": "One cue, parts labelled.",
+     "sound": "Clicks."
+    },
+    {
+     "t": "6.0-12.0",
+     "picture": "Cue list scrolls.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Q14",
+    "LX",
+    "House to half",
+    "GO on applause"
+   ],
+   "caption": "A show is a list. This is how one line of it is written.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction"
+   ],
+   "cta": "Save this for your next event brief.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 32,
+   "date": "2027-08-06",
+   "weekday": "Friday",
+   "month": "August",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 05",
+   "title": "Cradle",
+   "slug": "cradle",
+   "production": "code-rendered",
+   "template": "dotstudy/staircase",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Three dots in a row; the first swings out.",
+   "concept": "Newton's cradle with the three dots: energy passes through the middle dot on every beat. Loop.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Swing, click, swing.",
+     "sound": "Click per hit."
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 05",
+    "Cradle"
+   ],
+   "caption": "Dot Study 05: pass it on.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 12 s loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "Renders now as a Staircase variant; a dedicated \"cradle\" study is listed in README.",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 33,
+   "date": "2027-08-13",
+   "weekday": "Friday",
+   "month": "August",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Independence Day",
+   "slug": "independence-day",
+   "production": "code-rendered",
+   "template": "moment/year",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"15 August\" stamps in.",
+   "concept": "A clean typographic greeting: date, line, mark.",
+   "script": [
+    {
+     "t": "0.0-4.0",
+     "picture": "Date.",
+     "sound": "Hits."
+    },
+    {
+     "t": "4.0-9.0",
+     "picture": "\"Free to gather.\"",
+     "sound": "Chord."
+    },
+    {
+     "t": "9.0-13.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "15 August",
+    "Free to gather."
+   ],
+   "caption": "Happy Independence Day from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#IndependenceDay"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 13 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "15 August (fixed); posted 13 Aug",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 34,
+   "date": "2027-08-20",
+   "weekday": "Friday",
+   "month": "August",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 05",
+   "title": "Live poll, live room",
+   "slug": "live-poll-live-room",
+   "production": "code-rendered",
+   "template": "lab/floor",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A question on a screen; dots fly from the audience into capsule bars.",
+   "concept": "Concept study: audience votes as dots that physically fill capsule bars on the stage screen.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Question.",
+     "sound": "Tone."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Dots fly into bars.",
+     "sound": "Plucks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Ask the room.",
+    "Concept study"
+   ],
+   "caption": "Lab 05: ask the room, and let the room see itself answer.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#AudienceEngagement"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 35,
+   "date": "2027-08-27",
+   "weekday": "Friday",
+   "month": "August",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 06",
+   "title": "Behind the badge desk",
+   "slug": "behind-the-badge-desk",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Over-the-shoulder at a registration desk as the doors open.",
+   "concept": "Conference season opener: the registration desk in the first ten minutes, cut to the beat.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Desk OTS.",
+     "sound": "Pulse."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Badge, scan, smile, lanyard; repeat.",
+     "sound": "Groove."
+    },
+    {
+     "t": "12.0-16.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Doors open.",
+    "Conference season."
+   ],
+   "caption": "The first ten minutes of a conference happen at the badge desk.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Footage + overlays. 16 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "OTS of registration crew as doors open",
+    "Badge printing macro",
+    "Scanner beep close-up",
+    "Lanyard handed over",
+    "Queue wide (no identifiable faces without consent)"
+   ],
+   "notes": "Film at the first conference of the Aug-Dec season.",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 36,
+   "date": "2027-09-03",
+   "weekday": "Friday",
+   "month": "September",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Ganesh Chaturthi",
+   "slug": "ganesh-chaturthi",
+   "production": "code-rendered",
+   "template": "moment/lamps",
+   "duration_s": null,
+   "ground": null,
+   "hook": "One lamp lights; the city answers.",
+   "concept": "A short, respectful greeting during the week Hyderabad builds its largest stages.",
+   "script": [
+    {
+     "t": "0.0-6.0",
+     "picture": "Lamps.",
+     "sound": "Bells."
+    },
+    {
+     "t": "6.0-10.0",
+     "picture": "Greeting.",
+     "sound": "Chord."
+    },
+    {
+     "t": "10.0-13.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Ganesh Chaturthi greetings."
+   ],
+   "caption": "Happy Ganesh Chaturthi, Hyderabad.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#GaneshChaturthi"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 13 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Ganesh Chaturthi about 4 Sep 2027 (confirm)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 37,
+   "date": "2027-09-10",
+   "weekday": "Friday",
+   "month": "September",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 07",
+   "title": "One year since TG ASICON 2026",
+   "slug": "one-year-since-tg-asicon-2026",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Cut from an archive frame of the hall to the same view today.",
+   "concept": "Anniversary edit of TG ASICON 2026 (11-13 Sept 2026): archive footage, three moments, the line we learnt.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Archive frame.",
+     "sound": "Piano."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Three moments.",
+     "sound": "Piano."
+    },
+    {
+     "t": "12.0-16.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "TG ASICON 2026",
+    "One year on."
+   ],
+   "caption": "One year since TG ASICON 2026 at ESCI, Gachibowli.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#ASICON"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Footage + overlays. 16 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Archive footage from Sept 2026",
+    "Optional: the empty hall today, same framing"
+   ],
+   "notes": "",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 38,
+   "date": "2027-09-17",
+   "weekday": "Friday",
+   "month": "September",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Fig. 07",
+   "title": "Experiential Installations",
+   "slug": "experiential-installations",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "The interactive floor from Lab 01 seen in plan, exploded.",
+   "concept": "The installation as layers: idea, sensing, software, output, the shareable moment. Fig. 07 closes the set.",
+   "script": [
+    {
+     "t": "0.0-1.6",
+     "picture": "Floor.",
+     "sound": "Pluck."
+    },
+    {
+     "t": "1.6-14.0",
+     "picture": "Five plates.",
+     "sound": "Marimba."
+    },
+    {
+     "t": "14.0-20.0",
+     "picture": "Fig. 07 / 07, end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "01 Idea",
+    "02 Sensing",
+    "03 Software",
+    "04 Output",
+    "05 The moment"
+   ],
+   "caption": "Fig. 07 of 07: how an installation is built.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#ExperientialDesign"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 39,
+   "date": "2027-09-24",
+   "weekday": "Friday",
+   "month": "September",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 06",
+   "title": "Speaker ready room",
+   "slug": "speaker-ready-room",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"SPEAKER READY · 09:12\" on the cue screen.",
+   "concept": "The cues of a speaker ready room: deck received, fonts checked, clicker paired, mic fitted, walk to stage.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Screen.",
+     "sound": "Tone."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Cues GO.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "\"On stage.\" + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Q1 Deck received",
+    "Q2 Fonts checked",
+    "Q3 Clicker paired",
+    "Q4 Mic fitted",
+    "Q5 Walk to stage",
+    "On stage."
+   ],
+   "caption": "The calmest room at any conference, if it is run well.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction",
+    "#Speakers"
+   ],
+   "cta": "Send this to the person who runs your events.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 40,
+   "date": "2027-10-01",
+   "weekday": "Friday",
+   "month": "October",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Bathukamma",
+   "slug": "bathukamma",
+   "production": "code-rendered",
+   "template": "moment/set",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Rings of capsules stack upwards like flowers.",
+   "concept": "Bathukamma, Telangana's festival of flowers, told as concentric rings of capsules stacking into a cone.",
+   "script": [
+    {
+     "t": "0.0-7.0",
+     "picture": "Rings stack on the beat.",
+     "sound": "Bells."
+    },
+    {
+     "t": "7.0-10.0",
+     "picture": "Greeting.",
+     "sound": "Chord."
+    },
+    {
+     "t": "10.0-13.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Bathukamma Subhakankshalu."
+   ],
+   "caption": "Bathukamma greetings from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Bathukamma"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 13 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Bathukamma about 30 Sep - 8 Oct 2027 (confirm)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 41,
+   "date": "2027-10-08",
+   "weekday": "Friday",
+   "month": "October",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 06",
+   "title": "Seven steps",
+   "slug": "seven-steps",
+   "production": "code-rendered",
+   "template": "dotstudy/staircase",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Seven capsule steps, one per service.",
+   "concept": "The staircase with seven steps, each named after a service.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Dots bounce through seven steps; loop.",
+     "sound": "Seven notes."
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 06",
+    "Seven"
+   ],
+   "caption": "Seven services, three dots.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 12 s loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 42,
+   "date": "2027-10-15",
+   "weekday": "Friday",
+   "month": "October",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 06",
+   "title": "Constellation",
+   "slug": "constellation",
+   "production": "code-rendered",
+   "template": "lab/constellation",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Dots drift and connect across an Electric Blue field.",
+   "concept": "The guidelines Constellation pattern as a live networking display.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Constellation forms.",
+     "sound": "Plucks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Concept study"
+   ],
+   "caption": "Lab 06: the room as a constellation.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 43,
+   "date": "2027-10-22",
+   "weekday": "Friday",
+   "month": "October",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Index",
+   "title": "Seven figures, one company",
+   "slug": "seven-figures-one-company",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Fig. 01-07 flash by, one per beat.",
+   "concept": "Recap of the seven service figures, ending on the full services line.",
+   "script": [
+    {
+     "t": "0.0-10.0",
+     "picture": "Seven figures, one per bar.",
+     "sound": "Groove."
+    },
+    {
+     "t": "10.0-16.0",
+     "picture": "Services list + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Fig. 01-07"
+   ],
+   "caption": "All seven, in one place.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign"
+   ],
+   "cta": "More at purplehatevents.in (link in bio).",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~16 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 44,
+   "date": "2027-10-29",
+   "weekday": "Friday",
+   "month": "October",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Diwali",
+   "slug": "diwali",
+   "production": "code-rendered",
+   "template": "moment/lamps",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A single lamp lights in a dark frame.",
+   "concept": "One lamp lights another until the frame is full; \"A room full of light starts with one.\"",
+   "script": [
+    {
+     "t": "0.0-7.0",
+     "picture": "Lamps.",
+     "sound": "Bells."
+    },
+    {
+     "t": "7.0-11.0",
+     "picture": "Line.",
+     "sound": "Chord."
+    },
+    {
+     "t": "11.0-14.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "A room full of light starts with one.",
+    "Happy Diwali."
+   ],
+   "caption": "Happy Diwali from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Diwali"
+   ],
+   "cta": "Send this to the person who runs your events.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. 14 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Diwali about 29 Oct 2027 (confirm)",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 45,
+   "date": "2027-11-05",
+   "weekday": "Friday",
+   "month": "November",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 07",
+   "title": "Strike",
+   "slug": "strike",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"23:10 · SHOW DOWN\" and every capsule switches OFF in sequence.",
+   "concept": "The cues after the applause: house lights, guests out, strike, load-out, the room handed back empty.",
+   "script": [
+    {
+     "t": "0.0",
+     "picture": "Show down.",
+     "sound": "Tone."
+    },
+    {
+     "t": "1.5-12.0",
+     "picture": "Cues GO in reverse.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "\"Handed back.\" + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Q1 House lights",
+    "Q2 Guests out",
+    "Q3 Strike",
+    "Q4 Load-out",
+    "Q5 Hand back",
+    "Handed back."
+   ],
+   "caption": "The last cue of every show: give the room back as we found it.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 46,
+   "date": "2027-11-12",
+   "weekday": "Friday",
+   "month": "November",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 08",
+   "title": "Crew",
+   "slug": "crew",
+   "production": "needs footage from events",
+   "template": null,
+   "duration_s": null,
+   "ground": null,
+   "hook": "Portrait: a crew member on headset turns to camera.",
+   "concept": "Four crew portraits on headset, each with their call sign. No names unless they agree.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Four portraits, 3 s each.",
+     "sound": "Piano."
+    },
+    {
+     "t": "12.0-16.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "The people on headset."
+   ],
+   "caption": "The people on headset.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#EventCrew"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Footage. 16 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": [
+    "Four 9:16 portraits, crew on headset, slow push, 5 s each, consent forms signed",
+    "Hands on the cue desk"
+   ],
+   "notes": "Model releases needed.",
+   "spec": null,
+   "status": "shot list (needs footage)",
+   "files": {}
+  },
+  {
+   "week": 47,
+   "date": "2027-11-19",
+   "weekday": "Friday",
+   "month": "November",
+   "pillar": "lab",
+   "pillar_name": "Lab",
+   "series": "Lab · 07",
+   "title": "Follow your dot",
+   "slug": "follow-your-dot",
+   "production": "code-rendered",
+   "template": "lab/floor",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Lanes light ahead of an arriving guest.",
+   "concept": "Wayfinding concept revisited for a multi-hall venue.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Lanes.",
+     "sound": "Plucks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Concept study"
+   ],
+   "caption": "Lab 07: follow your dot.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#Wayfinding"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 48,
+   "date": "2027-11-26",
+   "weekday": "Friday",
+   "month": "November",
+   "pillar": "dots",
+   "pillar_name": "Dot Studies",
+   "series": "Dot Study · 07",
+   "title": "Count-in",
+   "slug": "count-in",
+   "production": "code-rendered",
+   "template": "dotstudy/orbit",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Three dots breathe in time: one, two, three.",
+   "concept": "A breathing count-in loop: the dots grow and settle on each beat, then the bar resets.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Breathing loop.",
+     "sound": "Soft notes."
+    }
+   ],
+   "on_screen_text": [
+    "Dot Study 07",
+    "Count-in"
+   ],
+   "caption": "Dot Study 07: one, two, three.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Electric Blue. 12 s loop.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 49,
+   "date": "2027-12-03",
+   "weekday": "Friday",
+   "month": "December",
+   "pillar": "anatomy",
+   "pillar_name": "Anatomy",
+   "series": "Anatomy · Brief",
+   "title": "Five things to send us",
+   "slug": "five-things-to-send-us",
+   "production": "code-rendered",
+   "template": "anatomy/layers",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"Planning 2028? Send us five things.\" stamps in.",
+   "concept": "Lead-gen for Q1 2028 planning: the five things that make a good event brief (purpose, audience, date window, city & venue ideas, budget range), as stacked plates.",
+   "script": [
+    {
+     "t": "0.0-1.6",
+     "picture": "Title.",
+     "sound": "Kick."
+    },
+    {
+     "t": "1.6-14.0",
+     "picture": "Five plates.",
+     "sound": "Marimba."
+    },
+    {
+     "t": "14.0-20.0",
+     "picture": "CTA + end card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "01 Purpose",
+    "02 Audience",
+    "03 Date window",
+    "04 City & venue",
+    "05 Budget range"
+   ],
+   "caption": "A good brief is five lines long.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#EventBrief"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "White. ~20 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 50,
+   "date": "2027-12-10",
+   "weekday": "Friday",
+   "month": "December",
+   "pillar": "field",
+   "pillar_name": "Field Notes",
+   "series": "Field Notes · 09",
+   "title": "2027, logged",
+   "slug": "2027-logged",
+   "production": "code-rendered",
+   "template": "logbook",
+   "duration_s": null,
+   "ground": null,
+   "hook": "A badge prints: \"2027\".",
+   "concept": "The year's real events as printed badges (client to supply the list).",
+   "script": [
+    {
+     "t": "0.0-13.0",
+     "picture": "Badges print.",
+     "sound": "Piano."
+    },
+    {
+     "t": "13.0-18.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "2027, logged."
+   ],
+   "caption": "The rooms we called in 2027.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. ~18 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "Needs the client to confirm the list of 2027 events that can be named.",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 51,
+   "date": "2027-12-17",
+   "weekday": "Friday",
+   "month": "December",
+   "pillar": "showcall",
+   "pillar_name": "Show Call",
+   "series": "Show Call · 08",
+   "title": "Last call of the year",
+   "slug": "last-call-of-the-year",
+   "production": "code-rendered",
+   "template": "showcall",
+   "duration_s": null,
+   "ground": null,
+   "hook": "\"Q52 · STANDBY\".",
+   "concept": "Fifty-two Fridays, one cue each: the year as a run of show, scrolled to its last line.",
+   "script": [
+    {
+     "t": "0.0-12.0",
+     "picture": "Cue list of the year scrolls; Q52 GO.",
+     "sound": "Ticks."
+    },
+    {
+     "t": "12.0-17.0",
+     "picture": "End card.",
+     "sound": "Chord."
+    }
+   ],
+   "on_screen_text": [
+    "Q52",
+    "GO"
+   ],
+   "caption": "Q52. Thank you for watching all year.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Night Ink. ~17 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": null,
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  },
+  {
+   "week": 52,
+   "date": "2027-12-24",
+   "weekday": "Friday",
+   "month": "December",
+   "pillar": "moments",
+   "pillar_name": "Moments",
+   "series": "Moments",
+   "title": "Season's greetings",
+   "slug": "season-s-greetings",
+   "production": "code-rendered",
+   "template": "moment/lamps",
+   "duration_s": null,
+   "ground": null,
+   "hook": "Lamps on a string light across Warm White.",
+   "concept": "Season's greetings to close the year; the string of lamps becomes the baseline of the mark.",
+   "script": [
+    {
+     "t": "0.0-7.0",
+     "picture": "Lamps.",
+     "sound": "Bells."
+    },
+    {
+     "t": "7.0-11.0",
+     "picture": "Greeting.",
+     "sound": "Chord."
+    },
+    {
+     "t": "11.0-14.0",
+     "picture": "Mark.",
+     "sound": "Tail."
+    }
+   ],
+   "on_screen_text": [
+    "Season's greetings.",
+    "See you in 2028."
+   ],
+   "caption": "Season's greetings from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Christmas",
+    "#SeasonsGreetings"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "format": {
+    "aspect": "9:16",
+    "size": "1080x1920",
+    "fps": 30,
+    "notes": "Warm White. 14 s.",
+    "safe_zone": "no text in top 220 px / bottom 420 px; 90 px side margins",
+    "cover_crop": "grid shows the centre 1080x1440: keep title inside it"
+   },
+   "moment": "Christmas 25 Dec (fixed). Bonus slot 31 Dec: re-render week 1's spec with year 2028.",
+   "shot_list": null,
+   "notes": "",
+   "spec": null,
+   "status": "planned",
+   "files": {}
+  }
+ ]
+}
