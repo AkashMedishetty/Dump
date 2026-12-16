@@ -1,0 +1,21 @@
+{
+ "week": 6, "slug": "lab-the-floor-that-answers", "title": "The floor that answers", "series": "Lab · 01",
+ "template": "lab", "sim": "floor", "ground": "blue", "ground_name": "Electric Blue",
+ "line": "Every step is an input.",
+ "callouts": [
+  {"n": 1, "title": "Sense", "desc": "A depth camera above the floor sees every visitor, no wearables."},
+  {"n": 2, "title": "Think", "desc": "Tracking software gives each person a position, many times a second."},
+  {"n": 3, "title": "Answer", "desc": "Light, sound and projection respond under their feet."}
+ ],
+ "final": ["People + places", "= experiences."],
+ "visitors": 5, "seed": 4, "soundEvery": 1,
+ "blur": 4,
+ "music": {
+  "bpm": 120, "start": 0, "prog": ["Dmaj7", "Bm9", "Gmaj7", "Asus4"], "room": 0.6, "wet": 0.24,
+  "layers": [
+   {"kind": "pad", "from": 0, "to": 22, "vel": 0.12, "oct": 3, "attack": 1.2, "bright": 2200},
+   {"kind": "pulse", "from": 1.5, "to": 15.5, "step": 2, "vel": 0.25},
+   {"kind": "hats", "from": 7.5, "to": 15.5, "step": 0.5, "off": 0.25, "vel": 0.07}
+  ]
+ }
+}

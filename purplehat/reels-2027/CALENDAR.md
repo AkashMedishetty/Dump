@@ -17,15 +17,15 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 | Wk | Date (Fri) | Pillar | Title | Production | Status |
 |---|---|---|---|---|---|
-| 1 | 2027-01-01 | Moments | 2027. Standby... GO. | code-rendered | planned |
-| 2 | 2027-01-08 | Anatomy · Fig. 01 | Conferences & PCO | code-rendered | planned |
-| 3 | 2027-01-15 | Moments | Sankranti: everyone looks up | code-rendered | planned |
-| 4 | 2027-01-22 | Show Call · 01 | Doors | code-rendered | planned |
-| 5 | 2027-01-29 | Dot Study · 01 | Staircase | code-rendered | planned |
-| 6 | 2027-02-05 | Lab · 01 | The floor that answers | code-rendered | planned |
-| 7 | 2027-02-12 | Anatomy · Fig. 02 | MICE, letter by letter | code-rendered | planned |
+| 1 | 2027-01-01 | Moments | 2027. Standby... GO. | code-rendered | rendered |
+| 2 | 2027-01-08 | Anatomy · Fig. 01 | Conferences & PCO | code-rendered | spec ready |
+| 3 | 2027-01-15 | Moments | Sankranti: everyone looks up | code-rendered | spec ready |
+| 4 | 2027-01-22 | Show Call · 01 | Doors | code-rendered | spec ready |
+| 5 | 2027-01-29 | Dot Study · 01 | Staircase | code-rendered | spec ready |
+| 6 | 2027-02-05 | Lab · 01 | The floor that answers | code-rendered | spec ready |
+| 7 | 2027-02-12 | Anatomy · Fig. 02 | MICE, letter by letter | code-rendered | spec ready |
 | 8 | 2027-02-19 | Field Notes · 01 | Logbook: four badges | code-rendered | planned |
-| 9 | 2027-02-26 | Dot Study · 02 | Orbit | code-rendered | planned |
+| 9 | 2027-02-26 | Dot Study · 02 | Orbit | code-rendered | spec ready |
 | 10 | 2027-03-05 | Moments | Ramzan nights | code-rendered | planned |
 | 11 | 2027-03-12 | Field Notes · 02 | OPAI 2025: the room before | needs footage from events | shot list (needs footage) |
 | 12 | 2027-03-19 | Moments | Holi, in three colours | code-rendered | planned |
@@ -76,7 +76,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 #### W01 · 2027-01-01 · Moments: 2027. Standby... GO.
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w01.json`) · **Status:** rendered
 - **Hook (first 1.5 s):** Warm White, silence; one Electric Blue cue dot blinks twice beside "STANDBY · 2027".
 - **Concept:** The year opens the way every show opens: on a call. GO drops the cue dot; each bounce stamps a digit of 2027 at full width. The digits clear into three dots that land as the PhE mark. Sets up the 52-week series.
 - **Date note:** New Year (1 Jan, fixed)
@@ -96,10 +96,11 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 - **Hashtags:** #PurpleHatEvents #HyderabadEvents #EventProfs #Hyderabad #Telangana #HappyNewYear2027 #NewYear
 - **CTA:** Follow for a new cue every Friday.
 - **Format:** Warm White. 15 s. Loop-safe end.
+- **Files:** `out/w01/PhE-2027-W01-2027-standby-go.mp4` · `out/w01/PhE-2027-W01-2027-standby-go-silent.mp4` · `out/w01/PhE-2027-W01-2027-standby-go-cover.png` · `out/w01/PhE-2027-W01-2027-standby-go-sheet.jpg`
 
 #### W02 · 2027-01-08 · Anatomy · Fig. 01: Conferences & PCO
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w02.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** "What does a PCO actually do?" in huge type; the full stop is a blue dot that drops.
 - **Concept:** A plenary hall seen from above, built from the brand shapes (stage pill, rows of delegate dots). It explodes into five layers, each a numbered callout: what a Professional Conference Organiser runs.
 - **Script:**
@@ -120,7 +121,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 #### W03 · 2027-01-15 · Moments: Sankranti: everyone looks up
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w03.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** Electric Blue sky; three Warm White strings whip up from the bottom edge.
 - **Concept:** Sankranti week in Hyderabad is the one time the whole city looks up. The three dots fly as kites on round-capped strings, dance, one string is cut, and the free dot drifts down to land as the dot of the E.
 - **Date note:** Bhogi / Sankranti / Kanuma, about 13-15 Jan 2027 (confirm exact dates)
@@ -142,7 +143,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 #### W04 · 2027-01-22 · Show Call · 01: Doors
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w04.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** A clock reads 19:29:50 with a blinking blue cue light: STANDBY.
 - **Concept:** The last ten seconds before doors, called the way a stage manager calls them. The reel runs in real time: five cue rows go STANDBY -> GO on the beat; each GO switches its capsule on. At 19:30:00 the doors open.
 - **Script:**
@@ -162,7 +163,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 #### W05 · 2027-01-29 · Dot Study · 01: Staircase
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w05.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** A blue dot falls into frame and hits the first step on the downbeat.
 - **Concept:** A staircase of violet capsules. The three dots bounce down it one beat apart, each contact a note, and the last step hands them back to the top. A seamless loop: watch it twice.
 - **Script:**
@@ -183,7 +184,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 #### W06 · 2027-02-05 · Lab · 01: The floor that answers
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w06.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** Top-down: a field of dark capsules; one dot steps in and the capsule under it switches ON.
 - **Concept:** Concept study of an interactive floor: every tile is a capsule switch. Visitors (dots) walk; tiles switch on under them and ripple outwards; when two paths cross, the floor draws a line between them. Callouts: Sense, Think, Answer.
 - **Script:**
@@ -204,7 +205,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 #### W07 · 2027-02-12 · Anatomy · Fig. 02: MICE, letter by letter
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w07.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** Four huge letters M I C E slam in on four beats.
 - **Concept:** MICE is the industry acronym nobody explains. Each letter opens into its word and a small machine made of brand shapes: Meetings (a table of dots), Incentives (a dot climbing to a podium pill), Conferences (rows facing a stage), Exhibitions (a grid of booths).
 - **Script:**
@@ -226,7 +227,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
 
 - **Production:** code-rendered · **Status:** planned
 - **Hook (first 1.5 s):** A delegate badge slides out of a printer slot, the lanyard snaps taut.
-- **Concept:** Our recent rooms, as the badges a delegate would have worn: OPAI 2025 (Hyderabad), MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)
+- **Concept:** Our recent rooms, as the badges a delegate would have worn: OPAI 2025, MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)
 - **Script:**
 
   | t (s) | Picture | Sound |
@@ -236,16 +237,16 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
   | 13.0-16.5 | The stack fans out; "Four rooms. One call." | Chord. |
   | 16.5-20.0 | End card: "Your badge next?" | Landings. |
 
-- **On-screen text:** "OPAI 2025 · Hyderabad" / "MBSE Summit 2025 · INCOSE India · PCCOE Pune" / "ANMPICON 2025 · AIG Hospital, Hyderabad" / "TG ASICON 2026 · ESCI, Gachibowli · 11-13 Sept 2026" / "Four rooms. One call."
+- **On-screen text:** "OPAI 2025" / "MBSE Summit 2025 · INCOSE India · PCCOE Pune" / "ANMPICON 2025 · AIG Hospital, Hyderabad" / "TG ASICON 2026 · ESCI, Gachibowli · 11-13 Sept 2026" / "Four rooms. One call."
 - **Caption:** Field Notes 01: the logbook. Four rooms from 2025-26, in the badges their delegates wore. ¶ Planning a conference for 2027? We would like to print your badge next.
 - **Hashtags:** #PurpleHatEvents #HyderabadEvents #EventProfs #Conferences #EventProduction #Hyderabad #OPAI2025 #MBSESummit #ANMPICON #ASICON
 - **CTA:** Planning something for 2027? DM us "CUE" or write via the link in bio.
 - **Format:** Warm White. ~20 s.
-- **Notes:** Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; only TG ASICON 2026 dates are confirmed in the brief.
+- **Notes:** OPAI 2025 is named without a city (venue city unconfirmed; event photo suggests Kolkata). Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; only TG ASICON 2026 dates are confirmed in the brief.
 
 #### W09 · 2027-02-26 · Dot Study · 02: Orbit
 
-- **Production:** code-rendered · **Status:** planned
+- **Production:** code-rendered (spec `specs/w09.json`) · **Status:** spec ready
 - **Hook (first 1.5 s):** On Electric Blue, three dots already circling a Warm White capsule, mid-swing.
 - **Concept:** The Orbit pattern from the guidelines, alive: people circling the place they are heading to. The dots orbit at three radii, slingshot in on the beat and click the capsule ON, then release and orbit again. Seamless loop.
 - **Script:**
@@ -299,8 +300,8 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
   | 8.0-14.0 | Detail shots: registration, stage, signage, with callout pills. | Clicks. |
   | 14.0-18.0 | End card. | Landings. |
 
-- **On-screen text:** "OPAI 2025 · Hyderabad" / "The room before." / "The room during."
-- **Caption:** OPAI 2025, Hyderabad: the same room, twelve hours apart.
+- **On-screen text:** "OPAI 2025" / "The room before." / "The room during."
+- **Caption:** OPAI 2025: the same room, twelve hours apart.
 - **Hashtags:** #PurpleHatEvents #HyderabadEvents #EventProfs #Conferences #EventProduction #Hyderabad #OPAI2025
 - **CTA:** Planning something for 2027? DM us "CUE" or write via the link in bio.
 - **Format:** 9:16 footage + code overlays. ~18 s.
@@ -312,7 +313,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
   5. Signage / wayfinding detail, 3-4 close-ups, 3 s each
   6. Crew on headset at the desk (faces only with consent)
   7. Delegate badge in hand, macro
-- **Notes:** Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope.
+- **Notes:** Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope. Do not state a city for OPAI 2025 until confirmed.
 
 #### W12 · 2027-03-19 · Moments: Holi, in three colours
 

@@ -170,19 +170,19 @@ wk(7, 'anatomy', 'Anatomy · Fig. 02', 'MICE, letter by letter', 'code',
 
 wk(8, 'field', 'Field Notes · 01', 'Logbook: four badges', 'code',
    'A delegate badge slides out of a printer slot, the lanyard snaps taut.',
-   'Our recent rooms, as the badges a delegate would have worn: OPAI 2025 (Hyderabad), MBSE Summit 2025 '
+   'Our recent rooms, as the badges a delegate would have worn: OPAI 2025, MBSE Summit 2025 '
    '(INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). '
    'Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)',
    [('0.0', 'Badge 1 prints and swings on its lanyard.', 'Printer whirr, lanyard click.'),
     ('1.5-13.0', 'Badges 2-4 print one per bar and stack; each shows event, place, date.', 'Felt piano chord per badge.'),
     ('13.0-16.5', 'The stack fans out; "Four rooms. One call."', 'Chord.'),
     ('16.5-20.0', 'End card: "Your badge next?"', 'Landings.')],
-   ['OPAI 2025 · Hyderabad', 'MBSE Summit 2025 · INCOSE India · PCCOE Pune', 'ANMPICON 2025 · AIG Hospital, Hyderabad',
+   ['OPAI 2025', 'MBSE Summit 2025 · INCOSE India · PCCOE Pune', 'ANMPICON 2025 · AIG Hospital, Hyderabad',
     'TG ASICON 2026 · ESCI, Gachibowli · 11-13 Sept 2026', 'Four rooms. One call.'],
    'Field Notes 01: the logbook. Four rooms from 2025-26, in the badges their delegates wore.\n\n'
    'Planning a conference for 2027? We would like to print your badge next.',
    CTA['brief'], ['#OPAI2025', '#MBSESummit', '#ANMPICON', '#ASICON'], 'Warm White. ~20 s.', 'logbook',
-   notes='Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; '
+   notes='OPAI 2025 is named without a city (venue city unconfirmed; event photo suggests Kolkata). Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; '
          'only TG ASICON 2026 dates are confirmed in the brief.')
 
 wk(9, 'dots', 'Dot Study · 02', 'Orbit', 'code',
@@ -214,8 +214,8 @@ wk(11, 'field', 'Field Notes · 02', 'OPAI 2025: the room before', 'footage',
    'shapes mark what we built (to be confirmed with the client). The code system renders the overlays and end card.',
    [('0.0', 'Empty hall, overlay dot.', 'Room tone.'), ('1.5-8.0', 'Matched cuts empty -> full on the beat.', 'Piano + kick.'),
     ('8.0-14.0', 'Detail shots: registration, stage, signage, with callout pills.', 'Clicks.'), ('14.0-18.0', 'End card.', 'Landings.')],
-   ['OPAI 2025 · Hyderabad', 'The room before.', 'The room during.'],
-   'OPAI 2025, Hyderabad: the same room, twelve hours apart.', CTA['brief'], ['#OPAI2025'],
+   ['OPAI 2025', 'The room before.', 'The room during.'],
+   'OPAI 2025: the same room, twelve hours apart.', CTA['brief'], ['#OPAI2025'],
    '9:16 footage + code overlays. ~18 s.', None,
    shots=['Locked-off wide of the empty hall from the back (tripod, 9:16, eye height): hold 10 s',
           'The same framing during the event (same tripod mark): hold 10 s',
@@ -224,7 +224,7 @@ wk(11, 'field', 'Field Notes · 02', 'OPAI 2025: the room before', 'footage',
           'Signage / wayfinding detail, 3-4 close-ups, 3 s each',
           'Crew on headset at the desk (faces only with consent)',
           'Delegate badge in hand, macro'],
-   notes='Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope.')
+   notes='Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope. Do not state a city for OPAI 2025 until confirmed.')
 
 wk(12, 'moments', 'Moments', 'Holi, in three colours', 'code',
    'A dot bursts into a flat Electric Blue circle that floods the frame.',

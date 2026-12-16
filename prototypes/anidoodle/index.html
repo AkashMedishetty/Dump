@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doodle Replay — stroke-by-stroke drawing films</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<header class="hud top">
+  <div class="brand"><b>Doodle Replay</b><span id="styleName">Pencil &amp; watercolour</span></div>
+  <div class="phase" id="phase"></div>
+</header>
+
+<div class="hud swatches" id="swatches"></div>
+
+<footer class="hud bar" id="bar">
+  <button data-act="draw" title="Draw (D)">Draw</button>
+  <button data-act="play" title="Replay / pause (Space)">Replay</button>
+  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="timeline">
+  <span class="time" id="time">0.0s</span>
+  <button data-act="style" title="Next style (1-4)">Style</button>
+  <button data-act="sample" title="Sample doodle (S)">Sample</button>
+  <button data-act="clear" title="Clear (C)">Clear</button>
+  <button data-act="rec" title="Record the film as WebM (R)">Rec</button>
+  <button data-act="help" title="Help (H)">?</button>
+</footer>
+
+<div class="help" id="help" hidden>
+  <h2>Doodle Replay</h2>
+  <p>Draw with mouse, pen or finger. When you stop, the doodle replays as a film of itself being made, mark by mark, in the order an artist in that medium works.</p>
+  <ul>
+    <li><b>D</b> draw &nbsp; <b>Space</b> replay / pause &nbsp; <b>1–4</b> style</li>
+    <li><b>S</b> sample doodle &nbsp; <b>C</b> clear &nbsp; <b>Z</b> undo</li>
+    <li><b>R</b> record WebM &nbsp; <b>F</b> fullscreen &nbsp; <b>H</b> help</li>
+  </ul>
+  <p class="dim">URL: <code>?demo=1</code> autoplay, <code>?style=pixel|sumi|neon|wash</code>, <code>?idle=4</code> seconds before auto-replay.</p>
+  <button data-act="help">Close</button>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

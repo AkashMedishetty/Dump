@@ -1,0 +1,13 @@
+{
+ "week": 5, "slug": "dot-study-staircase", "title": "Staircase", "series": "Dot Study · 01",
+ "template": "dotstudy", "study": "staircase", "ground": "white", "ground_name": "White",
+ "name": "Staircase", "sub": "Every contact is a note.", "loop": true,
+ "blur": 5,
+ "music": {
+  "bpm": 80, "start": 0, "prog": ["Dmaj7", "Bm7", "Gmaj7", "A6"], "bar": 4, "room": 0.5, "loop": true,
+  "layers": [
+   {"kind": "pad", "from": 0, "to": 12, "vel": 0.1, "oct": 3, "attack": 1.0},
+   {"kind": "bass", "from": 0, "to": 12, "every": 4, "vel": 0.3}
+  ]
+ }
+}

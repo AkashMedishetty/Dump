@@ -145,8 +145,8 @@
    "slug": "2027-standby-go",
    "production": "code-rendered",
    "template": "moment/year",
-   "duration_s": null,
-   "ground": null,
+   "duration_s": 14.5,
+   "ground": "Warm White",
    "hook": "Warm White, silence; one Electric Blue cue dot blinks twice beside \"STANDBY · 2027\".",
    "concept": "The year opens the way every show opens: on a call. GO drops the cue dot; each bounce stamps a digit of 2027 at full width. The digits clear into three dots that land as the PhE mark. Sets up the 52-week series.",
    "script": [
@@ -210,9 +210,14 @@
    "moment": "New Year (1 Jan, fixed)",
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
-   "files": {}
+   "spec": "specs/w01.json",
+   "status": "rendered",
+   "files": {
+    "mp4": "out/w01/PhE-2027-W01-2027-standby-go.mp4",
+    "silent": "out/w01/PhE-2027-W01-2027-standby-go-silent.mp4",
+    "cover": "out/w01/PhE-2027-W01-2027-standby-go-cover.png",
+    "sheet": "out/w01/PhE-2027-W01-2027-standby-go-sheet.jpg"
+   }
   },
   {
    "week": 2,
@@ -223,11 +228,11 @@
    "pillar_name": "Anatomy",
    "series": "Anatomy · Fig. 01",
    "title": "Conferences & PCO",
-   "slug": "conferences-pco",
+   "slug": "anatomy-conferences-pco",
    "production": "code-rendered",
    "template": "anatomy/plenary",
    "duration_s": null,
-   "ground": null,
+   "ground": "White",
    "hook": "\"What does a PCO actually do?\" in huge type; the full stop is a blue dot that drops.",
    "concept": "A plenary hall seen from above, built from the brand shapes (stage pill, rows of delegate dots). It explodes into five layers, each a numbered callout: what a Professional Conference Organiser runs.",
    "script": [
@@ -290,8 +295,8 @@
    "moment": null,
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w02.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -307,7 +312,7 @@
    "production": "code-rendered",
    "template": "moment/kites",
    "duration_s": null,
-   "ground": null,
+   "ground": "Electric Blue",
    "hook": "Electric Blue sky; three Warm White strings whip up from the bottom edge.",
    "concept": "Sankranti week in Hyderabad is the one time the whole city looks up. The three dots fly as kites on round-capped strings, dance, one string is cut, and the free dot drifts down to land as the dot of the E.",
    "script": [
@@ -365,8 +370,8 @@
    "moment": "Bhogi / Sankranti / Kanuma, about 13-15 Jan 2027 (confirm exact dates)",
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w03.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -378,11 +383,11 @@
    "pillar_name": "Show Call",
    "series": "Show Call · 01",
    "title": "Doors",
-   "slug": "doors",
+   "slug": "show-call-doors",
    "production": "code-rendered",
    "template": "showcall",
    "duration_s": null,
-   "ground": null,
+   "ground": "Warm White (paper cue sheet)",
    "hook": "A clock reads 19:29:50 with a blinking blue cue light: STANDBY.",
    "concept": "The last ten seconds before doors, called the way a stage manager calls them. The reel runs in real time: five cue rows go STANDBY -> GO on the beat; each GO switches its capsule on. At 19:30:00 the doors open.",
    "script": [
@@ -440,8 +445,8 @@
    "moment": null,
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w04.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -453,11 +458,11 @@
    "pillar_name": "Dot Studies",
    "series": "Dot Study · 01",
    "title": "Staircase",
-   "slug": "staircase",
+   "slug": "dot-study-staircase",
    "production": "code-rendered",
    "template": "dotstudy/staircase",
    "duration_s": null,
-   "ground": null,
+   "ground": "White",
    "hook": "A blue dot falls into frame and hits the first step on the downbeat.",
    "concept": "A staircase of violet capsules. The three dots bounce down it one beat apart, each contact a note, and the last step hands them back to the top. A seamless loop: watch it twice.",
    "script": [
@@ -502,8 +507,8 @@
    "moment": null,
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w05.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -515,11 +520,11 @@
    "pillar_name": "Lab",
    "series": "Lab · 01",
    "title": "The floor that answers",
-   "slug": "the-floor-that-answers",
+   "slug": "lab-the-floor-that-answers",
    "production": "code-rendered",
    "template": "lab/floor",
    "duration_s": null,
-   "ground": null,
+   "ground": "Electric Blue",
    "hook": "Top-down: a field of dark capsules; one dot steps in and the capsule under it switches ON.",
    "concept": "Concept study of an interactive floor: every tile is a capsule switch. Visitors (dots) walk; tiles switch on under them and ripple outwards; when two paths cross, the floor draws a line between them. Callouts: Sense, Think, Answer.",
    "script": [
@@ -580,8 +585,8 @@
    "moment": null,
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w06.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -593,11 +598,11 @@
    "pillar_name": "Anatomy",
    "series": "Anatomy · Fig. 02",
    "title": "MICE, letter by letter",
-   "slug": "mice-letter-by-letter",
+   "slug": "anatomy-mice",
    "production": "code-rendered",
    "template": "anatomy/mice",
    "duration_s": null,
-   "ground": null,
+   "ground": "White",
    "hook": "Four huge letters M I C E slam in on four beats.",
    "concept": "MICE is the industry acronym nobody explains. Each letter opens into its word and a small machine made of brand shapes: Meetings (a table of dots), Incentives (a dot climbing to a podium pill), Conferences (rows facing a stage), Exhibitions (a grid of booths).",
    "script": [
@@ -657,8 +662,8 @@
    "moment": null,
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w07.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -676,7 +681,7 @@
    "duration_s": null,
    "ground": null,
    "hook": "A delegate badge slides out of a printer slot, the lanyard snaps taut.",
-   "concept": "Our recent rooms, as the badges a delegate would have worn: OPAI 2025 (Hyderabad), MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)",
+   "concept": "Our recent rooms, as the badges a delegate would have worn: OPAI 2025, MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)",
    "script": [
     {
      "t": "0.0",
@@ -700,7 +705,7 @@
     }
    ],
    "on_screen_text": [
-    "OPAI 2025 · Hyderabad",
+    "OPAI 2025",
     "MBSE Summit 2025 · INCOSE India · PCCOE Pune",
     "ANMPICON 2025 · AIG Hospital, Hyderabad",
     "TG ASICON 2026 · ESCI, Gachibowli · 11-13 Sept 2026",
@@ -730,7 +735,7 @@
    },
    "moment": null,
    "shot_list": null,
-   "notes": "Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; only TG ASICON 2026 dates are confirmed in the brief.",
+   "notes": "OPAI 2025 is named without a city (venue city unconfirmed; event photo suggests Kolkata). Client to confirm the exact dates/edition names of OPAI 2025, MBSE Summit 2025 and ANMPICON 2025 before publishing; only TG ASICON 2026 dates are confirmed in the brief.",
    "spec": null,
    "status": "planned",
    "files": {}
@@ -744,11 +749,11 @@
    "pillar_name": "Dot Studies",
    "series": "Dot Study · 02",
    "title": "Orbit",
-   "slug": "orbit",
+   "slug": "dot-study-orbit",
    "production": "code-rendered",
    "template": "dotstudy/orbit",
    "duration_s": null,
-   "ground": null,
+   "ground": "Electric Blue",
    "hook": "On Electric Blue, three dots already circling a Warm White capsule, mid-swing.",
    "concept": "The Orbit pattern from the guidelines, alive: people circling the place they are heading to. The dots orbit at three radii, slingshot in on the beat and click the capsule ON, then release and orbit again. Seamless loop.",
    "script": [
@@ -793,8 +798,8 @@
    "moment": null,
    "shot_list": null,
    "notes": "",
-   "spec": null,
-   "status": "planned",
+   "spec": "specs/w09.json",
+   "status": "spec ready",
    "files": {}
   },
   {
@@ -905,11 +910,11 @@
     }
    ],
    "on_screen_text": [
-    "OPAI 2025 · Hyderabad",
+    "OPAI 2025",
     "The room before.",
     "The room during."
    ],
-   "caption": "OPAI 2025, Hyderabad: the same room, twelve hours apart.",
+   "caption": "OPAI 2025: the same room, twelve hours apart.",
    "hashtags": [
     "#PurpleHatEvents",
     "#HyderabadEvents",
@@ -938,7 +943,7 @@
     "Crew on headset at the desk (faces only with consent)",
     "Delegate badge in hand, macro"
    ],
-   "notes": "Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope.",
+   "notes": "Moved from week 8 so Jan-Feb are all code-rendered. Needs event footage and the client to confirm scope. Do not state a city for OPAI 2025 until confirmed.",
    "spec": null,
    "status": "shot list (needs footage)",
    "files": {}

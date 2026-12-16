@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living swarm — anti-slide opener (Bang Motion method)</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="importmap">{"imports":{"three":"../_lib/three.module.min.js","three/addons/":"../_lib/three-addons/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <!-- #world = camera rig: WebGL AND type live inside it, so a zoom moves the whole world -->
+  <div id="world">
+    <canvas id="gl"></canvas>
+    <div id="dom">
+      <div class="field" id="field"></div>
+      <div class="c"><div class="t big" id="w1">Every visitor</div></div>
+      <div class="c"><div class="t big thin" id="w2">becomes one</div></div>
+      <div class="c col">
+        <div class="t num" id="num">0</div>
+        <div class="t label" id="numLabel">lights moving as one body</div>
+      </div>
+      <div class="c left"><div class="t giant" id="g1">Living</div></div>
+      <div class="c right"><div class="t giant outline" id="g2">swarm</div></div>
+      <div class="c col">
+        <div class="t label" id="endLabel">an interactive installation</div>
+        <div class="t end" id="endTitle">Living swarm</div>
+      </div>
+    </div>
+  </div>
+  <!-- light in front of the lens: OUTSIDE the world -->
+  <div class="leak" id="leak"></div>
+  <div class="vignette"></div>
+</div>
+
+<div id="debug" hidden>
+  <button id="pp" title="Space">❚❚</button>
+  <div class="track"><input id="scrub" type="range" min="0" max="18" step="0.0166" value="0"><div id="marks"></div></div>
+  <span id="clock">0.00 s</span>
+</div>
+<div id="hint">Space pause · R restart · D scrub · ←/→ step · F fullscreen · ?ratio=9x16</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

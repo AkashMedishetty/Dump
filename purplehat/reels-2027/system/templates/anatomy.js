@@ -179,3 +179,99 @@ const L_drop = (K, tl) => K.L.drop(tl, { H: 700, h1: 40, e: 0.35 });
 
 const FIGS = { plenary };
 export { FIGS, hookTitle, caption, marker };
+
+// ====================================================================================== mice (letters)
+// Four letters slam in; they fly up to become an index row; each word in turn expands with its own small machine;
+// the four words stack for the finale. spec.sections = [{word, desc, fig: 'table'|'podium'|'rows'|'booths'}]
+function mice(spec, K, ev) {
+  const { C, W, H, SAFE, seg, clamp, lerp, decel, accel, emph, inout, wobble, spring, bump } = K;
+  const gr = K.GROUNDS[spec.ground || 'white'];
+  const bpm = spec.music?.bpm || 120, B = K.grid(bpm), b = B.beat;
+  const SEC = spec.sections, NS = SEC.length, per = spec.per || 6;
+  const T = { slam: [0, 1, 2, 3].map(i => B(i)), up: B(4.5), s0: B(5) };
+  T.ss = SEC.map((_, i) => T.s0 + i * per * b); T.fin = T.s0 + NS * per * b; T.end = T.fin + 6 * b;
+  const dur = T.end + 3.9;
+  const letters = SEC.map(s => s.word[0]);
+  const cv = document.createElement('canvas').getContext('2d');
+  const HS = 330, hw = letters.map(l => K.measure(cv, l, HS, 500, -0.02)), hgap = 26, htot = hw.reduce((a, c) => a + c, 0) + hgap * (NS - 1);
+  const hookX = []; { let x = W / 2 - htot / 2; for (const w of hw) { hookX.push(x); x += w + hgap; } }
+  const IS = 64, iw = letters.map(l => K.measure(cv, l, IS, 500, 0)), idxX = []; { let x = SAFE.x0; for (const w of iw) { idxX.push(x); x += w + 34; } }
+  const IY = 420, WY = 630, WS = 138, FC = [540, 975];
+  const PIT = ['D4', 'F#4', 'A4', 'D5'];
+  T.slam.forEach((t, i) => ev.push({ t, type: 'stamp', pitch: PIT[i], v: 1 }));
+  ev.push({ t: T.up, type: 'whoosh', dur: 0.5, v: 0.5 });
+  SEC.forEach((s, i) => { ev.push({ t: T.ss[i], type: 'click', v: 0.9 }, { t: T.ss[i] + 0.05, type: 'note', inst: 'marimba', pitch: PIT[i], v: 0.9 }); });
+  ev.push({ t: T.fin, type: 'whoosh', dur: 0.6, up: false, v: 0.4 }, { t: T.fin + 2 * b, type: 'hit', chord: 'Gmaj9' });
+  K.endcardEvents(ev, T.end, b);
+  // figure micro-events (sound): one note per dot that arrives
+  const figNotes = { table: 8, podium: 3, rows: 12, booths: 6 };
+  SEC.forEach((s, i) => { const n = figNotes[s.fig] || 6; for (let k = 0; k < n; k++) ev.push({ t: T.ss[i] + 0.5 + k * (s.fig === 'rows' ? 0.125 : 0.25), type: 'note', inst: s.fig === 'podium' ? 'xylophone' : 'marimba', pitch: ['A5', 'B5', 'D6', 'E6', 'F#6', 'A6'][k % 6], v: 0.45 }); });
+
+  const act = t => { let a = -1; for (let i = 0; i < NS; i++) if (t >= T.ss[i]) a = i; return t >= T.fin ? -1 : a; };
+  function fig(g, kind, t, t0, out) {
+    const u = t - t0, cx = FC[0], cy = FC[1];
+    g.save(); g.globalAlpha = 1 - out; g.translate(0, out * -30);
+    if (kind === 'table') { // a boardroom: one long capsule table, people take their seats on the beat, a screen at the end
+      const tp = spring(u - 0.1, 2.6, 0.6);
+      K.pill(g, cx - 40, cy, 600 * tp, 150 * clamp(tp * 1.3), C.violet);
+      K.pillS(g, cx + 380, cy, 26, 220 * decel(seg(u, 0.2, 0.7)), C.blue, 10);
+      for (let k = 0; k < 8; k++) { const side = k % 2 ? 1 : -1, x = cx - 300 + 85 * Math.floor(k / 2) * 1.45, yy = cy + side * 128, p = spring(u - 0.5 - k * 0.25, 3, 0.5);
+        K.circle(g, x, yy - (1 - clamp(p)) * 60 * side * -1, 30 * clamp(p * 1.2), k === 7 ? C.blue : C.violet); }
+    } else if (kind === 'podium') { // incentives: three dots hop onto a podium; the winner gets the ring
+      const hs = [190, 290, 140], xs = [cx - 215, cx, cx + 215], base = cy + 250;
+      xs.forEach((x, k) => { const p = decel(seg(u, 0.1 + k * 0.08, 0.6 + k * 0.08)), h = hs[k] * p; if (h < 2) return;
+        g.beginPath(); g.roundRect(x - 90, base - h, 180, h, [28, 28, 0, 0]); g.fillStyle = k === 1 ? C.violet : '#D9D2E6'; g.fill();
+        K.text(g, String([2, 1, 3][k]), x, base - 26, { size: 40, weight: 600, color: k === 1 ? C.white : C.violet, align: 'center', alpha: clamp(p * 2 - 1) }); });
+      [0, 1, 2].forEach(k => { const tk = 0.6 + [1, 2, 0][k] * 0.28, dt = u - tk, top = base - hs[k] - 34;
+        if (dt < -0.05) return; const m = K.L.hop(u, tk, tk + 0.45, xs[k], base + 120, xs[k], top, 160);
+        const y = dt < 0.45 ? m.y : top, w = dt >= 0.45 ? wobble(dt - 0.45, 4, 0.4) * 0.25 : 0;
+        K.blob(g, xs[k], y + 34, 34, k === 1 ? C.blue : C.violet, 1 + w, 1 - w, true); });
+      const rp = seg(u, 1.6, 2.6), ry = base - hs[1] - 34; if (rp > 0) { K.ringS(g, cx, ry, 34 + 130 * decel(rp), C.blue, 6 * (1 - rp), 1 - rp); K.ringS(g, cx, ry, 54, C.blue, 5, decel(clamp(rp * 3))); }
+    } else if (kind === 'rows') { // conferences: rows of delegates face a stage; a speaker arrives
+      K.pill(g, cx, cy - 210, 520 * spring(u - 0.1, 2.6, 0.6), 64, C.violet);
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 9; k++) { const p = decel(seg(u, 0.4 + r * 0.12 + k * 0.03, 0.75 + r * 0.12 + k * 0.03)); K.circle(g, cx - 320 + k * 80, cy - 60 + r * 85 + (1 - p) * 40, 22 * p, r === 0 && k === 4 ? C.blue : C.violet); }
+      const sp = inout(seg(u, 1.2, 2.0)); if (u > 1.2) K.circle(g, lerp(cx + 330, cx + 90, sp), cy - 210, 20, C.white);
+    } else if (kind === 'booths') { // exhibitions: a grid of booths switch on as visitors pass
+      const pts = [[-300, -150], [0, -150], [300, -150], [-300, 60], [0, 60], [300, 60], [-300, 270], [0, 270], [300, 270]];
+      pts.forEach(([x, y], k) => { const p = decel(seg(u, 0.1 + k * 0.04, 0.5 + k * 0.04)), on = decel(seg(u, 0.6 + k * 0.22, 0.85 + k * 0.22));
+        K.toggle(g, cx + x, cy + y, 220 * p, 96 * p, on, { line: C.violet, fill: on > 0.5 ? C.sky : C.white, person: C.blue, off: C.violet, lw: 6, a: p }); });
+      const path = pts.map(([x, y]) => [cx + x, cy + y - 70]); const vp = clamp((u - 0.5) / 2.2);
+      if (u > 0.5 && vp < 1) { const f = vp * (path.length - 1), i = Math.floor(f), s = f - i, a = path[i], z = path[Math.min(path.length - 1, i + 1)]; const m = K.L.hop(s, 0, 1, a[0], a[1], z[0], z[1], 50); K.circle(g, m.x, m.y, 20, C.blue); }
+    }
+    g.restore();
+  }
+  function draw(g, t) {
+    const A = act(t);
+    // big letters: hook layout -> index row (and back to big for the finale)
+    const toIdx = emph(seg(t, T.up, T.up + 0.6)), toFin = emph(seg(t, T.fin + 0.1, T.fin + 0.8));
+    letters.forEach((l, i) => {
+      const sl = seg(t, T.slam[i], T.slam[i] + 0.35); if (sl <= 0) return;
+      const sc = 1 + 0.5 * (1 - decel(sl)) - 0.12 * wobble(t - T.slam[i] - 0.1, 4, 0.4) * 0;
+      const kick = wobble(t - T.slam[i], 5, 0.4) * 10;
+      let x = lerp(hookX[i], idxX[i], toIdx), y = lerp(1000, IY, toIdx), s = lerp(HS * sc, IS, toIdx);
+      // finale: back to a stacked list where each letter is the initial of its word
+      x = lerp(x, SAFE.x0, toFin); y = lerp(y, 690 + i * 150, toFin); s = lerp(s, 132, toFin);
+      const on = (A === i && toFin < 0.5) || toFin > 0.5;
+      K.text(g, l, x, y + kick * (1 - toIdx), { size: s, weight: 500, ls: -0.02, color: on || toIdx < 0.5 ? (toFin > 0.5 ? C.blue : A === i ? C.blue : C.violet) : '#C9C3D3', alpha: decel(clamp(sl * 2)) });
+      if (A === i && toIdx > 0.9 && toFin < 0.1) K.circle(g, x + iw[i] / 2, IY + 26, 7 * decel(seg(t, T.ss[i], T.ss[i] + 0.3)), C.blue);
+    });
+    // finale words
+    SEC.forEach((s, i) => { const lw = K.measure(g, s.word[0], 132, 500, -0.02); K.rise(g, s.word.slice(1), SAFE.x0 + lw + 2, 690 + i * 150, { size: 132, weight: 500, ls: -0.02, color: gr.fg }, seg(t, T.fin + 0.6 + i * 0.1, T.fin + 1.2 + i * 0.1), seg(t, T.end - 0.2, T.end + 0.2)); });
+    K.rise(g, spec.figLabel, SAFE.x0, 1330, { size: 30, weight: 600, ls: 0.12, color: C.blue }, seg(t, T.fin + 1.4, T.fin + 2.0), seg(t, T.end - 0.2, T.end + 0.2));
+    // sections
+    SEC.forEach((s, i) => {
+      const t0 = T.ss[i], t1 = T.ss[i + 1] ?? T.fin; if (t < t0 - 0.1 || t > t1 + 0.4) return;
+      const q = seg(t, t1 - 0.25, t1 + 0.1);
+      K.rise(g, `${String(i + 1).padStart(2, '0')} / ${String(NS).padStart(2, '0')}`, SAFE.x1, IY, { size: 26, weight: 600, ls: 0.14, color: gr.sub, align: 'right' }, seg(t, t0, t0 + 0.4), q);
+      const lw = K.measure(g, s.word[0], WS, 500, -0.03);
+      K.rise(g, s.word[0], SAFE.x0, WY, { size: WS, weight: 500, ls: -0.03, color: C.blue }, seg(t, t0, t0 + 0.55), q);
+      K.rise(g, s.word.slice(1), SAFE.x0 + lw + 2, WY, { size: WS, weight: 500, ls: -0.03, color: gr.fg }, seg(t, t0 + 0.08, t0 + 0.65), q);
+      fig(g, s.fig, t, t0, accel(q));
+      K.wrap(g, s.desc, SAFE.w - 40, 40, 500).slice(0, 2).forEach((l, k) => K.rise(g, l, SAFE.x0, 1345 + k * 52, { size: 40, weight: 500, color: gr.sub }, seg(t, t0 + 0.3 + k * 0.06, t0 + 0.9 + k * 0.06), q));
+    });
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    K.endcard(g, t, T.end, b, { ox: SAFE.x0 + 40, oy: 690, spec });
+  }
+  return { dur, draw, cover: T.ss[1] + 2.2 };
+}
+FIGS.mice = mice;

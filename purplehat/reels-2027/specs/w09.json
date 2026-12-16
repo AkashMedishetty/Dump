@@ -1,0 +1,15 @@
+{
+ "week": 9, "slug": "dot-study-orbit", "title": "Orbit", "series": "Dot Study · 02",
+ "template": "dotstudy", "study": "orbit", "ground": "blue", "ground_name": "Electric Blue",
+ "name": "Orbit", "sub": "People circling the place they are heading to.", "loop": true,
+ "beats": 24, "revs": [3, 2, 1], "captures": [[2, 0], [10, 1], [18, 2]],
+ "blur": 5,
+ "music": {
+  "bpm": 120, "start": 0, "prog": ["D", "Bm7", "Gmaj7", "Asus4"], "room": 0.55, "loop": true,
+  "layers": [
+   {"kind": "pad", "from": 0, "to": 12, "vel": 0.1, "oct": 3, "attack": 1.0},
+   {"kind": "arp", "inst": "vibes", "from": 0, "to": 12, "step": 1, "oct": 4, "vel": 0.2, "gain": 0.6},
+   {"kind": "pulse", "from": 0, "to": 12, "step": 2, "vel": 0.25}
+  ]
+ }
+}
