@@ -53,7 +53,7 @@ export const T = {
 
 /** cursor drawing schedule (absolute frames): [start, end] per move. pen-up moves are "up:*". */
 export const DRAW: Array<{ id: string; f: [number, number] }> = [
-  { id: "up:P", f: [330, 341] },
+  { id: "up:P", f: [316, 341] },
   { id: "P", f: [341, 361] },
   { id: "up:h-stem", f: [361, 366] },
   { id: "h-stem", f: [366, 374] },

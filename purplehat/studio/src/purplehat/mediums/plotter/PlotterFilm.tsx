@@ -340,8 +340,11 @@ function drawMarker(ctx: CanvasRenderingContext2D, D: Data, f: number) {
     ctx.fillStyle = C.blue;
     ctx.strokeStyle = C.blue;
     if (f >= T.dots[i]) {
+      // once the card has settled the dots breathe one after another, growing from the baseline (brand idle)
+      const idle = f - (T.url + 14 + i * 8);
+      const k = idle > 0 ? 1 + 0.07 * Math.sin((Math.PI * 2 * idle) / 72) ** 2 : 1;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.arc(d.x, d.y + d.r * (1 - k), d.r * k, 0, Math.PI * 2);
       ctx.fill();
       return;
     }

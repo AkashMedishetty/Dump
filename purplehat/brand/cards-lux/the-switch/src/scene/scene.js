@@ -100,7 +100,7 @@ if (abs(gFs) > 0.5) { vec2 ddx = dFdx(gD), ddy = dFdy(gD);
 
 // die-cut wall: compressed fibres, slightly lighter and rougher than the face, faint shear striations
 function edgeMaterial(color, o = {}) {
-  const m = new THREE.MeshPhysicalMaterial({ color: lin(color), roughness: o.rough ?? 0.95, metalness: 0, sheen: o.sheen ?? 0.55, sheenRoughness: 0.6, sheenColor: lin(o.sheenColor || color), specularIntensity: 0.4 });
+  const m = new THREE.MeshPhysicalMaterial({ color: lin(color), roughness: o.rough ?? 0.95, metalness: 0, sheen: o.sheen ?? 0.55, sheenRoughness: 0.6, sheenColor: lin(o.sheenColor || color), specularIntensity: o.spec ?? 0.4 });
   m.onBeforeCompile = sh => {
     sh.uniforms.uLift = { value: o.lift ?? 1.06 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLocal;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position;');
@@ -110,7 +110,7 @@ float edgeH(vec3 p){ float s = p.x + p.y; return 0.0025*gnoise(vec2(s*5.0, p.z*2
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 dx = dFdx(vLocal), dy = dFdy(vLocal); normal = perturbN(-vViewPosition, normal, edgeH(vLocal), edgeH(vLocal+dx), edgeH(vLocal+dy), faceDirection); }`);
   };
-  m.customProgramCacheKey = () => 'edge-' + color + (o.lift ?? 1.06);
+  m.customProgramCacheKey = () => 'edge-' + color + (o.lift ?? 1.06) + (o.spec ?? 0.4);
   return m;
 }
 
@@ -247,10 +247,10 @@ export async function renderShot(cfg) {
   const insArt = cfg.art?.insert, backArt = cfg.art?.back;
   const insTex = insArt ? await artTexture(insArt, renderer) : null, backTex = backArt ? await artTexture(backArt, renderer) : null;
   const mats = {
-    front: [plyMaterial({ key: 'front', color: VIOLET, rough: cfg.violetRough ?? 0.78, sheen: cfg.violetSheen ?? 0.18, sheenColor: '#3d2585', spec: cfg.violetSpec ?? 0.5, mottle: 0.7, paperAmp: 1.0, seed: 3 }), edgeMaterial(VIOLET, { lift: cfg.edgeLift ?? 1.3, sheen: 0.25, sheenColor: '#4a2d9a' })],
-    rails: [plyMaterial({ key: 'rails', color: VIOLET, rough: 0.9, seed: 9 }), edgeMaterial(VIOLET, { lift: 1.1, sheen: 0.25, sheenColor: '#3d2585' })],
+    front: [plyMaterial({ key: 'front', color: VIOLET, rough: cfg.violetRough ?? 0.78, sheen: cfg.violetSheen ?? 0.18, sheenColor: '#3d2585', spec: cfg.violetSpec ?? 0.5, mottle: 0.7, paperAmp: 1.0, seed: 3 }), edgeMaterial(VIOLET, { lift: cfg.edgeLift ?? 1.35, sheen: 0.3, sheenColor: '#4a2d9a', spec: 0.1, rough: 1.0 })],
+    rails: [plyMaterial({ key: 'rails', color: VIOLET, rough: 0.9, seed: 9 }), edgeMaterial(VIOLET, { lift: 1.1, sheen: 0.25, sheenColor: '#3d2585', spec: 0.15 })],
     back: [plyMaterial({ key: 'back', color: WARM, rough: 0.9, sheen: 0.3, inkA: '#2A0D6E', inkRough: 0.62, seed: 5, art: backTex ? { tex: backTex, rect: backArt.rect, face: -1, mirror: true, depth: cfg.lpDepth ?? 0.08 } : null }), edgeMaterial(WARM, { lift: 1.0 })],
-    insert: [plyMaterial({ key: 'insert', color: INS, rough: 0.82, sheen: 0.25, inkA: cfg.nightInk || '#1A1033', inkB: cfg.knob || '#2563EB', inkRough: 0.72, paperAmp: 0.7, seed: 11, art: insTex ? { tex: insTex, rect: insArt.rect, face: 1 } : null }), edgeMaterial(INS, { lift: 0.98 })],
+    insert: [plyMaterial({ key: 'insert', color: INS, rough: 0.82, sheen: 0.25, spec: 0.3, inkA: cfg.nightInk || '#1A1033', inkB: cfg.knob || '#2563EB', inkRough: 0.72, paperAmp: 0.7, seed: 11, art: insTex ? { tex: insTex, rect: insArt.rect, face: 1 } : null }), edgeMaterial(INS, { lift: 0.98 })],
   };
   const T = D.ply.back + D.ply.rails + D.ply.front;
   for (const c of cfg.cards) {

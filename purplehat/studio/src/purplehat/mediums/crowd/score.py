@@ -142,6 +142,7 @@ def build(c):
     N = int(math.ceil(dur * SR)) + SR
     music = np.zeros((2, N))
     fx = np.zeros((2, N))
+    crowd = np.zeros((2, N))  # footsteps, scans, seat notes: ducked while the camera walks with you
     sec = lambda f: f / fps  # noqa: E731
 
     # felt piano: struck on every chord change, re-struck softly every 2 beats through the flow
@@ -191,7 +192,7 @@ def build(c):
         k = RNG.poisson(lam)
         for _ in range(k):
             tt = sec(f) + RNG.uniform(0, 1 / fps)
-            place(fx, step(RNG.uniform(0.25, 0.6)), tt, float(np.clip(pan + RNG.normal(0, 0.45), -1, 1)), 0.035)
+            place(crowd, step(RNG.uniform(0.25, 0.6)), tt, float(np.clip(pan + RNG.normal(0, 0.45), -1, 1)), 0.035)
 
     # doors
     place(fx, latch(0.8), sec(T["entranceOpen"]) - 0.06, 0.0, 0.3)
@@ -208,7 +209,7 @@ def build(c):
         slots.setdefault(q, []).append(s["x"])
     for q, xs in slots.items():
         v = 0.28 + 0.12 * min(len(xs), 4)
-        place(fx, blip(v, 3100 if q % 4 else 3500), q * sixteenth, float(np.mean(xs)), 0.1)
+        place(crowd, blip(v, 3100 if q % 4 else 3500), q * sixteenth, float(np.mean(xs)), 0.1)
 
     # seats: mallet notes on the 16th grid, pitch from the seat's place in the halls
     slots = {}
@@ -229,7 +230,7 @@ def build(c):
             m = penta(idx, TONIC)
             # keep clear of the chord's avoid notes: nudge to the nearest chord or pentatonic tone (already penta)
             v = 0.42 + 0.1 * min(len(ss), 3)
-            place(music, mallet(mtof(m), v), q * sixteenth, float(s["x"]) * 0.8, 0.24)
+            place(crowd, mallet(mtof(m), v), q * sixteenth, float(s["x"]) * 0.8, 0.24)
 
     # you: a hop and a landing on the beat (the E dot)
     place(fx, whoosh(0.4, 0.35, 500, 4000, seed=7), sec(T["youLand"] - 16), 0.5, 0.2)
@@ -256,7 +257,14 @@ def build(c):
     place(fx, chime(mtof(TONIC + 24), 0.8), sec(T["tag"]), -0.15, 0.2)
     place(fx, chime(mtof(TONIC + 19), 0.6), sec(T["tag"]) + 0.05, 0.2, 0.18)
 
-    mix = music * 0.85 + fx
+    # duck the crowd while the camera follows you (same easing windows as the film, smoothstep approximation)
+    fol = c.get("follow")
+    if fol:
+        tt = t_axis(N) * fps
+        ss = lambda u: np.clip(u, 0, 1) ** 2 * (3 - 2 * np.clip(u, 0, 1))  # noqa: E731
+        uf = ss((tt - fol["in"]) / 44) * (1 - ss((tt - fol["out"]) / 50))
+        crowd *= 1 - 0.6 * uf
+    mix = music * 0.85 + crowd * 0.85 + fx
     mix = mix[:, : int(dur * SR)]
     tt = t_axis(mix.shape[1])
     mix *= np.clip(tt / 0.01, 0, 1) * np.clip((dur - tt) / 0.6, 0, 1) ** 1.5

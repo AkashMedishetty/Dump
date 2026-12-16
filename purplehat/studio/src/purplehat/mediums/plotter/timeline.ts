@@ -8,14 +8,14 @@
  * 324           a marker inks the mark along its master centre lines, in the brand's stroke order
  * 360/370/380   a blue pen dabs the three dots (beat 18, its "and", beat 19)
  * 400  cut     (beat 20) clean sheet: the lockup, "We compose experiences." plotted glyph by glyph, the URL
- * 540           end (hold >= 2.5 s after the end card settles)
+ * 552           end (hold >= 2.5 s after the end card settles)
  */
 import { GEOMETRY } from "../../../phe/brand/phe-logo.js";
 import type { Plot } from "./scene";
 
 export const FPS = 30;
 export const BEAT = 20;
-export const DURATION = 540;
+export const DURATION = 552;
 
 export const T = {
   penDown: 8,

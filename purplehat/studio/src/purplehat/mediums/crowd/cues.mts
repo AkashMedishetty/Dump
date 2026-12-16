@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { simulate, venueVertical, venueHorizontal, PHASE } from "./sim.ts";
-import { SIM, SIM_OFFSET, T, TOTAL, FPS, BPM } from "./timeline.ts";
+import { SIM, SIM_OFFSET, T, TOTAL, FPS, BPM, FOLLOW } from "./timeline.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const src = fs.readFileSync(path.join(here, "../../../phe/brand/phe-logo.js"), "utf8");
@@ -47,4 +47,4 @@ for (let f = 0; f < TOTAL; f++) {
 const youSeat = film(sim.seatF[sim.you]);
 const last = Math.max(...seats.filter((s) => true).map((s) => s.f));
 process.stderr.write(`[crowd ${o}] agents ${n}, seats ${seats.length}, scans ${scans.length}, last seat f${last}, you (sim) f${youSeat}, you land f${T.youLand}, P f${film(sim.seatF[sim.dotAgents.P])} h f${film(sim.seatF[sim.dotAgents.h])}\n`);
-process.stdout.write(JSON.stringify({ fps: FPS, bpm: BPM, total: TOTAL, T, seats, scans, walk, n }));
+process.stdout.write(JSON.stringify({ fps: FPS, bpm: BPM, total: TOTAL, T, follow: FOLLOW[o], seats, scans, walk, n }));

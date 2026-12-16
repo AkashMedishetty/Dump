@@ -34,3 +34,9 @@ export const T = {
   url: B(27) + 14,
   settled: B(27) + 30, // 516
 } as const;
+
+/** the camera finds you in the crowd and walks with you between these frames (eases 44 in, 50 out) */
+export const FOLLOW = {
+  v: { in: 176, out: 296, s: 2.1, fs: { x: 540, y: 1060 } },
+  h: { in: 232, out: 300, s: 1.9, fs: { x: 960, y: 600 } },
+} as const;

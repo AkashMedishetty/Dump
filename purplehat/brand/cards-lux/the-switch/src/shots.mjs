@@ -49,7 +49,7 @@ export const SHOTS = {
     const c = { x: 0, z: 0, ry: -12, side: 'front', pull };
     const f = frontToWorld(80, 36, c);
     return { ...BASE, w: 2400, h: 1600, cards: [c], art: { insert: art.insert(70) },
-      camera: { pos: [f[0] + 40, 112, f[2] + 150], target: [f[0] - 10, 0, f[2] - 6], focus: f, fov: 22, aperture: 1.4 }, frames: 48, shadowBox: 70 };
+      camera: { pos: [f[0] + 40, 112, f[2] + 150], target: [f[0] - 13, 0, f[2] - 17], focus: f, fov: 22, aperture: 1.4 }, frames: 48, shadowBox: 70 };
   }])),
 };
 

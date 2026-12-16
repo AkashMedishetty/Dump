@@ -16,7 +16,7 @@ import { GEOMETRY, PheLogo, placeLogo, restPose, type LogoPlace } from "../../..
 import { Label, TextBlock, layoutText, usePheFont } from "../../../phe/Type";
 import { EASE, clamp01, hopPx, prog, settle, contactSquash } from "../../../phe/motion";
 import { PHASE, simulate, venueHorizontal, venueVertical, type SimResult, type Venue } from "./sim";
-import { B, SIM, SIM_OFFSET, T, TOTAL } from "./timeline";
+import { B, FOLLOW, SIM, SIM_OFFSET, T, TOTAL } from "./timeline";
 
 export const CROWD_FRAMES = TOTAL;
 
@@ -171,10 +171,36 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
   const camEnd = { s: end.place.k / ven.mark.k, fw: markCW, fs: placeC };
   const u1 = prog(frame, 0, T.partitions, EASE.travel);
   const u2 = prog(frame, T.dolly, T.dollyDur, EASE.travel);
+  // in the middle of the flow the camera finds you in the crowd and walks with you, then lets go for the reveal
+  const FOL = FOLLOW[orient];
+  const uF = prog(frame, FOL.in, 44, EASE.travel) * (1 - prog(frame, FOL.out, 50, EASE.travel));
+  const youAt = (f: number) => {
+    const ff = Math.max(sim.spawnF[sim.you] - SIM_OFFSET, Math.min(T.youLand - 16, f));
+    return P(Math.max(0, Math.min(sim.frames - 1, ff + SIM_OFFSET)), sim.you);
+  };
+  let fx = 0, fy = 0, wsum = 0;
+  for (let k = -12; k <= 12; k++) {
+    const w = 1 - Math.abs(k) / 13;
+    const q = youAt(frame + k);
+    fx += q.x * w;
+    fy += q.y * w;
+    wsum += w;
+  }
+  const follow = { x: fx / wsum, y: fy / wsum };
+  const base = {
+    s: lerp(camStart.s, camPlan.s, u1),
+    fw: { x: lerp(camStart.fw.x, camPlan.fw.x, u1), y: lerp(camStart.fw.y, camPlan.fw.y, u1) },
+    fs: { x: lerp(camStart.fs.x, camPlan.fs.x, u1), y: lerp(camStart.fs.y, camPlan.fs.y, u1) },
+  };
+  const mid = {
+    s: lerp(base.s, FOL.s, uF),
+    fw: { x: lerp(base.fw.x, follow.x, uF), y: lerp(base.fw.y, follow.y, uF) },
+    fs: { x: lerp(base.fs.x, FOL.fs.x, uF), y: lerp(base.fs.y, FOL.fs.y, uF) },
+  };
   const cam = {
-    s: lerp(lerp(camStart.s, camPlan.s, u1), camEnd.s, u2),
-    fw: { x: lerp(lerp(camStart.fw.x, camPlan.fw.x, u1), camEnd.fw.x, u2), y: lerp(lerp(camStart.fw.y, camPlan.fw.y, u1), camEnd.fw.y, u2) },
-    fs: { x: lerp(lerp(camStart.fs.x, camPlan.fs.x, u1), camEnd.fs.x, u2), y: lerp(lerp(camStart.fs.y, camPlan.fs.y, u1), camEnd.fs.y, u2) },
+    s: lerp(mid.s, camEnd.s, u2),
+    fw: { x: lerp(mid.fw.x, camEnd.fw.x, u2), y: lerp(mid.fw.y, camEnd.fw.y, u2) },
+    fs: { x: lerp(mid.fs.x, camEnd.fs.x, u2), y: lerp(mid.fs.y, camEnd.fs.y, u2) },
   };
   const camXf = `translate(${cam.fs.x} ${cam.fs.y}) scale(${cam.s}) translate(${-cam.fw.x} ${-cam.fw.y})`;
   /** pen widths stay constant on screen while the camera moves */
@@ -299,12 +325,13 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
 
   // seat grid (hex) stamped in, row by row
   const rowH = (ven.grid.s * Math.sqrt(3)) / 2;
-  const stamp = prog(frame, 16, 34, EASE.enter);
+  const stamp = prog(frame, 8, 34, EASE.enter);
   const gridGone = prog(frame, liftAt, B(1.2), EASE.exit);
 
   const label = (L: Venue["labels"][number], i: number) => {
-    const at = 26 + i * 3;
-    const rise = 1 - prog(frame, at, 14, "enter");
+    const at = 18 + i * 3;
+    // labels sink into their masks while the camera walks with you (they would leave the safe zones)
+    const rise = Math.max(1 - prog(frame, at, 14, "enter"), uF);
     const fall = prog(frame, liftAt + i * 2, 10, "exit");
     const rr = fall > 0 ? -fall : rise;
     if (Math.abs(rr) >= 1) return null;
@@ -326,7 +353,7 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
 
   // gate cabinets + flaps
   const gates = ven.gates.map((g, gi) => {
-    const at = D(gi, ven.gates.length, 18, 16);
+    const at = D(gi, ven.gates.length, 10, 16);
     const a = prog(frame, at, 8, EASE.overshoot);
     const out = clamp01(1 - prog(frame, liftAt + gi, 10, EASE.exit));
     if (a <= 0 || out <= 0) return null;
@@ -357,7 +384,7 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
         const half = (ven.gates.length > 1 ? Math.abs(ven.gates[1].p.x - ven.gates[0].p.x) : 50) / 2;
         const xs2 = [ven.gates[0].p.x - half, ...ven.gates.map((g) => g.p.x + half)];
         return xs2.map((x, i) => {
-          const at = D(i, xs2.length, 16, 16);
+          const at = D(i, xs2.length, 8, 16);
           const a = prog(frame, at, 9, EASE.overshoot);
           const out = clamp01(1 - prog(frame, liftAt + i, 10, EASE.exit));
           if (a <= 0 || out <= 0) return null;
@@ -372,7 +399,7 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
   ropes.forEach((w, ri) => {
     const L = Math.hypot(w.b.x - w.a.x, w.b.y - w.a.y);
     const m = Math.max(1, Math.round(L / 40));
-    const at = D(ri, ropes.length, 20, 18);
+    const at = D(ri, ropes.length, 12, 18);
     const rr = onOff(frame, at, 14, liftR(ri, ropes.length) - B(0.4), 12);
     const s = seg(rr);
     if (s === null) return;
@@ -386,7 +413,7 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
 
   // canopy (overhead, dashed) outside the entrance, scale bar + north point in the margin
   const canopy = orient === "v" ? { x0: 250, y0: ven.foyer.y1, x1: 830, y1: ven.foyer.y1 + 96 } : null;
-  const canopyR = onOff(frame, 30, 20, liftAt, 12);
+  const canopyR = onOff(frame, 22, 20, liftAt, 12);
 
   return (
     <AbsoluteFill style={{ background: C.warm }}>
@@ -419,13 +446,13 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
           {/* centre lines through the columns (dash-dot, light) */}
           <g stroke={LIGHT} strokeWidth={pw(0.8)} fill="none" strokeDasharray={`${pw(16)} ${pw(5)} ${pw(2)} ${pw(5)}`}>
             {xs.map((x, i) => {
-              const rr = onOff(frame, i * 2, 22, liftR(i, xs.length + ys.length), 12);
+              const rr = onOff(frame, i * 2 - 10, 22, liftR(i, xs.length + ys.length), 12);
               const p = rr.to - rr.from;
               if (p <= 0) return null;
               return <line key={"gx" + x} x1={x} x2={x} y1={bb.y0} y2={lerp(bb.y0, bb.y1, rr.to)} opacity={1 - rr.from} />;
             })}
             {ys.map((y, i) => {
-              const rr = onOff(frame, 4 + i * 2, 22, liftR(xs.length + i, xs.length + ys.length), 12);
+              const rr = onOff(frame, i * 2 - 6, 22, liftR(xs.length + i, xs.length + ys.length), 12);
               if (rr.to - rr.from <= 0) return null;
               return <line key={"gy" + y} y1={y} y2={y} x1={bb.x0} x2={lerp(bb.x0, bb.x1, rr.to)} opacity={1 - rr.from} />;
             })}
@@ -449,13 +476,13 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
           {/* walls */}
           <g stroke={INK} strokeWidth={pw(1.5)} fill="none" strokeLinecap="square">
             {walls.map((w, i) => (
-              <WallShape key={"w" + i} a={w.a} b={w.b} t={w.t} i={i} r={onOff(frame, D(i, walls.length, 2, 18), 18, liftR(i, walls.length) + 4, 12)} />
+              <WallShape key={"w" + i} a={w.a} b={w.b} t={w.t} i={i} r={onOff(frame, D(i, walls.length, -6, 18), 18, liftR(i, walls.length) + 4, 12)} />
             ))}
           </g>
           {/* columns */}
           <g>
             {ven.columns.map((c, i) => {
-              const a = prog(frame, D(i, ven.columns.length, 8, 14), 8, EASE.overshoot);
+              const a = prog(frame, D(i, ven.columns.length, 2, 14), 8, EASE.overshoot);
               const out = 1 - prog(frame, liftAt + 4 + i, 10, EASE.exit);
               if (a <= 0 || out <= 0) return null;
               return <rect key={"c" + i} x={c.x - 9 * a} y={c.y - 9 * a} width={18 * a} height={18 * a} fill="url(#crowd-hatch)" stroke={INK} strokeWidth={pw(1.4)} opacity={out} />;
@@ -463,15 +490,15 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
           </g>
           {/* partitions */}
           {ven.partitions.map((pt, i) => (
-            <Partition key={"pt" + i} x={pt.x} y0={pt.y0 + 7} y1={pt.y1 - 5} draw={prog(frame, 14 + i * 4, 22, EASE.enter)} fold={fold} lift={prog(frame, liftAt, 12, EASE.exit)} pw={pw} />
+            <Partition key={"pt" + i} x={pt.x} y0={pt.y0 + 7} y1={pt.y1 - 5} draw={prog(frame, 6 + i * 4, 22, EASE.enter)} fold={fold} lift={prog(frame, liftAt, 12, EASE.exit)} pw={pw} />
           ))}
           {/* doors */}
           <g stroke={INK} fill="none" strokeLinecap="round">
             {ven.entrances.map((e, i) => (
-              <DoorLeaves key={"e" + i} c={e.c} w={e.w} n={e.n} u={e.u} open={entOpen} vis={onOff(frame, 24 + i * 2, 10, liftAt + 4 + i, 10)} />
+              <DoorLeaves key={"e" + i} c={e.c} w={e.w} n={e.n} u={e.u} open={entOpen} vis={onOff(frame, 16 + i * 2, 10, liftAt + 4 + i, 10)} />
             ))}
             {ven.halls.flatMap((h, i) =>
-              h.doors.map((d, j) => <DoorLeaves key={`hd${i}-${j}`} c={d.c} w={d.w} n={d.n} u={d.u} open={hallOpen} vis={onOff(frame, 28 + i * 2 + j, 10, liftAt + 4 + i, 10)} />),
+              h.doors.map((d, j) => <DoorLeaves key={`hd${i}-${j}`} c={d.c} w={d.w} n={d.n} u={d.u} open={hallOpen} vis={onOff(frame, 20 + i * 2 + j, 10, liftAt + 4 + i, 10)} />),
             )}
           </g>
           {/* lanes, posts, gates */}

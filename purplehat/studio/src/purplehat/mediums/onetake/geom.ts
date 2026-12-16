@@ -149,7 +149,7 @@ export function cursorAt(f: number, fmt: Fmt): CursorState {
     return { x: lerp(LANDED.x, pr.x, u), y: lerp(LANDED.y, pr.y, u) - Math.sin(Math.PI * u) * 30, pen: false, scale: 1 };
   }
   if (f < DRAW[0].f[0]) {
-    const u = EASE.travel(clamp01((f - T.scroll[0]) / (T.scroll[1] - 6 - T.scroll[0])));
+    const u = EASE.travel(clamp01((f - T.scroll[0]) / (DRAW[0].f[0] - T.scroll[0])));
     const press = f >= T.press && f < T.scroll[1] - 4 ? 0.9 : 1;
     return { x: pr.x, y: pr.y + pr.dy * u, pen: false, scale: press };
   }
