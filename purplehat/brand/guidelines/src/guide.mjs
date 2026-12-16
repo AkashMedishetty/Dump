@@ -239,8 +239,8 @@ const capWindow = (fn, o = {}) => { const id = uid('cw'), x = o.x ?? 600, y = 58
 opener('03 Capsule', '03', 'The Capsule', 'A place that holds a person: the brand’s signature device. It frames images, carries labels, marks progress and becomes architecture — arches, pods, stages.', (() => {
   const c = 210, L = 520, x = 540, y = 300; let s = '';
   s += capsule(x, y, L, c, { line: C.warm, sw: c * CAP.fine, state: 'on', person: C.blue });
-  [0, 0.34, 0.67].forEach((t, i) => { s += capsule(x + i * 182, y - 150, 150, 58, { line: C.v400, sw: 2, state: t, person: 'none', personLine: C.v400 }); });
-  [['Apart', 0], ['Arriving', 1], ['In', 2]].forEach(([t, i]) => { s += T(x + i * 182 + 75, y - 168, t, { size: 10.5, fill: C.v400, caps: true, ls: 0.22, anchor: 'middle', weight: 500 }); });
+  ['apart', 'arrive', 'in'].forEach((t, i) => { s += capsule(x + 44 + i * 166, y - 150, 120, 52, { line: C.v400, sw: 2, state: t, person: 'none', personLine: C.v400 }); });
+  [['Apart', 0], ['Arriving', 1], ['In', 2]].forEach(([t, i]) => { s += T(x + 44 + i * 166 + 60, y - 170, t, { size: 10.5, fill: C.v400, caps: true, ls: 0.22, anchor: 'middle', weight: 500 }); });
   s += T(x + L - c / 2, y + c + 40, 'On', { size: 10.5, fill: C.warm, caps: true, ls: 0.22, anchor: 'middle', weight: 500 });
   return s;
 })(), { listStyle: 'max-width:340px' });
@@ -285,8 +285,8 @@ page('03 Capsule', 'States', (() => {
   const cell = ([n, s, d], i) => `<div class="tile" style="background:${i === 4 ? C.violet : '#fff'};justify-content:flex-start;align-items:flex-start;padding:26px 22px 22px">
 <div style="font-size:10px;letter-spacing:.22em;color:${i === 4 ? C.v200 : C.blue};font-weight:600">0${i + 1}</div>
 <div style="font-size:22px;color:${i === 4 ? C.warm : C.violet};font-weight:500;letter-spacing:-.01em;margin:4px 0 26px">${n}</div>
-${svg(150, 64, capsule(6, 6, 138, 52, { line: i === 4 ? C.warm : C.violet, weight: 'regular', state: s, person: s === 'on' ? C.blue : 'none', personLine: i === 4 ? C.warm : C.violet }), 'overflow:visible')}
-<div style="height:26px"></div>${svg(64, 150, capsule(6, 6, 52, 138, { line: i === 4 ? C.warm : C.violet, weight: 'regular', state: s, person: s === 'on' ? C.blue : 'none', personLine: i === 4 ? C.warm : C.violet }), 'overflow:visible')}
+${svg(170, 64, capsule(44, 6, 120, 52, { line: i === 4 ? C.warm : C.violet, weight: 'regular', state: s, person: s === 'on' ? C.blue : 'none', personLine: i === 4 ? C.warm : C.violet }), 'overflow:visible')}
+<div style="height:26px"></div>${svg(64, 176, capsule(6, 44, 52, 126, { line: i === 4 ? C.warm : C.violet, weight: 'regular', state: s, person: s === 'on' ? C.blue : 'none', personLine: i === 4 ? C.warm : C.violet }), 'overflow:visible')}
 <div class="small" style="position:absolute;left:22px;right:22px;bottom:20px;color:${i === 4 ? C.v200 : C.g500}">${d}</div></div>`;
   return `<div style="position:absolute;left:0;top:0;width:994px">${head('03 · The Capsule', 'Five states', 'The person travels left to right (or top to bottom). Read in order, the states tell the story of every event we make — and they are the key frames of the brand’s motion.')}</div>
 <div style="position:absolute;left:0;right:0;top:140px;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px">${st.map(cell).join('')}</div>`;
@@ -331,7 +331,7 @@ const SW_ = [
   ['Warm White', C.warm, 'C3 M4 Y8 K0', 'Natural-white stock / Warm Gray 1 C 20%', 'Neutral. Backgrounds, paper.'],
   ['Night Ink', C.ink, 'C85 M90 Y40 K60', 'Pantone 5255 C', 'Body text, fine detail, mono print.'],
 ];
-opener('04 Identity', '04', 'Identity system', 'Colour, type, dots, patterns and motion: the kit of parts every PurpleHat Events touchpoint is built from.', capWindow(PATTERNS.find(p => p[0] === 'Halftone capsule')[1], { dx: -60 }), { listStyle: 'max-width:340px;columns:2;column-gap:28px;width:420px;font-size:10px;line-height:1.55' });
+opener('04 Identity', '04', 'Identity system', 'Colour, type, dots, patterns and motion: the kit of parts every PurpleHat Events touchpoint is built from.', capWindow(PATTERNS.find(p => p[0] === 'Halftone capsule')[1], { dx: 30 }), { listStyle: 'max-width:340px;columns:2;column-gap:28px;width:420px;font-size:10px;line-height:1.55' });
 page('04 Identity', 'Colour palette', `
 <div style="position:absolute;left:0;top:0;width:994px">${head('04 · Identity system', 'Colour', 'Three colours from the board, plus an ink for text. Lead with Warm White and Violet; use Electric Blue sparingly — it is the spark, not the room.')}</div>
 <div style="position:absolute;left:0;right:0;top:150px;height:350px;display:grid;grid-template-columns:1.4fr 1.15fr 1fr .8fr;gap:14px">
@@ -485,7 +485,7 @@ opener('05 Applications', '05', 'Applications', 'Cards, stationery, event print,
 <div style="position:absolute;left:0;top:0;width:300px">${head('05 · Applications', 'Business cards', 'The card is the brand you can hold. PhE is always the hero; finishes do the talking — deboss, foil, die-cuts, coloured cores.')}
 ${bullets(['89 × 51 mm and 85 × 55 mm, 3 mm bleed, crop marks; separation plates (foil, deboss, die) supplied with every signature card.', 'Name side stays quiet: name, title, three contact lines, the mark small.', 'Text never below 6.5 pt. Contact details are placeholders until confirmed.', 'Proof every finish on the chosen stock before the run.'])}</div>
 <div style="position:absolute;left:330px;top:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:1fr;gap:12px">
-${ov.map((m, i) => `<div class="tile" style="background:${m.bg};padding:0"><img src="${m.src}" style="width:100%;height:100%;object-fit:contain;display:block"><div class="tcap" style="background:${m.dark ? 'rgba(26,16,51,.82)' : 'rgba(255,255,255,.92)'};color:${tc(m)};padding:5px 12px;border-radius:12px;left:10px;right:auto;bottom:10px"><b style="font-weight:600">${String(i + 1).padStart(2, '0')}</b>&nbsp; ${m.title}</div></div>`).join('')}
+${ov.map((m, i) => `<div class="tile" style="background:${m.bg};padding:0${ov.length % 2 && cols === 2 && i === ov.length - 1 ? ';grid-column:1 / span 2' : ''}"><img src="${m.src}" style="width:100%;height:100%;object-fit:contain;display:block"><div class="tcap" style="background:${m.dark ? 'rgba(26,16,51,.82)' : 'rgba(255,255,255,.92)'};color:${tc(m)};padding:5px 12px;border-radius:12px;left:10px;right:auto;bottom:10px"><b style="font-weight:600">${String(i + 1).padStart(2, '0')}</b>&nbsp; ${m.title}</div></div>`).join('')}
 </div>`);
   // one full-page spread per option
   heroes.forEach((m, i) => page('05 Applications', `Business card · ${m.title}`, `<div style="position:absolute;inset:0;background:${m.bg}"></div>
@@ -617,7 +617,8 @@ page('back', 'Back cover', `<div style="position:absolute;inset:0;background:${C
 // ===================================================================================== render
 export function buildGuide(JOBS) {
   // contents
-  const groups = {}; pages.forEach((p, i) => { if (!['cover', 'contents', 'back'].includes(p.section)) (groups[p.section] ||= []).push([p.title, i + 1]); });
+  const groups = {}, fold = t => t.replace(/^Pattern · .*/, 'Pattern systems (9 full pages)').replace(/^In space · .*/, 'The capsule in space').replace(/^Business card · .*/, 'Business card options').replace(/^Detail · .*/, 'Business card details');
+  pages.forEach((p, i) => { if (['cover', 'contents', 'back'].includes(p.section) || p.opener) return; const g = (groups[p.section] ||= []), t = fold(p.title); if (!g.some(([x]) => x === t)) g.push([t, i + 1]); });
   const contents = `<div style="position:absolute;left:0;top:0;width:994px">${head('Contents', 'Contents')}</div>
 <div style="position:absolute;left:0;right:0;top:110px;display:grid;grid-template-columns:repeat(${Object.keys(groups).length},1fr);gap:22px">
 ${Object.entries(groups).map(([g, items]) => `<div><div style="font-size:30px;color:${C.blue};font-weight:500">${g.slice(0, 2)}</div><div style="font-size:15px;color:${C.violet};font-weight:500;margin:4px 0 14px;padding-bottom:10px;border-bottom:1px solid ${C.sand}">${g.slice(3)}</div>${items.map(([t, n]) => `<div class="ci"><span>${t}</span><b>${String(n).padStart(2, '0')}</b></div>`).join('')}</div>`).join('')}</div>`;

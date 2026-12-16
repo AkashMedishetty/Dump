@@ -1,5 +1,5 @@
 // Screen components (px): social templates (SVG) and 16:9 slides (HTML).
-import { C, T, f2, markG, markH, lockupG, LOCK, pattern, photo, uid, icon, ICONS, esc, mark } from './lib.mjs';
+import { C, T, f2, markG, markH, lockupG, LOCK, pattern, photo, uid, icon, ICONS, esc, mark, rng } from './lib.mjs';
 
 const SERVICES = ['Event Management', 'Conferences & PCO', 'MICE', 'Corporate Events', 'Experiential Installations', 'Branding & Design', 'Websites & Apps'];
 const SERVICE_ICONS = ['calendar', 'conference', 'globe', 'people', 'toggle', 'pen', 'app'];
@@ -169,4 +169,51 @@ export function slide(id, n = 1) {
   <div contenteditable style="position:absolute;left:124px;top:640px;font-size:32px;line-height:1.6;color:${C.g700}">Akash Medishetty · Chief Technology Officer<br>hello@purplehat.events · +91 00000 00000<br>purplehat.events</div>
   <svg style="position:absolute;right:120px;top:200px" width="560" height="700" viewBox="0 0 560 700"><rect x="3" y="250" width="554" height="200" rx="100" fill="none" stroke="${C.violet}" stroke-width="5"/><circle cx="457" cy="350" r="70" fill="${C.blue}"/><circle cx="103" cy="100" r="80" fill="none" stroke="${C.violet}" stroke-width="5"/><circle cx="103" cy="600" r="80" fill="none" stroke="${C.violet}" stroke-width="5"/></svg>
   ${ft(false)}</section>`;
+}
+
+// ================================================================= reel covers (weekly series) — 1080 × 1920 + 1080 × 1350 grid crop
+// Screen media follow the hero-animation rules: flat colour only (Warm White, white, Electric Blue grounds), no violet
+// backgrounds, no gradients, glows or blurs. Everything that matters sits inside the centred 1080 × 1350 band
+// (y 285 → 1635), so the profile-grid crop shows the whole cover; the bands above and below carry pattern only.
+export const REEL = { series: 'Inside the Build', week: 7, of: 12, title: 'How we lit a 4,000-seat hall in nine hours', day: 'New every Thursday' };
+export const REEL_SAFE = { y0: 285, y1: 1635 };
+export const REEL_VARIANTS = {
+  A: { name: 'Warm White', bg: C.warm, fg: C.violet, sub: C.g500, acc: C.blue, pat: C.violet, past: C.violet, mark: { color: C.violet, dot: C.blue } },
+  B: { name: 'Electric Blue', bg: C.blue, fg: '#FFFFFF', sub: C.b100, acc: C.violet, pat: '#FFFFFF', past: '#FFFFFF', mark: { color: '#FFFFFF', dot: C.violet } },
+  C: { name: 'White', bg: '#FFFFFF', fg: C.violet, sub: C.g500, acc: C.blue, pat: C.blue, past: C.violet, mark: { color: C.violet, dot: C.blue } },
+};
+/** Pattern band (toggle field), flat outline, for the area outside the grid crop. */
+function reelBand(w, h, v, seed) {
+  const u = 64, g = 22, R = rng(seed); let s = `<g fill="none" stroke="${v.pat}" stroke-width="4">`, d = '';
+  for (let j = 0, y = 26; y < h + u; j++, y += u + g) for (let x = (j % 2) ? -70 : -20; x < w + u; x += u * 2.2 + g) {
+    s += `<rect x="${x}" y="${y}" width="${u * 2.2}" height="${u}" rx="${u / 2}"/>`; const on = R() < 0.16;
+    d += `<circle cx="${on ? x + u * 2.2 - u / 2 : x + u / 2}" cy="${y + u / 2}" r="${f2(u * 0.32)}" ${on ? `fill="${v.acc}" stroke="none"` : `fill="none" stroke="${v.pat}" stroke-width="4"`}/>`;
+  }
+  return s + '</g>' + d;
+}
+export function reelCSS() {
+  return `.reel{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.reel [contenteditable]:focus{outline:3px dashed currentColor;outline-offset:10px}
+.reel .k{position:absolute;font-size:30px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+.reel .wk{position:absolute;left:84px;font-weight:500;letter-spacing:-.06em;line-height:.8;font-feature-settings:'tnum'}
+.reel .tt{position:absolute;left:96px;width:888px;font-size:96px;line-height:1.02;font-weight:500;letter-spacing:-.03em}`;
+}
+/** HTML for one cover. Fields carry data-f so the inline script can fill them from REEL (edit the JSON, or the text). */
+export function reelCover(key, data = REEL) {
+  const v = REEL_VARIANTS[key], W2 = 1080, { y0, y1 } = REEL_SAFE, M = 96;
+  const ww = String(data.week).padStart(2, '0');
+  // week dots: the brand's dot device as a season tracker
+  const dots = Array.from({ length: data.of }, (_, i) => { const n = i + 1, x = M + 10 + i * 46; return n < data.week ? `<circle cx="${x}" cy="0" r="9" fill="${v.past}"/>` : n === data.week ? `<circle cx="${x}" cy="0" r="17" fill="${v.acc}"/>` : `<circle cx="${x}" cy="0" r="8" fill="none" stroke="${v.past}" stroke-width="3" opacity=".45"/>`; }).join('');
+  let h = `<div class="reel" style="background:${v.bg};color:${v.fg}">
+<svg style="position:absolute;left:0;top:0" width="${W2}" height="${y0 - 40}" viewBox="0 0 ${W2} ${y0 - 40}">${reelBand(W2, y0 - 40, v, 3)}</svg>
+<svg style="position:absolute;left:0;top:${y1 + 40}px" width="${W2}" height="${1920 - y1 - 40}" viewBox="0 0 ${W2} ${1920 - y1 - 40}">${reelBand(W2, 1920 - y1 - 40, v, 8)}</svg>
+<div class="k" style="left:${M}px;top:${y0 + 64}px;color:${v.fg}" contenteditable data-f="series">${data.series}</div>
+<div class="k" style="right:${M}px;top:${y0 + 64}px;color:${v.sub}" contenteditable data-f="weekLabel">Week ${data.week} of ${data.of}</div>
+<div class="wk" style="top:${y0 + 150}px;font-size:420px;color:${v.fg}" contenteditable data-f="week">${ww}</div>
+<svg style="position:absolute;left:0;top:${y0 + 560}px;overflow:visible" width="${W2}" height="40" viewBox="0 -20 ${W2} 40">${dots}</svg>
+<div class="tt" style="top:${y0 + 660}px;color:${v.fg}" contenteditable data-f="title">${esc(data.title)}</div>
+<svg style="position:absolute;left:${M}px;top:${y1 - 64 - 64}px" width="176" height="${f2(markH(176))}" viewBox="0 0 176 ${f2(markH(176))}">${markG(0, 0, 176, v.mark)}</svg>
+<div style="position:absolute;right:${M}px;top:${y1 - 64 - 40}px;font-size:30px;color:${v.sub};font-weight:500" contenteditable data-f="day">${data.day}</div>
+</div>`;
+  return h;
 }
