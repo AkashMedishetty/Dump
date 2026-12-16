@@ -19,6 +19,7 @@ Design the whole scene: composition, depth, lighting, typography, sound and tran
 ## 3. Taste
 - Art direction must be restrained and premium. Avoid default rainbow particles, neon glow soup, stock gradients, Comic-style fonts, debug UI visible to guests, and anything that looks like a code tutorial.
 - Pick one clear visual idea per piece and execute it precisely. Use a considered palette of 2–4 colours, good type (DM Sans from the brand kit unless the piece needs another open-licensed font, vendored locally), and easing that feels authored.
+- **PhE brand rules (client feedback, non-negotiable):** under the PhE theme, use flat colour only: no gradients, glows, blooms, vignettes or light leaks, and **never a violet or purple background**. The ground is projection-safe black `#07060A` (night) or Warm White/white (light). Violet is for type and strokes. Allow at most one accent blue dot per composition besides the logo's own three. Use the logo from the master geometry only (`k.theme.logo`). Client themes may differ.
 - Every piece supports **themes** through `_kit/theme.js`: PhE (the brand kit: Violet #2A0D6E, Electric Blue #2563EB, Warm White #F4F1EB, Night Ink #1A1033), plus a client theme from JSON (logo SVG, colours, font, copy). Switching theme must not break the composition.
 
 ## 4. Operator-ready

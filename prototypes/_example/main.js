@@ -41,11 +41,7 @@ function rebuildLook(ctx) {
   bgCanvas = bgCanvas || document.createElement('canvas'); bgCanvas.width = Math.ceil(W * s); bgCanvas.height = Math.ceil(H * s);
   const g = bgCanvas.getContext('2d'); g.scale(s, s);
   g.fillStyle = th.colors.bg; g.fillRect(0, 0, W, H);
-  const glow = (x, y, r, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, th.rgba(col, a)); gr.addColorStop(1, th.rgba(col, 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
-  glow(W * 0.5, H * 0.46, u * 1.05, 'primary', 0.75);
-  glow(W * 0.78, H * 0.92, u * 0.7, 'accent', 0.07);
-  const vg = g.createRadialGradient(W / 2, H / 2, u * 0.45, W / 2, H / 2, Math.hypot(W, H) * 0.62);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.38)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  // flat ground only: the PhE rules forbid gradients, glows and violet backgrounds
 }
 
 // the theme's mark as dot targets (works for the PhE mark and any client SVG)
@@ -236,13 +232,7 @@ createPiece({
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     g.drawImage(bgCanvas, 0, 0, W, H);
     const pay = states.mix.payoff;
-    // payoff: a soft bloom of the primary colour behind the mark
-    if (pay > 0.01) {
-      const gr = g.createRadialGradient(W / 2, H * 0.45, 0, W / 2, H * 0.45, u * 0.75);
-      gr.addColorStop(0, k.theme.rgba('accent', 0.16 * pay)); gr.addColorStop(1, k.theme.rgba('accent', 0));
-      g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    }
-    // constellation links between nearby free foreground dots (spatial hash)
+        // constellation links between nearby free foreground dots (spatial hash)
     const linkW = 1 - pay * 0.9 - states.mix.engage * 0.35;
     if (params.links && k.quality > 0.25 && linkW > 0.02) {
       const D = 0.085 * u, D2 = D * D, cs = D, gw = Math.min(64, Math.ceil(W / cs)), gh = Math.min(64, Math.ceil(H / cs));

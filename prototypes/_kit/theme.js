@@ -8,7 +8,7 @@ const KIT = new URL('./', import.meta.url).href;
 export const BRAND = { violet: '#2A0D6E', blue: '#2563EB', white: '#F4F1EB', ink: '#1A1033' };
 
 export const THEMES = {
-  phe: { name: 'phe', label: 'PhE (night)', colors: { bg: BRAND.ink, ink: BRAND.white, primary: BRAND.violet, accent: BRAND.blue, muted: '#8F87AA' }, font: { family: 'DM Sans' }, logo: { kind: 'phe' }, copy: {} },
+  phe: { name: 'phe', label: 'PhE (night, projection-safe black)', colors: { bg: '#07060A', ink: BRAND.white, primary: BRAND.violet, accent: BRAND.blue, muted: '#8F87AA' }, font: { family: 'DM Sans' }, logo: { kind: 'phe' }, copy: {} },
   'phe-light': { name: 'phe-light', label: 'PhE (light)', colors: { bg: BRAND.white, ink: BRAND.violet, primary: BRAND.violet, accent: BRAND.blue, muted: '#7D7499' }, font: { family: 'DM Sans' }, logo: { kind: 'phe' }, copy: {} },
   gallery: { name: 'gallery', label: 'Gallery (neutral)', colors: { bg: '#0D0D0E', ink: '#ECEAE6', primary: '#2A2A2C', accent: '#C9B79C', muted: '#7A766F' }, font: { family: 'DM Sans' }, logo: { kind: 'none' }, copy: {} },
 };
@@ -119,11 +119,12 @@ export function createTheme(initial = 'phe', { copy = {} } = {}) {
       const inside = (x, y) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return 0; const i = (y * W + x) * 4; return d[i + 3] > 127 ? (d[i + 1] > 127 && d[i] < 127 ? 2 : 1) : 0; };
       let area = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 127) area++;
       let a = (seed >>> 0) || 1; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-      const s = Math.sqrt(area / n), out = [];
-      for (let y = s / 2; y < H; y += s * 0.866) for (let x = s / 2 + ((Math.round(y / (s * 0.866)) % 2) * s / 2); x < W; x += s) {
-        const px = x + (rnd() - 0.5) * s * 0.16, py = y + (rnd() - 0.5) * s * 0.16, k = inside(px, py);
-        if (k) out.push({ x: px / W, y: py / W, accent: k === 2 });
-      }
+      // hex lattice whose spacing is tuned so it yields just over n points (then trim the few extra evenly)
+      const lattice = (s, jit) => { const o = []; let row = 0; for (let y = s / 2; y < H; y += s * 0.866, row++) for (let x = s / 2 + (row % 2) * s / 2; x < W; x += s) { const px = x + (jit ? (rnd() - 0.5) * s * 0.14 : 0), py = y + (jit ? (rnd() - 0.5) * s * 0.14 : 0), k = inside(px, py); if (k) o.push({ x: px / W, y: py / W, accent: k === 2 }); } return o; };
+      let s = Math.sqrt(area / n / 0.866);
+      for (let i = 0; i < 8; i++) { const c = lattice(s, false).length; if (c >= n && c < n * 1.03) break; s *= Math.sqrt(c / (n * 1.015)); }
+      let out = lattice(s, true);
+      if (out.length > n) { const step = out.length / (out.length - n); const drop = new Set(); for (let f = step / 2; f < out.length && drop.size < out.length - n; f += step) drop.add(Math.floor(f)); out = out.filter((_, i) => !drop.has(i)); }
       let guard = 0;
       while (out.length < n && guard++ < n * 50) { const px = rnd() * W, py = rnd() * H, k = inside(px, py); if (k) out.push({ x: px / W, y: py / W, accent: k === 2 }); }
       for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
