@@ -35,7 +35,7 @@ PurpleHat Events is a Hyderabad events company covering event management, confer
 | `animation/` | Logo animations A draw-drop, B dot-run and C people-places as live HTML (`player.html`), with renders in `animation/video/` (16:9, 9:16, 1:1) and sound in `animation/audio/` |
 | `animation/hero/` | The hero logo film: source (`js/main.js`, canvas 2D), `play.html` to watch it live, and renders in `video/` (16:9 and 9:16, with sound) |
 | `animation/43-worlds/` | Source of the 43 Worlds brand film. Rendering it needs the Lemo-Opuscar toolkit (MIT): https://github.com/lemomo-ai/lemo-opuscar |
-| `guidelines/` | Brand guidelines PDF (47 pages, work in progress), plus signature business card mockups and print PDFs |
+| `guidelines/` | Brand guidelines PDF (65 pages: capsule chapter, card pages fed from `guidelines/src/card-mockups.mjs`), signature business card mockups and print PDFs, reel-cover templates in `guidelines/social/` |
 | `build/`, `fonts/` | The generators (`python build/build_all.py`) and the stand-in font |
 | `README-logo.md` | Full logo and code documentation: clear space, minimum sizes, file list, swapping in Satoshi |
 

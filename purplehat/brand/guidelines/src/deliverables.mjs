@@ -2,7 +2,7 @@
 import { C, baseCSS, write, f2, mark, markG, markH, lockup, lockupG, pattern, photo, T, appIconInner, W, H, uid } from './lib.mjs';
 import { card, cardShape, CARD_R, cropMarks, dieLine, BLEED, PERSON, PLACEHOLDER_NOTE, tag, tagShape, TAG, ticket, ticketShape, TICKET, badge, badgeShape, BADGE, lanyard, LANYARD, envelope, DL, ROLES } from './print.mjs';
 import { SIGNATURE, SIG } from './signature.mjs';
-import { social, SOCIAL, slide, slideCSS, SLIDES, SERVICES } from './screen.mjs';
+import { social, SOCIAL, slide, slideCSS, SLIDES, SERVICES, REEL, REEL_VARIANTS, REEL_SAFE, reelCover, reelCSS } from './screen.mjs';
 
 export const JOBS = { pdf: [], png: [] };   // consumed by render.mjs
 const SLUG = 12;
@@ -26,7 +26,7 @@ html,body{background:#fff}.pg{width:${pw}mm;height:${ph}mm;overflow:hidden;break
 function scene(file, w, h, inner, o = {}) {
   write(file, `<!doctype html><html><head><meta charset="utf-8"><style>${baseCSS(o.rel || '..')}
 html,body{margin:0;width:${w}px;height:${h}px;overflow:hidden;background:${o.bg || '#E6E2DA'}}${o.css || ''}</style></head><body>${inner}</body></html>`);
-  JOBS.png.push({ html: file, png: file.replace(/\.html$/, '.png'), w, h, scale: o.scale || 1 });
+  JOBS.png.push({ html: file, png: file.replace(/\.html$/, '.png'), w, h, scale: o.scale || 1, ...(o.wait ? { wait: o.wait } : {}) });
 }
 
 // --------------------------------------------------------------- mockup helpers (flat, drawn in code)
@@ -220,6 +220,20 @@ ${LH_CSS()}
 
   // ============ social templates ============
   for (const id of Object.keys(SOCIAL)) { const s = social(id); scene(`social/PhE-Social-${id}-${s.w}x${s.h}.html`, s.w, s.h, s.svg, { bg: '#fff' }); }
+
+  // ============ reel covers: weekly series (1080 × 1920 cover + 1080 × 1350 grid crop of the same file) ============
+  const fill = `<script>
+// EDIT HERE (or click into the text). The grid-crop file shows this same page, so it updates too.
+const REEL = ${JSON.stringify(REEL, null, 1)};
+const pad = n => String(n).padStart(2, '0');
+const set = (f, t) => document.querySelectorAll('[data-f="' + f + '"]').forEach(e => e.textContent = t);
+set('series', REEL.series); set('week', pad(REEL.week)); set('weekLabel', 'Week ' + REEL.week + ' of ' + REEL.of); set('title', REEL.title); set('day', REEL.day);
+</script>`;
+  for (const k of Object.keys(REEL_VARIANTS)) {
+    const v = REEL_VARIANTS[k], cover = `social/PhE-Reel-Cover-${k}-1080x1920.html`;
+    scene(cover, 1080, 1920, reelCover(k) + fill, { bg: v.bg, css: reelCSS() });
+    scene(`social/PhE-Reel-Cover-${k}-grid-1080x1350.html`, 1080, 1350, `<iframe src="PhE-Reel-Cover-${k}-1080x1920.html" scrolling="no" style="position:absolute;left:0;top:${-REEL_SAFE.y0}px;width:1080px;height:1920px;border:0"></iframe>`, { bg: v.bg, wait: 700 });
+  }
 
   // ============ slides ============
   const deck = SLIDES.map((id, i) => slide(id, i + 1)).join('\n');

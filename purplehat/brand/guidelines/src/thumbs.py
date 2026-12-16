@@ -7,12 +7,13 @@ def pdfthumb(pdf, out, page=1, w=700):
 for pdf in glob.glob('cards/*.pdf')+glob.glob('stationery/*.pdf')+glob.glob('slides/*.pdf'):
     pdfthumb(pdf, 'previews/thumbs/'+os.path.basename(pdf).replace('.pdf','.png'))
 pdfthumb('PurpleHat-Brand-Guidelines.pdf','previews/thumbs/guidelines.png')
-for p in [4,6,7,8,9,11,12,13,15,18,19,22,24,27,28,31,32]:
+GP=[4,6,7,9,16,17,18,19,20,21,24,31,38,46,47,58]
+for p in GP:
     pdfthumb('PurpleHat-Brand-Guidelines.pdf',f'previews/thumbs/guidelines-p{p}.png',p)
 F='assets/fonts/DMSans-500.ttf'
 font=ImageFont.truetype(F,22); fontb=ImageFont.truetype(F,46); fonts=ImageFont.truetype(F,26)
-tiles=[('Guidelines · cover','previews/thumbs/guidelines.png')]+[(f'Guidelines · p{p}',f'previews/thumbs/guidelines-p{p}.png') for p in [4,7,8,12,13,18,19,22,28,31,32]]+[
- ('Card A mockup','cards/PhE-BusinessCard-A-mockup.png'),('Card B mockup','cards/PhE-BusinessCard-B-mockup.png'),('Card C mockup','cards/PhE-BusinessCard-C-mockup.png'),('Cards 85×55','cards/PhE-BusinessCard-85x55-overview.png'),
+tiles=[('Guidelines · cover','previews/thumbs/guidelines.png')]+[(f'Guidelines · p{p}',f'previews/thumbs/guidelines-p{p}.png') for p in [7,9,16,17,18,20,21,24,38,46,47,58]]+[
+ ('Card M Monolith mockup','cards/PhE-BusinessCard-M-mockup.png'),('Card W Window mockup','cards/PhE-BusinessCard-W-mockup.png'),('Card A mockup','cards/PhE-BusinessCard-A-mockup.png'),('Card B mockup','cards/PhE-BusinessCard-B-mockup.png'),('Card C mockup','cards/PhE-BusinessCard-C-mockup.png'),('Cards 85×55','cards/PhE-BusinessCard-85x55-overview.png'),
  ('Card A print PDF (front)','previews/thumbs/PhE-BusinessCard-A-Signature-Ripple-89x51mm.png'),('Card C print PDF (front)','previews/thumbs/PhE-BusinessCard-C-Pill-Diecut-89x51mm.png'),
  ('Letterhead · envelope','stationery/PhE-Stationery-mockup.png'),('Letterhead A4 PDF','previews/thumbs/PhE-Letterhead-A4.png'),('Envelope DL PDF','previews/thumbs/PhE-Envelope-DL.png'),('Email signature','stationery/PhE-Email-Signature-preview.png'),
  ('Badge + lanyard','stationery/PhE-Badge-Lanyard-mockup.png'),('Ticket','stationery/PhE-Ticket-mockup.png'),('Tags','stationery/PhE-Tags-mockup.png'),('Tags PDF','previews/thumbs/PhE-Tags-110x42mm.png')]+[

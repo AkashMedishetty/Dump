@@ -175,7 +175,7 @@ export function slide(id, n = 1) {
 // Screen media follow the hero-animation rules: flat colour only (Warm White, white, Electric Blue grounds), no violet
 // backgrounds, no gradients, glows or blurs. Everything that matters sits inside the centred 1080 × 1350 band
 // (y 285 → 1635), so the profile-grid crop shows the whole cover; the bands above and below carry pattern only.
-export const REEL = { series: 'Inside the Build', week: 7, of: 12, title: 'How we lit a 4,000-seat hall in nine hours', day: 'New every Thursday' };
+export const REEL = { series: 'Anatomy', week: 7, of: 9, title: 'MICE, letter by letter.', day: 'New every Friday' };
 export const REEL_SAFE = { y0: 285, y1: 1635 };
 export const REEL_VARIANTS = {
   A: { name: 'Warm White', bg: C.warm, fg: C.violet, sub: C.g500, acc: C.blue, pat: C.violet, past: C.violet, mark: { color: C.violet, dot: C.blue } },

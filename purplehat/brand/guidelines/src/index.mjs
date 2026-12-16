@@ -3,24 +3,25 @@ import fs from 'fs'; import path from 'path';
 import { C, baseCSS, write, mark, ROOT, BRAND } from './lib.mjs';
 import { SOCIAL } from './screen.mjs';
 
-export const SECTIONS = () => {
+export const SECTIONS = (JOBS = {}) => {
   const ls = d => { try { return fs.readdirSync(path.join(ROOT, d)).sort(); } catch (e) { return []; } };
   const cards = ls('cards'); const st = ls('stationery'); const so = ls('social'); const sl = ls('slides');
   let svgs = []; try { svgs = fs.readdirSync(path.join(BRAND, 'svg')).filter(f => f.endsWith('.svg')).sort(); } catch (e) { }
   return [
-    ['Brand guidelines', 'A4 landscape, 35 pages. Print-ready PDF + the HTML it is rendered from (animated in a browser).', [
+    ['Brand guidelines', `A4 landscape, ${JOBS.guidePages || 64} pages. Print-ready PDF + the HTML it is rendered from (animated in a browser).`, [
       { t: 'Brand Guidelines (PDF)', f: 'PurpleHat-Brand-Guidelines.pdf', th: 'previews/thumbs/guidelines.png' },
       { t: 'Brand Guidelines (HTML)', f: 'PurpleHat-Brand-Guidelines.html', th: 'previews/thumbs/guidelines-p6.png' }]],
     ['Business cards', '89 × 51 mm and 85 × 55 mm, 3 mm bleed, crop marks, front + back (+ die line for C). Contact details are placeholders.', [
-      ...['A', 'B', 'C'].map(d => ({ t: `Direction ${d} — mockup`, f: `cards/PhE-BusinessCard-${d}-mockup.png`, th: `cards/PhE-BusinessCard-${d}-mockup.png` })),
-      { t: '85 × 55 mm overview', f: 'cards/PhE-BusinessCard-85x55-overview.png', th: 'cards/PhE-BusinessCard-85x55-overview.png' },
+      ...cards.filter(f => /(mockup|detail|overview)\.png$/.test(f)).map(f => ({ t: f.replace('PhE-BusinessCard-', '').replace('.png', ''), f: `cards/${f}`, th: `cards/${f}` })),
       ...cards.filter(f => f.endsWith('.pdf')).map(f => ({ t: f.replace('PhE-BusinessCard-', 'Card ').replace('.pdf', ' (PDF)'), f: `cards/${f}`, th: `previews/thumbs/${f.replace('.pdf', '.png')}` }))]],
     ['Stationery & event print', 'Letterhead (editable HTML + PDF), DL envelope, email signature, badge + lanyard, ticket, luggage tags.', [
       { t: 'Letterhead A4 (editable HTML)', f: 'stationery/PhE-Letterhead-A4.html', th: 'previews/thumbs/PhE-Letterhead-A4.png' },
       ...st.filter(f => f.endsWith('.pdf')).map(f => ({ t: f.replace('PhE-', '').replace('.pdf', ' (PDF)'), f: `stationery/${f}`, th: `previews/thumbs/${f.replace('.pdf', '.png')}` })),
       { t: 'Email signature (HTML)', f: 'stationery/PhE-Email-Signature.html', th: 'stationery/PhE-Email-Signature-preview.png' },
       ...st.filter(f => /mockup\.png$/.test(f)).map(f => ({ t: f.replace('PhE-', '').replace('.png', ''), f: `stationery/${f}`, th: `stationery/${f}` }))]],
-    ['Social templates', '1080 × 1080, 1080 × 1350 and 1080 × 1920 — PNG (and the HTML/SVG source next to each).', so.filter(f => f.endsWith('.png')).map(f => ({ t: f.replace('PhE-Social-', '').replace('.png', ''), f: `social/${f}`, th: `social/${f}` }))],
+    ['Social templates', '1080 × 1080, 1080 × 1350 and 1080 × 1920 posts, plus the weekly reel-cover set (1080 × 1920 cover + 1080 × 1350 grid crop; edit the REEL block in the HTML). Flat colour only. PNG + editable HTML source next to each.', [
+      ...so.filter(f => f.endsWith('.png')).map(f => ({ t: f.replace('PhE-Social-', '').replace('PhE-', '').replace('.png', ''), f: `social/${f}`, th: `social/${f}` })),
+      ...so.filter(f => /^PhE-Reel-Cover-.-1080x1920\.html$/.test(f)).map(f => ({ t: f.replace('PhE-', '').replace('.html', ' (editable HTML)'), f: `social/${f}`, th: `social/${f.replace('.html', '.png')}` }))]],
     ['Presentation 16:9', 'Editable HTML template, PDF and PNG of each slide.', [
       { t: 'Template (HTML, editable)', f: 'slides/PhE-Presentation-16x9.html', th: 'slides/PhE-Slide-1-title.png' },
       { t: 'Template (PDF)', f: 'slides/PhE-Presentation-16x9.pdf', th: 'slides/PhE-Slide-2-section.png' },
@@ -30,8 +31,8 @@ export const SECTIONS = () => {
   ];
 };
 
-export function buildIndex() {
-  const secs = SECTIONS();
+export function buildIndex(JOBS = {}) {
+  const secs = SECTIONS(JOBS);
   write('index.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PurpleHat Events — Brand kit</title><style>${baseCSS('.')}
 body{background:${C.warm};color:${C.ink}}
 header{background:${C.violet};color:${C.warm};padding:48px 6vw 40px}

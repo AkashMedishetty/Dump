@@ -2,7 +2,7 @@
 import fs from 'fs'; import path from 'path';
 import { ROOT, C, FONT, baseCSS, write, f2, mark, markG, markH, markInner, lockup, lockupG, LOCK, pillLockup, pattern, photo, T, appIconInner, W, H, SW, RD, STROKES, DOTS, dot, arcsOf, icon, ICONS, contrast, hexRgb, uid, BRAND, G, ACCENT } from './lib.mjs';
 import { card, PERSON, tag, TAG, ticket, ticketShape, TICKET, badge, BADGE, lanyard, envelope, DL } from './print.mjs';
-import { social, SOCIAL, slide, slideCSS, SLIDES, SERVICES, SERVICE_ICONS } from './screen.mjs';
+import { social, SOCIAL, slide, slideCSS, SLIDES, SERVICES, SERVICE_ICONS, reelCover, reelCSS, REEL_SAFE } from './screen.mjs';
 import { flat, cardMock, LH_CSS, LH_SHEET } from './deliverables.mjs';
 import { CARD_MOCKUPS } from './card-mockups.mjs';
 
@@ -543,13 +543,26 @@ page('05 Applications', 'Signage', (() => {
 })());
 
 page('05 Applications', 'Social media', `
-<div style="position:absolute;left:0;top:0;width:994px">${head('05 · Applications', 'Social media templates', 'Nine templates: 3 × square, 3 × 4:5, 3 × story. Big type, one idea per post, the mark always in a corner.')}</div>
+<div style="position:absolute;left:0;top:0;width:994px">${head('05 · Applications', 'Social media templates', 'Nine post templates plus a weekly reel-cover set. Big type, one idea per post, the mark in a corner. Flat colour only.')}</div>
 <div style="position:absolute;left:0;top:106px;display:flex;gap:12px">${['square-1', 'square-2', 'square-3'].map(id => `<div class="sh">${scaleSvg(social(id).svg, 200)}</div>`).join('')}</div>
 <div style="position:absolute;left:0;top:322px;display:flex;gap:12px">${['portrait-1', 'portrait-2', 'portrait-3'].map(id => `<div class="sh">${scaleSvg(social(id).svg, 200)}</div>`).join('')}</div>
 <div style="position:absolute;right:0;top:106px;display:flex;gap:12px">${['story-1', 'story-2', 'story-3'].map(id => `<div class="sh">${scaleSvg(social(id).svg, 110)}</div>`).join('')}</div>
 <div style="position:absolute;right:0;top:322px;width:354px;bottom:0;display:flex;flex-direction:column;gap:10px;justify-content:flex-end">
 ${[['Type first', 'Headlines of 3–6 words in Satoshi Medium, sentence case, ending with a full stop.'], ['One accent', 'One Electric Blue element per post: a dot, a toggle or a button.'], ['Real moments', 'Graded event photography for recaps; pills and dots for announcements.']].map(([a, b]) => `<div class="tile" style="align-items:flex-start;justify-content:flex-start;padding:14px 18px;flex:none">${lab(a)}<div class="body" style="margin:6px 0 0">${b}</div></div>`).join('')}
 <div class="small">1080 × 1080 · 1080 × 1350 · 1080 × 1920 — PNGs + HTML sources in /social.</div></div>`);
+
+page('05 Applications', 'Reel covers', (() => {
+  const k = 0.172, sh = 'box-shadow:0 6px 22px rgba(26,16,51,.16);border-radius:8px;overflow:hidden;display:block';
+  const cover = key => `<div style="position:relative;width:${f2(1080 * k)}px;height:${f2(1920 * k)}px"><img src="social/PhE-Reel-Cover-${key}-1080x1920.png" style="width:100%;height:100%;${sh}">
+<div style="position:absolute;left:-4px;right:-4px;top:${f2(REEL_SAFE.y0 * k)}px;height:${f2((REEL_SAFE.y1 - REEL_SAFE.y0) * k)}px;border:1.2px dashed ${C.warn};border-radius:4px"></div></div>`;
+  const grid = key => `<img src="social/PhE-Reel-Cover-${key}-grid-1080x1350.png" style="width:${f2(1080 * k)}px;height:${f2(1350 * k)}px;${sh}">`;
+  return `<div style="position:absolute;left:0;top:0;width:300px">${head('05 · Applications', 'Reel covers', 'A weekly series cover: series name, week number, title. The week sits in the brand’s dot tracker — past weeks filled, this week in the accent.')}
+<table class="spec"><tr><td>Cover</td><td>1080 × 1920</td></tr><tr><td>Grid crop</td><td>1080 × 1350 (centred)</td></tr><tr><td>Safe band</td><td>y 285 → 1635</td></tr><tr><td>Grounds</td><td>Warm White · Electric Blue · White</td></tr><tr><td>Effects</td><td>none — flat colour only</td></tr></table>
+${bullets(['Everything that matters sits inside the dashed band; the pattern above and below is cropped away on the grid.', 'Titles: 3–8 words, sentence case, full stop.', 'Edit the REEL block at the top of the HTML file — the grid-crop file follows it.'])}</div>
+<div style="position:absolute;left:330px;top:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,auto) 1fr;grid-template-rows:auto auto;column-gap:22px;row-gap:16px;align-content:start">
+${['A', 'B', 'C'].map(cover).join('')}<div class="small" style="align-self:end;white-space:nowrap">1080 × 1920<br>cover</div>
+${['A', 'B', 'C'].map(grid).join('')}<div class="small" style="align-self:end;white-space:nowrap">1080 × 1350<br>grid crop</div></div>`;
+})());
 
 page('05 Applications', 'Presentations & web', `
 <div style="position:absolute;left:0;top:0;width:994px">${head('05 · Applications', 'Presentations & website')}</div>
@@ -601,13 +614,13 @@ page('07 Resources', 'Files & contacts', (() => {
 <div class="lab">Logo master files · brand/svg/</div>
 <div class="files">${svgs.map(f => `<span>${f}</span>`).join('')}</div>
 <div class="lab" style="margin-top:16px">Deliverables · brand/guidelines/</div>
-<div class="files">${['PurpleHat-Brand-Guidelines.pdf', 'cards/ — 6 print PDFs + mockups', 'stationery/ — letterhead, envelope, badge, lanyard, ticket, tags, email signature', 'social/ — 9 templates', 'slides/ — 16:9 template (HTML, PDF, PNG)', 'index.html — everything linked'].map(f => `<span>${f}</span>`).join('')}</div></div>
+<div class="files">${['PurpleHat-Brand-Guidelines.pdf', 'cards/ — print PDFs (89 × 51, 85 × 55) + mockups', 'stationery/ — letterhead, envelope, badge, lanyard, ticket, tags, email signature', 'social/ — 9 post templates + 3 reel covers (each with its 4:5 grid crop)', 'slides/ — 16:9 template (HTML, PDF, PNG)', 'index.html — everything linked'].map(f => `<span>${f}</span>`).join('')}</div></div>
 <div style="position:absolute;left:490px;top:80px;right:0;bottom:0;background:${C.violet};border-radius:18px;padding:30px 34px;color:${C.warm}">
 ${mark({ width: 200, color: C.warm, dot: C.blue })}
 <div style="font-size:26px;font-weight:500;margin-top:30px;letter-spacing:-.01em">Questions about the brand?</div>
 <div style="font-size:14px;line-height:1.7;color:${C.v200};margin-top:12px">Akash Medishetty · Chief Technology Officer<br>PurpleHat Events, Hyderabad, India<br>hello@purplehat.events *<br>+91 00000 00000 *<br>purplehat.events *</div>
 <div style="font-size:11px;color:${C.v400};margin-top:16px">* Placeholder contact details — replace before publishing.</div>
-<div style="position:absolute;left:34px;right:34px;bottom:28px;font-size:11px;line-height:1.6;color:${C.v400}">Brand Guidelines v1.0 · October 2026. Specimens set in DM Sans as a stand-in for Satoshi. All illustrations, mockups and photo placeholders in this document are drawn in code from the master logo geometry.</div></div>`;
+<div style="position:absolute;left:34px;right:34px;bottom:28px;font-size:11px;line-height:1.6;color:${C.v400}">Brand Guidelines, edition 2.1 · December 2026. Specimens set in DM Sans as a stand-in for Satoshi. All illustrations, mockups and photo placeholders in this document are drawn in code from the master logo geometry.</div></div>`;
 })());
 
 page('back', 'Back cover', `<div style="position:absolute;inset:0;background:${C.violet}"></div>
@@ -617,7 +630,7 @@ page('back', 'Back cover', `<div style="position:absolute;inset:0;background:${C
 // ===================================================================================== render
 export function buildGuide(JOBS) {
   // contents
-  const groups = {}, fold = t => t.replace(/^Pattern · .*/, 'Pattern systems (9 full pages)').replace(/^In space · .*/, 'The capsule in space').replace(/^Business card · .*/, 'Business card options').replace(/^Detail · .*/, 'Business card details');
+  const groups = {}, fold = t => t.replace(/^Pattern · .*/, 'Pattern systems').replace(/^In space · .*/, 'The capsule in space').replace(/^Business card · .*/, 'Card options').replace(/^Detail · .*/, 'Card details');
   pages.forEach((p, i) => { if (['cover', 'contents', 'back'].includes(p.section) || p.opener) return; const g = (groups[p.section] ||= []), t = fold(p.title); if (!g.some(([x]) => x === t)) g.push([t, i + 1]); });
   const contents = `<div style="position:absolute;left:0;top:0;width:994px">${head('Contents', 'Contents')}</div>
 <div style="position:absolute;left:0;right:0;top:110px;display:grid;grid-template-columns:repeat(${Object.keys(groups).length},1fr);gap:22px">
