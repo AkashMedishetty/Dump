@@ -87,7 +87,9 @@ const spiralPoint = (d: { x: number; y: number; r: number }, u: number): [number
 };
 
 function penState(D: Data, f: number, cam: Cam): PenState {
-  const off = (x: number): [number, number] => [x, cam.cy - D.L.frameH / 2 / cam.z - 160];
+  // the pen arrives and leaves along its own axis (down-right), so it never sweeps across the drawing
+  const AX = Math.cos((36 * Math.PI) / 180), AY = Math.sin((36 * Math.PI) / 180);
+  const away = (p: [number, number], u: number): [number, number] => [p[0] + AX * 1500 * u, p[1] + AY * 1500 * u];
   if (f < T.plotEnd) {
     const p = penAt(D.plot, D.clock.at(f), D.scene.anchors.watchStart);
     return { ...p, tool: "liner", visible: true };
@@ -95,8 +97,8 @@ function penState(D: Data, f: number, cam: Cam): PenState {
   const last = penAt(D.plot, D.plot.total, [0, 0]);
   if (f < T.armOut[1]) {
     const u = inOut(seg(f, T.armOut[0], T.armOut[1]));
-    const o = off(last.x);
-    return { x: last.x, y: last.y + (o[1] - last.y) * u, down: false, tool: "liner", visible: true };
+    const [x, y] = away([last.x, last.y], u);
+    return { x, y, down: false, tool: "liner", visible: true };
   }
   const ms = D.marks;
   const mk = T.marker;
@@ -104,8 +106,8 @@ function penState(D: Data, f: number, cam: Cam): PenState {
   if (f < T.armIn[0]) return { x: 0, y: 0, down: false, tool: "marker", visible: false };
   if (f < mk.P[0]) {
     const u = inOut(seg(f, T.armIn[0], T.armIn[1]));
-    const o = off(first[0]);
-    return { x: first[0], y: o[1] + (first[1] - o[1]) * u, down: false, tool: "marker", visible: true };
+    const [x, y] = away([first[0], first[1]], 1 - u);
+    return { x, y, down: false, tool: "marker", visible: true };
   }
   // marker strokes and the travel between them
   for (let i = 0; i < ms.length; i++) {
@@ -129,8 +131,7 @@ function penState(D: Data, f: number, cam: Cam): PenState {
     if (f < s0) {
       const u = inOut(seg(f, fromF, s0));
       const to = spiralPoint(d, 0);
-      const lift = Math.sin(Math.PI * u);
-      return { x: from[0] + (to[0] - from[0]) * u, y: from[1] + (to[1] - from[1]) * u, down: false, tool: i === 0 && u < 0.5 ? "marker" : "blue", visible: true, ...(lift > 0 ? {} : {}) };
+      return { x: from[0] + (to[0] - from[0]) * u, y: from[1] + (to[1] - from[1]) * u, down: false, tool: i === 0 && u < 0.5 ? "marker" : "blue", visible: true };
     }
     if (f <= T.dots[i]) {
       const [x, y] = spiralPoint(d, seg(f, s0, T.dots[i]));
@@ -141,8 +142,8 @@ function penState(D: Data, f: number, cam: Cam): PenState {
   }
   if (f < T.armLeave[1]) {
     const u = inOut(seg(f, T.armLeave[0], T.armLeave[1]));
-    const o = off(from[0]);
-    return { x: from[0], y: from[1] + (o[1] - from[1]) * u, down: false, tool: "blue", visible: f >= T.armLeave[0] || true };
+    const [x, y] = away(from, u);
+    return { x, y, down: false, tool: "blue", visible: true };
   }
   return { x: 0, y: 0, down: false, tool: "blue", visible: false };
 }
@@ -176,7 +177,7 @@ export function camera(D: Data, f: number): Cam {
     const u = seg(f, T.cutB, T.cutC);
     const p = smoothedPen(D, f, T.cutB, T.cutC);
     const a = A.lectern;
-    const w = 0.55;
+    const w = 0.15 + 0.5 * inOut(u);
     return { cx: a[0] + (p[0] - a[0]) * w, cy: a[1] + (p[1] - a[1]) * w, z: 4.4 - 1.0 * u };
   }
   if (f < T.glide[0]) {
@@ -366,7 +367,7 @@ function drawMarker(ctx: CanvasRenderingContext2D, D: Data, f: number) {
  */
 function drawPen(ctx: CanvasRenderingContext2D, ps: PenState, cam: Cam) {
   if (!ps.visible) return;
-  const ang = (-57 * Math.PI) / 180;
+  const ang = (36 * Math.PI) / 180;
   const ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux;
   const kind = ps.tool;
   // profile: [u along the axis, half width]
@@ -381,7 +382,7 @@ function drawPen(ctx: CanvasRenderingContext2D, ps: PenState, cam: Cam) {
     const pts: number[] = [];
     const push = (u: number, w: number) => {
       let x = ps.x + ux * u + vx * w, y = ps.y + uy * u + vy * w;
-      if (shadow) { const h = u * 0.55 + 7 * lift; x += h * 0.42; y += h * 0.62; }
+      if (shadow) { const h = u * 0.55 + 7 * lift; x += h * 0.5; y -= h * 0.12; }
       pts.push(x, y);
     };
     for (const [u, w] of prof) push(u, w);

@@ -41,7 +41,8 @@ function endLayout(o: "v" | "h") {
     const urlBaseline = snap(1920 - SAFE.bottom - 56);
     return { place, tag: ["We compose", "experiences."], tagBaseline, urlBaseline, W: 1080, H: 1920 };
   }
-  const place = placeLogo("primary", { width: 560, left: 200, top: 250, frameW: 1920, frameH: 1080 });
+  // the lockup and the one-line tagline sit as one left-aligned block, centred on the frame
+  const place = placeLogo("primary", { width: 560, left: 548, top: 236, frameW: 1920, frameH: 1080 });
   const tagBaseline = snap(place.y + place.h + place.clear * 2.0 + 76 * 0.7);
   return { place, tag: ["We compose experiences."], tagBaseline, urlBaseline: snap(1080 - 120), W: 1920, H: 1080 };
 }
@@ -469,9 +470,9 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
             {ven.entrances.map((e, i) => (
               <DoorLeaves key={"e" + i} c={e.c} w={e.w} n={e.n} u={e.u} open={entOpen} vis={onOff(frame, 24 + i * 2, 10, liftAt + 4 + i, 10)} />
             ))}
-            {ven.halls.map((h, i) => (
-              <DoorLeaves key={"hd" + i} c={h.door.c} w={h.door.w} n={h.door.n} u={h.door.u} open={hallOpen} vis={onOff(frame, 28 + i * 2, 10, liftAt + 4 + i, 10)} />
-            ))}
+            {ven.halls.flatMap((h, i) =>
+              h.doors.map((d, j) => <DoorLeaves key={`hd${i}-${j}`} c={d.c} w={d.w} n={d.n} u={d.u} open={hallOpen} vis={onOff(frame, 28 + i * 2 + j, 10, liftAt + 4 + i, 10)} />),
+            )}
           </g>
           {/* lanes, posts, gates */}
           <g fill="none" strokeLinecap="round">{posts}</g>

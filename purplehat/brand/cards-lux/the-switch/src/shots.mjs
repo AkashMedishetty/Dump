@@ -31,7 +31,7 @@ export const SHOTS = {
     const f = frontToWorld(...SLOTC, c);
     return { ...BASE, w: 3000, h: 2000, cards: [c], art: { insert: art.insert(60) },
       key: { ...BASE.key, az: 238, el: 24, i: 12, cone: 0.24 },
-      camera: { pos: [52, 128, 270], target: [2, 0, -2], focus: f, fov: 17, aperture: 2.4 }, frames: 72, shadowBox: 150 };
+      camera: { pos: [56, 104, 282], target: [6, 0, -3], focus: f, fov: 15.5, aperture: 2.4 }, frames: 72, shadowBox: 150 };
   },
   // 2. Flat-lay: front (OFF) and back, straight down
   flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, el: 32, spread: 10, cone: 0.42, i: 9 }, kick: { ...BASE.kick, i: 1.2 }, fill: { i: 0.3, minEl: 30 },
@@ -39,10 +39,10 @@ export const SHOTS = {
     camera: { pos: [0, 720, 0.001], target: [0, 0, 0], up: [0, 0, -1], fov: 12, aperture: 0 }, frames: 40, shadowBox: 130 }),
   // 3. Macro: the slot at 45 deg - violet cut wall, the blue circle below it
   macro: () => {
-    const c = { x: 0, z: 0, ry: -32, side: 'front', pull: 0 };
-    const f = frontToWorld(69.5, 39.5, c, T - 0.4);
-    return { ...BASE, w: 2800, h: 2000, cards: [c], art: { insert: art.insert(220) }, key: { ...BASE.key, el: 38, spread: 7 },
-      camera: { pos: [f[0] + 34, f[1] + 62, f[2] + 62], target: f, focus: f, fov: 13, aperture: 0.45, near: 2 }, shadowBox: 20, shadowRes: 4096, normalBias: 0.002, frames: 72 };
+    const c = { x: 0, z: 0, ry: -8, side: 'front', pull: 0 };
+    const f = frontToWorld(69.0, 37.2, c, T - 0.25);           // focus on the slot's upper wall, just right of the knob
+    return { ...BASE, w: 2800, h: 2000, cards: [c], art: { insert: art.insert(240) }, key: { ...BASE.key, el: 34, spread: 7 }, kick: { ...BASE.kick, i: 3.2, el: 14 },
+      camera: { pos: [f[0] + 24, f[1] + 34, f[2] + 48], target: [f[0] + 1.2, f[1], f[2] + 1.0], focus: f, fov: 13.5, aperture: 0.3, near: 2 }, shadowBox: 18, shadowRes: 4096, normalBias: 0.002, frames: 72 };
   },
   // 4. Mechanism sequence: same camera, OFF -> half -> ON
   ...Object.fromEntries([['seq-1-off', 0], ['seq-2-half', PULL / 2], ['seq-3-on', PULL]].map(([n, pull]) => [n, () => {

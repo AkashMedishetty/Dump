@@ -30,16 +30,16 @@ export const T = {
   dart: [139, 155] as [number, number],
   launch: 157, // the plane zips up the lanyard, turning it into a dashed flight path
   whip: [156, 190] as [number, number],
-  globe: [186, 238] as [number, number],
-  miceLabel: 236,
+  globe: [194, 240] as [number, number],
+  miceLabel: 246,
   toGlobe: [222, 254] as [number, number],
   land: B(17), // 255: plane touches down
   window: [258, 288] as [number, number],
   fold: [264, 280] as [number, number], // plane folds into the cursor
   url: [274, 294] as [number, number],
   webLabel: 282,
-  press: 298,
-  scroll: [300, 328] as [number, number],
+  press: 294,
+  scroll: [297, 331] as [number, number],
   draw0: 330,
   windowOff: [400, 426] as [number, number],
   dots: [B(28), B(28.5), B(29)] as [number, number, number], // 420, 428, 435

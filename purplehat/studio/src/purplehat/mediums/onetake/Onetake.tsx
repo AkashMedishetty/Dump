@@ -174,7 +174,7 @@ const Stage: React.FC<{ f: number; fps: number; fmt: Fmt; sid: string }> = ({ f,
 function fixture(f: number, fps: number) {
   const hy = HOLE.y;
   const fallU = clamp01((f - T.fixtureFall) / (T.clip - T.fixtureFall));
-  let dy = 37 * EASE.drop(fallU);
+  let dy = 41 * EASE.drop(fallU);
   if (f > T.clip) dy += -2.6 * Math.exp(-(f - T.clip) / 4) * Math.sin(((f - T.clip) / fps) * 40);
   const m = EASE.travel(clamp01((f - (T.clip - 7)) / 9));
   const top = hy - 89 + dy;
@@ -202,7 +202,7 @@ const Fixture: React.FC<{ f: number; fps: number }> = ({ f, fps }) => {
       <path d={body} fill={C.violet} />
       {g.m < 0.5 ? <rect x={hx - g.wBot / 2 + 2} y={y1 - 1.6} width={g.wBot - 4} height={1.6} fill={lit ? C.white : C.violet400} /> : null}
       {g.m > 0.5 && g.h > 12 ? <rect x={hx - 2} y={y0 + 5} width={4} height={g.h - 11} rx={2} fill={SAND} /> : null}
-      {ringOn > 0 && ringOff < 1 ? <Line d={`M${hx} ${y1}A11 11 0 1 0 ${hx + 0.01} ${y1}`} a={ringOff} b={EASE.arrive(ringOn)} w={2.6} /> : null}
+      {ringOn > 0 && ringOff < 1 ? <Line d={`M${hx} ${y1}A13 13 0 1 0 ${hx + 0.01} ${y1}`} a={ringOff} b={EASE.arrive(ringOn)} w={2.8} /> : null}
     </g>
   );
 };
@@ -324,8 +324,8 @@ const Badge: React.FC<{ f: number; fps: number; sid: string }> = ({ f, sid }) =>
 /** globe: a kraft disc, meridians + parallels drawn along their centre lines, slowly turning */
 const Globe: React.FC<{ f: number }> = ({ f }) => {
   const { x, y, r } = GLOBE;
-  const p = (i: number) => EASE.draw(clamp01((f - T.globe[0] - 6 - i * 3) / (T.globe[1] - T.globe[0] - 20)));
-  const disc = EASE.overshoot(clamp01((f - T.globe[0]) / 14));
+  const p = (i: number) => EASE.draw(clamp01((f - T.globe[0] - 4 - i * 3) / (T.globe[1] - T.globe[0] - 18)));
+  const disc = EASE.overshoot(clamp01((f - T.globe[0]) / 12));
   const spin = ((f - T.globe[0]) / 30) * 0.3;
   const mer = [0, 1, 2].map((k) => {
     const ph = spin + (k * Math.PI) / 3;
@@ -366,14 +366,15 @@ const Flyer: React.FC<{ f: number; fmt: Fmt }> = ({ f, fmt }) => {
     const u = EASE.travel(clamp01((f - T.dart[0]) / (T.dart[1] - T.dart[0])));
     // vertex-to-vertex: nose->nose, fold corners->wingtips, bottom corners->inner trailing edge, bottom middle->tail notch
     const A: Pt[] = [NOSE, LC, BL, [CX, CARD.y + CARD.h], BR, RC];
-    const B = dartAt(nose0, DART_HEADING);
+    const dip = 7 * Math.sin(Math.PI * clamp01((f - 149) / 8)); // anticipation: crouch before the launch
+    const B = dartAt([nose0[0], nose0[1] + dip], DART_HEADING);
     const pts = A.map((p, i) => [lerp(p[0], B[i][0], u), lerp(p[1], B[i][1], u)] as Pt);
     const tail = lerp(CARD.y + CARD.w / 2, nose0[1] + 38 * 1.45, u);
     const flapL: Pt[] = [NOSE, [lerp(LC[0], nose0[0] - 3.5 * 1.45, u), lerp(LC[1], nose0[1] + 33 * 1.45, u)], [CX, tail]];
     const flapR: Pt[] = [NOSE, [lerp(RC[0], nose0[0] + 3.5 * 1.45, u), lerp(RC[1], nose0[1] + 33 * 1.45, u)], [CX, tail]];
     return (
       <g>
-        <Paper pts={pts} fill={mixHex(SAND, C.white, EASE.travel(clamp01(u * 1.6)))} line={lerp(0, 2.4, u)} crease={u > 0.2 ? [NOSE, [CX, tail]] : null} />
+        <Paper pts={pts} fill={mixHex(SAND, C.white, EASE.travel(clamp01((u - 0.35) / 0.55)))} line={lerp(0, 2.4, u)} crease={u > 0.2 ? [NOSE, [CX, tail]] : null} />
         {u < 0.8 ? (
           <g>
             <path d={ptsD(flapL)} fill={C.white} stroke={C.violet} strokeWidth={1.2} strokeLinejoin="round" />
@@ -481,7 +482,7 @@ export const OnetakeFrame: React.FC<{ f: number; fmt: Fmt; sid: string; mb?: { s
   const tail = Math.max(S_LAUNCH, Math.min(head, sTail(f)));
   const trailD = sub(P, tail, head);
   // ---- scroll (website)
-  const scroll = 1150 * bez(0.5, 0, 0.15, 1)(clamp01((f - T.scroll[0]) / (T.scroll[1] - T.scroll[0])));
+  const scroll = 1150 * bez(0.55, 0, 0.3, 1)(clamp01((f - T.scroll[0]) / (T.scroll[1] - T.scroll[0])));
   const Wd = WINDOW[fmt];
   const pageClip = f >= T.press - 4;
   // ---- logo
@@ -496,7 +497,7 @@ export const OnetakeFrame: React.FC<{ f: number; fmt: Fmt; sid: string; mb?: { s
   const dots = ids.map((id, i) => {
     const a = toolbarDot(i, fmt), b = L.dot(id);
     const land = T.dots[i];
-    const m = matchDot(f, fps, a, b, land - T.dotHop, land, 210);
+    const m = matchDot(f, fps, a, b, land - T.dotHop, land, 46);
     const fill = clamp01((f - (land - T.dotHop - 5)) / 5);
     let k = 1;
     const idle = T.dots[2] + 30 + i * 8;

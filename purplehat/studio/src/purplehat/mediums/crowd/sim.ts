@@ -414,6 +414,8 @@ export interface SimResult {
   seatF: Int32Array;
   scanF: Int32Array;
   seat: Int32Array;
+  /** gate each agent used */
+  gate: Int32Array;
   you: number;
   /** agents seated on the P and h logo dots */
   dotAgents: { P: number; h: number; E: number };
@@ -548,6 +550,17 @@ export function simulate(venue: Venue, o: SimOpts): SimResult {
 
   for (let f = 0; f < F; f++) {
     fNow = f;
+    // queues re-order by who is actually nearest the gate (a straggler must not hold up the line)
+    gateQ.forEach((q, gi) => {
+      const g = venue.gates[gi];
+      const key = (i: number) => {
+        const a = agents[i];
+        if (a.phase === PHASE.scan) return -1e9;
+        const across = Math.abs(det(g.lane, sub(a.p, g.p)));
+        return dot(sub(a.p, g.p), g.lane) + (across > g.hw ? 1e4 : 0);
+      };
+      q.sort((x, y) => key(x) - key(y));
+    });
     // spawn + routing decisions (once per frame)
     for (const a of agents) {
       if (a.phase === PHASE.off && f >= a.spawnF) {
@@ -740,7 +753,7 @@ export function simulate(venue: Venue, o: SimOpts): SimResult {
   return {
     venue, n, frames: F, pos, phase,
     spawnF: Int32Array.from(agents.map((a) => a.spawnF)),
-    seatF, scanF, seat: seatIdx, you: n - 1,
+    seatF, scanF, seat: seatIdx, gate: Int32Array.from(agents.map((a) => a.gate)), you: n - 1,
     dotAgents: { P: who(Pseat), h: who(hseat), E: who(Eseat) },
   };
 }

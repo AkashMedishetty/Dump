@@ -84,8 +84,9 @@ export function cameraAt(page: Page, frame: number) {
   const A = page.systems[0];
   const Pc = { x: W / 2, y: H / 2 };
   const OPEN = page.W < page.H ? 1.9 : 1.6;
-  const fOpen = { x: A.x0 + (page.W < page.H ? 0.3 : 0.22) * W, y: A.top + 2 * s };
-  const sOpen = { x: W * 0.42, y: H * 0.47 };
+  // close on the clef, where the pen starts: the lines run out of frame to the right
+  const fOpen = { x: A.x0 + 3.2 * s, y: A.top + 2 * s };
+  const sOpen = { x: W * (page.W < page.H ? 0.34 : 0.3), y: H * 0.47 };
   const openEnd = 58;
   const writeSc = (f: number) => 1 + 0.025 * EASE.pulse(clamp01((f - openEnd) / (T.camera[0] - openEnd)));
   let sc: number, F: { x: number; y: number }, S: { x: number; y: number };

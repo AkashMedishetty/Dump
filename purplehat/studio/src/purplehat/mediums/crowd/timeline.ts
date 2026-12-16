@@ -12,8 +12,8 @@ export const TOTAL = B(33); // 594 frames, 19.8 s
 export const SIM_OFFSET = 44;
 
 export const SIM = {
-  v: { spawnFrom: 0, spawnTo: 136, scan: 2, seed: 3, youSpawn: 222, entOpen: B(1.5) + 44 },
-  h: { spawnFrom: 0, spawnTo: 136, scan: 2, seed: 5, youSpawn: 222, entOpen: B(1.5) + 44 },
+  v: { spawnFrom: 0, spawnTo: 120, scan: 2, seed: 3, youSpawn: 224, entOpen: B(1.5) + 44 },
+  h: { spawnFrom: 0, spawnTo: 136, scan: 2, seed: 5, youSpawn: 286, entOpen: B(1.5) + 44 },
 } as const;
 
 export const T = {

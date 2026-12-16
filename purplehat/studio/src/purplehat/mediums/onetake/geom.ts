@@ -239,8 +239,8 @@ const mixCam = (a: Cam, b: Cam, u: number): Cam => ({ x: lerp(a.x, b.x, u), y: l
  * Per-format framing. "hole" is where the light's circle sits on screen during the stage beat.
  */
 const FR = {
-  "9x16": { stageZ: [5.7, 6.4], holeY: 860, badge: { x: 540, y: 2790 + 40 / 2.2, z: 2.2 }, fold: { x: 540, y: 2590, z: 3.3 }, followZ: 1.5, lead: 150, globe: { x: 540, y: 845, z: 1.0 }, web: { x: 540, y: 820, z: 0.9 }, drawZ: 1.32 },
-  "16x9": { stageZ: [4.1, 4.6], holeY: 470, badge: { x: 540, y: 2790, z: 1.62 }, fold: { x: 540, y: 2585, z: 2.5 }, followZ: 1.15, lead: 170, globe: { x: 600, y: 860, z: 0.98 }, web: { x: 540, y: 770, z: 1.0 }, drawZ: 1.25 },
+  "9x16": { stageZ: [5.7, 6.4], holeY: 860, badge: { x: 540, y: 2790 + 40 / 2.2, z: 2.2 }, fold: { x: 540, y: 2590, z: 3.3 }, followZ: 1.9, lead: 150, globe: { x: 540, y: 845, z: 1.0 }, web: { x: 540, y: 820, z: 0.9 }, drawZ: 1.32 },
+  "16x9": { stageZ: [4.1, 4.6], holeY: 470, badge: { x: 540, y: 2790, z: 1.62 }, fold: { x: 540, y: 2585, z: 2.5 }, followZ: 1.45, lead: 170, globe: { x: 600, y: 860, z: 0.98 }, web: { x: 540, y: 770, z: 1.0 }, drawZ: 1.25 },
 } as const;
 
 let finalCam16: Cam | null = null;

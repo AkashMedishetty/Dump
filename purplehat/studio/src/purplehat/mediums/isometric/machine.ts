@@ -216,8 +216,8 @@ function camera(frame: number, aspect: Aspect, m: MarbleState | null): { cam: Ca
     [T.lamps, 372, 2, 46, 4.0],
     [T.screen + 10, 376, 6, 42, 4.1],
     [T.roll5[0] + 4, 382, 40, 30, 3.8],
-    [T.pull[1], 214, 82, 18, wide ? 1.72 : 1.78],
-    [T.fold, 214, 84, 14, wide ? 1.74 : 1.8],
+    [T.pull[1], 214, 82, 18, wide ? 2.3 : 1.78],
+    [T.fold, 214, 84, 14, wide ? 2.32 : 1.8],
   ];
   const v = (j: number, e: Ease) => keys(frame, K.map((k, i) => [k[0], k[j], i ? e : undefined]) as Array<[number, number, Ease?]>);
   const e = EASE.travel;

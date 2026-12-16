@@ -684,7 +684,7 @@ export function buildScene(spec: PlateSpec): Scene {
   // plate mark: the etching plate's edge
   {
     const i = 0.0;
-    push([i, i, W - i, i, W - i, H - i, i, H - i, i, i], 0, "plate");
+    push([W - i, H - i, i, H - i, i, i, W - i, i, W - i, H - i], 0, "plate");
   }
   void rnd;
   return { spec, strokes, anchors };
