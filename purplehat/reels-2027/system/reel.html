@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>PhE reel</title>
+<style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block;width:1080px;height:1920px}
+body.play canvas{width:auto;height:100vh;margin:0 auto}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<!-- Render contract: window.DUR (s), window.render(t) (deterministic), window.READY, window.EV (sound cues), window.SPEC.
+     Open /reels-2027/system/reel.html?spec=../specs/w01.json&play=1 from a server rooted at purplehat/ to watch live;
+     add &guides=1 for the safe-zone overlay, &t=4.2 to freeze a frame. -->
+<script type="module" src="engine/main.js"></script>
+</body></html>
