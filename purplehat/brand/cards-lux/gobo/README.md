@@ -9,7 +9,7 @@ npm install && node src/build.mjs
 That one command:
 1. Validates the geometry: type inside the safe zone, column gutters, steel webs ≥ 1× thickness, and the clearance between cut and type. It refuses to write files if a check fails.
 2. Writes `print/*.pdf`: vector plates at CR80 trim with 3 mm bleed and crop marks. There is one plate per operation (CUT, RESIN, LASER, OUTLINE), plus composites and a 2:1 production drawing. It also writes `print/cnc/*.dxf|svg` for the etch or laser shop and `print/preview/*.png`.
-3. Renders `mockups/*.png`: photoreal three.js scenes, accumulated in headless Chromium (WebGL, SwiftShader), at 3000 × 2000 (the sequence frames are 2400 × 1600). This takes about 20 min.
+3. Renders `mockups/*.png`: photoreal three.js scenes, accumulated in headless Chromium (WebGL, SwiftShader), at 3000 × 2000 (the sequence frames are 2400 × 1600). On CPU-only WebGL this takes about 45–60 min.
 
 Partial builds:
 - `node src/build.mjs --print` builds the print and CNC files only (seconds).

@@ -99,7 +99,7 @@ const WallShape: React.FC<{ a: Pt; b: Pt; t: number; r: { from: number; to: numb
 };
 
 /** double door: two leaves hinged at the jambs, swinging to the n side; arcs show the swing */
-const DoorLeaves: React.FC<{ c: Pt; w: number; n: Pt; u: Pt; open: number; vis: { from: number; to: number } }> = ({ c, w, n, u, open, vis }) => {
+const DoorLeaves: React.FC<{ c: Pt; w: number; n: Pt; u: Pt; open: number; vis: { from: number; to: number }; pw: (w: number) => number }> = ({ c, w, n, u, open, vis, pw }) => {
   const s = seg(vis);
   if (s === null) return null;
   const leaf = w / 2;
@@ -112,9 +112,9 @@ const DoorLeaves: React.FC<{ c: Pt; w: number; n: Pt; u: Pt; open: number; vis: 
     const tip = { x: hinge.x + dir.x * leaf, y: hinge.y + dir.y * leaf };
     const closedTip = { x: hinge.x + closedDir.x * leaf, y: hinge.y + closedDir.y * leaf };
     const sweep = (closedDir.x * n.y - closedDir.y * n.x) > 0 ? 1 : 0;
-    out.push(<path key={"l" + side} d={`M${hinge.x} ${hinge.y} L${tip.x} ${tip.y}`} strokeWidth={1.8} {...s} />);
+    out.push(<path key={"l" + side} d={`M${hinge.x} ${hinge.y} L${tip.x} ${tip.y}`} strokeWidth={pw(1.7)} {...s} />);
     if (open > 0.02)
-      out.push(<path key={"a" + side} d={`M${closedTip.x} ${closedTip.y} A${leaf} ${leaf} 0 0 ${sweep} ${tip.x} ${tip.y}`} strokeWidth={0.8} stroke={C.violet400} opacity={vis.from > 0 ? 1 - vis.from : 1} />);
+      out.push(<path key={"a" + side} d={`M${closedTip.x} ${closedTip.y} A${leaf} ${leaf} 0 0 ${sweep} ${tip.x} ${tip.y}`} strokeWidth={pw(0.8)} stroke={C.violet400} opacity={vis.from > 0 ? 1 - vis.from : 1} />);
   }
   return <g>{out}</g>;
 };
@@ -166,8 +166,8 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
   // ---------------- camera: a slow settle during the flow, then a dolly to the end-card framing
   const markCW = { x: ven.mark.x + 219.5 * ven.mark.k, y: ven.mark.y + 80 * ven.mark.k };
   const placeC = { x: end.place.x + 219.5 * end.place.k, y: end.place.y + 80 * end.place.k };
-  const camStart = orient === "v" ? { s: 1.06, fw: { x: 540, y: 1000 }, fs: { x: 540, y: 960 } } : { s: 1.03, fw: { x: 960, y: 560 }, fs: { x: 960, y: 540 } };
-  const camPlan = orient === "v" ? { s: 1.0, fw: { x: 540, y: 960 }, fs: { x: 540, y: 960 } } : { s: 1.0, fw: { x: 960, y: 540 }, fs: { x: 960, y: 540 } };
+  const camStart = orient === "v" ? { s: 1.06, fw: { x: 540, y: 1000 }, fs: { x: 540, y: 960 } } : { s: 1.14, fw: { x: 960, y: 560 }, fs: { x: 960, y: 540 } };
+  const camPlan = orient === "v" ? { s: 1.0, fw: { x: 540, y: 960 }, fs: { x: 540, y: 960 } } : { s: 1.1, fw: { x: 960, y: 528 }, fs: { x: 960, y: 540 } };
   const camEnd = { s: end.place.k / ven.mark.k, fw: markCW, fs: placeC };
   const u1 = prog(frame, 0, T.partitions, EASE.travel);
   const u2 = prog(frame, T.dolly, T.dollyDur, EASE.travel);
@@ -495,10 +495,10 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
           {/* doors */}
           <g stroke={INK} fill="none" strokeLinecap="round">
             {ven.entrances.map((e, i) => (
-              <DoorLeaves key={"e" + i} c={e.c} w={e.w} n={e.n} u={e.u} open={entOpen} vis={onOff(frame, 16 + i * 2, 10, liftAt + 4 + i, 10)} />
+              <DoorLeaves key={"e" + i} c={e.c} w={e.w} n={e.n} u={e.u} open={entOpen} vis={onOff(frame, 16 + i * 2, 10, liftAt + 4 + i, 10)} pw={pw} />
             ))}
             {ven.halls.flatMap((h, i) =>
-              h.doors.map((d, j) => <DoorLeaves key={`hd${i}-${j}`} c={d.c} w={d.w} n={d.n} u={d.u} open={hallOpen} vis={onOff(frame, 20 + i * 2 + j, 10, liftAt + 4 + i, 10)} />),
+              h.doors.map((d, j) => <DoorLeaves key={`hd${i}-${j}`} c={d.c} w={d.w} n={d.n} u={d.u} open={hallOpen} vis={onOff(frame, 20 + i * 2 + j, 10, liftAt + 4 + i, 10)} pw={pw} />),
             )}
           </g>
           {/* lanes, posts, gates */}

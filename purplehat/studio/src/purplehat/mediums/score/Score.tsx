@@ -485,6 +485,6 @@ const Words: React.FC<{ page: Page; frame: number }> = ({ page, frame }) => {
 const CoverLine: React.FC<{ page: Page }> = ({ page }) => {
   usePheFont();
   const coda = page.systems[page.systems.length - 1];
-  const lay = layoutText(["We compose experiences."], "h3", page.labels.left.x, Math.min(page.H - 420 - 8, coda.top - 64 + 4 * page.s + 150));
+  const lay = layoutText(["We compose experiences."], "h3", page.labels.left.x, Math.min(page.H - 420 - 24, coda.top - 64 + 4 * page.s + 150));
   return <TextBlock layout={lay} frame={1} color={INK} />;
 };

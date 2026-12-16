@@ -552,7 +552,7 @@ export const OnetakeFrame: React.FC<{ f: number; fmt: Fmt; sid: string; mb?: { s
           </g>
           {/* ---------------- browser */}
           <Browser f={f} fmt={fmt} sid={sid} />
-          {f >= T.window[0] ? <RiseText id={`${sid}-web`} text="Websites & apps" caps x={webLab.x} y={webLab.y} size={webLab.size} tracking={0.2} anchor={webLab.anchor} t={labT(T.webLabel, fmt === "9x16" ? T.draw0 - 8 : T.windowOff[0] - 4)} /> : null}
+          {f >= T.window[0] ? <RiseText id={`${sid}-web`} text="Websites & apps" caps x={webLab.x} y={webLab.y} size={webLab.size} tracking={0.2} anchor={webLab.anchor} t={labT(T.webLabel, T.draw0 - 8)} /> : null}
           {/* ---------------- the mark */}
           {showLogo ? <PheLogo place={L} pose={pose} hideDots={["P", "h", "E"]} /> : null}
           {dots.map((d, i) =>

@@ -1,0 +1,7 @@
+{
+  "name": "phe-card-stage-crop",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node src/build.mjs" },
+  "dependencies": { "three": "0.187.0" }
+}

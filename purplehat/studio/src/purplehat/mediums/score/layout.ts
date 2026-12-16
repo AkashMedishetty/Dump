@@ -221,7 +221,7 @@ export function makePage(aspect: Aspect): Page {
     ? { left: { x: SIDE, baseline: 288 }, right: { x: W - SIDE, baseline: 288 } }
     : { left: { x: SIDE, baseline: 112 }, right: { x: W - SIDE, baseline: 112 } };
   const s0 = systems[0];
-  const tempo = { x: s0.x0 + 0.3 * s, baseline: s0.top - 2.3 * s };
+  const tempo = { x: Math.max(s0.x0 + 0.3 * s, SIDE - 0.15 * s), baseline: s0.top - 2.3 * s };
   const n0 = notes[0];
   const dyn = { x: n0.x - 0.5 * s, y: s0.top + 4 * s + 2.6 * s };
   // crescendo hairpin under bar 2 (towards the blue note)

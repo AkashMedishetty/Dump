@@ -1,5 +1,5 @@
 // GOBO — one command: validate geometry, write print/CNC files, render photoreal mockups.
-// node src/build.mjs            full build (print + all mockups at final resolution, ~15–25 min on CPU WebGL)
+// node src/build.mjs            full build (print + all mockups at final resolution, ~45–60 min on CPU WebGL)
 // node src/build.mjs --print    print/CNC files only (seconds)
 // node src/build.mjs --preview  print + low-res mockup previews (fast check)
 import path from 'path';

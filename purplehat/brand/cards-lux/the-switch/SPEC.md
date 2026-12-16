@@ -129,7 +129,7 @@ Type on the plates is outlined from DM Sans 500/400, the stand-in for Satoshi Me
     - "CHIEF TECHNOLOGY OFFICER" **6.5 pt / 500, tracking +60**, baseline 16.80
     - "PurpleHat Events" 7 pt / 500, baseline 33.40
     - phone, email and "purplehat.events · Hyderabad" 7 pt / 400, baselines 37.00 / 40.60 / 44.20
-  - *Deviation from the concept sheet:* the title was specified at 6.8 pt / +100. At that size and tracking it runs to x 52.87, 1.1 mm from the P dot. At 6.5 pt / +60 it ends at x 49.04, a 5 mm gap that keeps the title and the mark as two separate groups. That is still above the 6.5 pt minimum in the ground rules.
+  - *Deviation from the concept sheet:* the title was specified at 6.8 pt / +100. At that size and tracking it runs to x 52.87, 1.1 mm from the P dot. At 6.5 pt / +60 it ends at x 49.04, a 5 mm gap that keeps the title and the mark as two separate groups. That is exactly the 6.5 pt minimum in the ground rules.
 
 ---
 

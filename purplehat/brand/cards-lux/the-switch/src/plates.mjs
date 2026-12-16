@@ -105,7 +105,7 @@ export function plateJobs() {
   add('the-switch-11-LP-BACK-2685C.pdf', page({ code: '11', title: `LETTERPRESS \u00B7 BACK PLY \u00B7 ${PMS.violet} (100% K = ink)`, view: 'BACK VIEW, right-reading (platemaker flips for the photopolymer)',
     sub: 'One photopolymer plate: whole PhE mark (strokes + three dots) and all type. Light-to-medium impression, max bite 0.10 mm: the reverse of this ply is the inside of the sleeve and the insert slides over it.',
     art: backArt(K, true) + die(P.plyBack(), K, HAIR * 0.6).replace('stroke=', 'stroke-dasharray="0.6 0.4" stroke='),
-    notes: [`Min line: mark stroke ${MARK.sw.toFixed(2)} mm; type 6.8 pt caps at 500 weight. ${PLACEHOLDER}. Dashed = die, position only.`] }));
+    notes: [`Min line: mark stroke ${MARK.sw.toFixed(2)} mm; type 6.5 pt caps at 500 weight. ${PLACEHOLDER}. Dashed = die, position only.`] }));
   const glue = `<path d="${P.glue()}" fill="${K}"/>` + die(P.rails(), K, HAIR * 0.6).replace('stroke=', 'stroke-dasharray="0.6 0.4" stroke=') + die(P.ply(), K, HAIR * 0.6).replace('stroke=', 'stroke-dasharray="0.3 0.5" stroke=');
   add('the-switch-12-GLUE-MAP.pdf', page({ code: '12', title: 'GLUE MAP (100% K = adhesive)', view: 'FRONT VIEW (same footprint on both rail faces)',
     sub: `Adhesive on the rails only, both faces: rails to the front ply and rails to the back ply. Held back ${GLUE_BACKOFF} mm from every channel edge and clear of the detent notches. The insert is FREE: no glue, no tape on it.`,
