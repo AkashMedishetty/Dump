@@ -81,9 +81,12 @@ export function crowd(w, h, o = {}) {
 }
 /** A standing person in the brand's language: circle head + capsule body. (x = centre, y = feet) */
 export const figure = (x, y, hgt, col = C.ink, o = {}) => { const hr = hgt * 0.085, bw = hgt * 0.24; return `<g opacity="${o.opacity ?? 1}"><circle cx="${f2(x)}" cy="${f2(y - hgt + hr)}" r="${f2(hr)}" fill="${col}"/><rect x="${f2(x - bw / 2)}" y="${f2(y - hgt + hr * 2.35)}" width="${f2(bw)}" height="${f2(hgt * 0.5)}" rx="${f2(bw / 2)}" fill="${col}"/><rect x="${f2(x - bw * 0.36)}" y="${f2(y - hgt * 0.42)}" width="${f2(bw * 0.3)}" height="${f2(hgt * 0.42)}" rx="${f2(bw * 0.15)}" fill="${col}"/><rect x="${f2(x + bw * 0.06)}" y="${f2(y - hgt * 0.42)}" width="${f2(bw * 0.3)}" height="${f2(hgt * 0.42)}" rx="${f2(bw * 0.15)}" fill="${col}"/></g>`; };
-const shadowE = (cx, cy, rx, ry, op = .35, col = '#1A1033') => { const id = uid('se'); return `<defs><radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${op}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${f2(cx)}" cy="${f2(cy)}" rx="${f2(rx)}" ry="${f2(ry)}" fill="url(#${id})"/>`; };
-const lin = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`;
-const rad = (id, stops, cx = .5, cy = .5, r = .5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
+// Flat colour only (client rule: no gradients, glows or soft blurs). These helpers keep their gradient-style signature
+// but collapse every ramp to ONE flat colour: the middle stop's colour at the ramp's mean opacity.
+const flatStops = stops => { const m = stops[Math.floor((stops.length - 1) / 2)]; const a = stops.reduce((t, s) => t + (s[2] ?? 1), 0) / stops.length; return `<stop offset="0" stop-color="${m[1]}" stop-opacity="${a.toFixed(3)}"/><stop offset="1" stop-color="${m[1]}" stop-opacity="${a.toFixed(3)}"/>`; };
+const lin = (id, stops, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${flatStops(stops)}</linearGradient>`;
+const rad = (id, stops, cx = .5, cy = .5, r = .5) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${flatStops(stops)}</radialGradient>`;
+const shadowE = (cx, cy, rx, ry, op = .35, col = '#1A1033') => `<ellipse cx="${f2(cx)}" cy="${f2(cy)}" rx="${f2(rx)}" ry="${f2(ry)}" fill="${col}" opacity="${(op * 0.45).toFixed(3)}"/>`;
 
 // ------------------------------------------------------------------ LED wall content (also used on its own)
 export function ledArt(w, h, o = {}) {
@@ -118,7 +121,7 @@ export function stageScene(w, h, o = {}) {
   s += `<g transform="translate(${f2(lx)} ${f2(ly)})">${ledArt(lw, lh, o)}</g>`;
   // stage deck + reflection + front fascia
   s += `<rect x="${f2(sx)}" y="${f2(sy - sh * 0.1)}" width="${f2(w - 2 * sx)}" height="${f2(sh)}" fill="url(#${id}fl)"/>`;
-  s += `<g mask="url(#${id}m)"><g transform="translate(${f2(lx)} ${f2(sy + lh * 0.25 - sh * 0.1)}) scale(1 -0.25)">${ledArt(lw, lh, o)}</g></g>`;
+  // (no mirrored LED reflection: flat-colour rule)
   s += `<rect x="${f2(sx)}" y="${f2(sy + sh * 0.9)}" width="${f2(w - 2 * sx)}" height="${f2(h * 0.07)}" fill="#0C0424"/><rect x="${f2(sx)}" y="${f2(sy + sh * 0.9)}" width="${f2(w - 2 * sx)}" height="2.2" fill="${C.blue}"/>`;
   // lectern (vertical capsule front) + speaker
   const lcx = w * 0.74, lcw = w * 0.04, lch = h * 0.16;
@@ -140,8 +143,6 @@ export function archScene(w, h, o = {}) {
   s += `<rect width="${f2(w)}" height="${f2(fy)}" fill="url(#${id}wall)"/><rect y="${f2(fy)}" width="${f2(w)}" height="${f2(h - fy)}" fill="url(#${id}floor)"/>`;
   // wall pattern band (debossed capsules, very subtle)
   for (let i = 0; i < 18; i++) { const px = i * w / 12 - 30, pw = i % 2 ? 46 : 96; s += `<rect x="${f2(px)}" y="${f2(h * 0.08)}" width="${pw}" height="46" rx="23" fill="none" stroke="#D6CDBE" stroke-width="1.4"/>`; }
-  // light spill on the floor from the hall
-  s += `<ellipse cx="${f2(w / 2)}" cy="${f2(fy + 6)}" rx="${f2(aw * 1.1)}" ry="${f2((h - fy) * 0.7)}" fill="url(#${id}spill)"/>`;
   s += shadowE(w / 2 + 10, fy + 2, aw * 0.75, 10, .3);
   // hall seen through the arch
   s += `<g clip-path="url(#${id}in)"><g transform="translate(${f2(ax + t)} ${f2(ay + t)})">${photo(aw - 2 * t, ah - t, { seed: 77, label: '', rows: 3, focus: .5 })}</g>
