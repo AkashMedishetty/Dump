@@ -47,7 +47,7 @@ const FORMATS: Record<StingFormat, Fmt> = {
     lockW: 600,
     cy: 540,
     tag: { size: 36, lh: 48, weight: 400, tracking: 0 },
-    tagLines: ["Events for a more connected tomorrow."],
+    tagLines: ["We compose experiences."],
     gap: 1.0,
   },
   "9x16": {

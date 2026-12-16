@@ -11,11 +11,11 @@
  *   B4, 8, 12, 16, 20   GO on every second downbeat (19:29:52, :54, :56, :58, 19:30:00): the blue knob travels and
  *           switches its toggle on; one beat later it hops down to the next cue (standby), leaving a violet knob on.
  *   B20     Q5 Doors GO = 19:30:00 (the hit). Every toggle is on; the knobs pulse up the column.
- *   B22     the doors open: the cue sheet splits down the middle and slides apart. The cue light hops out and lands
- *           as the full stop of "Doors." on B23.
- *   B25-26  "You will never / hear the call."
- *   B30     everything drops away; the full stop leaps up to become the logo's E dot (P, h, E land on B32, B32.5, B33).
- *   B33+    tagline, URL, hold to the end (3.5 s).
+ *   B21     the doors open: the cue sheet splits down the middle and slides apart. The cue light hops out and lands
+ *           as the full stop of "Doors." on B22.
+ *   B24-25  "You will never / hear the call."
+ *   B29     everything drops away; the full stop leaps up to become the logo's E dot (P, h, E land on B31, B31.5, B32).
+ *   B32+    tagline, URL, hold to the end (4 s).
  */
 export const FPS = 30;
 export const BPM = 120;
@@ -46,15 +46,15 @@ export const TL = {
   hopDur: 15, // lands on the beat after
   doors: B(20), // 300: 19:30:00
   ripple: B(20) + 4, // the knobs pulse up the column
-  split: B(22), // 330: the doors open
+  split: B(21), // 315: the doors open, one beat after the hit
   splitDur: 14,
-  stopLand: B(23), // 345: the cue light lands as the full stop of "Doors."
-  line1: B(25), // 375
-  line2: B(26), // 390
-  breaths: [B(27.5), B(28.5)] as number[], // the full stop breathes while the line holds
-  exitAt: B(30) - 2, // 448: line and word drop away
-  heroDepart: B(31) - 3, // 462: the full stop leaps to the E
-  beats: [B(32), B(32.5), B(33)] as [number, number, number], // 480, 488, 495: P, h, E land
+  stopLand: B(22), // 330: the cue light lands as the full stop of "Doors."
+  line1: B(24), // 360
+  line2: B(25), // 375
+  breaths: [B(26.5), B(27.5)] as number[], // the full stop breathes while the line holds
+  exitAt: B(29) - 2, // 433: line and word drop away
+  heroDepart: B(30) - 3, // 447: the full stop leaps to the E
+  beats: [B(31), B(31.5), B(32)] as [number, number, number], // 465, 473, 480: P, h, E land
 };
 
 /**
@@ -77,12 +77,12 @@ export function cues() {
       { beat: 12, chord: "IVmaj9" },
       { beat: 16, chord: "V6sus" },
       { beat: 20, chord: "Imaj9" },
-      { beat: 24, chord: "VIm7" },
-      { beat: 26, chord: "IVmaj9" },
-      { beat: 30, chord: "Vsus" },
-      { beat: 32, chord: "Imaj9" },
+      { beat: 22, chord: "VIm7" },
+      { beat: 24, chord: "IVmaj9" },
+      { beat: 29, chord: "Vsus" },
+      { beat: 31, chord: "Imaj9" },
     ],
-    plucks: { from: 20, to: 30, every: 0.5, v: 0.26 },
+    plucks: { from: 20, to: 29, every: 0.5, v: 0.26 },
     cues: [
       // the show clock: one tick per second until doors
       { t: 0, kind: "tick", v: 0.5, pan: -0.2 },

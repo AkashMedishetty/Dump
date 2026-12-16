@@ -5,7 +5,7 @@ Hand this file to a new session (on the Mac or in the cloud) so it can continue 
 ## Who and what
 - **Akash Medishetty**, **CTO** of **PurpleHat Events**, Hyderabad.
 - Services: Event Management · Conferences & PCO · MICE · Corporate Events · Experiential Installations · Branding & Design · Websites & Apps.
-- Tagline: "Events for a more connected tomorrow."
+- Tagline: "We compose experiences."
 - What he wants: **ultra-premium, Apple/Google-level** design and motion. He rejects anything generic, childish, tacky or "AI slop". Show finished, high-quality work and talk less. When near usage limits, keep tool calls short and lean.
 
 ## Timeline

@@ -41,9 +41,9 @@ const FORMATS: Record<Format, Fmt> = {
     W: 1080,
     H: 1920,
     hud: { base: 296, x0: 90, x1: 990 },
-    copy: { x: 88, tagBase: 448, headBase: 568, head: H1, wide: false },
+    copy: { x: 90, tagBase: 448, headBase: 568, head: H1, wide: false },
     stage: { x: 90, y: 800, s: 1 },
-    intro: { x: 86, labelBase: 768, base: 960, spec: { size: 212, lh: 216, weight: 500, tracking: -0.045 } },
+    intro: { x: 88, labelBase: 768, base: 960, spec: { size: 212, lh: 216, weight: 500, tracking: -0.045 } },
     go: { x: 76, base: 1100, spec: { size: 440, lh: 440, weight: 500, tracking: -0.05 } },
   },
   "16x9": {

@@ -75,7 +75,7 @@ wk(1, 'moments', 'Moments', '2027. Standby... GO.', 'code',
     ('4.4-8.0', 'Digits hold; one stroke underlines them; line: "Fifty-two Fridays. Every one called."', 'Vibraphone chord; shaker.'),
     ('8.0-10.0', 'The digits collapse into three dots that hop into place.', 'Three hops, xylophone.'),
     ('10.0-15.0', 'The mark draws from its dots; lockup; tagline. Hold.', 'Harp strokes, bell, tail.')],
-   ['STANDBY · 2027', 'GO', '2027', 'Fifty-two Fridays. Every one called.', 'Events for a more connected tomorrow.'],
+   ['STANDBY · 2027', 'GO', '2027', 'Fifty-two Fridays. Every one called.', 'We compose experiences.'],
    'Standby... GO. 2027 starts the way every show does: on a call.\n\nHere is to a year of rooms worth gathering in. '
    'Happy New Year from PurpleHat Events, Hyderabad.',
    CTA['follow'], ['#HappyNewYear2027', '#NewYear'], 'Warm White. 15 s. Loop-safe end.', 'moment/year',

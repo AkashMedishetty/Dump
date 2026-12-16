@@ -146,7 +146,7 @@ export const T = {
     const by = S.h - 290, bw = S.w - 2 * M;
     h += svgBox(M, by, bw, 120, `<rect width="${bw}" height="120" rx="60" fill="${C.blue}"/><circle cx="${bw - 60}" cy="60" r="44" fill="${C.violet}"/><path d="M${bw - 78} 60h36m-13-13 13 13-13 13" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
     h += div(M + 56, by + 36, 0, 'd4', escH(p.cta || 'Talk to us'), 'color:#fff;font-size:42px;letter-spacing:-.015em');
-    h += div(M, S.h - 120, S.w - 2 * M, 'b3', escH(p.foot || `${SITE}  ·  Events for a more connected tomorrow.`), `color:${C.g500}`);
+    h += div(M, S.h - 120, S.w - 2 * M, 'b3', escH(p.foot || `${SITE}  ·  We compose experiences.`), `color:${C.g500}`);
     h += header(S, { left: p.series ?? ctx.series, n: ctx.n, i: ctx.i });
     return { bg: GROUND[g], html: h };
   },

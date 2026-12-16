@@ -208,7 +208,7 @@ ${LH_CSS()}
       <div style="font-size:16px;line-height:20px;font-weight:600;color:${C.violet}">Akash Medishetty</div>
       <div style="font-size:11px;line-height:18px;letter-spacing:1.6px;text-transform:uppercase;color:${C.blue};font-weight:500">Chief Technology Officer · PurpleHat Events</div>
       <div style="font-size:13px;line-height:20px;margin-top:8px"><span style="color:${C.blue}">&#9679;</span>&nbsp; +91 00000 00000<br><span style="color:${C.blue}">&#9679;</span>&nbsp; <a href="mailto:hello@purplehat.events" style="color:${C.ink};text-decoration:none">hello@purplehat.events</a><br><span style="color:${C.blue}">&#9679;</span>&nbsp; <a href="https://purplehat.events" style="color:${C.ink};text-decoration:none">purplehat.events</a> · Hyderabad</div>
-      <div style="margin-top:10px"><span style="display:inline-block;border:1.5px solid ${C.violet};border-radius:20px;padding:3px 12px;font-size:11px;line-height:16px;color:${C.violet}">Events for a more connected tomorrow.</span></div>
+      <div style="margin-top:10px"><span style="display:inline-block;border:1.5px solid ${C.violet};border-radius:20px;padding:3px 12px;font-size:11px;line-height:16px;color:${C.violet}">We compose experiences.</span></div>
     </td>
   </tr>
 </table>

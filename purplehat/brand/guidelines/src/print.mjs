@@ -109,7 +109,7 @@ export function tag(variant, side) {
     } else {
       s += bg(w, h, C.warm) + inset(C.blue);
       s += `<circle cx="${w - r}" cy="${r}" r="${r - 8}" fill="none" stroke="${C.blue}" stroke-width="0.6"/>`;
-      s += T(19, r - 1, 'PurpleHat Events', { size: 4.8, fill: C.violet, weight: 600, ls: -0.01 }) + T(19, r + 4.6, 'Events for a more connected tomorrow.', { size: 2.3, fill: C.blue, weight: 400 });
+      s += T(19, r - 1, 'PurpleHat Events', { size: 4.8, fill: C.violet, weight: 600, ls: -0.01 }) + T(19, r + 4.6, 'We compose experiences.', { size: 2.3, fill: C.blue, weight: 400 });
     }
   } else if (variant === 2) {
     if (side === 'front') {
@@ -227,7 +227,7 @@ export function envelope(side) {
     s += bg(w, h, C.white);
     s += `<path d="M-3 12L${w / 2 - 14} 56A20 20 0 0 0 ${w / 2 + 14} 56L${w + 3} 12" fill="none" stroke="${C.violet}" stroke-width="0.5"/><circle cx="${w / 2}" cy="62" r="4.2" fill="${C.blue}"/>`;
     s += markG(w / 2 - 16, 24, 32, { color: C.violet, dot: C.blue });
-    s += T(w / 2, h - 10, 'Events for a more connected tomorrow.', { size: 2.6, fill: C.violet, anchor: 'middle' });
+    s += T(w / 2, h - 10, 'We compose experiences.', { size: 2.6, fill: C.violet, anchor: 'middle' });
   }
   return s;
 }

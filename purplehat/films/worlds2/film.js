@@ -87,7 +87,7 @@ function endCard(t) {
     lg.addColorStop(0, '#2A0D6E'); lg.addColorStop(.85, '#2563EB'); lg.addColorStop(1, 'rgba(37,99,235,0)'); g.save(); g.beginPath(); g.rect(0, 0, front, H); g.clip(); g.fillStyle = '#2A0D6E'; g.letterSpacing = (-.02 * 84 * S) + 'px'; g.fillText('PurpleHat Events', W / 2, base + (V ? 110 : 92) * S); g.letterSpacing = '0px'; g.restore(); }
   const tk = eo(seg(u, 2.2, 2.45));
   if (tk > 0) { g.globalAlpha = tk; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `400 ${(V ? 40 : 34) * S}px Brand`; g.fillStyle = 'rgba(42,13,110,.78)'; g.fillText('Events for a more connected tomorrow.', W / 2, base + (V ? 196 : 166) * S + (1 - tk) * 10 * S);
+    g.font = `400 ${(V ? 40 : 34) * S}px Brand`; g.fillStyle = 'rgba(42,13,110,.78)'; g.fillText('We compose experiences.', W / 2, base + (V ? 196 : 166) * S + (1 - tk) * 10 * S);
     g.font = `600 ${(V ? 18 : 16) * S}px Mono`; g.fillStyle = 'rgba(42,13,110,.5)'; K.track(g, '43 WORLDS · ONE CALL', W / 2, base + (V ? 262 : 222) * S, .2); g.globalAlpha = 1; }
 }
 // ---------- frame ----------
@@ -120,7 +120,7 @@ export function texts(t) {
   for (const c of CAPTIONS) if (t >= c.t0 + .2 && t <= c.t1 - .2) out.push({ id: c.id, text: c.text, x0: 0, y0: 0, x1: W - 1, y1: H - 1 });
   const u = t - END.t0;
   if (u >= 2.4) out.push({ id: 'word', text: 'PurpleHat Events', x0: 0, y0: 0, x1: W - 1, y1: H - 1 });
-  if (u >= 2.45) { out.push({ id: 'tag', text: 'Events for a more connected tomorrow.', x0: 0, y0: 0, x1: W - 1, y1: H - 1 }); }
+  if (u >= 2.45) { out.push({ id: 'tag', text: 'We compose experiences.', x0: 0, y0: 0, x1: W - 1, y1: H - 1 }); }
   return out;
 }
 export function setup(canvas) {

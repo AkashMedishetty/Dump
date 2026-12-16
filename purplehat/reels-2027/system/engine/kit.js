@@ -168,7 +168,7 @@ export function guides(g) {
 // ------------------------------------------------------------------ the end card (shared by every reel)
 // A Warm White circle grows from (ox, oy) to fill the frame, the mark draws itself, its three dots land on three beats,
 // the wordmark rises and the tagline follows. Every reel ends on the same card: that is what makes it one series.
-export const TAGLINE = 'Events for a more connected tomorrow.';
+export const TAGLINE = 'We compose experiences.';
 export function endcardEvents(ev, t0, beat) {
   ev.push({ t: t0, type: 'wipe', dur: 0.55 });
   const td = 0.35;

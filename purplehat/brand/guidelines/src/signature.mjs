@@ -82,7 +82,7 @@ export function windowCard(side, tw, th, mode = 'fx') {
   s += bg(tw, th, C.warm);
   s += mk(mx, my, mw, { color: C.violet, dot: C.blue });
   s += T(mx + 0.4, th - 6.4 - 0.2, 'PurpleHat Events', { size: 2.6, fill: C.violet, weight: 500 });
-  s += T(mx + 0.4, th - 6.4 + 3.2, 'Events for a more connected tomorrow.', { size: 1.9, fill: C.g500 });
+  s += T(mx + 0.4, th - 6.4 + 3.2, 'We compose experiences.', { size: 1.9, fill: C.g500 });
   // the window: Electric Blue core seen through the cut, the person switched ON (printed on the core)
   const kx = win.x + win.w - win.h / 2, ky = win.y + win.h / 2;
   if (mode === 'fx') {

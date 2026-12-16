@@ -29,7 +29,7 @@ const T = {
   dotP: 7.5, strokes: [[7.7, 8.5], [7.95, 8.45], [8.2, 8.85], [8.35, 8.8], [8.5, 9.25]], hDrip: [8.85, 9.12], hLand: 9.32, eOut: [9.22, 9.75],
   wave: 10.5, up: [10.85, 11.7], word: 11.25, tag: 11.95, blink: 13.4, wink: 14.5,
 };
-const WORD = 'PurpleHat Events', TAG = 'Events for a more connected tomorrow.';
+const WORD = 'PurpleHat Events', TAG = 'We compose experiences.';
 
 // ---------------------------------------------------------------- camera
 function keys(t, ks) {

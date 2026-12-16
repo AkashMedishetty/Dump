@@ -91,7 +91,7 @@ One reel every Friday, 52 weeks (1 Jan - 24 Dec 2027). Bonus slot: Fri 31 Dec 20
   | 8.0-10.0 | The digits collapse into three dots that hop into place. | Three hops, xylophone. |
   | 10.0-15.0 | The mark draws from its dots; lockup; tagline. Hold. | Harp strokes, bell, tail. |
 
-- **On-screen text:** "STANDBY · 2027" / "GO" / "2027" / "Fifty-two Fridays. Every one called." / "Events for a more connected tomorrow."
+- **On-screen text:** "STANDBY · 2027" / "GO" / "2027" / "Fifty-two Fridays. Every one called." / "We compose experiences."
 - **Caption:** Standby... GO. 2027 starts the way every show does: on a call. ¶ Here is to a year of rooms worth gathering in. Happy New Year from PurpleHat Events, Hyderabad.
 - **Hashtags:** #PurpleHatEvents #HyderabadEvents #EventProfs #Hyderabad #Telangana #HappyNewYear2027 #NewYear
 - **CTA:** Follow for a new cue every Friday.

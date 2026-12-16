@@ -31,7 +31,7 @@ That is the whole idea behind our monogram. The three dots in PhE are people. Th
 
 Everything we make, from a 2,000-seat plenary to a registration form, is built to do one thing: get the right people into the right place, and let the room switch on.
 
-Events for a more connected tomorrow.`.replace('a 2,000-seat plenary', 'a full plenary'),
+We compose experiences.`.replace('a 2,000-seat plenary', 'a full plenary'),
     hashtags: tags(H.core, '#BrandIdentity', '#EventDesign', '#EventManagement', '#DesignSystem'),
     cta: 'Save this and follow for the year ahead.',
     slides: [
@@ -48,7 +48,7 @@ Events for a more connected tomorrow.`.replace('a 2,000-seat plenary', 'a full p
       'The circle has just reached the open end of the capsule. Headline: A place is a capsule.',
       'Electric blue card. A white capsule with a white dot switched on at its right end. Headline: Put one inside the other and it switches on.',
       'Headline: Three people. Three places. One line. Text explains the dots in the PhE monogram are people and the strokes are places.',
-      'Closing card with the large PhE monogram and the line: Events for a more connected tomorrow. A blue Talk to us button.',
+      'Closing card with the large PhE monogram and the line: We compose experiences. A blue Talk to us button.',
     ],
   },
   {
@@ -62,7 +62,7 @@ It applies to a medical conference with parallel halls, a leadership offsite, an
 
 Seven services, one idea: Event Management · Conferences & PCO · MICE · Corporate Events · Experiential Installations · Branding & Design · Websites & Apps.
 
-Events for a more connected tomorrow.`,
+We compose experiences.`,
     hashtags: tags('#PurpleHatEvents', '#EventManagement', '#BrandIdentity', '#Conferences', '#Hyderabad'),
     cta: 'Follow PurpleHat Events for field notes through Q1.',
   },

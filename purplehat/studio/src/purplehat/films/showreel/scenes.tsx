@@ -38,6 +38,22 @@ export interface SceneDef {
 
 // ------------------------------------------------------------------ helpers
 
+/**
+ * A switched-on (solid) toggle that exits cleanly. The kit's Capsule reels its ring in along the path while the fill
+ * slides by x, which lets the ring's round caps hook out past the fill on a solid pill. Once the pill is solid, the
+ * exit is one flat shape: the left end slides home to the knob end, then the remaining circle closes on the knob.
+ */
+const ExitCapsule: React.FC<React.ComponentProps<typeof Capsule>> = (p) => {
+  const r = clamp01(p.retract ?? 0);
+  const w = p.w ?? 380, h = p.h ?? 150;
+  if (r <= 0 || (p.fill ?? 0) < 0.999 || (p.draw ?? 1) < 1) return <Capsule {...p} />;
+  if (r >= 1) return null;
+  const right = p.cx + w / 2;
+  const span = w * (1 - r);
+  if (span >= h) return <path d={pillShape(right - span / 2, p.cy, span, h)} fill={p.color ?? C.violet} />;
+  return <circle cx={right - h / 2} cy={p.cy} r={span / 2} fill={p.color ?? C.violet} />;
+};
+
 /** scale-in with overshoot (0 -> 1, may pass 1) */
 const popIn = (lf: number, start: number, dur = 10) => (lf <= start ? 0 : EASE.overshoot(clamp01((lf - start) / dur)));
 /** scale-out with a small anticipation swell first (1 -> ~1.06 -> 0) */
@@ -147,7 +163,7 @@ const S2: SceneDef = (() => {
   const O = { x: 450, y: 96 };
   const rows = [0, 1, 2, 3, 4].map((k) => {
     const rr = 236 + k * 72;
-    const a0 = (30 * Math.PI) / 180, a1 = (150 * Math.PI) / 180;
+    const a0 = (40 * Math.PI) / 180, a1 = (140 * Math.PI) / 180; // inside the stage: clear of the copy (16:9) and the 90 px margins (9:16)
     const n = Math.round((rr * (a1 - a0)) / 54) + 1;
     return Array.from({ length: n }, (_, j) => {
       const a = lerp(a0, a1, j / (n - 1));
@@ -272,7 +288,7 @@ const S4: SceneDef = (() => {
         const ks = popIn(lf, -6 + i * 4, 10) * popOut(lf, 63 + i * 3, 8);
         return (
           <g key={i}>
-            <Capsule cx={cx} cy={cy} w={w} h={h} ring={SW} draw={tog.draw} on={tog.on} fill={tog.on} hideKnob retract={retract} />
+            <ExitCapsule cx={cx} cy={cy} w={w} h={h} ring={SW} draw={tog.draw} on={tog.on} fill={tog.on} hideKnob retract={retract} />
             {!isHero && ks > 0 ? (
               <g transform={`translate(${kx} ${cy}) scale(${(tog.knobXf.sx ?? 1) * ks} ${(tog.knobXf.sy ?? 1) * ks})`}>
                 {tog.on < 0.5 ? <circle r={KR - 5} fill="none" stroke={C.violet} strokeWidth={10} /> : <circle r={KR} fill={C.warm} />}
@@ -394,7 +410,7 @@ const S6: SceneDef = (() => {
           <g>
             {g}
             {circles}
-            <Capsule cx={cx} cy={cy} w={w} h={h} ring={14} draw={draw} on={k.on} fill={k.on} hideKnob retract={retract} />
+            <ExitCapsule cx={cx} cy={cy} w={w} h={h} ring={14} draw={draw} on={k.on} fill={k.on} hideKnob retract={retract} />
             {handles}
           </g>
         ),
@@ -473,7 +489,7 @@ const S7: SceneDef = (() => {
             <Stroke d={roundRectPath(Ph.x, Ph.y, Ph.w, Ph.h, Ph.r)} range={[out(0), pDraw]} width={10} />
             <Bar x={T.cx - 32} cy={Ph.y + 34} w={64} h={14} p={prog(lf, 12, 10, "enter") * (1 - out(1))} color={C.violet} />
             {rows}
-            <Capsule cx={T.cx} cy={T.cy} w={T.w} h={T.h} ring={ui} draw={tog.draw} on={on} fill={on} hideKnob retract={prog(lf, 66, 9, "drop")} />
+            <ExitCapsule cx={T.cx} cy={T.cy} w={T.w} h={T.h} ring={ui} draw={tog.draw} on={on} fill={on} hideKnob retract={prog(lf, 66, 9, "drop")} />
           </g>
         ),
         hero,

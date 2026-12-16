@@ -1,6 +1,6 @@
 # PurpleHat Events: PhE brand kit (brief for designers and agents)
 
-PurpleHat Events is a Hyderabad events company covering event management, conferences and PCO, MICE, corporate events, experiential installations, branding and design, and websites and apps. Its tagline is "Events for a more connected tomorrow." The quality bar is premium, Apple/Google level: considered, precise and tactile. No generic templates, no "AI slop".
+PurpleHat Events is a Hyderabad events company covering event management, conferences and PCO, MICE, corporate events, experiential installations, branding and design, and websites and apps. Its tagline is "We compose experiences." The quality bar is premium, Apple/Google level: considered, precise and tactile. No generic templates, no "AI slop".
 
 ## The logo: the "PhE" monogram
 - The mark is round-capped monoline strokes of one constant width, plus **three dots** on the baseline. The dots sit under the P, under the h's terminal, and at the end of the E's bottom bar.

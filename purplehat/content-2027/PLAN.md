@@ -58,7 +58,7 @@ That is the whole idea behind our monogram. The three dots in PhE are people. Th
 
 Everything we make, from a full plenary to a registration form, is built to do one thing: get the right people into the right place, and let the room switch on.
 
-Events for a more connected tomorrow.
+We compose experiences.
 
 #PurpleHatEvents #Hyderabad #BrandIdentity #EventDesign #EventManagement #DesignSystem
 ```
@@ -69,7 +69,7 @@ Events for a more connected tomorrow.
 3. The circle has just reached the open end of the capsule. Headline: A place is a capsule.
 4. Electric blue card. A white capsule with a white dot switched on at its right end. Headline: Put one inside the other and it switches on.
 5. Headline: Three people. Three places. One line. Text explains the dots in the PhE monogram are people and the strokes are places.
-6. Closing card with the large PhE monogram and the line: Events for a more connected tomorrow. A blue Talk to us button.
+6. Closing card with the large PhE monogram and the line: We compose experiences. A blue Talk to us button.
 
 ### Tue 2026-12-22 · linkedin · company · document (PDF carousel, 1200×1500) — People + Places (LinkedIn document)
 - **Pillar:** Brand
@@ -88,7 +88,7 @@ It applies to a medical conference with parallel halls, a leadership offsite, an
 
 Seven services, one idea: Event Management · Conferences & PCO · MICE · Corporate Events · Experiential Installations · Branding & Design · Websites & Apps.
 
-Events for a more connected tomorrow.
+We compose experiences.
 
 #PurpleHatEvents #EventManagement #BrandIdentity #Conferences #Hyderabad
 ```
@@ -99,7 +99,7 @@ Events for a more connected tomorrow.
 3. The circle has just reached the open end of the capsule. Headline: A place is a capsule.
 4. Electric blue card. A white capsule with a white dot switched on at its right end. Headline: Put one inside the other and it switches on.
 5. Headline: Three people. Three places. One line. Text explains the dots in the PhE monogram are people and the strokes are places.
-6. Closing card with the large PhE monogram and the line: Events for a more connected tomorrow. A blue Talk to us button.
+6. Closing card with the large PhE monogram and the line: We compose experiences. A blue Talk to us button.
 
 ### Tue 2026-12-22 · instagram · story — Poll — more events or bigger ones?
 - **Pillar:** Community
@@ -1743,7 +1743,7 @@ Invisible is a lot of work.
 - **Alt text:** Story poll: Checking in, QR on your phone or printed?
 
 ### Fri 2027-02-19 · instagram · reel — Logbook: four badges
-*Owned by reels-2027.* Our recent rooms, as the badges a delegate would have worn: OPAI 2025 (Hyderabad), MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)
+*Owned by reels-2027.* Our recent rooms, as the badges a delegate would have worn: OPAI 2025, MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)
 
 Cross-post: Facebook, LinkedIn company page (native video).
 

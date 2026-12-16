@@ -14,7 +14,7 @@ import { Label, TextBlock, layoutText, usePheFont } from "./Type";
 import { EASE, breathe, clamp01, contactSquash, settle } from "./motion";
 import { matchDot, type DotGeom } from "./Transitions";
 
-export const END_CARD_TAGLINE = "Events for a more connected tomorrow.";
+export const END_CARD_TAGLINE = "We compose experiences.";
 /** to confirm with the client before publishing */
 export const END_CARD_URL = "purplehatevents.in";
 /** minimum hold of the completed end card, seconds */

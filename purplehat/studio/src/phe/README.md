@@ -110,7 +110,7 @@ Plates are Warm White, white or Electric Blue, never Violet.
 <EndCard frame={frame} fps={fps} beats={[72, 78, 84]} heroFrom={prevSceneDot} heroDepart={62} />
 ```
 
-The end card shows the primary lockup (draw-on with the P, h and E dots landing on `beats`), then the tagline "Events for a more connected tomorrow." and the URL. `heroFrom` lets the previous scene's accent dot hop in and become the E dot. Hold at least 2.5 s after `endCardTimes(beats, fps).settled`; `endCardHoldOK(beats, fps, endFrame)` checks this. `END_CARD_URL` (purplehatevents.in) is still **to confirm** with the client.
+The end card shows the primary lockup (draw-on with the P, h and E dots landing on `beats`), then the tagline "We compose experiences." and the URL. `heroFrom` lets the previous scene's accent dot hop in and become the E dot. Hold at least 2.5 s after `endCardTimes(beats, fps).settled`; `endCardHoldOK(beats, fps, endFrame)` checks this. `END_CARD_URL` (purplehatevents.in) is still **to confirm** with the client.
 
 ## Sound
 

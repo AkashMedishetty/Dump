@@ -88,7 +88,7 @@ Motion blur is the average of `spec.blur` sub-frames over `spec.shutter` of a fr
 - **Logo:** always drawn by `brand/code/phe-logo.js` (`kit.mark`). It is never retraced.
 - **Safe zone:** text stays out of the top 220 px and the bottom 420 px, with 90 px side margins.
 - **Series chrome:** the series label and "Nº NN · 2027" sit at the top of the safe area.
-- **End card:** every reel ends on the same card. A Warm White wipe opens from the last action, the mark draws, its three dots land on the beat, then the wordmark and the tagline "Events for a more connected tomorrow." appear.
+- **End card:** every reel ends on the same card. A Warm White wipe opens from the last action, the mark draws, its three dots land on the beat, then the wordmark and the tagline "We compose experiences." appear.
 - **Exception:** Dot Studies have no end card, because they are seamless loops.
 
 **Sound (`system/score.py`):** pure numpy synthesis.

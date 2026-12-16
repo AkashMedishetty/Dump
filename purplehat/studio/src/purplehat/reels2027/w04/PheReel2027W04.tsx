@@ -112,7 +112,7 @@ const useClip = (p: string) => React.useState(() => `w04-${p}-${++clipN}`)[0];
 /** One character cell of the clock: rolls up (odometer) from `from` to `to` with progress p, clipped to its band. */
 const RollCell: React.FC<{ cx: number; from: string; to: string; p: number; s: TypeSpec }> = ({ cx, from, to, p, s }) => {
   const id = useClip("cell");
-  const D = s.size * 0.9;
+  const D = s.size; // a full em: the outgoing figure clears the band before the incoming one shows
   const txt = (ch: string, y: number) => (
     <text x={cx} y={y} textAnchor="middle" fill={C.violet} fontFamily={FONT_STACK} fontWeight={s.weight} fontSize={s.size} style={{ fontFeatureSettings: '"tnum" 1' }}>
       {ch}
@@ -124,7 +124,7 @@ const RollCell: React.FC<{ cx: number; from: string; to: string; p: number; s: T
     <g>
       <defs>
         <clipPath id={id}>
-          <rect x={cx - s.size * 0.5} y={-s.size * 0.79} width={s.size} height={s.size * 0.85} />
+          <rect x={cx - s.size * 0.5} y={-s.size * 0.8} width={s.size} height={s.size * 0.86} />
         </clipPath>
       </defs>
       <g clipPath={`url(#${id})`}>
@@ -159,15 +159,15 @@ const Clock: React.FC<{ frame: number; x: number; base: number; k: number }> = (
   const tick = Math.round(frame / 30) * 30;
   const before = fmt(clockAt(tick - 1));
   const after = fmt(clockAt(tick));
-  const rolling = frame >= tick - 6 && frame < tick + 16 && before !== after;
+  const rolling = frame >= tick - 8 && frame < tick + 16 && before !== after;
   // the leading 1 sits centred in a wide tabular cell: pull its ink onto the margin optically
   const ox = -(xs[0] - CLOCK_SPEC.size * 0.13);
   return (
     <g transform={`translate(${x + ox * k} ${base}) scale(${k})`}>
       {xs.map((cx, i) => {
         if (!rolling) return <RollCell key={i} cx={cx} from={now[i]} to={now[i]} p={1} s={CLOCK_SPEC} />;
-        const stag = (7 - i) * 1.5; // the seconds lead, the minutes follow
-        const p = prog(frame, tick - 5 + stag, 9, "enter");
+        const stag = (7 - i) * 1; // the seconds land on the tick, the tens and minutes follow a frame apart
+        const p = prog(frame, tick - 8 + stag, 8, "enter");
         return <RollCell key={i} cx={cx} from={before[i]} to={after[i]} p={p} s={CLOCK_SPEC} />;
       })}
     </g>
@@ -297,7 +297,9 @@ export const PheReel2027W04: React.FC<{ muted?: boolean; debug?: boolean | "forc
     const occupied = frame >= landAt(i) && frame < (i < 4 ? g + TL.hopOff : TL.split);
     const done = frame >= (i < 4 ? g + TL.hopOff : TL.split);
     // the done knobs pulse up the column at doors (Q4 first, Q1 last)
-    const rk = done ? pulse(frame, TL.ripple + (5 - i) * 2.5, 10, 0.2) : 1;
+    // the violet knob pops in only once the cue light has cleared it (no blue-on-violet overlap)
+    const pop = i < 4 ? prog(frame, g + TL.hopOff + 4, 9, "overshoot") : 1;
+    const rk = (done ? pulse(frame, TL.ripple + (5 - i) * 2.5, 10, 0.2) : 1) * pop;
     return (
       <g key={i}>
         <Label text={c.dept} x={CONTENT_X} baseline={R.labelBase} frame={frame} reveal={{ start: r0 + 2, dur: 12 }} />

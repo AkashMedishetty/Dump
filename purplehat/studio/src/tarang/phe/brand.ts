@@ -14,7 +14,7 @@ export const PHE_GEOMETRY = { stroke: 24, dotRadius: 12.75, width: 438.99, heigh
 
 /* Open question for Akash: the brand kit uses this line; docs/VOICE.md (Sept) used "We compose experiences."
    Every concept reads the tagline from here so the answer is a one-line change. */
-export const TAGLINE = "Events for a more connected tomorrow.";
+export const TAGLINE = "We compose experiences.";
 
 /* Real contact details from src/data/site.ts (confirmed by Akash on 31 Oct 2026). */
 export const CONTACT = {
