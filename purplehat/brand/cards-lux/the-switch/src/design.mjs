@@ -131,7 +131,7 @@ const PT = 25.4 / 72;
 export const TYPE_X = 14;
 export const BACK_TYPE = [
   { s: PERSON.name, y: 12.60, pt: 9.5, weight: 500, tracking: -8, role: 'name' },
-  { s: PERSON.title, y: 16.80, pt: 6.8, weight: 500, tracking: 100, caps: true, role: 'title' },
+  { s: PERSON.title, y: 16.80, pt: 6.5, weight: 500, tracking: 60, caps: true, role: 'title' },
   { s: 'PurpleHat Events', y: 33.40, pt: 7, weight: 500, tracking: 0, role: 'company' },
   { s: PERSON.phone, y: 37.00, pt: 7, weight: 400, tracking: 10, role: 'contact' },
   { s: PERSON.email, y: 40.60, pt: 7, weight: 400, tracking: 0, role: 'contact' },

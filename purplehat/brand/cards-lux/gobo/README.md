@@ -26,10 +26,10 @@ Partial builds:
 
 | Mockup | |
 |---|---|
-| `mockups/GOBO-01-hero-projection.png` | Hero: the card standing in a basalt plinth, a torch behind it, and PhE projected about 4× on a charcoal plaster wall |
-| `mockups/GOBO-02-flatlay-front-back.png` | Front and back flat-lay on limestone. The back reads mirrored, as it should |
-| `mockups/GOBO-03-detail-basalt.png` | Three-quarter view at about 30° on honed basalt with raking light: brushed grain, laser type, blue resin |
+| `mockups/GOBO-01-hero-projection.png` | Hero: the card standing in a hairline slot in a basalt plinth, a torch out of frame behind the camera, and PhE projected about 4× on a charcoal plaster wall. The beam is flagged to the card's outline (as a framed profile spot would be), so the wall shows only the gobo image. The camera focuses on the card, so the projection is slightly soft, as it would be in a real photograph |
+| `mockups/GOBO-02-flatlay-front-back.png` | Front and back flat-lay on limestone under a low 30° key, so the 0.6 mm slot walls cast a visible shadow line. The back reads mirrored, as it should |
+| `mockups/GOBO-03-detail-basalt.png` | Three-quarter view at about 30° on honed basalt. A raking strip from the left and a strip softbox in the mirror direction bring out the brushed grain, the laser type and the blue resin |
 | `mockups/GOBO-04-macro-edge.png` | Macro: the 0.6 mm edge, the slot walls and a resin dot |
-| `mockups/GOBO-05a/b/c-*.png` | Sequence: torch off → torch on → card tilted 50°, which stretches the projection |
+| `mockups/GOBO-05a/b/c-*.png` | Sequence with a bare torch lying on the plinth (no flag): torch off → torch on → card turned 50°, which squeezes and skews the projection |
 
 The contact details are placeholders (see `guidelines/src/print.mjs` → `PERSON`).

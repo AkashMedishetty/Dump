@@ -160,8 +160,8 @@ function buildCard(o = {}) {
   let geo = new THREE.ExtrudeGeometry(s, { depth: THICK - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 24, steps: 1 });
   geo.translate(0, 0, b); geo = regroup(geo);
   const F = cardFaceMaps('front', o), B = cardFaceMaps('back', o);
-  const face = (m) => new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: m.map, metalness: 1, roughness: o.rough ?? 1, roughnessMap: m.roughnessMap, normalMap: m.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), anisotropy: 0.65, anisotropyRotation: PI / 2 });
-  const side = new THREE.MeshPhysicalMaterial({ color: '#4a4a4f', metalness: 1, roughness: 0.32 });
+  const face = (m) => new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: m.map, metalness: 1, roughness: o.rough ?? 1, roughnessMap: m.roughnessMap, normalMap: m.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), anisotropy: o.aniso ?? 0.65, anisotropyRotation: PI / 2 });
+  const side = new THREE.MeshPhysicalMaterial({ color: o.side || '#4a4a4f', metalness: 1, roughness: o.sideR ?? 0.32 });
   const mesh = new THREE.Mesh(geo, [face(F), face(B), side]); mesh.castShadow = true; mesh.receiveShadow = true;
   const grp = new THREE.Group(); grp.add(mesh);
   const resinMat = new THREE.MeshPhysicalMaterial({ color: o.resinC || '#1d4fe4', metalness: 0, roughness: 0.16, transmission: o.resinT ?? 0.12, thickness: THICK, ior: 1.53, attenuationColor: new THREE.Color('#2563EB'), attenuationDistance: 0.5, specularIntensity: 0.15, clearcoat: o.coat ?? 0.3, clearcoatRoughness: 0.03 });
@@ -231,11 +231,12 @@ let torchSpot = null;
 if (SHOT === 'flatlay') {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), surfaceMat('limestone', 420, { seed: 21, ns: 0.8 }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
-  cardOn(0, -49.5, 0, 0, false); cardOn(0, 49.5, 0, 0, true);
+  const so = { side: '#232326', sideR: 0.5, resinC: '#2a64f0', resinT: 0.4, coat: 0.6 }; cardOn(0, -49.5, 0, 0, false, so); cardOn(0, 49.5, 0, 0, true, so);
   const grad = [[-700, 1100, 2.4], [-100, 160, 1.6], [60, 160, 1.0], [220, 160, 0.55], [380, 160, 0.28]].map(([x, w, i]) => ({ pos: V3(x + w / 2 - 80, 1300, -60), w, h: 900, i, color: '#fff6ec', look: V3(x + w / 2 - 80, 0, -60) }));
   scene.environment = envMap(renderer, { room: '#141311', panels: [...grad, { pos: V3(900, 700, 600), w: 800, h: 800, i: 0.3 }] });
   scene.environmentIntensity = 0.9;
-  lights.push(areaSpot(scene, { center: V3(-640, 700, -480), look: V3(0, 0, 0), w: 300, h: 300, intensity: 2.9e6, color: '#fff4e8', angle: 0.42, nbias: 0.05 }));
+  const ke = +(Q.get('ke') || 30) * PI / 180, kd = 1060;   // key elevation: low enough that the 0.6 mm slot walls throw a visible shadow line
+  lights.push(areaSpot(scene, { center: V3(-0.8 * kd * Math.cos(ke), kd * Math.sin(ke), -0.6 * kd * Math.cos(ke)), look: V3(0, 0, 0), w: 240, h: 240, intensity: 2.9e6 * +(Q.get('ki') || 1.15), color: '#fff4e8', angle: 0.36, shadow: 8192, nbias: +(Q.get('nb') || 0.004), bias: -0.00002, near: 700, far: 1500 }));
   const vf = 2 * Math.atan(Math.tan((15.2 * PI / 180) / 2) / (W / H)) * 180 / PI;
   Object.assign(SH, { cam: { pos: V3(0, 860, 0.01), target: V3(0, 0, 0), up: V3(0, 0, -1), fov: vf * 1.0, focus: 860, fstop: 11 } });
   post = { ...post, exposure: 1.0, bloom: [0.05, 0.3, 1.2], vignette: 0.16 };
@@ -245,18 +246,18 @@ if (SHOT === 'detail') {
   const br = (Q.get('br') || '0.30,0.46').split(',').map(Number);
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), surfaceMat('basalt', 900, { seed: 5, px: 2048, ns: 0.6, rough: br }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const { card } = cardOn(0, 0, 0, 0.16, false, { pvd: Q.get('pvd') || '#4a4a50' });
+  const { card } = cardOn(0, 0, 0, 0.16, false, { pvd: Q.get('pvd') || '#4a4a50', rough: +(Q.get('fr') || 0.75), aniso: +(Q.get('an') || 0.2) });
   scene.environment = envMap(renderer, { room: '#050505', panels: [
     { pos: V3(-560, 140, -80), w: 1100, h: 140, i: 9, color: '#f5f2ee', look: V3(0, 0, 0) },       // raking strip, left
-    { pos: V3(60, 420, -640), w: 2400, h: 900, i: +(Q.get('p2') || 0.7), look: V3(0, 0, 0) },   // lifts the basalt (its mirror direction)
-    { pos: V3(61 + +(Q.get('sx') || 150), 381, -584), w: +(Q.get('sw') || 160), h: 1500, i: +(Q.get('sv') || 7), color: '#f4f2ef', look: V3(0, 0, 0) },   // strip softbox in the card's mirror direction: brushed sheen band
+    { pos: V3(60, 420, -640), w: 2400, h: 900, i: +(Q.get('p2') || 0.4), look: V3(0, 0, 0) },   // lifts the basalt (its mirror direction)
+    { pos: V3(61 + +(Q.get('sx') || 60), 381, -584), w: +(Q.get('sw') || 300), h: 1500, i: +(Q.get('sv') || 3.2), color: '#f4f2ef', look: V3(0, 0, 0) },   // strip softbox in the card's mirror direction: brushed sheen band
     { pos: V3(60, 380, 640), w: 1600, h: 700, i: +(Q.get('si')||0.45), look: V3(0, 0, 0) },   // soft sheen on the brushed face + bright type (card's mirror direction in PMREM space)                          // sheen panel in the mirror direction
     { pos: V3(700, 220, 500), w: 300, h: 300, i: 0.25 } ] });
   scene.environmentIntensity = 1;
   lights.push(areaSpot(scene, { center: V3(-560, 140, -80), look: V3(0, 0, 0), w: 140, h: 600, intensity: 4.2e5, color: '#f3f1ee', angle: 0.6 }));
   const el = 33 * PI / 180, az = -6 * PI / 180, dist = 185; const tgt = V3(0, 0, 3);
   Object.assign(SH, { cam: { pos: V3(tgt.x + dist * Math.sin(az) * Math.cos(el), dist * Math.sin(el), tgt.z + dist * Math.cos(az) * Math.cos(el)), target: tgt, fov: 25, focus: dist, fstop: 8 } });
-  post = { ...post, exposure: 1.05, bloom: [0.08, 0.35, 1.1], vignette: 0.28 };
+  post = { ...post, exposure: 1.12, bloom: [0.08, 0.35, 1.1], vignette: 0.26 };
 }
 
 if (SHOT === 'macro') {
