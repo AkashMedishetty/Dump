@@ -1,7 +1,8 @@
 /**
  * Capsule: the pill (place) + the circle (person) = a toggle switched on (experience).
- * Off: outline pill, outline knob at the left. On: the track fills Violet behind the knob as it travels,
- * and the knob fills Electric Blue (the composition's one accent dot).
+ * Off: outline pill, outline knob at the left. On: the knob travels right and fills Electric Blue (the
+ * composition's one accent dot), as on guidelines p.40 "Travel". Pass `fill` for the solid style of the brand's
+ * people-places film, where the track fills Violet behind the knob.
  */
 import React from "react";
 import { C } from "./tokens";
@@ -20,7 +21,7 @@ export interface CapsuleProps {
   draw?: number;
   /** knob travel 0 (off, left) .. 1 (on, right); may overshoot slightly */
   on?: number;
-  /** track fill 0..1 (solid violet bar that follows the knob). Defaults to `on`. */
+  /** track fill 0..1 (solid violet bar that follows the knob). Default 0: outline track (guidelines p.40). */
   fill?: number;
   /** knob fill 0 (outline) .. 1 (solid accent) */
   knobFill?: number;
@@ -46,7 +47,7 @@ export const Capsule: React.FC<CapsuleProps> = ({
   color = C.violet, knobColor = C.blue, knobOutline,
 }) => {
   const kr = knobR ?? h * 0.27;
-  const f = clamp01(fill ?? on);
+  const f = clamp01(fill ?? 0);
   const kf = clamp01(knobFill ?? on);
   const kx = knobX(cx, w, h, on);
   const q = { ...REST, ...knobXf };
@@ -81,7 +82,7 @@ export function toggleAnim(frame: number, fps: number, t: { drawAt: number; draw
   const land = t.onAt + onDur;
   // anticipation (squash before going), stretch along the track mid-travel, squash against the end
   const ant = anticipation(frame, t.onAt, 4, 0.12);
-  const mid = frame > t.onAt && frame < land ? Math.sin(Math.PI * ((frame - t.onAt) / onDur)) * 0.16 : 0;
+  const mid = frame > t.onAt && frame < land ? Math.sin(Math.PI * ((frame - t.onAt) / onDur)) * 0.1 : 0;
   const hit = 0.22 * contactSquash(frame, land, 4) + 0.22 * settle(frame, land + 4, fps);
   const sx = 1 - ant + mid - hit, sy = 1 + ant * 0.75 - mid * 0.6 + hit * 0.75;
   return { draw, on, knobFill, knobXf: { sx, sy } };

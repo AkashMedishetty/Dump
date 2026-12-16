@@ -140,6 +140,18 @@ float stoneH(vec2 p){ float pore = smoothstep(0.42, 0.56, gnoise(p*7.0+31.0)) * 
 }
 
 let BLANK;
+const CPAD = 4.5; let CTEX = null;
+// alpha = occlusion under / just around the card footprint (falls off over ~1.2 mm outside the edge)
+function contactTex() {
+  if (CTEX) return CTEX; const k = 24, W = Math.round((CARD.w + 2 * CPAD) * k), H = Math.round((CARD.h + 2 * CPAD) * k);
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.filter = `blur(${(1.3 * k).toFixed(1)}px)`; x.fillStyle = '#fff';
+  const r = CARD.r * k, x0 = CPAD * k + 0.15 * k, y0 = CPAD * k + 0.15 * k, w = CARD.w * k - 0.3 * k, h = CARD.h * k - 0.3 * k;
+  x.beginPath(); x.roundRect(x0, y0, w, h, r); x.fill();
+  const img = x.getImageData(0, 0, W, H); const d = img.data; for (let i = 0; i < d.length; i += 4) { d[i + 3] = d[i]; d[i] = d[i + 1] = d[i + 2] = 255; }
+  x.putImageData(img, 0, 0);
+  CTEX = new THREE.CanvasTexture(c); CTEX.colorSpace = THREE.NoColorSpace; return CTEX;
+}
 
 // ------------------------------------------------------------------ plate art -> texture (R = ink, G = impression height)
 async function artTexture(name, rect, pxmm, renderer) {
@@ -201,7 +213,7 @@ export async function renderShot(cfg) {
   renderer.setPixelRatio(1); renderer.setSize(W, H, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = cfg.exposure ?? 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-  BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK.needsUpdate = true;
+  CTEX = null; BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK.needsUpdate = true;
 
   const scene = new THREE.Scene();
   // environment: a dim warm studio with one big window on the left (-x)
@@ -235,6 +247,12 @@ export async function renderShot(cfg) {
     outer.position.set(c.x || 0, c.y || 0, c.z || 0);
     outer.rotation.set(THREE.MathUtils.degToRad(c.rx || 0), THREE.MathUtils.degToRad(c.ry || 0), THREE.MathUtils.degToRad(c.rz || 0), 'YXZ');
     scene.add(outer);
+    // contact occlusion: a soft dark rounded-rect decal hugging the footprint of any card resting on the surface
+    if ((c.y || 0) < 0.5 * T && cfg.contact !== 0) {
+      const dec = new THREE.Mesh(new THREE.PlaneGeometry(CARD.w + 2 * CPAD, CARD.h + 2 * CPAD), new THREE.MeshBasicMaterial({ map: contactTex(), color: 0x000000, transparent: true, opacity: cfg.contact ?? 0.6, depthWrite: false }));
+      dec.rotation.x = -Math.PI / 2; dec.position.set(c.x || 0, 0.03, c.z || 0); dec.rotation.z = THREE.MathUtils.degToRad(c.ry || 0);
+      dec.renderOrder = -1; scene.add(dec);
+    }
   }
 
   // lights

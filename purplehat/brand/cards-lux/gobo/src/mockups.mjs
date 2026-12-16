@@ -42,7 +42,7 @@ export async function renderShots({ shots = Object.keys(SHOTS), preview = false,
     const page = await browser.newPage({ viewport: { width: w, height: h } });
     page.on('console', m => { const t = m.text(); if (/spp|done|rror|arn/.test(t)) process.stdout.write(`  [${name}] ${t}\n`); });
     page.on('pageerror', e => console.error(`  [${name}] PAGE ERROR`, e.message));
-    await page.goto(`http://127.0.0.1:${port}/?shot=${name}&w=${w}&h=${h}&spp=${n}`);
+    await page.goto(`http://127.0.0.1:${port}/?shot=${name}&w=${w}&h=${h}&spp=${n}${process.env.GOBO_Q ? "&" + process.env.GOBO_Q : ""}`);
     await page.waitForFunction(() => window.READY === true, null, { timeout: 600000 });
     const url = await page.evaluate(() => window.RENDER());
     const file = path.join(out, preview ? `preview-${name}.png` : s.file);

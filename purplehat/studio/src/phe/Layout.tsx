@@ -5,7 +5,7 @@
  * text sits on true baselines, and transitions can clip whole scenes.
  */
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, getRemotionEnvironment } from "remotion";
 import { C, FONT_STACK, GROUND, type Ground } from "./tokens";
 
 export const W = 1080;
@@ -35,17 +35,19 @@ export const inset = (r: Rect, d: number): Rect => ({ x: r.x - d, y: r.y - d, w:
  */
 export const PheFrame: React.FC<{
   ground?: Ground | string;
-  debug?: boolean;
+  /** grid + safe-zone overlay. `true` shows it in the Studio only (never in renders); "force" also in renders (QA stills). */
+  debug?: boolean | "force";
   children?: React.ReactNode;
   html?: React.ReactNode;
   style?: React.CSSProperties;
 }> = ({ ground = "warm", debug = false, children, html, style }) => {
   const bg = (GROUND as Record<string, string>)[ground] ?? ground;
+  const showDebug = debug === "force" || (debug === true && !getRemotionEnvironment().isRendering);
   return (
     <AbsoluteFill style={{ background: bg, fontFamily: FONT_STACK, ...style }}>
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
         {children}
-        {debug ? <DebugOverlay /> : null}
+        {showDebug ? <DebugOverlay /> : null}
       </svg>
       {html}
     </AbsoluteFill>

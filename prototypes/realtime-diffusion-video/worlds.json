@@ -1,0 +1,45 @@
+{
+  "about": "The style deck. One file drives both engines: the browser piece (fallback shader = 'style') and the FluxRT bridge (prompt, seed, steps). Palette words in the prompts are the PhE brand colours; swap them per client. Keep 4-6 worlds; the keepsake sheet shows the last four a guest visited.",
+  "worlds": [
+    {
+      "id": "contour",
+      "name": "Contour",
+      "style": 0,
+      "seed": 52,
+      "steps": 2,
+      "prompt": "Turn this into a fine-line topographic contour drawing: thin warm off-white lines on a flat near-black ground, the lines follow every form of the person and the room like a survey map, no shading, no text, keep the pose and the face"
+    },
+    {
+      "id": "linocut",
+      "name": "Linocut",
+      "style": 1,
+      "seed": 52,
+      "steps": 2,
+      "prompt": "Turn this into a hand-pulled linocut print: deep violet ink (#2A0D6E) on warm off-white paper (#F4F1EB), bold carved lines that follow the forms, flat colour only, no gradients, no text, keep the pose and the face"
+    },
+    {
+      "id": "halftone",
+      "name": "Halftone",
+      "style": 2,
+      "seed": 52,
+      "steps": 2,
+      "prompt": "Turn this into a coarse newspaper halftone: round off-white dots on a flat near-black ground, dot size follows the light, high contrast, no text, keep the pose and the face"
+    },
+    {
+      "id": "cut-paper",
+      "name": "Cut paper",
+      "style": 3,
+      "seed": 52,
+      "steps": 2,
+      "prompt": "Turn this into a layered cut-paper collage: three flat paper layers in near-black, deep violet and warm off-white, crisp scissor-cut edges, small flat drop shadows between layers, no texture, no text, keep the pose and the face"
+    },
+    {
+      "id": "mosaic",
+      "name": "Mosaic",
+      "style": 4,
+      "seed": 52,
+      "steps": 2,
+      "prompt": "Turn this into a stone mosaic: small irregular square tesserae in near-black, deep violet and warm off-white with dark grout lines, flat colour, no text, keep the pose and the face"
+    }
+  ]
+}

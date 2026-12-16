@@ -8,18 +8,18 @@ export const DURATION = 180;
 const B = (n: number) => Math.round(n * (60 / BPM) * FPS);
 
 export const TL = {
-  dotLand: B(1), // 12: the blue dot lands
-  ringAt: B(1) - 2, // pill draws from the dot's end
-  ringDur: 12,
-  onAt: B(2.5) - 9, // knob travels, lands on B(2.5) = 30
+  dotLand: B(1), // 12: the blue dot lands on the toggle's off position
+  ringAt: B(1) + 1, // 13: the pill draws out of the dot
+  ringDur: 14,
+  onAt: B(3) - 9, // 27: knob travels, lands on B(3) = 36 (toggle on)
   onDur: 9,
-  line1: B(2), // 24 headline line 1
-  line2: B(2.5), // 30 headline line 2
-  hopOff: B(3) - 2, // knob leaves the pill
-  stopLand: B(3.5), // 42: lands as the headline's full stop
-  retractAt: B(3),
-  exitAt: B(5) + 2, // 62 headline exits
-  heroDepart: B(5) + 2,
+  line1: B(2.5), // 30 headline line 1
+  line2: B(3), // 36 headline line 2, on the toggle's landing
+  hopOff: B(3.5) - 2, // 40: knob leaves the pill
+  stopLand: B(4), // 48: lands as the headline's full stop
+  retractAt: B(3.5), // 42: the empty pill reels out after the knob
+  exitAt: B(5.5), // 66 headline drops away, its full stop leaps
+  heroDepart: B(5.5), // 66
   beats: [B(6), B(6.5), B(7)] as [number, number, number], // 72, 78, 84: P, h, E land
 };
 

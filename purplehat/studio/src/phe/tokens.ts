@@ -45,6 +45,6 @@ export const TYPE = {
   h3: { size: 56, lh: 64, weight: 500, tracking: -0.01 },
   bodyL: { size: 40, lh: 56, weight: 400, tracking: 0 },
   body: { size: 34, lh: 48, weight: 400, tracking: 0 },
-  label: { size: 26, lh: 32, weight: 500, tracking: 0.22 },
+  label: { size: 30, lh: 40, weight: 500, tracking: 0.2 },
 } as const;
 export type TypeRole = keyof typeof TYPE;

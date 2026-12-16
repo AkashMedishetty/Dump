@@ -35,11 +35,12 @@ export const SHOTS = {
       art: { front: { rect: [21, 33, 20, 13], pxmm: 260 } } };
   },
   edge: () => {
-    const c = { x: 0, z: 0, ry: 14, side: 'front' };
-    const f = frontToWorld(27, 51, c); f[1] = 0.62;
-    return { ...BASE, w: 3000, h: 1800, surface: 'paper', bg: '#9d958b', sweep: { z0: -70, R: 160 }, envI: 0.3, exposure: 0.85,
-      key: { az: 150, el: 20, i: 8.5, spread: 5, aspect: 1.6, dist: 520, cone: 0.5 }, fill: { i: 0.9, minEl: 20 }, cards: [c],
-      camera: { pos: [f[0] - 6, 14, f[2] + 114], target: [f[0] + 2, 0.6, f[2] - 14], focus: f, fov: 21, aperture: 1.4, near: 2 }, frames: 64, shadowBox: 90, lightDist: 400,
+    // edge study: the card turned 30 deg, eye almost level with it, so the long edge recedes as a white/blue/white seam
+    const c = { x: 0, z: 0, ry: -24, side: 'front' };
+    const near = frontToWorld(72, 51, c), mid = frontToWorld(44.5, 51, c); near[1] = mid[1] = 0.62;
+    return { ...BASE, w: 3000, h: 1560, surface: 'paper', bg: '#9d958b', sweep: { z0: -90, R: 180 }, envI: 0.3, exposure: 0.85,
+      key: { az: 150, el: 22, i: 8.5, spread: 5, aspect: 1.6, dist: 520, cone: 0.5 }, fill: { i: 0.9, minEl: 20 }, cards: [c],
+      camera: { pos: [mid[0] + 20, 12, mid[2] + 185], target: [mid[0] + 8, 1.6, mid[2]], focus: near, fov: 17, aperture: 1.0, near: 2 }, frames: 64, shadowBox: 90, lightDist: 400,
       art: { front: { rect: [0, 0, 89, 51], pxmm: 30 } } };
   },
   // interaction sequence: squared stack -> slide spread -> corner fan. Same camera + light in all three frames.

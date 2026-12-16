@@ -38,8 +38,9 @@ export interface EndCardProps {
 
 /** Default layout: primary lockup 600 px wide on the left grid edge, tagline below its clear space, URL at the foot. */
 export const endCardLayout = () => {
-  const place = placeLogo("primary", { width: 600, left: SAFE.side, top: 600 });
-  const tagBaseline = snap(place.y + place.h + place.clear + 76 * 0.72 + 24);
+  const place = placeLogo("primary", { width: 600, left: SAFE.side, top: 560 });
+  // tagline cap height sits ~2.3 clear spaces under the lockup; URL sits on the bottom safe line
+  const tagBaseline = snap(place.y + place.h + place.clear * 2.3 + 76 * 0.7);
   const urlBaseline = snap(1920 - SAFE.bottom - 56);
   return { place, tagBaseline, urlBaseline };
 };

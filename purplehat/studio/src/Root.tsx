@@ -34,6 +34,7 @@ import { Wall, WALL_FRAMES } from "./purplehat/series/wall/Wall";
 import { Material, MATERIAL_FRAMES } from "./purplehat/series/material/Material";
 import { Dot, DOT_FRAMES } from "./purplehat/series/dot/Dot";
 import { PurpleHatBookLab } from "./purplehat/film/book/BookLab";
+import { PheCompositions } from "./phe/PheRoot";
 
 /**
  * PurpleHat Events studio: every PurpleHat reel, showreel, film and social
@@ -184,6 +185,8 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
       />
+      {/* PhE motion kit (src/phe): kit test piece, 9:16. Render via src/phe/entry.ts (offline). */}
+      <PheCompositions />
     </>
   );
 };
