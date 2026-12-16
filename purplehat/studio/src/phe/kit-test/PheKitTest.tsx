@@ -28,6 +28,8 @@ const KR = CAP.h * 0.27;
 const KNOB_OFF = { x: knobX(CAP.cx, CAP.w, CAP.h, 0), y: CAP.cy, r: KR };
 const KNOB_ON = { x: knobX(CAP.cx, CAP.w, CAP.h, 1), y: CAP.cy, r: KR };
 /** headline: display (152/160), first baseline one module below the toggle */
+/** label: one line above the toggle */
+const LABEL_BASELINE = snap(CAP.cy - CAP.h / 2 - 48);
 /** the end card mounts a little before the hero departs (its strokes start drawing first) and owns the dot from then */
 const END_MOUNT = Math.min(TL.heroDepart, Math.floor(endCardTimes(TL.beats, 30).strokesStart));
 const HEAD = { lines: ["Ideas take", "shape here."], x: SAFE.side - 6, baseline: snap(CAP.cy + CAP.h / 2 + 96 + 152 * 0.7) };
@@ -42,7 +44,7 @@ export const PheKitTest: React.FC<{ muted?: boolean; debug?: boolean | "force" }
 
   // ---- the toggle
   const tog = toggleAnim(frame, fps, { drawAt: TL.ringAt, drawDur: TL.ringDur, onAt: TL.onAt, onDur: TL.onDur });
-  const retract = prog(frame, TL.retractAt, 12, "travel");
+  const retract = prog(frame, TL.retractAt, 11, "drop"); // ease-in: the tail leaves fast, no pen-up blob
   const showCapsule = frame >= TL.ringAt && retract < 1;
 
   // ---- the hero dot, one object across every scene
@@ -50,13 +52,15 @@ export const PheKitTest: React.FC<{ muted?: boolean; debug?: boolean | "force" }
   let knobInCapsule = false;
   if (frame < TL.onAt) {
     // falls from above the frame onto the toggle's off position; one small rebound, then settles
-    const xf = dropLandAt(frame, TL.dotLand, fps, { fromPx: 980, unit: KR / 12.75, h1: 16, e: 0.3 });
-    hero = <Dot x={KNOB_OFF.x} y={KNOB_OFF.y} r={KR} xf={xf} />;
+    // it hangs at the top of the frame (so frame 0 is not empty), then falls with the brand's gravity
+    const fromPx = KNOB_OFF.y - 90;
+    const xf = dropLandAt(frame, TL.dotLand, fps, { fromPx, unit: KR / 12.75, h1: 16, e: 0.3 });
+    hero = <Dot x={KNOB_OFF.x} y={KNOB_OFF.y} r={KR} xf={xf.o <= 0 ? { ...xf, y: -fromPx, o: 1, sx: 1, sy: 1 } : xf} />;
   } else if (frame < TL.hopOff) {
     knobInCapsule = true; // the capsule draws the knob while it travels (stretch along the track, squash at the end)
   } else if (frame < END_MOUNT) {
     // hop out of the toggle and land as the headline's full stop; anticipation is handled by the capsule's squash
-    const m = matchDot(frame, fps, KNOB_ON, stop, TL.hopOff, TL.stopLand, 150);
+    const m = matchDot(frame, fps, KNOB_ON, stop, TL.hopOff, TL.stopLand, 90);
     hero = <Dot x={m.x} y={m.y} r={m.r} xf={m.xf} />;
   }
   // anticipation: a quick squash against the end of the track before the hop
@@ -64,7 +68,8 @@ export const PheKitTest: React.FC<{ muted?: boolean; debug?: boolean | "force" }
   const knobXf = { ...tog.knobXf, ...(ant > 0 ? { sx: 1 + ant, sy: 1 - ant * 0.75 } : {}) };
 
   // ---- copy
-  const exit = { start: TL.exitAt, stagger: 3, dur: 11, by: "line" as const };
+  // the words drop away (brand "drop" ease) while their full stop leaps up into the logo
+  const exit = { start: TL.exitAt, stagger: TL.heroDepart - TL.exitAt, dur: 10, by: "line" as const, ease: "drop" as const, dir: "down" as const };
 
   return (
     <PheFrame ground="warm" debug={debug} html={muted ? null : <Html5Audio src={staticFile("phe/audio/kit-test.wav")} />}>
@@ -86,12 +91,12 @@ export const PheKitTest: React.FC<{ muted?: boolean; debug?: boolean | "force" }
       ) : null}
       <Label
         text="People + places"
-        x={CAP.cx + CAP.w / 2 + 40}
-        baseline={CAP.cy + 9}
+        x={SAFE.side}
+        baseline={LABEL_BASELINE}
         frame={frame}
         color={C.violet}
-        reveal={{ start: TL.onAt + 2, dur: 12 }}
-        exit={{ start: TL.retractAt + 2, dur: 10 }}
+        reveal={{ start: TL.ringAt + 2, dur: 14 }}
+        exit={{ start: TL.retractAt, dur: 10, ease: "drop", dir: "down" }}
       />
       <TextBlock layout={head} frame={frame} color={C.violet} reveal={{ start: TL.line1, stagger: TL.line2 - TL.line1, dur: 15, by: "line" }} exit={exit} />
       {hero}

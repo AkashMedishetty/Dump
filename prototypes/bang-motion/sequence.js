@@ -27,7 +27,7 @@ export const SEQ = {
     {
       id: 'two', kind: 'circle', at: 5.2, dur: 3.0, ground: 'paper', subject: true,
       camera: 'slow push', exit: 'drop',
-      text: [{ key: 'w2', level: 1, size: 0.17 }, { key: 'l2', level: 2, size: 0.03 }],
+      text: [{ key: 'w2', level: 1, size: 0.19 }, { key: 'l2', level: 2, size: 0.03 }],
     },
     {
       id: 'three', kind: 'block', at: 8.2, dur: 2.4, ground: 'night', subject: true,
@@ -48,8 +48,8 @@ export const SEQ = {
     [1.8, 0, 0, 1.00, 'outCubic'],
     [4.6, 0, 0, 1.07, 'inOutSine'],
     [5.3, 1.35, 0, 1.00, 'inOutQuint', -0.035],
-    [7.6, 1.35, 0, 1.06, 'inOutSine'],
-    [8.45, 1.35, 1.25, 1.00, 'inOutCubic'],
+    [7.45, 1.35, 0, 1.06, 'inOutSine'],
+    [8.3, 1.35, 1.25, 1.00, 'inOutCubic'],
     [10.5, 1.35, 1.25, 1.07, 'inOutSine'],
     [13.4, 1.35, 1.25, 0.97, 'inOutCubic'],
     [22.0, 1.35, 1.25, 0.94, 'inOutSine'],

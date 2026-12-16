@@ -8,7 +8,7 @@ npm install && node src/build.mjs
 
 That one command writes:
 - `print/*.pdf`: vector plates, 89 × 51 mm with r 1.10 corners, 3 mm bleed and crop marks.
-- `mockups/*.png`: three.js renders, path-traced by accumulation in headless Chromium. Takes about 30-40 min on 4 CPU cores.
+- `mockups/*.png`: three.js renders (progressive accumulation of soft light, sky occlusion and depth of field) in headless Chromium. Takes about 40 min on 4 CPU cores (software WebGL). Shots: `core-hero`, `core-flatlay`, `core-macro` (one dot well), `core-edge` (the blue seam), `core-fan-1..3` (pick-up / fan sequence).
 
 Partial builds:
 - `node src/build.mjs plates` builds the plates only.

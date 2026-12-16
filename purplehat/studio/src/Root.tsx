@@ -35,6 +35,15 @@ import { Material, MATERIAL_FRAMES } from "./purplehat/series/material/Material"
 import { Dot, DOT_FRAMES } from "./purplehat/series/dot/Dot";
 import { PurpleHatBookLab } from "./purplehat/film/book/BookLab";
 import { PheCompositions } from "./phe/PheRoot";
+import { PheReel2027W12Compositions } from "./purplehat/reels2027/w12/Root";
+import { PheStingCompositions } from "./purplehat/films/sting/StingRoot";
+import { PheReel2027W10Compositions } from "./purplehat/reels2027/w10/Root";
+import { PheReel2027W01Composition } from "./purplehat/reels2027/w01/Root";
+import { PheShowreelCompositions } from "./purplehat/films/showreel/ShowreelRoot";
+import { PheReel2027W02Compositions } from "./purplehat/reels2027/w02/Root";
+import { PheHeroCompositions } from "./purplehat/films/hero/HeroRoot";
+import { PheReel2027W03Composition } from "./purplehat/reels2027/w03/Root";
+import { PheReel2027W13Compositions } from "./purplehat/reels2027/w13/Root";
 
 /**
  * PurpleHat Events studio: every PurpleHat reel, showreel, film and social
@@ -187,6 +196,24 @@ export const RemotionRoot: React.FC = () => {
       />
       {/* PhE motion kit (src/phe): kit test piece, 9:16. Render via src/phe/entry.ts (offline). */}
       <PheCompositions />
+      {/* PhE 2027 reel calendar, week 12 (Holi). Render via src/purplehat/reels2027/w12/entry.ts (offline). */}
+      <PheReel2027W12Compositions />
+      {/* PhE logo sting, 16:9 + 9:16 (PheSting16x9, PheSting9x16). Render via src/purplehat/films/sting/entry.ts (offline). */}
+      <PheStingCompositions />
+      {/* PhE reels 2027 week 10 "Ramzan nights" (PheReel2027W10). Render via src/purplehat/reels2027/w10/entry.ts (offline). */}
+      <PheReel2027W10Compositions />
+      {/* PhE reels 2027 week 1 "2027. Standby... GO." (PheReel2027W01). Render via src/purplehat/reels2027/w01/entry.ts (offline). */}
+      <PheReel2027W01Composition />
+      {/* PhE brand showreel "Standby… GO", 16:9 + 9:16 (PheShowreel16x9, PheShowreel9x16). Render via src/purplehat/films/showreel/entry.ts (offline). */}
+      <PheShowreelCompositions />
+      {/* PhE reels 2027 week 2 "Conferences & PCO" (PheReel2027W02). Render via src/purplehat/reels2027/w02/entry.ts (offline). */}
+      <PheReel2027W02Compositions />
+      {/* PhE hero logo film, 16:9 + 9:16 (PheHero16x9, PheHero9x16). Render via src/purplehat/films/hero/entry.ts (offline). */}
+      <PheHeroCompositions />
+      {/* PhE reels 2027 week 3 "Sankranti: everyone looks up" (PheReel2027W03). Render via src/purplehat/reels2027/w03/entry.ts (offline). */}
+      <PheReel2027W03Composition />
+      {/* PhE reels 2027 week 13 "Corporate Events" (Anatomy · Fig. 03, PheReel2027W13). Render via src/purplehat/reels2027/w13/entry.ts (offline). */}
+      <PheReel2027W13Compositions />
     </>
   );
 };

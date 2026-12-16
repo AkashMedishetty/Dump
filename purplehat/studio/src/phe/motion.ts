@@ -34,6 +34,8 @@ export const EASE = {
   anticipate: Easing.bezier(0.36, -0.28, 0.66, 1),
   /** draw-on for strokes (brand: inOutCubic) */
   draw: Easing.bezier(0.65, 0, 0.35, 1),
+  /** pen: confident stroke draw-on that starts with speed, so no round "pen-down" blob lingers on the first frames */
+  pen: Easing.bezier(0.25, 0.5, 0.25, 1),
 } satisfies Record<string, Ease>;
 export type EaseName = keyof typeof EASE;
 

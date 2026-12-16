@@ -1,0 +1,7 @@
+# Bridge extras, installed INTO the FluxRT environment (FluxRT's own requirements bring torch, diffusers, opencv, numpy,
+# pyvirtualcam and, on Windows, SpoutGL).
+websockets>=12
+qrcode[pil]>=7.4
+pillow>=10
+# --mock only (no FluxRT, no GPU):
+#   pip install websockets "qrcode[pil]" pillow numpy opencv-python-headless

@@ -78,7 +78,7 @@ function surface(kind, sizeMM, px = 2048, seed = 7) {
     } else {
       const m = N.fbm(u * 3, v * 3, 5); const fine = N.n(i * 0.6, j * 0.6); const pore = N.n(i * 0.8 + 50, j * 0.8) * N.n(i * 0.13 + 9, j * 0.13) * N.n(i * 0.031, j * 0.031 + 4);
       const p = pore > 0.62 ? (pore - 0.62) * 4 : 0;
-      alb[k] = 1 + (m - 0.5) * cfg.var * 2 + (fine - 0.5) * 0.035 - p * 0.18;
+      alb[k] = 1 + (m - 0.5) * cfg.var * 2 + (fine - 0.5) * 0.035 - p * 0.05;
       hgt[k] = m * 0.3 + fine * 0.05 - p * 0.6;
       rgh[k] = cfg.rough[0] + (cfg.rough[1] - cfg.rough[0]) * m + p * 0.1;
     }
@@ -269,7 +269,7 @@ if (SHOT === 'macro') {
     { pos: mir.clone().multiplyScalar(700).add(V3(-60, 60, 0)), w: 700, h: 420, i: +(Q.get('m1')||1.3), look: V3(0, 0, 0) },
     { pos: mir.clone().multiplyScalar(700).add(V3(200, 420, 260)), w: 900, h: 500, i: +(Q.get('m2')||0.2), look: V3(0, 0, 0) },
     { pos: V3(0, 900, 0), w: 900, h: 900, i: 0.05 },
-    { pos: V3(0.46, 0.89, -0.12).multiplyScalar(700), w: 60, h: 1400, i: +(Q.get('st')||4), look: V3(0, 0, 0) } ] });   // strip that glints along the top edge break
+    { pos: V3(0.46, 0.89, (Q.get('fz')||-1) * 0.12).multiplyScalar(700), w: 90, h: 1400, i: +(Q.get('st')||25), look: V3(0, 0, 0) } ] });   // strip that glints along the top edge break
   scene.environmentIntensity = 1;
   const kaz = 140 * PI / 180, kel = 16 * PI / 180;
   lights.push(areaSpot(scene, { center: V3(Math.sin(kaz) * Math.cos(kel), Math.sin(kel), Math.cos(kaz) * Math.cos(kel)).multiplyScalar(600).add(tgt), look: tgt, w: 260, h: 120, intensity: +(Q.get('k')||2.4e5), color: '#f4f2ee', angle: 0.35, nbias: 0.01 }));
@@ -317,7 +317,7 @@ if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
   scene.environment = envMap(renderer, { room: '#020203', panels: [{ pos: V3(300, 1600, 1400), w: 1600, h: 900, i: torchOn ? 0.5 : 0.9, color: '#e8ebf2', look: V3(0, 0, 300) }, { pos: V3(-1500, 500, 900), w: 400, h: 900, i: 0.25, color: '#e8ebf2' }] });
   scene.environmentIntensity = torchOn ? 1.4 : 2.0;
   lights.push(areaSpot(scene, { center: V3(500, 1500, 1500), look: V3(0, 0, 450), w: 900, h: 600, intensity: torchOn ? 5.0e6 : 8.0e6, color: '#e6e9f0', angle: 0.55, nbias: 0.5 }));
-  if (SHOT === 'hero') Object.assign(SH, { cam: { pos: V3(380, 105, 1060), target: V3(-10, 64, 300), fov: 23, focus: 760, fstop: 9 } });
+  if (SHOT === 'hero') Object.assign(SH, { cam: { pos: V3(250, 110, 1080), target: V3(-28, 66, 300), fov: 25, focus: 820, fstop: 13 } });
   else Object.assign(SH, { cam: { pos: V3(470, 190, 1430), target: V3(-30, 72, 300), fov: 27, focus: 1500, fstop: 8 } });
   post = { ...post, exposure: torchOn ? 1.0 : 1.0, tone: THREE.AgXToneMapping, bloom: [0.05, 0.35, 0.97], vignette: 0.30, grain: 0.028 };
 }

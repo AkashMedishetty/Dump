@@ -1,0 +1,14 @@
+{
+  "name": "aurora-launch",
+  "label": "Aurora One launch (fictional brief)",
+  "colors": { "bg": "#0B0F14", "ink": "#EDEFF2", "primary": "#12324A", "accent": "#FF6A3D", "muted": "#7D8A99", "paper": "#EDEFF2", "paperInk": "#12324A" },
+  "font": { "family": "DM Sans" },
+  "logo": { "url": "aurora-logo.svg" },
+  "copy": {
+    "holding": "Keynote starts shortly",
+    "w1": "Quiet", "l1": "Engineered for silence",
+    "w2": "+ power", "l2": "Forty hours on one charge",
+    "w3": "= Aurora One", "l3": "Available today",
+    "title": "Aurora One", "meta": "Hall 3 · live demo after the keynote"
+  }
+}

@@ -94,12 +94,16 @@ export const DRAW_DROP_STING: DrawDropTiming = {
  * Draw + drop: strokes draw on along their centre lines, the three dots drop in and bounce-land one per beat,
  * then the wordmark rises. Timing is a parameter so the dots can land on a film's beat grid.
  */
-export function drawDropPose(t: number, o: Partial<DrawDropTiming> & { dropHeight?: number; fadeIn?: boolean } = {}): Pose {
+export function drawDropPose(
+  t: number,
+  o: Partial<DrawDropTiming> & { dropHeight?: number; fadeIn?: boolean; drawEase?: (u: number) => number } = {},
+): Pose {
   const T = { ...DRAW_DROP_BRAND, ...o };
+  const de = o.drawEase ?? ease.inOutCubic;
   const p = restPose();
   for (const id of STROKE_IDS) {
     const [a, b] = T.strokes[id];
-    p.strokes[id] = [0, ease.inOutCubic(seg(t, a, b))];
+    p.strokes[id] = [0, de(seg(t, a, b))];
   }
   DOT_IDS.forEach((id, i) => {
     p.dots[id] = drop(t - T.beats[i], { H: o.dropHeight ?? 340, fadeIn: o.fadeIn ?? false });

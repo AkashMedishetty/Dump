@@ -1,0 +1,26 @@
+{
+  "_doc": "show-bridge config. Edit per venue. Targets are where cues go; cues map show events to OSC messages or Art-Net channel pulses. See README → Cue sheet.",
+  "http": 8790,
+  "oscIn": 9000,
+  "cube": { "host": "", "port": 9001, "_doc": "leave host empty to learn it from the cube's first packet (static IP 10.0.0.50 in firmware/config.h)" },
+  "targets": {
+    "lighting": { "type": "osc", "host": "10.0.0.20", "port": 8000, "_doc": "grandMA3 / Chamsys / Eos OSC input" },
+    "media":    { "type": "osc", "host": "10.0.0.30", "port": 53000, "_doc": "QLab (53000), Resolume (7000), Disguise, TouchDesigner OSC In" },
+    "laser":    { "type": "osc", "host": "10.0.0.40", "port": 8001, "_doc": "Pangolin Beyond OSC, or the laser op's QLab" },
+    "dmx":      { "type": "artnet", "host": "10.0.0.255", "universe": 0, "_doc": "Art-Net broadcast; e.g. a DMX relay pack or desk DMX-in trigger" }
+  },
+  "cues": {
+    "attract":    [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 1"] } ],
+    "first-palm": [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 2"] } ],
+    "all-palms":  [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 3"] } ],
+    "count3":     [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 4"] }, { "to": "laser", "osc": "/beyond/cue/count3", "args": [1] } ],
+    "count2":     [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 5"] }, { "to": "laser", "osc": "/beyond/cue/count2", "args": [1] } ],
+    "count1":     [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 6"] }, { "to": "laser", "osc": "/beyond/cue/count1", "args": [1] } ],
+    "go":         [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 7"] }, { "to": "laser", "osc": "/beyond/cue/go", "args": [1] }, { "to": "dmx", "channel": 1, "value": 255, "holdMs": 600 } ],
+    "reveal":     [ { "to": "media", "osc": "/cue/REVEAL/start", "args": [] } ],
+    "reset":      [ { "to": "lighting", "osc": "/gma3/cmd", "args": ["Go+ Sequence 101 Cue 1"] } ]
+  },
+  "control": {
+    "_doc": "OSC the bridge accepts on oscIn from a desk / QLab / stage manager: /show/go, /show/reset, /show/arm <0|1>"
+  }
+}

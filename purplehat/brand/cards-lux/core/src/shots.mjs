@@ -17,10 +17,10 @@ const BASE = { holes, surface: 'stone', exposure: 1.0, envI: 0.38, key: { az: 19
 
 export const SHOTS = {
   hero: () => {
-    const hero = { x: -4, z: 14, ry: 24, side: 'front' };
+    const hero = { x: -4, z: 14, ry: 18, side: 'front' };
     const stack = fan(7, { x: 46, z: -92, ry: -14, dry: 4.5, dx: 0.8, dz: -0.6 });
     return { ...BASE, w: 3000, h: 2000, cards: [hero, ...stack],
-      camera: { pos: [13.6, 156, 303.5], target: [8, 0, -22], focus: frontToWorld(30, 36, hero), fov: 16, aperture: 3.6 }, frames: 96, key: { ...BASE.key, az: 160, el: 17, dist: 560, cone: 0.42, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
+      camera: { pos: [13.6, 156, 303.5], target: [8, 0, -22], focus: frontToWorld(30, 36, hero), fov: 16, aperture: 2.3 }, frames: 128, key: { ...BASE.key, az: 150, el: 17, dist: 560, cone: 0.42, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
       shadowBox: 150, art: { front: { rect: [0, 0, 89, 51], pxmm: 44 } } };
   },
   flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, az: 168, el: 26, i: 8.5, dist: 650, cone: 0.5 }, fill: { i: 0.8, minEl: 25 }, envI: 0.24, exposure: 0.8,
@@ -53,7 +53,7 @@ export const SHOTS = {
       return { x: P[0] + dx * Math.cos(a) + dz * Math.sin(a), z: P[1] - dx * Math.sin(a) + dz * Math.cos(a), y: i * T, ry: (n - 1 - i) * 6.5, side: 'front' };
     });
     return { ...BASE, w: 2400, h: 1600, cards, key: { ...BASE.key, az: 160, el: 19, dist: 560, cone: 0.45, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
-      camera: { pos: [30, 150, 236], target: [-6, 4, -12], focus: [-14, 8, 4], fov: 22, aperture: 2.2 }, shadowBox: 130, frames: 48,
+      camera: { pos: [24, 150, 236], target: [-12, 4, -12], focus: [-14, 8, 4], fov: 22, aperture: 2.2 }, shadowBox: 130, frames: 48,
       art: { front: { rect: [0, 0, 89, 51], pxmm: 34 } } };
   }])),
 };

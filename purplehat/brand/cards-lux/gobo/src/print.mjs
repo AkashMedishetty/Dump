@@ -85,7 +85,7 @@ function drawingPage() {
   const dE = DOTS_MM[2], dh = DOTS_MM[1], dP = DOTS_MM[0];
   s += call(70.9, 8.93, 44, ['CUT slots 3.50 wide, round ends', 'through-etch both sides (or fibre laser + deburr)', 'min. steel web 1.05 (P-dot, E-dot), 1.28 (h-dot)', 'P counter open via 7.2 neck: no drop-outs']);
   s += call(dE.cx + 1.86, dE.cy, 80, ['RESIN aperture ×3, Ø 3.72', `centres (${dP.cx.toFixed(2)}, ${dP.cy.toFixed(2)}) · (${dh.cx.toFixed(2)}, ${dh.cy.toFixed(2)})`, `(${dE.cx.toFixed(2)}, ${dE.cy.toFixed(2)}) · translucent UV resin,`, 'Pantone 2727 C tint, flush both faces, polished']);
-  s += call(78.8, 39.5, 108, ['LASER-MARK type: ablate PVD to bright steel', 'DM Sans 500 (outlined) · 9.5 / 6.8 (+100) / 7 pt', 'baselines 40.40 · 44.20 · 48.00', 'left col x 7.00 · right col flush right x 78.60']);
+  s += call(80.4, 39.2, 108, ['LASER-MARK type: ablate PVD to bright steel', 'DM Sans 500 (outlined) · 9.5 / 6.8 (+100) / 7 pt', 'baselines 40.40 · 44.20 · 48.00', 'left col x 7.00 · right col flush right x 78.60']);
   s += call(TW, TH - 6, 135, ['OUTLINE CR80, r 3.18 (ISO/IEC 7810 ID-1)', 'edges deburred, 0.05 edge break', 'black PVD on all faces and slot walls']);
   // grain arrow
   const [gx, gy] = P(0, TH + 6);

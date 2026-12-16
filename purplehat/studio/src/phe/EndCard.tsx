@@ -11,7 +11,7 @@ import { SAFE, snap } from "./Layout";
 import { Dot } from "./Dot";
 import { PheLogo, placeLogo, drawDropPose, DRAW_DROP_STING, type LogoPlace, type DotId } from "./Logo";
 import { Label, TextBlock, layoutText, usePheFont } from "./Type";
-import { breathe, clamp01, contactSquash, settle } from "./motion";
+import { EASE, breathe, clamp01, contactSquash, settle } from "./motion";
 import { matchDot, type DotGeom } from "./Transitions";
 
 export const END_CARD_TAGLINE = "Events for a more connected tomorrow.";
@@ -67,7 +67,7 @@ export const EndCard: React.FC<EndCardProps> = ({ frame, fps, beats, place: plac
   const strokes = Object.fromEntries(Object.entries(s.strokes).map(([k, [a, b]]) => [k, [(a - s.strokes.P[0]) * sc, (b - s.strokes.P[0]) * sc]])) as typeof s.strokes;
   const b = beats.map((f) => (f - T.strokesStart) / fps) as [number, number, number];
   const dropFrom = (place.dot("P").y + 60) / place.k; // from just above the frame top
-  const pose = drawDropPose(t, { strokes, beats: b, word: [(T.wordAt - T.strokesStart) / fps, (T.wordAt + T.wordDur - T.strokesStart) / fps], dropHeight: dropFrom });
+  const pose = drawDropPose(t, { drawEase: EASE.pen, strokes, beats: b, word: [(T.wordAt - T.strokesStart) / fps, (T.wordAt + T.wordDur - T.strokesStart) / fps], dropHeight: dropFrom });
   // idle: the dots breathe one after another once everything has landed
   const ids: DotId[] = ["P", "h", "E"];
   ids.forEach((id, i) => {

@@ -1,0 +1,17 @@
+{
+    "default_prompt": "Turn this into a fine-line topographic contour drawing: thin warm off-white lines on a flat near-black ground, keep the pose and the face",
+    "default_steps": 2,
+    "default_seed": 52,
+    "models_path": "FLUX.2-klein-4B",
+    "int8_models_path": "FLUX.2-klein-4B-int8",
+    "resolution": { "height": 320, "width": 640 },
+    "compile_models": true,
+    "enable_spatial_cache": true,
+    "enable_tiny_vae": true,
+    "enable_flow_upscaler": true,
+    "enable_int8_quantization": false,
+    "target_fps": null,
+    "interpolation_exp": 2,
+    "use_reference_image": false,
+    "logging": false
+}
