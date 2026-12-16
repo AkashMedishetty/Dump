@@ -20,34 +20,40 @@ export const SHOTS = {
     const hero = { x: -4, z: 14, ry: 24, side: 'front' };
     const stack = fan(7, { x: 46, z: -92, ry: -14, dry: 4.5, dx: 0.8, dz: -0.6 });
     return { ...BASE, w: 3000, h: 2000, cards: [hero, ...stack],
-      camera: { pos: [14, 168, 328], target: [8, 0, -22], focus: frontToWorld(30, 36, hero), fov: 16, aperture: 5.0 }, key: { ...BASE.key, az: 160, el: 17, dist: 560, cone: 0.42, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
+      camera: { pos: [13.6, 156, 303.5], target: [8, 0, -22], focus: frontToWorld(30, 36, hero), fov: 16, aperture: 3.6 }, frames: 96, key: { ...BASE.key, az: 160, el: 17, dist: 560, cone: 0.42, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
       shadowBox: 150, art: { front: { rect: [0, 0, 89, 51], pxmm: 44 } } };
   },
   flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, az: 168, el: 26, i: 8.5, dist: 650, cone: 0.5 }, fill: { i: 0.8, minEl: 25 }, envI: 0.24, exposure: 0.8,
     cards: [{ x: -48, z: 0, ry: 0, side: 'front' }, { x: 48, z: 0, ry: 0, side: 'back' }],
-    camera: { pos: [0, 760, 0.001], target: [0, 0, 0], up: [0, 0, -1], fov: 14.2, aperture: 0 }, shadowBox: 140,
+    camera: { pos: [0, 760, 0.001], target: [0, 0, 0], up: [0, 0, -1], fov: 13.2, aperture: 0 }, shadowBox: 140, frames: 40,
     art: { front: { rect: [0, 0, 89, 51], pxmm: 44 }, back: { rect: [0, 0, 89, 51], pxmm: 44 } } }),
   macro: () => {
     const c = { x: 0, z: 0, ry: 0, side: 'front' };
     const f = frontToWorld(32.0, 41.2, c);
     return { ...BASE, w: 2400, h: 2400, key: { ...BASE.key, az: 166, el: 15, i: 9.0, spread: 4 }, cards: [c],
-      camera: { pos: [f[0], f[1] + 41, f[2] + 29], target: f, fov: 12.5, aperture: 0.35, near: 2 }, shadowBox: 16, lightDist: 200, shadowRes: 4096, normalBias: 0.004,
+      camera: { pos: [f[0], f[1] + 41, f[2] + 29], target: f, fov: 12.5, aperture: 0.35, near: 2 }, shadowBox: 16, lightDist: 200, frames: 72, shadowRes: 4096, normalBias: 0.004,
       art: { front: { rect: [21, 33, 20, 13], pxmm: 260 } } };
   },
   edge: () => {
-    const c = { x: 0, z: 0, ry: 192, side: 'front' };
-    const f = frontToWorld(22, 0, c); f[1] = 0.62;
+    const c = { x: 0, z: 0, ry: 14, side: 'front' };
+    const f = frontToWorld(27, 51, c); f[1] = 0.62;
     return { ...BASE, w: 3000, h: 1800, surface: 'paper', bg: '#9d958b', sweep: { z0: -70, R: 160 }, envI: 0.3, exposure: 0.85,
       key: { az: 150, el: 20, i: 8.5, spread: 5, aspect: 1.6, dist: 520, cone: 0.5 }, fill: { i: 0.9, minEl: 20 }, cards: [c],
-      camera: { pos: [f[0] - 34, 11, f[2] + 84], target: [f[0] + 6, 0.5, f[2] - 6], focus: f, fov: 17, aperture: 1.6, near: 2 }, shadowBox: 90, lightDist: 400,
+      camera: { pos: [f[0] - 6, 14, f[2] + 114], target: [f[0] + 2, 0.6, f[2] - 14], focus: f, fov: 21, aperture: 1.4, near: 2 }, frames: 64, shadowBox: 90, lightDist: 400,
       art: { front: { rect: [0, 0, 89, 51], pxmm: 30 } } };
   },
+  // interaction sequence: squared stack -> slide spread -> corner fan. Same camera + light in all three frames.
   ...Object.fromEntries([0, 1, 2].map(k => [`fan-${k + 1}`, () => {
-    const spread = [0, 0.45, 1][k];
-    const cards = Array.from({ length: 7 }, (_, i) => { const a = (i - 3) * 9 * spread; return { x: -28 + 28 * Math.cos(a * Math.PI / 180) + i * 0.0, z: 0 + 28 * Math.sin(-a * Math.PI / 180) * 0.4, y: i * T, ry: a + (k === 0 ? (i % 2 ? 0.25 : -0.2) : 0), side: 'front' }; });
-    return { ...BASE, w: 2400, h: 1600, cards, key: { ...BASE.key, az: 200, el: 20 },
-      camera: { pos: [40, 150, 205], target: [0, 4, 0], fov: 26, aperture: 1.8 }, shadowBox: 120, frames: 40,
-      art: { front: { rect: [0, 0, 89, 51], pxmm: 30 } } };
+    const n = 8, P = [-58, 26];                      // pivot = bottom-left corner of the stack (world x, z)
+    const cards = Array.from({ length: n }, (_, i) => {
+      if (k === 0) return { x: P[0] + 44.5 + [0, 0.3, -0.2, 0.15, -0.25, 0.2, -0.1, 0][i], z: P[1] - 25.5 + [0, -0.2, 0.25, 0, 0.15, -0.3, 0.1, 0][i], y: i * T, ry: [0, 0.4, -0.3, 0.2, -0.5, 0.3, -0.2, 0][i], side: 'front' };
+      if (k === 1) return { x: P[0] + 44.5 + i * 3.2, z: P[1] - 25.5 - i * 0.6, y: i * T, ry: -i * 0.35, side: 'front' };
+      const a = (n - 1 - i) * 6.5 * Math.PI / 180, dx = 44.5, dz = -25.5;   // top card stays square, the rest fan out under it
+      return { x: P[0] + dx * Math.cos(a) + dz * Math.sin(a), z: P[1] - dx * Math.sin(a) + dz * Math.cos(a), y: i * T, ry: (n - 1 - i) * 6.5, side: 'front' };
+    });
+    return { ...BASE, w: 2400, h: 1600, cards, key: { ...BASE.key, az: 160, el: 19, dist: 560, cone: 0.45, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
+      camera: { pos: [30, 150, 236], target: [-6, 4, -12], focus: [-14, 8, 4], fov: 22, aperture: 2.2 }, shadowBox: 130, frames: 48,
+      art: { front: { rect: [0, 0, 89, 51], pxmm: 34 } } };
   }])),
 };
 

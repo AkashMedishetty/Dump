@@ -163,7 +163,7 @@ function buildCard(o = {}) {
   const side = new THREE.MeshPhysicalMaterial({ color: '#3a3a3e', metalness: 1, roughness: 0.42 });
   const mesh = new THREE.Mesh(geo, [face(F), face(B), side]); mesh.castShadow = true; mesh.receiveShadow = true;
   const grp = new THREE.Group(); grp.add(mesh);
-  const resinMat = new THREE.MeshPhysicalMaterial({ color: '#2563EB', metalness: 0, roughness: 0.18, transmission: o.resinT ?? 0.25, thickness: THICK, ior: 1.53, attenuationColor: new THREE.Color('#2563EB'), attenuationDistance: 0.9, specularIntensity: 0.25, clearcoat: 0.45, clearcoatRoughness: 0.03 });
+  const resinMat = new THREE.MeshPhysicalMaterial({ color: '#2563EB', metalness: 0, roughness: 0.18, transmission: o.resinT ?? 0.25, thickness: THICK, ior: 1.53, attenuationColor: new THREE.Color('#2563EB'), attenuationDistance: 0.9, specularIntensity: 0.2, clearcoat: o.coat ?? 0.45, clearcoatRoughness: 0.03 });
   for (const d of D.dots) {
     const cg = new THREE.CylinderGeometry(d.r * 0.999, d.r * 0.999, THICK * 0.985, 96, 1); cg.rotateX(PI / 2);
     const m = new THREE.Mesh(cg, resinMat); m.position.set(d.cx, TH - d.cy, THICK / 2); m.castShadow = false; m.receiveShadow = true; grp.add(m);
@@ -219,8 +219,8 @@ const camera = new THREE.PerspectiveCamera(30, W / H, 5, 20000);
 const SH = {};          // shot config: cam {pos, target, fov, focus (mm), fstop}, lights [], post {}
 const lights = [];
 
-function cardOn(surfaceY, x, z, rotY, back = false) {
-  const c = buildCard(); c.rotation.set(-PI / 2, back ? PI : 0, 0, 'XYZ');
+function cardOn(surfaceY, x, z, rotY, back = false, o = {}) {
+  const c = buildCard(o); c.rotation.set(-PI / 2, back ? PI : 0, 0, 'XYZ');
   const wrap = new THREE.Group(); wrap.add(c); wrap.rotation.y = rotY; wrap.position.set(x, surfaceY + THICK / 2 + 0.002, z); scene.add(wrap); return { wrap, card: c };
 }
 
@@ -231,7 +231,8 @@ if (SHOT === 'flatlay') {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), surfaceMat('limestone', 420, { seed: 21, ns: 0.8 }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
   cardOn(0, -49.5, 0, 0, false); cardOn(0, 49.5, 0, 0, true);
-  scene.environment = envMap(renderer, { room: '#141311', panels: [{ pos: V3(-260, 1300, -330), w: 1300, h: 1000, i: 2.0, color: '#fff6ec', look: V3(0, 0, 0) }, { pos: V3(900, 700, 600), w: 800, h: 800, i: 0.3 }] });
+  const grad = [[-700, 1100, 2.4], [-100, 160, 1.6], [60, 160, 1.0], [220, 160, 0.55], [380, 160, 0.28]].map(([x, w, i]) => ({ pos: V3(x + w / 2 - 80, 1300, -60), w, h: 900, i, color: '#fff6ec', look: V3(x + w / 2 - 80, 0, -60) }));
+  scene.environment = envMap(renderer, { room: '#141311', panels: [...grad, { pos: V3(900, 700, 600), w: 800, h: 800, i: 0.3 }] });
   scene.environmentIntensity = 0.9;
   lights.push(areaSpot(scene, { center: V3(-640, 700, -480), look: V3(0, 0, 0), w: 300, h: 300, intensity: 2.9e6, color: '#fff4e8', angle: 0.42, nbias: 0.05 }));
   const vf = 2 * Math.atan(Math.tan((15.2 * PI / 180) / 2) / (W / H)) * 180 / PI;
@@ -258,14 +259,14 @@ if (SHOT === 'macro') {
   // the 0.6 mm edge, the round corner, the E slot walls and the E dot; key low on the camera side, dim panel in the mirror direction
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), surfaceMat('basalt', 900, { seed: 5, px: 2048, ns: 0.6 }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const { card } = cardOn(0, 0, 0, 0, false);
+  const { card } = cardOn(0, 0, 0, 0, false, { coat: 0.2 });
   const tgt = card.userData.localToWorld(64, 21, THICK); tgt.y = 0.6;            // the E: bowl, bar, dot, right edge
   const el = 27 * PI / 180, az = 98 * PI / 180, dist = 72;
   const dir = V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   const mir = V3(-dir.x, dir.y, -dir.z);
   scene.environment = envMap(renderer, { room: '#030303', panels: [
-    { pos: mir.clone().multiplyScalar(700).add(V3(-60, 60, 0)), w: 700, h: 420, i: 7.5, look: V3(0, 0, 0) },
-    { pos: mir.clone().multiplyScalar(700).add(V3(200, 420, 260)), w: 900, h: 500, i: 1.2, look: V3(0, 0, 0) },
+    { pos: mir.clone().multiplyScalar(700).add(V3(-60, 60, 0)), w: 700, h: 420, i: 3.2, look: V3(0, 0, 0) },
+    { pos: mir.clone().multiplyScalar(700).add(V3(200, 420, 260)), w: 900, h: 500, i: 0.5, look: V3(0, 0, 0) },
     { pos: V3(0, 900, 0), w: 900, h: 900, i: 0.05 } ] });
   scene.environmentIntensity = 1;
   const kaz = 140 * PI / 180, kel = 16 * PI / 180;
@@ -275,7 +276,7 @@ if (SHOT === 'macro') {
 }
 
 if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
-  const torchOn = SHOT !== 'seq1'; const tilt = SHOT === 'seq3' ? 42 : 0;
+  const torchOn = SHOT !== 'seq1'; const tilt = SHOT === 'seq3' ? 50 : 0;
   // charcoal plaster wall at z = 0, honed basalt plinth top at y = 0
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1400), surfaceMat('plaster', 1300, { seed: 9, px: 2048, ns: 1.4 }));
   wall.position.set(0, 500, 0); wall.receiveShadow = true; scene.add(wall);

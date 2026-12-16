@@ -87,7 +87,7 @@ export function plateJobs() {
     pages: [platePage({
       title: 'PLATE 5 · NFC POCKET (optional) · core ply die', sub: `Ø${NFC.recess} mm through-cut in the 0.35 mm core. Dashed ring = Ø${(2 * keep).toFixed(1)} mm keep-out: no impression on either face inside it.`,
       art: `<circle cx="${f2(nf.x)}" cy="${f2(nf.y)}" r="${(NFC.recess / 2).toFixed(2)}" fill="${K}"/><circle cx="${f2(nf.x)}" cy="${f2(nf.y)}" r="${keep.toFixed(2)}" fill="none" stroke="${K}" stroke-width="${HAIR}" stroke-dasharray="0.8 0.6"/>${dieLine(K, HAIR)}`,
-      notes: [`Front-view centre ${nf.x.toFixed(2)}, ${nf.y.toFixed(2)} mm (= back-view ${NFC.xb.toFixed(1)}, ${NFC.yb.toFixed(1)}). Hairline = trim, for position only. Laminate AFTER both faces are printed.`],
+      view: 'FRONT VIEW (core ply)', notes: [`Front-view centre ${nf.x.toFixed(2)}, ${nf.y.toFixed(2)} mm (= back-view ${NFC.xb.toFixed(1)}, ${NFC.yb.toFixed(1)}). Hairline = trim, for position only. Laminate AFTER both faces are printed.`],
     })],
   });
   jobs.push({
@@ -121,7 +121,7 @@ ${slugText(20, 88, PLACEHOLDER + '.', { size: 2 })}</svg>`;
 ${pins.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="${K}"/>`).join('')}
 ${slugText(mx, 8, 'PhE · CORE · SRA3 320 × 450 · PUNCH imposition, 21-up (3 × 7), face ply. Black = punched. Grey = trim (position only).', { size: 3, weight: 500 })}
 ${slugText(mx, 24, 'Two Ø4 mm pin-register holes (gripper edge) are punched in the same hit. LP-FRONT, LP-BACK and mounting all register to these pins.', { size: 2.6 })}
-${slugText(mx, SH_ - 8, 'Cards 89 × 51 on a 95 × 57 pitch (3 mm bleed each side). Back ply is imposed head-to-head mirrored for work-and-turn.', { size: 2.6 })}</svg>`;
+${slugText(mx, SH_ - 8, 'Cards 89 × 51 on a 95 × 57 pitch (3 mm bleed each side). Core and back sheets carry the pin holes only. LP-BACK is imposed on the same 3 \u00D7 7 grid, in back view.', { size: 2.6 })}</svg>`;
   jobs.push({ file: 'core-07-SRA3-punch-imposition.pdf', pages: [sheetSVG], w: SW_, h: SH_ });
   return jobs;
 }

@@ -114,7 +114,7 @@ float edgeH(vec3 p){ float s = p.x + p.y; return 0.0030*gnoise(vec2(s*6.0, p.z*3
 function surfaceMaterial(kind) {
   const P = kind === 'stone'
     ? { color: '#CEC7BB', rough: 0.62, amp: 1 }
-    : { color: kind === 'oak' ? '#D6C7AE' : '#A59D94', rough: 0.86, amp: 0.25 };
+    : { color: kind === 'oak' ? '#D6C7AE' : '#958D84', rough: 0.86, amp: 0.25 };
   const m = new THREE.MeshPhysicalMaterial({ color: lin(P.color), roughness: P.rough, metalness: 0, specularIntensity: 0.6 });
   m.onBeforeCompile = sh => {
     sh.uniforms.uAmp = { value: P.amp };
@@ -178,6 +178,8 @@ function plyGeometries(holes) {
 }
 
 // ------------------------------------------------------------------ helpers
+// Vogel (golden-angle) disc: evenly covers the unit disc for any N, no low-count correlation
+const vogel = (k, n) => { const r = Math.sqrt((k + 0.5) / n), t = k * 2.399963229728653; return [r * Math.cos(t), r * Math.sin(t)]; };
 const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
 const dirFrom = (azDeg, elDeg) => { const a = THREE.MathUtils.degToRad(azDeg), e = THREE.MathUtils.degToRad(elDeg); return new THREE.Vector3(Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)); };
 function makeSweep(kind, z0, R) {
@@ -265,7 +267,7 @@ export async function renderShot(cfg) {
   for (let f = 0; f < N; f++) {
     const i = f + 1;
     // window area light: jitter direction inside a disc of angular radius `spread`
-    const a = 2 * Math.PI * halton(i, 5), r = Math.sqrt(halton(i, 7)) * Math.tan(THREE.MathUtils.degToRad(cfg.key.spread ?? 3));
+    const [vx, vy] = vogel((f * 37 + 11) % N, N); const a = Math.atan2(vy, vx), r = Math.hypot(vx, vy) * Math.tan(THREE.MathUtils.degToRad(cfg.key.spread ?? 3));
     const kd = keyDir.clone().addScaledVector(keyU, Math.cos(a) * r * (cfg.key.aspect ?? 1.6)).addScaledVector(keyV, Math.sin(a) * r).normalize();
     key.position.copy(target).addScaledVector(kd, KD || LD);
     // sky: cosine-weighted hemisphere, elevation >= minEl, biased to the window side
@@ -274,7 +276,7 @@ export async function renderShot(cfg) {
     const fd = new THREE.Vector3(Math.cos(az) * Math.sqrt(1 - sinEl * sinEl), sinEl, Math.sin(az) * Math.sqrt(1 - sinEl * sinEl));
     fill.position.copy(target).addScaledVector(fd, LD);
     // lens: aperture disc + sub-pixel jitter
-    const la = 2 * Math.PI * halton(i, 11), lr = Math.sqrt(halton(i, 13)) * (cfg.camera.aperture || 0);
+    const [ax, ay] = vogel((f * 61 + 5) % N, N); const la = Math.atan2(ay, ax), lr = Math.hypot(ax, ay) * (cfg.camera.aperture || 0);
     cam.position.copy(camPos).addScaledVector(cR, Math.cos(la) * lr).addScaledVector(cU, Math.sin(la) * lr);
     cam.lookAt(camTgt); cam.clearViewOffset(); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
     const p1 = focus.clone().project(cam);
