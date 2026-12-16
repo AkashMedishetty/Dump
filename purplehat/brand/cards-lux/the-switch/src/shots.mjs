@@ -31,7 +31,7 @@ export const SHOTS = {
     const f = frontToWorld(...SLOTC, c);
     return { ...BASE, w: 3000, h: 2000, cards: [c], art: { insert: art.insert(60) },
       key: { ...BASE.key, az: 238, el: 24, i: 12, cone: 0.24 },
-      camera: { pos: [56, 118, 276], target: [7, 0, -1], focus: f, fov: 14.5, aperture: 2.4 }, frames: 80, shadowBox: 150, violetSpec: 0.24 };
+      camera: { pos: [56, 118, 276], target: [3, 0, -1], focus: f, fov: 15.8, aperture: 2.4 }, frames: 80, shadowBox: 150, violetSpec: 0.24 };
   },
   // 2. Flat-lay: front (OFF) and back, straight down
   flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, el: 32, spread: 10, cone: 0.42, i: 9 }, kick: { ...BASE.kick, i: 1.2 }, fill: { i: 0.3, minEl: 30 },

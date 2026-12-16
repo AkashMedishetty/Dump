@@ -19,8 +19,9 @@ const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v * (1 - t)
 
 interface LayerLook { k: number[]; spread: number; soft: number; gran: number; pool: number }
 const LOOK: Record<Layer, LayerLook> = {
-  wash: { k: od(mix(NIGHT, VIOLET, 0.35)), spread: 20, soft: 5, gran: 0.6, pool: 0.45 },
-  line: { k: od(mix(VIOLET, NIGHT, 0.35)), spread: 5, soft: 2.5, gran: 0.25, pool: 0.3 },
+  /** Night Ink, diluted: its blue is held back a little so washes go grey-mauve, not lavender */
+  wash: { k: od(NIGHT).map((v, i) => v * [0.94, 0.9, 1.14][i]), spread: 20, soft: 5, gran: 0.6, pool: 0.45 },
+  line: { k: od(mix(VIOLET, NIGHT, 0.5)), spread: 5, soft: 2.5, gran: 0.25, pool: 0.3 },
   blue: { k: od(BLUE), spread: 7, soft: 3, gran: 0.15, pool: 0.25 },
   mark: { k: od(VIOLET), spread: 3, soft: 2, gran: 0.2, pool: 0.35 },
 };
@@ -71,7 +72,7 @@ export function compositeFrame(out: Uint8ClampedArray, w: number, h: number, wor
         const wet = Math.exp(-a / 26);
         const pool = a < 10 ? (1 - a / 10) * lk.pool : 0;
         // granulation: pigment settles into the paper's tooth
-        const gz = 1 + lk.gran * ((gr - 128) / 128) * 1.4 + lk.gran * (n - 0.5) * 0.6;
+        const gz = 1 + lk.gran * ((gr - 128) / 128) * 1.4 + (L === 0 ? (n - 0.5) * 1.1 : lk.gran * (n - 0.5) * 0.6);
         const e = (d / 255) * m * (0.88 + 0.12 * wet + pool) * gz * scale[L];
         o0 += e * lk.k[0];
         o1 += e * lk.k[1];

@@ -315,6 +315,9 @@ function drawInk(ctx: CanvasRenderingContext2D, D: Data, f: number, cam: Cam, vi
 
 function drawMarker(ctx: CanvasRenderingContext2D, D: Data, f: number) {
   const m = D.L.spec.mark;
+  // flat, opaque marker: overlapping strokes (the h stem and arch) must read as the master's one united outline
+  const prevOp = ctx.globalCompositeOperation;
+  ctx.globalCompositeOperation = "source-over";
   ctx.save();
   ctx.translate(m.x, m.y);
   ctx.scale(m.k, m.k);
@@ -361,6 +364,7 @@ function drawMarker(ctx: CanvasRenderingContext2D, D: Data, f: number) {
     ctx.stroke();
     ctx.restore();
   });
+  ctx.globalCompositeOperation = prevOp;
 }
 
 /**

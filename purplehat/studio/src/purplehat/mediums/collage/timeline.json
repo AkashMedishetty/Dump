@@ -1,0 +1,20 @@
+{
+  "_doc": "Beat sheet for PheMedium-collage. 120 bpm at 30 fps: one beat = 15 frames, beat n lands on frame offset + 15 n. Everything (picture and score) reads this file.",
+  "fps": 30,
+  "bpm": 120,
+  "beat": 15,
+  "offset": 8,
+  "frames": 480,
+  "pieces": { "opai-desk": 0, "opai-scan": 1, "mbse-stage": 4, "mbse-crew": 5, "mbse-laminates": 6, "anmpicon-letters": 8 },
+  "tapes": [2, 2.5, 6.5, 9.5],
+  "labels": { "opai": 3, "mbse": 7, "mbse-sub": 7.5, "anmpicon": 9, "anmpicon-sub": 10, "asicon": 10.5, "opai-sub": 3.5 },
+  "marker": [3.5, 4.25],
+  "cut": [13, 14.5],
+  "clear": [15, 17],
+  "settle": 18,
+  "flood": [18, 20],
+  "dots": [21, 22, 23],
+  "word": 23.5,
+  "tag": [24, 24.5, 25],
+  "url": 25.5
+}

@@ -61,7 +61,7 @@ All the code (the paper engine, the cut-edge algorithm, the grain tile, the laye
 ## Open items
 
 - **Composition ids:** `PheMedium-paper-cut` and `PheMedium-paper-cut-16x9`. Remotion rejects underscores, so the requested `PheMedium_paper_cut` is not a legal id. Both are registered in `src/phe/PheRoot.tsx`.
-- **Render entry:** at render time, `src/phe/entry.ts` was failing because another medium registered `PheMedium_crowd`, which has an underscore. So this film was rendered through its own entry, `src/purplehat/mediums/paper-cut/entry.ts`:
+- **Render entry:** both compositions now list correctly through `src/phe/entry.ts`. At render time that entry was briefly broken (another medium had registered an id with an underscore), so this film was rendered through its own entry, `src/purplehat/mediums/paper-cut/entry.ts`:
   - `npx remotion render src/purplehat/mediums/paper-cut/entry.ts PheMedium-paper-cut out.mp4 --browser-executable=<chrome-headless-shell> --concurrency=2`
   - then `python3 src/purplehat/mediums/paper-cut/score.py score.wav`, and mux with `-map 0:v -map 1:a`.
 - **URL:** `purplehatevents.in` is shown as in the kit, still **to confirm** with the client.

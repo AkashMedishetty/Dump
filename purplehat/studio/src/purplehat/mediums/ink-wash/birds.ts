@@ -1,14 +1,14 @@
 /** Live layer: a few birds crossing the sky, brushed fresh each frame (wings flex on a slow beat). */
 const FLOCK: Record<"9x16" | "16x9", { x: number; y: number; s: number; ph: number }[]> = {
   "9x16": [
-    { x: 700, y: 430, s: 15, ph: 0 },
-    { x: 760, y: 470, s: 12, ph: 1.7 },
-    { x: 650, y: 495, s: 10, ph: 3.1 },
+    { x: 860, y: 340, s: 15, ph: 0 },
+    { x: 925, y: 372, s: 12, ph: 1.7 },
+    { x: 990, y: 352, s: 10, ph: 3.1 },
   ],
   "16x9": [
-    { x: 4500, y: 200, s: 15, ph: 0 },
-    { x: 4560, y: 238, s: 12, ph: 1.7 },
-    { x: 4450, y: 262, s: 10, ph: 3.1 },
+    { x: 4560, y: 190, s: 15, ph: 0 },
+    { x: 4625, y: 222, s: 12, ph: 1.7 },
+    { x: 4690, y: 202, s: 10, ph: 3.1 },
   ],
 };
 

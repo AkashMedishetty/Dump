@@ -17,7 +17,7 @@ import { endCardLayout, END_CARD_TAGLINE, END_CARD_URL } from "../../../phe/EndC
 import { snap } from "../../../phe/Layout";
 import { CanvasEmitter, type World } from "./raster";
 import { compositeFrame } from "./composite";
-import { buildVertical, buildWide, camU, MARK_STROKES, T, type Layout } from "./scene";
+import { buildVertical, buildWide, camU, MARK_STROKES, T, WORLD, type Layout } from "./scene";
 import { birds } from "./birds";
 
 export const INK_WASH_FRAMES = T.frames;
@@ -28,9 +28,11 @@ type Fmt = "9x16" | "16x9";
 /** end-card placement in frame px: the kit's end card for 9:16; a colophon to the left of the painting for 16:9 */
 export function endPlacement(fmt: Fmt) {
   if (fmt === "9x16") {
+    // the kit's end-card proportions, set lower so the painting keeps the top of the frame
     const L = endCardLayout();
-    const tagX = L.place.x + 0.75 * L.place.k;
-    return { place: L.place, tagX, tagBase: L.tagBaseline, urlX: tagX, urlBase: L.urlBaseline, tagLines: [END_CARD_TAGLINE] };
+    const place = placeLogo("primary", { width: 600, left: 90, top: 760 });
+    const tagX = place.x + 0.75 * place.k;
+    return { place, tagX, tagBase: snap(place.y + place.h + place.clear * 2.3 + 76 * 0.7), urlX: tagX, urlBase: L.urlBaseline, tagLines: [END_CARD_TAGLINE] };
   }
   const place = placeLogo("primary", { width: 560, left: 150, top: 286, frameW: 1920, frameH: 1080 });
   const tagX = place.x + 0.75 * place.k;
@@ -41,12 +43,15 @@ const cache = new Map<Fmt, { world: World; layout: Layout }>();
 function getWorld(fmt: Fmt, place: LogoPlace) {
   let hit = cache.get(fmt);
   if (!hit) {
-    const probe = fmt === "9x16" ? { W: 1080, H: 4340 } : { W: 5200, H: 1080 };
+    const probe = { W: WORLD[fmt].W, H: WORLD[fmt].H };
+    const t0 = performance.now();
     const em = new CanvasEmitter(probe.W, probe.H);
     const logo = { x: place.x, y: place.y, k: place.k };
     const layout = fmt === "9x16" ? buildVertical(em, logo) : buildWide(em, logo);
     if (layout.W !== probe.W || layout.H !== probe.H) throw new Error(`ink-wash: world size mismatch ${layout.W}x${layout.H}`);
+    const t1 = performance.now();
     hit = { world: em.finish(), layout };
+    console.log(`ink-wash world ${fmt}: paint ${(t1 - t0).toFixed(0)} ms, read back ${(performance.now() - t1).toFixed(0)} ms`);
     cache.set(fmt, hit);
   }
   return hit;

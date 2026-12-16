@@ -48,7 +48,7 @@ export interface Emitter {
   stroke(pts: P[], o: StrokeOpts): void;
   wash(poly: P[], o: WashOpts): void;
   /** a soft ellipse of wash, clipped to `clip` (shading inside a rock) */
-  shade(clip: P[], e: Ellipse, o: WashOpts): void;
+  shade(clip: P[], blob: P[], o: WashOpts): void;
   dab(e: Ellipse, o: { layer?: Layer; ink: number; t0: number; dur: number; seed: number; sound?: number }): void;
   /** erase ink already on the paper inside poly (what is in front hides what is behind) */
   knock(poly: P[], soft?: number, layers?: Layer[]): void;
@@ -84,24 +84,43 @@ export function spline(cp: P[], n = 10): P[] {
   return out;
 }
 
-/** a granite boulder: rounded, loaf-like (superellipse), sitting flat on its base */
+/** a granite boulder: rounded, loaf-like (superellipse), sitting flat on its base, each one its own shape */
 export interface Boulder { cx: number; cy: number; rx: number; ry: number; rot: number; seed: number }
 export function boulderOutline(b: Boulder, n = 96): { pts: P[]; ang: number[] } {
+  const R = rng(b.seed * 13 + 1);
   const pts: P[] = [], ang: number[] = [];
-  const p = 2.5;
+  const p = R.range(1.9, 2.5);
+  const skew = R.range(-0.18, 0.18), crown = R.range(-0.25, 0.25), flatTop = R.range(0, 0.3);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
     const c = Math.cos(a), s = Math.sin(a);
     const r = Math.pow(Math.pow(Math.abs(c), p) + Math.pow(Math.abs(s), p), -1 / p);
-    const wob = 1 + 0.07 * (fbm1(i / n * 7 + b.seed * 3.1, b.seed, 3) - 0.5) * 2;
+    const wob = 1 + 0.11 * (fbm1(i / n * 4 + b.seed * 3.1, b.seed, 2) - 0.5) * 2 + 0.035 * (fbm1(i / n * 22, b.seed + 5, 2) - 0.5) * 2;
     let x = b.rx * r * c * wob, y = b.ry * r * s * wob;
-    if (y > 0.55 * b.ry) y = 0.55 * b.ry + (y - 0.55 * b.ry) * 0.45; // settles on its base
-    if (y < 0) x *= 1 - 0.1 * (-y / b.ry); // a touch narrower at the crown
+    if (y > 0.5 * b.ry) y = 0.5 * b.ry + (y - 0.5 * b.ry) * 0.4; // settles on its base
+    if (y < 0) {
+      const v = -y / b.ry;
+      x = x * (1 - 0.12 * v) + crown * b.rx * v * v; // the crown leans
+      y *= 1 - flatTop * v * v;
+    }
+    x += skew * y;
     const [rx, ry] = rot(x, y, b.rot);
     pts.push([b.cx + rx, b.cy + ry]);
     ang.push(a);
   }
   return { pts, ang };
+}
+/** an irregular blob polygon (a puddle of wash) */
+export function blob(c: Ellipse, seed: number, amp = 0.16, n = 48): P[] {
+  const out: P[] = [];
+  const cr = Math.cos(c.rot ?? 0), sr = Math.sin(c.rot ?? 0);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const r = 1 + amp * (fbm1(i / n * 5 + seed, seed, 3) - 0.5) * 2;
+    const x = c.rx * r * Math.cos(a), y = c.ry * r * Math.sin(a);
+    out.push([c.x + x * cr - y * sr, c.y + x * sr + y * cr]);
+  }
+  return out;
 }
 /** sub-arc of a closed outline between angles a0 -> a1 (radians, can run either way and wrap) */
 function arcOf(o: { pts: P[] }, a0: number, a1: number): P[] {
@@ -117,53 +136,75 @@ const toward = (pts: P[], c: P, f: number): P[] => pts.map(([x, y]) => [c[0] + (
 
 export interface Tone { ink: number; lw: number; cun: number }
 
-/** one boulder painted the way an ink painter builds a rock: tone, shadow, contour, texture strokes, moss dots */
-export function paintBoulder(e: Emitter, b: Boulder, tone: Tone, t0: number, opts: { reflect?: number; moss?: number } = {}) {
+/**
+ * One boulder, built the way an ink painter builds a rock: outline (gou), texture strokes (cun), dry rubbing (ca),
+ * a wash laid from the shadow side that leaves the lit crown as paper (ran), then a few dots (dian).
+ */
+export function paintBoulder(e: Emitter, b: Boulder, tone: Tone, t0: number, opts: { moss?: number; lost?: number } = {}) {
   const R = rng(b.seed * 7 + 3);
   const o = boulderOutline(b);
-  e.knock(o.pts, 1.5);
-  const tl: P = [b.cx - b.rx * 0.6, b.cy - b.ry * 0.7];
-  // the body: a pale tone, then the shadow side (light comes from the upper left)
-  e.wash(o.pts, { ink: 0.07 * tone.ink, t0, dur: 16, seed: b.seed, origin: tl, blur: 1.5, edge: 0.2 * tone.ink, passes: 3, sound: 0.3 });
-  e.shade(o.pts, { x: b.cx + b.rx * 0.42, y: b.cy + b.ry * 0.38, rx: b.rx * 0.95, ry: b.ry * 0.8, rot: b.rot }, { ink: 0.34 * tone.ink, t0: t0 + 5, dur: 18, seed: b.seed + 1, origin: [b.cx + b.rx, b.cy + b.ry], blur: b.rx * 0.3 });
-  // contour: one firm stroke round the shadow side and base, one light broken stroke over the crown
-  const st = R.range(-0.25, 0.1);
-  e.stroke(arcOf(o, Math.PI * 1.06 + st, -Math.PI * 0.2 + st), { w: tone.lw, ink: 0.9 * tone.ink, dry: 0.4, t0: t0 + 3, dur: 16, seed: b.seed + 2, rough: tone.lw * 0.25, sound: 0.6 });
-  e.stroke(arcOf(o, -Math.PI * 0.32 + st * 0.5, -Math.PI * 0.86 + R.range(-0.08, 0.08)), { w: tone.lw * 0.55, ink: 0.7 * tone.ink, dry: 0.75, t0: t0 + 15, dur: 9, seed: b.seed + 3, sound: 0.3 });
-  // texture (hemp-fibre cun): short arcs echoing the outline on the shadow side
-  const nc = Math.round(tone.cun * (b.rx / 60));
+  e.knock(o.pts, 1.2);
+  const sh: P = [b.cx + b.rx * 0.55, b.cy + b.ry * 0.5], lit: P = [b.cx - b.rx * 0.55, b.cy - b.ry * 0.75];
+  // outline: a firm stroke round the shadow side and base, a lighter, broken one over the crown; the lit left edge is lost
+  const st = R.range(-0.2, 0.15);
+  const lost = opts.lost ?? R.range(0.05, 0.2);
+  e.stroke(arcOf(o, Math.PI * (1.0 - lost) + st, -Math.PI * 0.18 + st), { w: tone.lw * 1.25, ink: 0.92 * tone.ink, dry: 0.45, t0, dur: 15, seed: b.seed + 2, rough: tone.lw * 0.3, taper: [0.06, 0.3], sound: 0.6 });
+  e.stroke(arcOf(o, -Math.PI * 0.12 + st, -Math.PI * R.range(0.55, 0.8)), { w: tone.lw * 0.7, ink: 0.62 * tone.ink, dry: 0.7, t0: t0 + 12, dur: 8, seed: b.seed + 3, taper: [0.1, 0.5], sound: 0.25 });
+  if (R() < 0.6) e.stroke(arcOf(o, -Math.PI * R.range(0.82, 0.9), -Math.PI * R.range(0.95, 1.05)), { w: tone.lw * 0.5, ink: 0.5 * tone.ink, dry: 0.8, t0: t0 + 18, dur: 4, seed: b.seed + 4, taper: [0.2, 0.6] });
+  // texture: arcs that follow the rounded form, gathered on the shadow side
+  const nc = Math.round(tone.cun * (0.8 + b.rx / 80));
   for (let k = 0; k < nc; k++) {
-    const a = R.range(-0.15, 1.6) + Math.PI * 0.0;
-    const span = R.range(0.25, 0.6);
-    const f = R.range(0.52, 0.9);
-    const arc = toward(arcOf(o, a, a + span), [b.cx - b.rx * 0.2, b.cy - b.ry * 0.25], f);
-    e.stroke(arc, { w: tone.lw * R.range(0.28, 0.45), ink: 0.75 * tone.ink, dry: 0.85, t0: t0 + 20 + k * 1.3, dur: 6, seed: b.seed + 10 + k, taper: [0.2, 0.5] });
+    const a = R.range(-0.35, 1.75);
+    const span = R.range(0.3, 0.8);
+    const f = R.range(0.5, 0.92);
+    const arc = toward(arcOf(o, a, a + span), [b.cx - b.rx * 0.35, b.cy - b.ry * 0.45], f);
+    e.stroke(arc, { w: tone.lw * R.range(0.45, 0.85), ink: R.range(0.5, 0.9) * tone.ink, dry: 0.7, t0: t0 + 16 + k * 1.1, dur: 5, seed: b.seed + 10 + k, taper: [0.12, 0.6] });
   }
-  // granite splits: one fine fracture on some rocks
-  if (R() < 0.45 && b.rx > 50) {
-    const x = b.cx + R.range(-0.2, 0.35) * b.rx;
-    const top = b.cy - b.ry * R.range(0.65, 0.85);
-    e.stroke(spline([[x, top], [x + R.range(-6, 6), top + b.ry * 0.5], [x + R.range(-10, 10), top + b.ry * R.range(0.9, 1.3)]], 8), { w: tone.lw * 0.35, ink: 0.7 * tone.ink, dry: 0.7, t0: t0 + 24, dur: 6, seed: b.seed + 40 });
+  // dry rubbing: pale, nearly dry strokes that grey the shadow side without a smooth gradient
+  const nr = Math.round(4 + b.rx / 25);
+  for (let k = 0; k < nr; k++) {
+    const a = R.range(-0.1, 1.5);
+    const arc = toward(arcOf(o, a, a + R.range(0.5, 1.1)), sh, R.range(0.25, 0.85));
+    e.stroke(arc, { layer: "wash", w: tone.lw * R.range(1.8, 3.4), ink: 0.5 * tone.ink, dry: 0.88, t0: t0 + 22 + k, dur: 6, seed: b.seed + 70 + k, taper: [0.2, 0.4] });
   }
-  // moss dots (dian tai) along the crown
-  const nm = opts.moss ?? Math.round(R.range(1, 4));
-  for (let k = 0; k < nm; k++) {
-    const a = -Math.PI * R.range(0.3, 0.75);
+  // wash: laid from the shadow side, fading out before the lit crown
+  e.wash(o.pts, { ink: 0.13 * tone.ink, t0: t0 + 24, dur: 18, seed: b.seed, origin: sh, blur: 1.2, edge: 0.2 * tone.ink, passes: 3, fade: [[b.cx + b.rx * 0.2, b.cy + b.ry * 0.1], lit], sound: 0.3 });
+  e.shade(o.pts, blob({ x: b.cx + b.rx * 0.62, y: b.cy + b.ry * 0.6, rx: b.rx * 0.85, ry: b.ry * 0.62, rot: b.rot + 0.35 }, b.seed + 1, 0.25), { ink: 0.18 * tone.ink, t0: t0 + 30, dur: 16, seed: b.seed + 1, origin: sh, blur: 7, edge: 0.12 });
+  // granite splits: a fine fracture on some rocks
+  if (R() < 0.4 && b.rx > 60) {
+    const x = b.cx + R.range(-0.1, 0.4) * b.rx;
+    const top = b.cy - b.ry * R.range(0.6, 0.8);
+    e.stroke(spline([[x, top], [x + R.range(-6, 6), top + b.ry * 0.5], [x + R.range(-10, 10), top + b.ry * R.range(0.9, 1.3)]], 8), { w: tone.lw * 0.45, ink: 0.75 * tone.ink, dry: 0.6, t0: t0 + 26, dur: 6, seed: b.seed + 40, taper: [0.1, 0.6] });
+  }
+  // moss dots: a small cluster in one crevice, not a row
+  const nm = opts.moss ?? (R() < 0.5 ? 0 : 3);
+  if (nm) {
+    const a = -Math.PI * R.range(0.05, 0.35);
     const p = o.pts[Math.round(((a + Math.PI * 2) / (Math.PI * 2)) * o.pts.length) % o.pts.length];
-    e.dab({ x: p[0] + R.range(-4, 4), y: p[1] + R.range(-2, 3), rx: tone.lw * R.range(0.7, 1.2), ry: tone.lw * R.range(0.5, 0.8), rot: R.range(-0.4, 0.4) }, { layer: "line", ink: 0.95 * tone.ink, t0: t0 + 30 + k * 2, dur: 4, seed: b.seed + 60 + k });
+    for (let k = 0; k < nm; k++) {
+      const sz = tone.lw * R.range(0.55, 1.15);
+      e.dab({ x: p[0] + R.range(-10, 6), y: p[1] + R.range(-3, 8), rx: sz, ry: sz * R.range(0.55, 0.8), rot: R.range(-0.5, 0.5) }, { layer: "line", ink: R.range(0.7, 1) * tone.ink, t0: t0 + 34 + k * 2, dur: 4, seed: b.seed + 60 + k });
+    }
   }
   return o;
 }
 
-/** a reflection: the rock's tone and shadow mirrored about the waterline and squashed */
+/** a reflection: pale vertical dry strokes hanging from the waterline under the rock (the water breaks them later) */
 export function reflectBoulder(e: Emitter, b: Boulder, waterY: number, tone: Tone, t0: number) {
-  const o = boulderOutline(b);
-  const m: P[] = o.pts.map(([x, y]) => [x, waterY + (waterY - y) * 0.78]);
-  e.wash(m, { ink: 0.1 * tone.ink, t0, dur: 20, seed: b.seed + 900, origin: [b.cx, waterY], blur: 4, edge: 0.05, passes: 2 });
-  e.shade(m, { x: b.cx + b.rx * 0.4, y: waterY + (waterY - b.cy - b.ry * 0.3) * 0.78, rx: b.rx * 0.9, ry: b.ry * 0.7 }, { ink: 0.16 * tone.ink, t0: t0 + 6, dur: 20, seed: b.seed + 901, blur: b.rx * 0.35 });
+  const R = rng(b.seed + 900);
+  const n = Math.round(b.rx / 22);
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n;
+    const x = b.cx - b.rx * 0.9 + u * b.rx * 1.8 + R.range(-6, 6);
+    const L = b.ry * (0.5 + 0.9 * Math.sin(u * Math.PI)) * R.range(0.6, 1.1);
+    const dark = u > 0.45 ? 1 : 0.6; // the shadow side reflects darker
+    e.stroke([[x, waterY + R.range(2, 8)], [x + R.range(-2, 2), waterY + L * 0.5], [x + R.range(-3, 3), waterY + L]], {
+      layer: "wash", w: R.range(24, 38), ink: 0.12 * tone.ink * dark, dry: 0.5, t0: t0 + i * 0.8, dur: 6, seed: b.seed + 910 + i, taper: [0.05, 0.6],
+    });
+  }
 }
 
-/** palmyra (toddy) palm: a tall dry-brushed trunk, a skirt of dead fronds, a crown of stiff fan leaves */
+/** palmyra (toddy) palm: a tall dry-brushed trunk, a skirt of dead fronds, a round head of stiff fan leaves */
 export function palm(e: Emitter, x: number, y: number, h: number, lean: number, s: number, t0: number, seed: number, tone: Tone) {
   const R = rng(seed);
   const trunk: P[] = [];
@@ -171,37 +212,46 @@ export function palm(e: Emitter, x: number, y: number, h: number, lean: number, 
     const u = i / 24;
     trunk.push([x + lean * h * Math.pow(u, 1.4) + (fbm1(u * 3, seed) - 0.5) * 6 * s, y - h * u]);
   }
-  e.stroke(trunk, { w: 6.5 * s, ink: 0.85 * tone.ink, dry: 0.55, t0, dur: 16, seed, taper: [0.02, 0.15], rough: 1.2 * s, sound: 0.7 });
-  // bark rings
-  for (let i = 3; i < 22; i += 2) {
+  e.stroke(trunk, { w: 9 * s, ink: 0.8 * tone.ink, dry: 0.75, t0, dur: 16, seed, taper: [0.02, 0.1], rough: 1.5 * s, sound: 0.7 });
+  // leaf-base scars up the trunk
+  for (let i = 4; i < 23; i += 2) {
     const [px, py] = trunk[i];
-    e.stroke([[px - 3.5 * s, py + 1], [px + 3.5 * s, py - 1]], { w: 1.3 * s, ink: 0.7 * tone.ink, dry: 0.4, t0: t0 + 6 + i * 0.4, dur: 2, seed: seed + i });
+    e.stroke([[px - 4.5 * s, py + 1.5], [px + 4.5 * s, py - 1.5]], { w: 1.4 * s, ink: 0.55 * tone.ink, dry: 0.5, t0: t0 + 6 + i * 0.4, dur: 2, seed: seed + i });
   }
   const [cx, cy] = trunk[24];
   // skirt of hanging dead fronds
-  for (let k = 0; k < 7; k++) {
-    const a = Math.PI / 2 + R.range(-0.55, 0.55);
-    const L = R.range(18, 32) * s;
-    e.stroke(spline([[cx + R.range(-5, 5) * s, cy + 4 * s], [cx + Math.cos(a) * L * 0.5, cy + 4 * s + Math.sin(a) * L * 0.5], [cx + Math.cos(a) * L, cy + 4 * s + Math.sin(a) * L]], 5), { w: 2.6 * s, ink: 0.75 * tone.ink, dry: 0.6, t0: t0 + 14 + k, dur: 4, seed: seed + 30 + k });
+  for (let k = 0; k < 9; k++) {
+    const a = Math.PI / 2 + R.range(-0.7, 0.7);
+    const L = R.range(22, 40) * s;
+    const ox = R.range(-10, 10) * s;
+    e.stroke(spline([[cx + ox, cy + 2 * s], [cx + ox + Math.cos(a) * L * 0.5, cy + 6 * s + Math.sin(a) * L * 0.5], [cx + ox + Math.cos(a) * L * 0.8, cy + 6 * s + Math.sin(a) * L]], 5), { layer: k % 2 ? "wash" : "line", w: 3.6 * s, ink: (k % 2 ? 0.7 : 0.6) * tone.ink, dry: 0.7, t0: t0 + 14 + k, dur: 4, seed: seed + 30 + k, taper: [0.1, 0.5] });
   }
-  // fan leaves: petiole then a fan of stiff segments
-  const nl = 11;
+  // fan leaves: a petiole, then a half-round fan of stiff segments over a pale wash of the blade
+  const nl = 8;
   for (let l = 0; l < nl; l++) {
-    const th = -Math.PI / 2 + (l / (nl - 1) - 0.5) * Math.PI * 1.45 + R.range(-0.12, 0.12);
-    const L1 = R.range(16, 26) * s;
-    const ex = cx + Math.cos(th) * L1, ey = cy + Math.sin(th) * L1 + (Math.abs(Math.cos(th)) > 0.7 ? 6 * s : 0);
-    const tl = t0 + 18 + l * 1.6;
-    e.stroke([[cx, cy], [ex, ey]], { w: 1.6 * s, ink: 0.8 * tone.ink, dry: 0.3, t0: tl, dur: 3, seed: seed + 50 + l });
-    const nf = 9, spread = R.range(0.9, 1.25);
+    const th = -Math.PI / 2 + (l / (nl - 1) - 0.5) * Math.PI * 1.7 + R.range(-0.12, 0.12);
+    const L1 = R.range(16, 34) * s;
+    const ex = cx + Math.cos(th) * L1, ey = cy + Math.sin(th) * L1 * 0.85 + Math.abs(Math.cos(th)) * 6 * s;
+    const tl = t0 + 18 + l * 2;
+    e.stroke(spline([[cx, cy + 2 * s], [cx + Math.cos(th) * L1 * 0.5, cy + Math.sin(th) * L1 * 0.45], [ex, ey]], 4), { w: 2.6 * s, ink: 0.8 * tone.ink, dry: 0.25, t0: tl, dur: 3, seed: seed + 50 + l, taper: [0.05, 0.3] });
+    const nf = 13, spread = R.range(2.3, 2.8);
+    const Lf = R.range(26, 44) * s;
+    const fan: P[] = [[ex, ey]];
     for (let f = 0; f < nf; f++) {
-      const a = th + (f / (nf - 1) - 0.5) * spread + R.range(-0.04, 0.04);
-      const L = R.range(20, 32) * s * (1 - 0.25 * Math.abs(f / (nf - 1) - 0.5) * 2);
-      const droop = 0.12 * Math.cos(a) * Math.sign(Math.cos(a)); // outer segments bend a little under gravity
-      e.stroke(spline([[ex, ey], [ex + Math.cos(a) * L * 0.55, ey + Math.sin(a) * L * 0.55], [ex + Math.cos(a + droop) * L, ey + Math.sin(a + droop) * L + Math.abs(Math.cos(a)) * 5 * s]], 4), {
-        w: 2.4 * s, ink: 0.82 * tone.ink, dry: 0.25, t0: tl + 1 + f * 0.25, dur: 3, seed: seed + 100 + l * 13 + f, taper: [0.05, 0.6],
+      const u = f / (nf - 1);
+      const a = th + (u - 0.5) * spread + R.range(-0.04, 0.04);
+      const L = Lf * (0.72 + 0.28 * Math.sin(u * Math.PI)) * R.range(0.9, 1.08);
+      const sag = Math.max(0, Math.cos(a) * Math.cos(th)) * 4 * s + Math.abs(Math.cos(a)) * 5 * s;
+      const tip: P = [ex + Math.cos(a) * L, ey + Math.sin(a) * L + sag];
+      fan.push(tip);
+      e.stroke(spline([[ex + Math.cos(a) * 4 * s, ey + Math.sin(a) * 4 * s], [ex + Math.cos(a) * L * 0.55, ey + Math.sin(a) * L * 0.55 + sag * 0.3], tip], 4), {
+        w: 2.4 * s, ink: 0.85 * tone.ink, dry: 0.35, t0: tl + 2 + f * 0.25, dur: 3, seed: seed + 100 + l * 13 + f, taper: [0.06, 0.7],
       });
     }
+    e.wash(fan, { ink: R.range(0.35, 0.6) * tone.ink, t0: tl + 3, dur: 8, seed: seed + 300 + l, origin: [ex, ey], blur: 1.2, edge: 0.2, passes: 2 });
   }
+  // the head's dark core
+  e.dab({ x: cx, y: cy + 2 * s, rx: 17 * s, ry: 13 * s }, { layer: "line", ink: 0.85 * tone.ink, t0: t0 + 20, dur: 6, seed: seed + 9 });
 }
 
 /** a scrub bush in mi dots: a pale layer of dabs, then darker ones on top, a few twigs */
@@ -220,15 +270,25 @@ export function shrub(e: Emitter, cx: number, cy: number, rx: number, ry: number
   }
 }
 
-/** ripple lines on open water: long thin dry strokes, a little wavy */
+/** ripple lines on open water: a pressure-shaped mark that swells and thins, a little wavy */
 export function ripple(e: Emitter, x0: number, x1: number, y: number, w: number, t0: number, seed: number, ink = 0.55) {
   const pts: P[] = [];
-  const n = Math.max(6, Math.round((x1 - x0) / 14));
+  const n = Math.max(6, Math.round((x1 - x0) / 12));
   for (let i = 0; i <= n; i++) {
     const u = i / n;
-    pts.push([lerp(x0, x1, u), y + Math.sin(u * 9 + seed) * 1.6 + (fbm1(u * 4, seed) - 0.5) * 3]);
+    pts.push([lerp(x0, x1, u), y + Math.sin(u * 6 + seed) * 1.4 + (fbm1(u * 3, seed) - 0.5) * 3]);
   }
-  e.stroke(pts, { w, ink, dry: 0.8, t0, dur: Math.max(5, (x1 - x0) / 40), seed, taper: [0.15, 0.4], sound: 0.25 });
+  e.stroke(pts, { w, ink, dry: 0.6, t0, dur: Math.max(4, (x1 - x0) / 45), seed, taper: [0.3, 0.55], sound: 0.25 });
+}
+/** a cluster of two or three short ripple marks, staggered like a painter's "~ ~" */
+export function rippleSet(e: Emitter, x: number, y: number, len: number, t0: number, seed: number, ink = 0.6) {
+  const R = rng(seed);
+  const n = 2 + (R() < 0.5 ? 1 : 0);
+  for (let i = 0; i < n; i++) {
+    const L = len * R.range(0.45, 1);
+    const xs = x + R.range(-0.35, 0.35) * len + i * len * 0.18;
+    ripple(e, xs, xs + L, y + i * R.range(7, 12), R.range(2.2, 3.6), t0 + i * 2, seed + i * 7, ink * R.range(0.7, 1));
+  }
 }
 
 /**
@@ -246,8 +306,8 @@ export function chhatri(e: Emitter, cx: number, by: number, s: number, T: { buil
   e.stroke([[cx + W2 + 8 * s, by], [cx + W2 + 14 * s, by + 18 * s]], { w: 2 * s, ink: 0.8, dry: 0.3, t0: t0 + 6, dur: 2, seed: 505 });
   // the room: dark wash, then the lantern's light taken back out of it (the light is the paper)
   const lx = cx + 6 * s, ly = by - PH + 30 * s;
-  e.wash([[cx - W2, by - PH + 4 * s], [cx + W2, by - PH + 4 * s], [cx + W2, by - 1], [cx - W2, by - 1]], { ink: 0.5 * tone.ink, t0: T.light - 18, dur: 16, seed: 506, origin: [cx - W2, by - PH], blur: 1.5, edge: 0.3, passes: 3, sound: 0.5 });
-  e.knockEllipse({ x: lx, y: ly + 10 * s, rx: 44 * s, ry: 38 * s }, 16 * s, ["wash"]);
+  e.wash([[cx - W2, by - PH + 4 * s], [cx + W2, by - PH + 4 * s], [cx + W2, by - 1], [cx - W2, by - 1]], { ink: 0.72 * tone.ink, t0: T.light - 18, dur: 16, seed: 506, origin: [cx - W2, by - PH], blur: 1.5, edge: 0.3, passes: 3, sound: 0.5 });
+  e.knockEllipse({ x: lx, y: ly + 12 * s, rx: 40 * s, ry: 34 * s }, 11 * s, ["wash"]);
   // pillars: outer pair firm, inner pair fainter
   for (const [dx, k] of [[-W2, 1], [W2, 1], [-W2 * 0.36, 0.55], [W2 * 0.36, 0.55]] as const) {
     e.stroke([[cx + dx, by - PH], [cx + dx + 0.6, by]], { w: (k === 1 ? 3 : 2.2) * s, ink: 0.85 * k + 0.1, dry: 0.3, t0: t0 + 8 + (k === 1 ? 0 : 4), dur: 6, seed: 510 + Math.round(dx), taper: [0.08, 0.1] });
@@ -259,15 +319,16 @@ export function chhatri(e: Emitter, cx: number, by: number, s: number, T: { buil
   // drum and onion dome, each half brushed from the finial down
   const db = by - PH - 14 * s;
   e.stroke([[cx - 40 * s, db], [cx + 40 * s, db]], { w: 2.4 * s, ink: 0.85, dry: 0.4, t0: t0 + 24, dur: 5, seed: 522 });
-  const half = (sg: number): P[] => spline([[cx, db - 64 * s], [cx + sg * 12 * s, db - 57 * s], [cx + sg * 34 * s, db - 42 * s], [cx + sg * 46 * s, db - 20 * s], [cx + sg * 38 * s, db - 2 * s]], 7);
+  const half = (sg: number): P[] => spline([[cx, db - 54 * s], [cx + sg * 18 * s, db - 50 * s], [cx + sg * 38 * s, db - 36 * s], [cx + sg * 47 * s, db - 17 * s], [cx + sg * 40 * s, db - 2 * s]], 7);
   const domePoly: P[] = [...half(-1).reverse(), ...half(1), [cx + 38 * s, db], [cx - 38 * s, db]];
   e.wash(domePoly, { ink: 0.1 * tone.ink, t0: t0 + 26, dur: 14, seed: 523, origin: [cx - 30 * s, db - 50 * s], blur: 1.5, edge: 0.2 });
-  e.shade(domePoly, { x: cx + 30 * s, y: db - 18 * s, rx: 30 * s, ry: 36 * s }, { ink: 0.28 * tone.ink, t0: t0 + 30, dur: 14, seed: 524, blur: 12 * s });
+  e.shade(domePoly, blob({ x: cx + 30 * s, y: db - 18 * s, rx: 26 * s, ry: 34 * s }, 524), { ink: 0.24 * tone.ink, t0: t0 + 30, dur: 14, seed: 524, blur: 3 });
   e.stroke(half(-1), { w: 3 * s, ink: 0.88, dry: 0.35, t0: t0 + 27, dur: 8, seed: 525, sound: 0.5 });
   e.stroke(half(1), { w: 3.4 * s, ink: 0.9, dry: 0.3, t0: t0 + 30, dur: 8, seed: 526 });
   // finial
-  e.stroke([[cx, db - 64 * s], [cx, db - 82 * s]], { w: 1.8 * s, ink: 0.9, dry: 0.2, t0: t0 + 36, dur: 3, seed: 527 });
-  e.dab({ x: cx, y: db - 84 * s, rx: 2.6 * s, ry: 3 * s }, { layer: "line", ink: 0.95, t0: t0 + 38, dur: 3, seed: 528 });
+  e.stroke([[cx, db - 54 * s], [cx, db - 74 * s]], { w: 1.8 * s, ink: 0.9, dry: 0.2, t0: t0 + 36, dur: 3, seed: 527 });
+  e.dab({ x: cx, y: db - 66 * s, rx: 4.2 * s, ry: 2.6 * s }, { layer: "line", ink: 0.95, t0: t0 + 38, dur: 3, seed: 528 });
+  e.dab({ x: cx, y: db - 77 * s, rx: 2.2 * s, ry: 2.6 * s }, { layer: "line", ink: 0.95, t0: t0 + 39, dur: 3, seed: 529 });
   // the gathering: seated figures turned to the light, one standing at the steps
   const seats: [number, number, number][] = [[-44, 0, 0.9], [-28, 2, 1], [-10, 0, 0.95], [22, 1, 1], [38, 0, 0.9], [50, 2, 0.85]];
   seats.forEach(([dx, dy, k], i) => {
@@ -284,22 +345,33 @@ export function chhatri(e: Emitter, cx: number, by: number, s: number, T: { buil
   return { lantern: { x: lx, y: ly, r: 6.6 * s } };
 }
 
-/** low granite hills on the horizon: a run of small domes, pale, dissolving into mist */
-export function farRidge(e: Emitter, x0: number, x1: number, y: number, t0: number, seed: number, tone: Tone, dur = 50) {
+/** low granite hills on the horizon: one pale range with a bumpy crest, dissolving into mist below */
+export function farRidge(e: Emitter, x0: number, x1: number, y: number, t0: number, seed: number, tone: Tone, dur = 50, depth = 140) {
   const R = rng(seed);
-  let x = x0;
+  const crest: P[] = [];
+  const bumps: { x: number; w: number; h: number }[] = [];
+  for (let x = x0; x < x1; ) {
+    const w = R.range(60, 190);
+    bumps.push({ x: x + w / 2, w, h: R.range(14, 60) * (w / 120) });
+    x += w * R.range(0.55, 0.9);
+  }
+  for (let x = x0; x <= x1; x += 6) {
+    let h = 0;
+    for (const b of bumps) {
+      const u = (x - b.x) / (b.w / 2);
+      if (Math.abs(u) < 1) h = Math.max(h, b.h * Math.sqrt(1 - u * u));
+    }
+    crest.push([x, y - h + (fbm1(x / 30, seed) - 0.5) * 3]);
+  }
+  const poly: P[] = [...crest, [x1, y + depth], [x0, y + depth]];
+  e.wash(poly, { ink: 0.2 * tone.ink, t0, dur, seed, origin: [x0, y], blur: 2, edge: 0.3 * tone.ink, passes: 3, fade: [[0, y - 20], [0, y + depth]], sound: 0.5 });
+  // the crest, brushed in a few dry pieces
   let i = 0;
-  while (x < x1) {
-    const rx = R.range(30, 80), ry = rx * R.range(0.45, 0.8);
-    const b: Boulder = { cx: x + rx, cy: y - ry * 0.35 + R.range(-14, 10), rx, ry, rot: R.range(-0.15, 0.15), seed: seed + i };
-    const t = t0 + ((x - x0) / (x1 - x0)) * dur;
-    const o = boulderOutline(b, 64);
-    e.knock(o.pts, 2);
-    e.wash(o.pts, { ink: 0.1 * tone.ink, t0: t, dur: 24, seed: b.seed, origin: [b.cx, b.cy - b.ry], blur: 3, edge: 0.08 * tone.ink });
-    e.shade(o.pts, { x: b.cx + b.rx * 0.4, y: b.cy + b.ry * 0.2, rx: b.rx * 0.9, ry: b.ry }, { ink: 0.18 * tone.ink, t0: t + 4, dur: 22, seed: b.seed + 1, blur: b.rx * 0.35 });
-    if (R() < 0.7) e.stroke(arcOf(o, Math.PI * 1.1, Math.PI * 1.9), { w: tone.lw * 0.6, ink: 0.55 * tone.ink, dry: 0.8, t0: t + 6, dur: 10, seed: b.seed + 2 });
-    x += rx * R.range(1.0, 1.7);
-    i++;
+  while (i < crest.length - 8) {
+    const n = Math.round(R.range(14, 40));
+    const seg = crest.slice(i, Math.min(crest.length, i + n));
+    if (R() < 0.7) e.stroke(seg, { w: tone.lw * 0.7, ink: 0.45 * tone.ink, dry: 0.75, t0: t0 + (i / crest.length) * dur, dur: 8, seed: seed + i, taper: [0.15, 0.4] });
+    i += n + Math.round(R.range(2, 10));
   }
 }
 
@@ -314,6 +386,9 @@ export interface Layout {
   logo: { x: number; y: number; k: number };
   lantern: { x: number; y: number; r: number };
 }
+
+/** world sizes (px) of the two scrolls */
+export const WORLD = { "9x16": { W: 1080, H: 4030, camEnd: 2110, camStart: 0 }, "16x9": { W: 5240, H: 1080, camEnd: 900, camStart: 3300 } } as const;
 
 /** shared timing */
 export const T = TL;
@@ -342,9 +417,9 @@ export function camU(f: number): number {
   return h00 * K[i][1] + h10 * h * m[i] + h01 * K[i + 1][1] + h11 * h * m[i + 1];
 }
 
-const FAR: Tone = { ink: 0.55, lw: 2.2, cun: 2 };
-const MID: Tone = { ink: 0.85, lw: 3.6, cun: 6 };
-const NEAR: Tone = { ink: 1.0, lw: 5.2, cun: 7 };
+const FAR: Tone = { ink: 0.5, lw: 3.4, cun: 2 };
+const MID: Tone = { ink: 0.85, lw: 6.2, cun: 6 };
+const NEAR: Tone = { ink: 1.0, lw: 7.6, cun: 7 };
 
 /** PhE strokes, timed like the brand's draw (DRAW_DROP_STING proportions) across T.mark */
 export const MARK_STROKES: [string, number, number][] = (() => {
@@ -357,90 +432,184 @@ export const MARK_STROKES: [string, number, number][] = (() => {
  * 9:16 hanging scroll, read top to bottom: sky, horizon hills, the tors, the lake, the near shore with the chhatri,
  * then empty paper for the mark. World 1080 x 4340; the camera descends 2420 px.
  */
-export function buildVertical(e: Emitter, logoFrame: { x: number; y: number; k: number }): Layout {
-  const W = 1080, CAM_END = 2420, H = CAM_END + 1920;
-  // sky stays paper; low hills on the horizon
-  farRidge(e, -40, 1120, 700, T.ridge, 11, FAR, 40);
-  e.mist(-40, 640, 1120, 800, 0.95, "down");
-  // far tors to the right, pale
+/** an emitter that places a group painted in its own coordinates: uniform scale s, then offset (ox, oy) */
+export function placed(e: Emitter, ox: number, oy: number, s: number): Emitter {
+  const p = ([x, y]: P): P => [ox + x * s, oy + y * s];
+  const ps = (a: P[]) => a.map(p);
+  const el = (q: Ellipse): Ellipse => ({ ...q, x: ox + q.x * s, y: oy + q.y * s, rx: q.rx * s, ry: q.ry * s });
+  return {
+    stroke: (pts, o) => e.stroke(ps(pts), { ...o, w: o.w * s, rough: o.rough !== undefined ? o.rough * s : undefined }),
+    wash: (poly, o) => e.wash(ps(poly), { ...o, origin: o.origin && p(o.origin), blur: (o.blur ?? 2) * s, fade: o.fade && [p(o.fade[0]), p(o.fade[1])] }),
+    shade: (c, bl, o) => e.shade(ps(c), ps(bl), { ...o, origin: o.origin && p(o.origin), blur: (o.blur ?? 3) * s }),
+    dab: (q, o) => e.dab(el(q), o),
+    knock: (poly, soft, layers) => e.knock(ps(poly), soft, layers),
+    knockEllipse: (q, soft, layers) => e.knockEllipse(el(q), soft * s, layers),
+    mist: (x0, y0, x1, y1, st, dir) => e.mist(ox + x0 * s, oy + y0 * s, ox + x1 * s, oy + y1 * s, st, dir),
+    ripples: (x0, y0, x1, y1, seed) => e.ripples(ox + x0 * s, oy + y0 * s, ox + x1 * s, oy + y1 * s, seed),
+    markStroke: (id, pl, t0, dur) => e.markStroke(id, pl, t0, dur),
+  };
+}
+
+/** the sky: a pale wash laid around the moon, which is left as paper (hong yun tuo yue) */
+function moonSky(e: Emitter, x0: number, x1: number, y1: number, moon: Ellipse, t0: number) {
+  e.wash([[x0, -20], [x1, -20], [x1, y1], [x0, y1]], { ink: 0.13, t0, dur: 40, seed: 101, origin: [moon.x, moon.y], blur: 6, edge: 0, passes: 3, fade: [[0, moon.y - moon.ry * 0.5], [0, y1]], sound: 0.6 });
+  // the moon is the paper itself: a clean disc, its edge only softened by the wet wash around it
+  e.knockEllipse(moon, 1.5, ["wash"]);
+}
+
+/** far tors (pale, misty), local coordinates of the 9:16 scroll */
+function farTors(e: Emitter) {
   const far: Boulder[] = [
     { cx: 860, cy: 1010, rx: 95, ry: 62, rot: 0.05, seed: 201 },
     { cx: 760, cy: 1050, rx: 80, ry: 52, rot: -0.1, seed: 202 },
     { cx: 960, cy: 1060, rx: 110, ry: 60, rot: 0.03, seed: 203 },
-    { cx: 850, cy: 935, rx: 55, ry: 40, rot: 0.2, seed: 204 },
+    { cx: 850, cy: 965, rx: 55, ry: 40, rot: 0.2, seed: 204 },
   ];
   far.forEach((b, i) => paintBoulder(e, b, FAR, T.farTors + i * 6));
   e.mist(640, 1020, 1120, 1130, 0.95, "down");
-  // the main tors: a stack with the balancing rock on top (painted back to front)
-  const tors: Boulder[] = [
-    { cx: 300, cy: 1020, rx: 92, ry: 70, rot: -0.12, seed: 301 }, // balancing rock (crown)
-    { cx: 190, cy: 1170, rx: 120, ry: 92, rot: 0.15, seed: 302 },
-    { cx: 420, cy: 1185, rx: 130, ry: 88, rot: -0.08, seed: 303 },
-    { cx: 560, cy: 1350, rx: 150, ry: 100, rot: 0.06, seed: 304 },
-    { cx: 110, cy: 1370, rx: 150, ry: 110, rot: -0.05, seed: 305 },
-    { cx: 330, cy: 1395, rx: 170, ry: 120, rot: 0.02, seed: 306 },
-    { cx: 690, cy: 1560, rx: 120, ry: 70, rot: 0.04, seed: 307 },
-    { cx: 200, cy: 1585, rx: 190, ry: 105, rot: -0.03, seed: 308 },
-    { cx: 470, cy: 1610, rx: 160, ry: 90, rot: 0.05, seed: 309 },
+}
+
+/** the main tors, palms, the far shore and the reflections; local coordinates, waterline at y = 1712 */
+export const WY = 1712;
+function torsGroup(e: Emitter) {
+  // a jumble of granite with a balancing rock on its crown (painted back to front)
+  const back: Boulder[] = [
+    { cx: 430, cy: 1290, rx: 165, ry: 140, rot: 0.08, seed: 321 },
+    { cx: 150, cy: 1320, rx: 150, ry: 128, rot: -0.1, seed: 322 },
   ];
-  tors.forEach((b, i) => paintBoulder(e, b, MID, T.tors + i * 9, { moss: i === 0 ? 4 : undefined }));
-  // palmyra palms beside the tors
-  palm(e, 760, 1630, 420, 0.08, 1.15, T.palms, 401, MID);
-  palm(e, 845, 1650, 330, -0.06, 1.0, T.palms + 14, 402, MID);
-  palm(e, 1010, 1180, 210, 0.03, 0.7, T.palms + 24, 403, FAR);
-  shrub(e, 640, 1660, 70, 24, 40, T.palms + 10, 410, MID);
-  shrub(e, 30, 1690, 80, 22, 36, T.palms + 20, 411, MID);
-  shrub(e, 920, 1675, 60, 20, 30, T.palms + 30, 412, MID);
-  // the far shore and its reflections
-  const WY = 1712;
+  back.forEach((b, i) => paintBoulder(e, b, { ...MID, ink: 0.7 }, T.tors + i * 10));
+  const crown: Boulder[] = [
+    { cx: 300, cy: 1150, rx: 118, ry: 96, rot: 0.15, seed: 323 },
+    { cx: 266, cy: 1024, rx: 96, ry: 66, rot: -0.3, seed: 324 },
+  ];
+  crown.forEach((b, i) => paintBoulder(e, b, MID, T.tors + 22 + i * 12, { moss: i === 1 ? 3 : undefined, lost: 0.2 }));
+  palm(e, 770, 1640, 440, 0.07, 1.1, T.palms, 401, MID);
+  palm(e, 880, 1660, 330, -0.05, 0.95, T.palms + 14, 402, MID);
+  palm(e, 1010, 1170, 190, 0.03, 0.62, T.palms + 24, 403, FAR);
+  const front: Boulder[] = [
+    { cx: 470, cy: 1540, rx: 200, ry: 135, rot: -0.05, seed: 325 },
+    { cx: 110, cy: 1520, rx: 210, ry: 150, rot: 0.06, seed: 326 },
+    { cx: 720, cy: 1600, rx: 150, ry: 92, rot: 0.04, seed: 327 },
+    { cx: 300, cy: 1655, rx: 150, ry: 66, rot: -0.03, seed: 328 },
+  ];
+  front.forEach((b, i) => paintBoulder(e, b, MID, T.tors + 46 + i * 10));
+  shrub(e, 880, 1668, 70, 22, 40, T.palms + 10, 410, MID);
+  shrub(e, 120, 1675, 60, 20, 30, T.palms + 20, 411, MID);
+  shrub(e, 1000, 1680, 60, 18, 30, T.palms + 30, 412, MID);
   e.mist(-40, 1640, 1120, 1720, 0.7, "down");
-  e.wash([[-20, WY - 6], [1100, WY - 10], [1100, WY + 8], [-20, WY + 10]], { ink: 0.22, t0: T.shore, dur: 20, seed: 601, origin: [0, WY], blur: 2.5, edge: 0.2, sound: 0.4 });
-  ripple(e, -10, 420, WY + 4, 2.6, T.shore + 2, 602, 0.75);
-  ripple(e, 470, 1090, WY + 2, 2.2, T.shore + 10, 603, 0.65);
-  [tors[4], tors[5], tors[7], tors[8], tors[6]].forEach((b, i) => reflectBoulder(e, b, WY + 6, MID, T.lake + i * 4));
-  palmReflect(e, 760, WY + 6, 0.08, T.lake + 12);
-  e.ripples(-20, WY + 10, 1100, WY + 520, 620);
-  e.mist(-20, WY + 260, 1100, WY + 520, 0.9, "down");
-  // open water: a few ripple lines, sparser and longer toward us
-  const R = rng(640);
-  let y = WY + 40, gap = 26;
-  for (let i = 0; i < 13; i++) {
-    const len = R.range(140, 380) * (1 + i * 0.06), x0 = R.range(-60, 1080 - len * 0.6);
-    ripple(e, x0, x0 + len, y, 1.5 + i * 0.08, T.lake + 6 + i * 4.5, 650 + i, 0.5);
-    y += gap;
-    gap *= 1.12;
-  }
-  // the near shore: an outcrop of dark boulders carrying the chhatri
-  const BY = 2680;
+  ripple(e, -10, 300, WY + 2, 3.4, T.shore, 602, 0.8);
+  ripple(e, 250, 640, WY + 6, 2.4, T.shore + 6, 603, 0.6);
+  ripple(e, 700, 1090, WY + 1, 3, T.shore + 12, 604, 0.75);
+  for (const [gx, n] of [[120, 7], [560, 5], [880, 6]] as const) reeds(e, gx, WY + 2, n, T.shore + 8, 610 + gx);
+  front.forEach((b, i) => reflectBoulder(e, b, WY + 6, MID, T.lake + i * 4));
+  e.ripples(-40, WY + 10, 1120, WY + 420, 620);
+  e.mist(-40, WY + 150, 1120, WY + 400, 0.95, "down");
+}
+
+/** the near shore: an outcrop of dark boulders carrying the chhatri (local coordinates, plinth at y = 2530) */
+function nearShore(e: Emitter) {
   const out: Boulder[] = [
-    { cx: 900, cy: 2770, rx: 170, ry: 110, rot: 0.04, seed: 701 },
-    { cx: 600, cy: 2790, rx: 150, ry: 85, rot: -0.05, seed: 702 },
-    { cx: 1060, cy: 2830, rx: 140, ry: 100, rot: 0.1, seed: 703 },
-    { cx: 760, cy: 2850, rx: 190, ry: 80, rot: 0.0, seed: 704 },
-    { cx: 470, cy: 2880, rx: 110, ry: 50, rot: 0.06, seed: 705 },
+    { cx: 900, cy: 2620, rx: 170, ry: 115, rot: 0.04, seed: 701 },
+    { cx: 600, cy: 2645, rx: 150, ry: 92, rot: -0.05, seed: 702 },
+    { cx: 1060, cy: 2680, rx: 140, ry: 105, rot: 0.1, seed: 703 },
+    { cx: 770, cy: 2700, rx: 200, ry: 86, rot: 0.0, seed: 704 },
+    { cx: 470, cy: 2725, rx: 110, ry: 56, rot: 0.06, seed: 705 },
   ];
-  palm(e, 1000, 2700, 300, 0.05, 0.95, T.outcrop - 6, 404, NEAR);
+  palm(e, 1000, 2550, 300, 0.05, 0.95, T.outcrop - 6, 404, NEAR);
   out.forEach((b, i) => paintBoulder(e, b, NEAR, T.outcrop + i * 6));
-  shrub(e, 1000, 2700, 70, 24, 34, T.outcrop + 30, 420, NEAR);
-  shrub(e, 520, 2745, 46, 16, 22, T.outcrop + 34, 421, NEAR);
-  const c = chhatri(e, 770, BY, 1.85, { build: T.chhatri, light: T.light, lantern: T.lantern }, NEAR);
-  e.mist(360, 2860, 1120, 2930, 0.9, "down");
+  shrub(e, 1010, 2552, 70, 24, 34, T.outcrop + 30, 420, NEAR);
+  shrub(e, 520, 2598, 46, 16, 22, T.outcrop + 34, 421, NEAR);
+  rippleSet(e, 330, 2700, 120, T.outcrop + 20, 690, 0.55);
+  rippleSet(e, 150, 2650, 90, T.outcrop + 26, 691, 0.5);
+  const c = chhatri(e, 770, 2530, 1.85, { build: T.chhatri, light: T.light, lantern: T.lantern }, NEAR);
+  e.mist(360, 2710, 1120, 2780, 0.9, "down");
+  return c.lantern;
+}
+
+/**
+ * 9:16 hanging scroll, read top to bottom: the moon, horizon hills, the tors, the lake, the near shore with the
+ * chhatri, then empty paper for the mark. The camera descends WORLD.camEnd px.
+ */
+export function buildVertical(e: Emitter, logoFrame: { x: number; y: number; k: number }): Layout {
+  const { W, H, camEnd: CAM_END } = WORLD["9x16"];
+  moonSky(e, -20, 1100, 700, { x: 700, y: 330, rx: 104, ry: 104 }, T.sky);
+  farRidge(e, -40, 1120, 720, T.ridge, 11, FAR, 40);
+  e.mist(-40, 690, 1120, 860, 0.9, "down");
+  farTors(e);
+  torsGroup(e);
+  // open water: left as paper, with a few ripple marks and a coracle
+  const R = rng(640);
+  const marks: [number, number, number][] = [[140, WY + 70, 120], [620, WY + 120, 150], [380, WY + 230, 110], [860, WY + 300, 130], [90, WY + 420, 160], [560, WY + 520, 140], [250, WY + 640, 170]];
+  marks.forEach(([x, y, len], i) => rippleSet(e, x + R.range(-20, 20), y, len, T.lake + 8 + i * 6, 650 + i * 11, 0.5));
+  coracle(e, 330, WY + 330, 1.6, T.lake + 30, MID);
+  const lantern = nearShore(e);
   // the colophon: the PhE strokes, brushed
   const logo = { x: logoFrame.x, y: logoFrame.y + CAM_END, k: logoFrame.k };
   for (const [id, t0, dur] of MARK_STROKES) e.markStroke(id, logo, t0, dur);
-  return { W, H, cam: (u) => [0, u * CAM_END], logo, lantern: c.lantern };
+  return { W, H, cam: (u) => [0, u * CAM_END], logo, lantern };
 }
 
-function palmReflect(e: Emitter, x: number, wy: number, lean: number, t0: number) {
-  const pts: P[] = [];
-  for (let i = 0; i <= 10; i++) pts.push([x + lean * 300 * Math.pow(i / 10, 1.4), wy + i * 26]);
-  e.stroke(pts, { w: 5, ink: 0.25, dry: 0.6, t0, dur: 14, seed: 990 });
+/**
+ * 16:9 handscroll, unrolled right to left: the moon and the tors at the right end, open water, the near shore with
+ * the chhatri, then empty paper at the left end for the colophon. The camera pans left from WORLD.camStart.
+ */
+export function buildWide(e: Emitter, logoFrame: { x: number; y: number; k: number }): Layout {
+  const { W, H, camEnd: CAM_END, camStart: CAM_START } = WORLD["16x9"];
+  moonSky(e, 2340, 5220, 440, { x: 4330, y: 175, rx: 88, ry: 88 }, T.sky);
+  e.mist(2240, -40, 3100, 480, 1, "left");
+  farRidge(e, 2200, 5240, 500, T.ridge, 12, FAR, 40, 110);
+  e.mist(2200, 470, 5240, 610, 0.9, "down");
+  e.mist(2200, 380, 2800, 620, 1, "left");
+  farTors(placed(e, 4300, -60, 0.6));
+  const ts = 0.8, tox = 3620, toy = 840 - WY * ts;
+  torsGroup(placed(e, tox, toy, ts));
+  // the far shore of the open water: a low pale bank and a few distant rocks
+  farRidge(e, 2400, 3680, 640, T.shore, 13, { ...FAR, ink: 0.4 }, 30, 40);
+  e.mist(2400, 620, 3680, 690, 0.95, "down");
+  e.mist(2400, 560, 2900, 700, 1, "left");
+  const R = rng(641);
+  const marks: [number, number, number][] = [[3500, 700, 110], [3150, 760, 140], [2850, 690, 90], [3400, 900, 160], [2950, 980, 130], [3650, 1010, 150], [2700, 860, 120]];
+  marks.forEach(([x, y, len], i) => rippleSet(e, x + R.range(-20, 20), y, len, T.lake + 8 + i * 6, 660 + i * 11, 0.5));
+  coracle(e, 3160, 850, 1.5, T.lake + 30, MID);
+  const ns = 0.9, nox = 2350 - 770 * ns, noy = 770 - 2530 * ns;
+  const l = nearShore(placed(e, nox, noy, ns));
+  const lantern = { x: nox + l.x * ns, y: noy + l.y * ns, r: l.r * ns };
+  const logo = { x: logoFrame.x + CAM_END, y: logoFrame.y, k: logoFrame.k };
+  for (const [id, t0, dur] of MARK_STROKES) e.markStroke(id, logo, t0, dur);
+  return { W, H, cam: (u) => [CAM_START + (CAM_END - CAM_START) * u, 0], logo, lantern };
 }
+
+/** a coracle: the round basket boat of the Deccan rivers, one figure poling it */
+function coracle(e: Emitter, x: number, y: number, s: number, t0: number, tone: Tone) {
+  const rim: P[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const a = Math.PI * (i / 40);
+    rim.push([x - Math.cos(a) * 26 * s, y + Math.sin(a) * 9 * s]);
+  }
+  const top: P[] = [];
+  for (let i = 0; i <= 40; i++) {
+    const a = Math.PI * (i / 40);
+    top.push([x - Math.cos(a) * 26 * s, y - Math.sin(a) * 6 * s]);
+  }
+  e.wash([...rim, ...top.slice().reverse()], { ink: 0.35 * tone.ink, t0: t0 + 2, dur: 8, seed: 801, blur: 1, edge: 0.3 });
+  e.stroke(rim, { w: 3.2 * s, ink: 0.9, dry: 0.4, t0, dur: 6, seed: 802, sound: 0.4 });
+  e.stroke(top.slice(4, 37), { w: 1.6 * s, ink: 0.6, dry: 0.6, t0: t0 + 4, dur: 4, seed: 803 });
+  // the boatman and his pole
+  e.dab({ x: x + 4 * s, y: y - 12 * s, rx: 4 * s, ry: 9 * s, rot: 0.15 }, { layer: "wash", ink: 0.6, t0: t0 + 6, dur: 4, seed: 804 });
+  e.dab({ x: x + 6 * s, y: y - 24 * s, rx: 3 * s, ry: 3.3 * s }, { layer: "line", ink: 0.95, t0: t0 + 8, dur: 3, seed: 805 });
+  e.stroke([[x + 22 * s, y - 34 * s], [x - 6 * s, y + 22 * s]], { w: 1.5 * s, ink: 0.85, dry: 0.3, t0: t0 + 9, dur: 4, seed: 806, taper: [0.05, 0.3] });
+  rippleSet(e, x - 40 * s, y + 14 * s, 60 * s, t0 + 10, 807, 0.5);
+}
+
+/** a tuft of reeds at the water's edge */
+function reeds(e: Emitter, x: number, y: number, n: number, t0: number, seed: number) {
+  const R = rng(seed);
+  for (let i = 0; i < n; i++) {
+    const bx = x + R.range(-22, 22), h = R.range(18, 46), lean = R.range(-14, 14);
+    e.stroke(spline([[bx, y], [bx + lean * 0.3, y - h * 0.5], [bx + lean, y - h]], 5), { w: 2.2, ink: R.range(0.5, 0.85), dry: 0.3, t0: t0 + i, dur: 3, seed: seed + i, taper: [0.05, 0.8] });
+  }
+}
+
 
 export { clamp };
 
-/** 16:9 handscroll: placeholder until the wide composition is laid out */
-export function buildWide(e: Emitter, logoFrame: { x: number; y: number; k: number }): Layout {
-  void e; void logoFrame;
-  throw new Error("ink-wash: wide layout not built yet");
-}

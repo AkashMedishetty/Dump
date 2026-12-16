@@ -242,7 +242,7 @@ export function venueVertical(geo: LogoGeometry): Venue {
   shareGates(gates, seats, halls);
   const labels: Venue["labels"] = [
     ...halls.map((h) => ({ text: `HALL ${h.id}`, p: h.label, anchor: "middle" as const })),
-    { text: "FOYER", p: v(130, 880), anchor: "start" },
+    { text: "FOYER", p: v(130, 904), anchor: "start" },
     { text: "SCAN GATES", p: v(130, 992), anchor: "start" },
     { text: "ENTRANCE", p: v(130, 1408), anchor: "start" },
   ];

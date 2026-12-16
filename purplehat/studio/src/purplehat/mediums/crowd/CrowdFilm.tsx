@@ -93,7 +93,6 @@ const WallShape: React.FC<{ a: Pt; b: Pt; t: number; r: { from: number; to: numb
           <path d={`M${L + h} ${-h} V${h}`} />
         </>
       ) : null}
-      <title>{i}</title>
     </g>
   );
 };
@@ -215,7 +214,7 @@ export const CrowdFilm: React.FC<{ orient?: "v" | "h" }> = ({ orient = "v" }) =>
   const bb = { x0: ven.ballroom.x0 - 40, x1: ven.ballroom.x1 + 40, y0: ven.ballroom.y0 - 40, y1: ven.foyer.y1 + 40 };
 
   // ---------------- doors
-  const entOpen = orient === "v" || true ? clamp01(prog(frame, T.entranceOpen, 14, EASE.overshoot)) : 0;
+  const entOpen = clamp01(prog(frame, T.entranceOpen, 14, EASE.overshoot));
   const hallOpen = prog(frame, T.hallDoorsOpen, 12, EASE.overshoot);
 
   // ---------------- agents

@@ -13,10 +13,7 @@ import TL from "./timeline.json";
 
 export const LAYERS: Layer[] = ["wash", "line", "blue", "mark"];
 const TMAX = TL.tmax;
-const gray = (t: number) => {
-  const g = Math.max(0, Math.min(254, Math.round((t / TMAX) * 254)));
-  return `rgb(${g},${g},${g})`;
-};
+const tcode = (t: number) => Math.max(0, Math.min(254, Math.round((t / TMAX) * 254)));
 
 export interface World {
   W: number;
@@ -52,6 +49,35 @@ function valueNoise(W: number, H: number, seed: number, octaves: [number, number
     }
   }
   for (let i = 0; i < out.length; i++) out[i] /= norm;
+  return out;
+}
+
+/** smooth gradient (Perlin) noise, 0..1, several octaves; no lattice blockiness */
+function gradNoise(W: number, H: number, seed: number, octaves: [number, number][]): Float32Array {
+  const out = new Float32Array(W * H);
+  let norm = 0;
+  for (const [cell, amp] of octaves) {
+    norm += amp;
+    const gw = Math.ceil(W / cell) + 2, gh = Math.ceil(H / cell) + 2;
+    const R = rng(seed + cell * 57);
+    const gx = new Float32Array(gw * gh), gy = new Float32Array(gw * gh);
+    for (let i = 0; i < gx.length; i++) { const a = R() * Math.PI * 2; gx[i] = Math.cos(a); gy[i] = Math.sin(a); }
+    const fade = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+    for (let y = 0; y < H; y++) {
+      const fy = y / cell + 0.37, iy = Math.floor(fy), ty = fy - iy, uy = fade(ty);
+      for (let x = 0; x < W; x++) {
+        const fx = x / cell + 0.61, ix = Math.floor(fx), tx = fx - ix, ux = fade(tx);
+        const i00 = iy * gw + ix, i10 = i00 + 1, i01 = i00 + gw, i11 = i01 + 1;
+        const n00 = gx[i00] * tx + gy[i00] * ty;
+        const n10 = gx[i10] * (tx - 1) + gy[i10] * ty;
+        const n01 = gx[i01] * tx + gy[i01] * (ty - 1);
+        const n11 = gx[i11] * (tx - 1) + gy[i11] * (ty - 1);
+        const a = n00 + (n10 - n00) * ux, b = n01 + (n11 - n01) * ux;
+        out[y * W + x] += amp * (a + (b - a) * uy);
+      }
+    }
+  }
+  for (let i = 0; i < out.length; i++) out[i] = 0.5 + (out[i] / norm) * 1.1;
   return out;
 }
 
@@ -114,7 +140,8 @@ export class CanvasEmitter implements Emitter {
   W: number;
   H: number;
   d: Record<Layer, CanvasRenderingContext2D>;
-  t: Record<Layer, CanvasRenderingContext2D>;
+  /** when the brush reaches each pixel, frames scaled to 0..254 (255 = never), kept as min over all acts */
+  t: Record<Layer, Uint8Array>;
   noise: Float32Array;
   private scratch: HTMLCanvasElement;
   private sx: CanvasRenderingContext2D;
@@ -134,13 +161,12 @@ export class CanvasEmitter implements Emitter {
       return g;
     };
     this.d = Object.fromEntries(LAYERS.map((l) => [l, mk(false)])) as Record<Layer, CanvasRenderingContext2D>;
-    this.t = Object.fromEntries(LAYERS.map((l) => [l, mk(true)])) as Record<Layer, CanvasRenderingContext2D>;
-    for (const l of LAYERS) this.t[l].globalCompositeOperation = "darken";
-    this.noise = valueNoise(W, H, seed, [[96, 0.35], [32, 0.3], [10, 0.2], [3, 0.15]]);
+    this.t = Object.fromEntries(LAYERS.map((l) => [l, new Uint8Array(W * H).fill(255)])) as Record<Layer, Uint8Array>;
+    this.noise = gradNoise(W, H, seed, [[140, 0.4], [48, 0.32], [16, 0.2], [6, 0.08]]);
     this.scratch = document.createElement("canvas");
     this.scratch.width = 64;
     this.scratch.height = 64;
-    this.sx = this.scratch.getContext("2d")!;
+    this.sx = this.scratch.getContext("2d", { willReadFrequently: true })!;
   }
 
   /** a cleared scratch canvas at least w x h */
@@ -190,7 +216,7 @@ export class CanvasEmitter implements Emitter {
       const press = u < ta ? 0.5 + 0.5 * Math.sin((u / ta) * Math.PI * 0.5) : 1;
       const bump = 1 + 0.12 * Math.exp(-(((u - ta) / 0.05) ** 2)); // the brush settles after pressing in
       const lift = u > 1 - tb ? Math.pow(Math.max(0, (1 - u) / tb), 0.7) * 0.88 + 0.12 : 1;
-      const wob = 1 + 0.16 * (fbm1(ss[i] / 22, o.seed) - 0.5) * 2;
+      const wob = 1 + (o.layer === "mark" ? 0.06 : 0.42) * (fbm1(ss[i] / 46, o.seed, 2) - 0.5) * 2;
       hw.push(Math.max(0.35, (o.w / 2) * press * bump * lift * wob));
       const a = Math.max(0, i - 2), b = Math.min(N - 1, i + 2);
       const tx = xs[b] - xs[a], ty = ys[b] - ys[a], tl = Math.hypot(tx, ty) || 1;
@@ -264,17 +290,22 @@ export class CanvasEmitter implements Emitter {
     D.drawImage(this.scratch, 0, 0, Math.ceil(x1 - x0 + 2 * pad + 2), Math.ceil(y1 - y0 + 2 * pad + 2), ox, oy, Math.ceil(x1 - x0 + 2 * pad + 2), Math.ceil(y1 - y0 + 2 * pad + 2));
     D.globalAlpha = 1;
     // when each part of the stroke is touched
-    const Tm = this.t[layer];
     const inv = o.timeInv ?? BRUSH_INV;
-    Tm.lineCap = "round";
-    for (let i = 0; i < N - 1; i += 2) {
-      const j = Math.min(N - 1, i + 3);
-      Tm.strokeStyle = gray(o.t0 + o.dur * inv(ss[i] / L));
-      Tm.lineWidth = 2 * Math.max(hw[i], hw[j]) + 2 * rough + 4;
-      Tm.beginPath();
-      Tm.moveTo(xs[i], ys[i]);
-      Tm.lineTo(xs[j], ys[j]);
-      Tm.stroke();
+    for (let i = 0; i < N; i += 2) this.stampDisc(layer, xs[i], ys[i], hw[i] + rough + 2.5, tcode(o.t0 + o.dur * inv(ss[i] / L)));
+    this.stampDisc(layer, xs[N - 1], ys[N - 1], hw[N - 1] + rough + 2.5, tcode(o.t0 + o.dur));
+  }
+
+  private stampDisc(layer: Layer, cx: number, cy: number, r: number, code: number) {
+    const T = this.t[layer], W = this.W, H = this.H;
+    const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(W - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(H - 1, Math.ceil(cy + r));
+    const r2 = r * r;
+    for (let y = y0; y <= y1; y++) {
+      const dy = y - cy, row = y * W;
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx;
+        if (dx * dx + dy * dy <= r2 && T[row + x] > code) T[row + x] = code;
+      }
     }
   }
 
@@ -301,21 +332,39 @@ export class CanvasEmitter implements Emitter {
     g.closePath();
   }
 
+  /**
+   * When the brush reaches each pixel of a shape: concentric bands of flat grey (no canvas gradients: their dither
+   * would print as a dot screen in the bloom) from the origin outward, limited to the shape plus a margin.
+   */
+  /** when the brush reaches each pixel of a shape (plus a margin): growing outward from the origin */
   private timeFill(layer: Layer, poly: P[], o: { t0: number; dur: number; origin?: P }, grow: number) {
-    const b = this.bbox(poly, grow);
+    const b = this.bbox(poly, grow + 2);
     const org = o.origin ?? [b.x0 + b.w / 2, b.y0 + b.h / 2];
     let rmax = 1;
     for (const [x, y] of [[b.x0, b.y0], [b.x0 + b.w, b.y0], [b.x0, b.y0 + b.h], [b.x0 + b.w, b.y0 + b.h]]) rmax = Math.max(rmax, Math.hypot(x - org[0], y - org[1]));
-    const Tm = this.t[layer];
-    const grd = Tm.createRadialGradient(org[0], org[1], 0, org[0], org[1], rmax);
-    for (let i = 0; i <= 6; i++) grd.addColorStop(i / 6, gray(o.t0 + o.dur * Math.pow(i / 6, 0.8)));
-    Tm.fillStyle = grd;
-    Tm.strokeStyle = grd;
-    Tm.lineWidth = grow * 2;
-    Tm.lineJoin = "round";
-    this.path(Tm, poly);
-    Tm.fill();
-    Tm.stroke();
+    const g = this.tmp(b.w, b.h);
+    g.translate(-b.x0, -b.y0);
+    g.fillStyle = "#000";
+    g.strokeStyle = "#000";
+    g.lineWidth = grow * 2;
+    g.lineJoin = "round";
+    this.path(g, poly);
+    g.fill();
+    if (grow > 0) g.stroke();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const m = g.getImageData(0, 0, b.w, b.h).data;
+    const T = this.t[layer], W = this.W, H = this.H;
+    for (let y = 0; y < b.h; y++) {
+      const wy = y + b.y0;
+      if (wy < 0 || wy >= H) continue;
+      for (let x = 0; x < b.w; x++) {
+        const wx = x + b.x0;
+        if (wx < 0 || wx >= W || m[(y * b.w + x) * 4 + 3] < 64) continue;
+        const c = tcode(o.t0 + o.dur * Math.pow(Math.hypot(wx - org[0], wy - org[1]) / rmax, 0.8));
+        const i = wy * W + wx;
+        if (T[i] > c) T[i] = c;
+      }
+    }
   }
 
   wash(poly: P[], o: WashOpts) {
@@ -360,21 +409,30 @@ export class CanvasEmitter implements Emitter {
     this.timeFill(layer, poly, o, blur * 2 + 4);
   }
 
-  shade(clip: P[], e: Ellipse, o: WashOpts) {
+  shade(clip: P[], blobPoly: P[], o: WashOpts) {
     const layer = o.layer ?? "wash";
-    const blur = o.blur ?? 10;
+    const blur = o.blur ?? 3;
     const b = this.bbox(clip, 4);
     const g = this.tmp(b.w, b.h);
     g.translate(-b.x0, -b.y0);
     g.save();
     this.path(g, clip);
     g.clip();
-    g.filter = `blur(${blur.toFixed(1)}px)`;
-    g.fillStyle = "#fff";
-    g.beginPath();
-    g.ellipse(e.x, e.y, e.rx, e.ry, e.rot ?? 0, 0, Math.PI * 2);
-    g.fill();
+    const R = rng(o.seed);
+    for (let p = 0; p < 3; p++) {
+      g.filter = `blur(${(blur * R.range(0.5, 1.5)).toFixed(2)}px)`;
+      g.fillStyle = "rgba(255,255,255,0.36)";
+      this.path(g, this.jitter(blobPoly, 2 + blur, o.seed + p * 7));
+      g.fill();
+    }
+    const edge = o.edge ?? 0.25;
+    g.filter = `blur(${Math.max(0.5, blur * 0.3).toFixed(2)}px)`;
+    g.strokeStyle = `rgba(255,255,255,${clamp(edge)})`;
+    g.lineWidth = 1.6;
+    this.path(g, this.jitter(blobPoly, 2, o.seed + 31));
+    g.stroke();
     g.restore();
+    g.filter = "none";
     g.setTransform(1, 0, 0, 1, 0, 0);
     const D = this.d[layer];
     D.globalAlpha = clamp(o.ink);
@@ -385,59 +443,70 @@ export class CanvasEmitter implements Emitter {
 
   dab(e: Ellipse, o: { layer?: Layer; ink: number; t0: number; dur: number; seed: number }) {
     const layer = o.layer ?? "line";
-    const D = this.d[layer];
     const R = rng(o.seed);
-    D.save();
+    const rm = Math.max(e.rx, e.ry) * 1.2 + 6;
+    const x0 = Math.floor(e.x - rm), y0 = Math.floor(e.y - rm), sz = Math.ceil(2 * rm) + 2;
+    const g = this.tmp(sz, sz);
+    g.translate(-x0, -y0);
     for (let p = 0; p < 3; p++) {
-      D.filter = `blur(${R.range(0.3, 0.9).toFixed(2)}px)`;
-      D.fillStyle = `rgba(255,255,255,${clamp(o.ink) * 0.5})`;
-      D.beginPath();
+      g.filter = `blur(${R.range(0.3, 0.9).toFixed(2)}px)`;
+      g.fillStyle = "rgba(255,255,255,0.5)";
+      g.beginPath();
       const n = 20;
       for (let i = 0; i <= n; i++) {
         const a = (i / n) * Math.PI * 2;
         const r = 1 + 0.09 * (fbm1(i * 0.5 + p * 7, o.seed + p) - 0.5) * 2;
         const x = e.rx * r * Math.cos(a), y = e.ry * r * Math.sin(a), c = Math.cos(e.rot ?? 0), s = Math.sin(e.rot ?? 0);
         const px = e.x + x * c - y * s + R.range(-0.3, 0.3), py = e.y + x * s + y * c;
-        i ? D.lineTo(px, py) : D.moveTo(px, py);
+        i ? g.lineTo(px, py) : g.moveTo(px, py);
       }
-      D.fill();
+      g.fill();
     }
-    D.restore();
-    const Tm = this.t[layer];
-    const grd = Tm.createRadialGradient(e.x, e.y, 0, e.x, e.y, Math.max(e.rx, e.ry) + 3);
-    grd.addColorStop(0, gray(o.t0));
-    grd.addColorStop(1, gray(o.t0 + o.dur));
-    Tm.fillStyle = grd;
-    Tm.beginPath();
-    Tm.ellipse(e.x, e.y, e.rx + 3, e.ry + 3, e.rot ?? 0, 0, Math.PI * 2);
-    Tm.fill();
+    g.filter = "none";
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const D = this.d[layer];
+    D.globalAlpha = clamp(o.ink);
+    D.drawImage(this.scratch, 0, 0, sz, sz, x0, y0, sz, sz);
+    D.globalAlpha = 1;
+    this.stampDisc(layer, e.x, e.y, Math.max(e.rx, e.ry) + 3, tcode(o.t0 + o.dur * 0.3));
+  }
+
+  /** erase what is drawn into the scratch canvas (bbox at x0,y0) from the given layers */
+  private eraseWith(x0: number, y0: number, w: number, h: number, layers: Layer[]) {
+    for (const l of layers) {
+      const D = this.d[l];
+      D.globalCompositeOperation = "destination-out";
+      D.drawImage(this.scratch, 0, 0, w, h, x0, y0, w, h);
+      D.globalCompositeOperation = "source-over";
+    }
   }
 
   knock(poly: P[], soft = 1.5, layers: Layer[] = ["wash", "line"]) {
-    for (const l of layers) {
-      const D = this.d[l];
-      D.save();
-      D.globalCompositeOperation = "destination-out";
-      D.filter = `blur(${soft}px)`;
-      D.fillStyle = "#000";
-      this.path(D, poly);
-      D.fill();
-      D.restore();
-    }
+    const b = this.bbox(poly, soft * 3 + 4);
+    const g = this.tmp(b.w, b.h);
+    g.translate(-b.x0, -b.y0);
+    g.filter = `blur(${soft}px)`;
+    g.fillStyle = "#000";
+    this.path(g, poly);
+    g.fill();
+    g.filter = "none";
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    this.eraseWith(b.x0, b.y0, b.w, b.h, layers);
   }
 
   knockEllipse(e: Ellipse, soft: number, layers: Layer[] = ["wash", "line"]) {
-    for (const l of layers) {
-      const D = this.d[l];
-      D.save();
-      D.globalCompositeOperation = "destination-out";
-      D.filter = `blur(${soft}px)`;
-      D.fillStyle = "#000";
-      D.beginPath();
-      D.ellipse(e.x, e.y, e.rx, e.ry, e.rot ?? 0, 0, Math.PI * 2);
-      D.fill();
-      D.restore();
-    }
+    const rm = Math.max(e.rx, e.ry) + soft * 3 + 4;
+    const x0 = Math.floor(e.x - rm), y0 = Math.floor(e.y - rm), sz = Math.ceil(2 * rm);
+    const g = this.tmp(sz, sz);
+    g.translate(-x0, -y0);
+    g.filter = `blur(${soft}px)`;
+    g.fillStyle = "#000";
+    g.beginPath();
+    g.ellipse(e.x, e.y, e.rx, e.ry, e.rot ?? 0, 0, Math.PI * 2);
+    g.fill();
+    g.filter = "none";
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    this.eraseWith(x0, y0, sz, sz, layers);
   }
 
   /** run a per-pixel alpha multiplier over a region of the wash and line layers */
@@ -471,9 +540,10 @@ export class CanvasEmitter implements Emitter {
   ripples(x0: number, y0: number, x1: number, y1: number, seed: number) {
     this.alphaPass(x0, y0, x1, y1, (x, y) => {
       const depth = (y - y0) / (y1 - y0);
-      const v = fbm1(y * 0.21, seed, 2) + 0.22 * (fbm1(x / 120 + y * 0.013, seed + 1, 2) - 0.5);
-      const thr = 0.6 - 0.22 * depth;
-      return 1 - clamp((v - thr) / 0.06);
+      const wave = 6 * Math.sin(x / 70 + seed) + 10 * (fbm1(x / 160, seed + 3, 2) - 0.5);
+      const v = fbm1((y + wave) * 0.12, seed, 2) + 0.35 * (fbm1(x / 45 + y * 0.02, seed + 1, 2) - 0.5);
+      const thr = 0.66 - 0.2 * depth;
+      return 1 - 0.9 * clamp((v - thr) / 0.05);
     });
   }
 
@@ -497,17 +567,12 @@ export class CanvasEmitter implements Emitter {
     const D = {} as Record<Layer, Uint8Array>, T = {} as Record<Layer, Uint8Array>;
     for (const l of LAYERS) {
       const a = this.d[l].getImageData(0, 0, W, H).data;
-      const b = this.t[l].getImageData(0, 0, W, H).data;
-      const dd = new Uint8Array(W * H), tt = new Uint8Array(W * H);
-      for (let i = 0; i < W * H; i++) {
-        dd[i] = a[i * 4 + 3];
-        tt[i] = b[i * 4];
-      }
+      const dd = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) dd[i] = a[i * 4 + 3];
       D[l] = dd;
-      T[l] = tt;
+      T[l] = this.t[l];
       this.d[l].canvas.width = 1;
-      this.t[l].canvas.width = 1;
     }
-    return { W, H, D, T, noise: toBytes(this.noise, 1.6), grain: paperGrain(W, H, 77) };
+    return { W, H, D, T, noise: toBytes(this.noise, 1.3), grain: paperGrain(W, H, 77) };
   }
 }

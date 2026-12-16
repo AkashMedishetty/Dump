@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "bpm": 120,
+  "beat": 15,
+  "frames": 585,
+  "shots": {
+    "badge": [0, 120],
+    "people": [120, 210],
+    "places": [210, 315],
+    "programme": [315, 420],
+    "poster": [420, 585]
+  }
+}
