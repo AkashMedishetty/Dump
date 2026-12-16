@@ -6,7 +6,7 @@
 //   panel.get(key)  panel.set(key, v)  panel.values  panel.on(key | '*', fn(v, key))  panel.status(fn → string)
 
 const CSS = `
-.kit-panel{position:fixed;top:14px;right:14px;bottom:14px;width:316px;z-index:60;display:flex;flex-direction:column;
+.kit-panel{position:fixed;top:14px;right:14px;bottom:14px;width:340px;z-index:60;display:flex;flex-direction:column;
  background:rgba(17,15,24,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:#ECEAF2;
  font:500 12.5px/1.35 "DM Sans",system-ui,sans-serif;border:1px solid rgba(255,255,255,.08);border-radius:14px;
  box-shadow:0 24px 60px rgba(0,0,0,.45);opacity:0;transform:translateX(12px);pointer-events:none;transition:opacity .18s,transform .18s;
@@ -23,7 +23,7 @@ const CSS = `
 .kit-panel .kp-s i{font-style:normal;color:#C9C4D8}
 .kit-panel .kp-b{flex:1;overflow-y:auto;padding:4px 18px 12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
 .kit-panel h4{margin:16px 0 6px;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7E7894}
-.kit-panel .kp-r{display:grid;grid-template-columns:104px 1fr;align-items:center;gap:10px;min-height:30px}
+.kit-panel .kp-r{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:10px;min-height:30px}
 .kit-panel .kp-r label{color:#B9B4C9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kit-panel .kp-c{display:flex;align-items:center;gap:8px;min-width:0}
 .kit-panel input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:18px;background:transparent}

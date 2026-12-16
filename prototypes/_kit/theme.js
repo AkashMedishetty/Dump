@@ -121,7 +121,7 @@ export function createTheme(initial = 'phe', { copy = {} } = {}) {
       let a = (seed >>> 0) || 1; const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const s = Math.sqrt(area / n), out = [];
       for (let y = s / 2; y < H; y += s * 0.866) for (let x = s / 2 + ((Math.round(y / (s * 0.866)) % 2) * s / 2); x < W; x += s) {
-        const px = x + (rnd() - 0.5) * s * 0.3, py = y + (rnd() - 0.5) * s * 0.3, k = inside(px, py);
+        const px = x + (rnd() - 0.5) * s * 0.16, py = y + (rnd() - 0.5) * s * 0.16, k = inside(px, py);
         if (k) out.push({ x: px / W, y: py / W, accent: k === 2 });
       }
       let guard = 0;

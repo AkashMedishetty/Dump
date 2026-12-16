@@ -311,7 +311,7 @@ export function createInput(opts = {}) {
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch { return; }
       if (m.t === 'p') { // pointer from a phone: x,y normalised 0..1
-        phones.set(m.id, { id: 'ph' + m.id, x: clamp(m.x) * stage.w, y: clamp(m.y) * stage.h, down: !!m.down, kind: 'phone', last: performance.now(), color: m.color });
+        const prev = phones.get(m.id); phones.set(m.id, { id: 'ph' + m.id, x: clamp(m.x) * stage.w, y: clamp(m.y) * stage.h, down: !!m.down, kind: 'phone', last: performance.now(), lastDown: m.down ? performance.now() : prev?.lastDown || 0, color: m.color });
       } else if (m.t === 'bye') phones.delete(m.id);
       emit('phone', m);
     };
@@ -369,6 +369,7 @@ export function createInput(opts = {}) {
     // phones
     for (const p of phones.values()) {
       if (now - p.last > 8000) { phones.delete(p.id.slice(2)); continue; }
+      if (!p.down && now - p.lastDown > 3000) continue; // connected but idle phones are not 'present'
       const pt = { ...p, vx: 0, vy: 0, personId: p.id }; points.push(pt);
       people.push({ id: p.id, x: p.x, y: p.y, r: 0.09 * Math.min(stage.w, stage.h), hands: [pt], kind: 'phone', presence: 1 });
     }

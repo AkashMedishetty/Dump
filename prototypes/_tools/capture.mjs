@@ -63,12 +63,13 @@ try {
   }
   await ctx.close();
   // encode: lower quality until it fits the size budget
-  const mp4 = path.join(OUT, 'showcase.mp4'); let crf = +opt('crf', 18), size = 0;
-  for (; crf <= 36; crf += 3) {
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(FR, 'f_%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', mp4]);
-    size = fs.statSync(mp4).size; log(`encoded crf ${crf}: ${(size / 1e6).toFixed(2)} MB`);
-    if (size <= MAX_MB * 1e6) break;
-  }
+  const mp4 = path.join(OUT, 'showcase.mp4'), target = MAX_MB * 1e6 * 0.94;
+  const enc = (crf, preset) => { execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(FR, 'f_%05d.jpg'), '-c:v', 'libx264', '-preset', preset, '-crf', String(crf), '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', mp4]); return fs.statSync(mp4).size; };
+  // probe once fast, predict the CRF that fits (size roughly halves every +6 CRF), then encode properly
+  let crf = +opt('crf', 18), size = enc(crf, 'veryfast');
+  log(`probe crf ${crf}: ${(size / 1e6).toFixed(2)} MB`);
+  if (size > target) crf = Math.min(40, Math.ceil(crf + 6 * Math.log2(size * 0.88 / target)));
+  for (let i = 0; i < 4; i++) { size = enc(crf, 'slow'); log(`encoded crf ${crf}: ${(size / 1e6).toFixed(2)} MB`); if (size <= MAX_MB * 1e6 || crf >= 40) break; crf += 2; }
   if (size > MAX_MB * 1e6) { // last resort: bitrate cap
     const kbps = Math.floor(MAX_MB * 8e3 / DUR * 0.92);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(FR, 'f_%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-b:v', kbps + 'k', '-maxrate', kbps + 'k', '-bufsize', 2 * kbps + 'k', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]);

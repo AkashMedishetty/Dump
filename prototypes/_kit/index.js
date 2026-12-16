@@ -58,7 +58,7 @@ export async function createPiece(def) {
   panel.add('kit.cursor', { section: 'Output', label: 'Hide cursor', value: true });
   const sources = def.inputs || ['pointer'];
   const camOn = sources.some(s => ['hands', 'pose', 'segment'].includes(s));
-  panel.add('kit.input', { section: 'Input', label: 'Source', value: 'auto', options: [{ value: 'auto', label: camOn ? 'Auto (camera → touch)' : 'Auto (touch / mouse)' }, ...(camOn ? [{ value: 'camera', label: 'Camera only' }] : []), { value: 'pointer', label: 'Touch / mouse only' }, { value: 'demo', label: 'Demo (synthetic)' }] });
+  panel.add('kit.input', { section: 'Input', label: 'Source', value: 'auto', options: [{ value: 'auto', label: camOn ? 'Auto: camera + touch' : 'Auto: touch / mouse' }, ...(camOn ? [{ value: 'camera', label: 'Camera only' }] : []), { value: 'pointer', label: 'Touch / mouse only' }, { value: 'demo', label: 'Demo (synthetic)' }] });
   if (camOn) {
     panel.add('kit.camera', { section: 'Input', label: 'Camera', value: '', options: [{ value: '', label: 'Default camera' }], free: true });
     panel.add('kit.mirror', { section: 'Input', label: 'Mirror', value: true });

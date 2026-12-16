@@ -96,7 +96,7 @@ function syncSlots(ctx, dt) {
 }
 
 function claim(ctx) {
-  const { u } = ctx, qs = nActive / N_MAX, quota = [Math.round(330 * qs), Math.round(56 * qs), Math.round(56 * qs)], Rc = 0.4 * u;
+  const { u } = ctx, qs = nActive / N_MAX, quota = [Math.round(420 * qs), Math.round(60 * qs), Math.round(60 * qs)], Rc = 0.4 * u;
   const batch = Math.ceil(nActive / 6);
   for (let n = 0; n < batch; n++) {
     const i = claimCursor = (claimCursor + 1) % nActive;
@@ -191,7 +191,7 @@ createPiece({
           if (o % 3 === 0) {
             const th = (u / 1080) * 9;
             [tx, ty] = pill(sl.x, sl.y, sl.ang, sl.h * (1 + 0.03 * Math.sin(t * 1.3 + o)), sl.R, S1[i] + t * 0.012);
-            const rad = (S2[i] - 0.5) * th * 2.2 + Math.sin(t * 2 + S1[i] * 40) * th * 0.25; // a little thickness, alive
+            const rad = (S2[i] - 0.5) * th * 1.5 + Math.sin(t * 2 + S1[i] * 40) * th * 0.25; // a little thickness, alive
             const cx = tx - sl.x, cy = ty - sl.y, cl = Math.hypot(cx, cy) || 1; tx += cx / cl * rad; ty += cy / cl * rad;
           } else {
             const hd = sl.hands[(o % 3) - 1];
@@ -281,7 +281,7 @@ createPiece({
       if (o >= 0) { r *= 1.08; a = Math.min(1, a + 0.2); }
       let acc = ACC[i];
       const li = LI[i];
-      if (inLogo && li >= 0 && li < logo.length) { acc = logo[li].accent ? 1 : 0; a = lerp(a, 0.95, pay); r = lerp(r, 2.3 * su, pay); }
+      if (inLogo && li >= 0 && li < logo.length) { acc = logo[li].accent ? 1 : 0; a = lerp(a, 0.95, pay); r = lerp(r, 2.5 * su, pay); }
       if (mic) r *= 1 + mic * 0.6 * S2[i];
       g.globalAlpha = a;
       const R = r * 1.35;

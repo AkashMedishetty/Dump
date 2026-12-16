@@ -1,0 +1,8 @@
+{
+  "name": "example-client",
+  "label": "Example client",
+  "colors": { "bg": "#0E1A17", "ink": "#EEF3EE", "primary": "#1F4D3F", "accent": "#E8B04A", "muted": "#8FA89C" },
+  "font": { "family": "DM Sans" },
+  "logo": { "url": "example-logo.svg" },
+  "copy": { "cta": "Step in", "ctaMore": "Bring a friend", "payoff": "Better together" }
+}

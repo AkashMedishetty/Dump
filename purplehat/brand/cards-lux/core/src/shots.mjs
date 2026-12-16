@@ -23,10 +23,10 @@ export const SHOTS = {
       camera: { pos: [14, 168, 328], target: [8, 0, -22], focus: frontToWorld(30, 36, hero), fov: 16, aperture: 5.0 }, key: { ...BASE.key, az: 160, el: 17, dist: 560, cone: 0.42, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
       shadowBox: 150, art: { front: { rect: [0, 0, 89, 51], pxmm: 44 } } };
   },
-  flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, az: 192, el: 24, i: 7.2 },
-    cards: [{ x: -48.5, z: 0, ry: 0, side: 'front' }, { x: 48.5, z: 0, ry: 0, side: 'back' }],
-    camera: { pos: [0, 720, 0.001], target: [0, 0, 0], up: [0, 0, -1], fov: 19.6, aperture: 0 }, shadowBox: 140,
-    art: { front: { rect: [0, 0, 89, 51], pxmm: 40 }, back: { rect: [0, 0, 89, 51], pxmm: 40 } } }),
+  flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, az: 168, el: 26, i: 8.5, dist: 650, cone: 0.5 }, fill: { i: 0.8, minEl: 25 }, envI: 0.24, exposure: 0.8,
+    cards: [{ x: -48, z: 0, ry: 0, side: 'front' }, { x: 48, z: 0, ry: 0, side: 'back' }],
+    camera: { pos: [0, 760, 0.001], target: [0, 0, 0], up: [0, 0, -1], fov: 14.2, aperture: 0 }, shadowBox: 140,
+    art: { front: { rect: [0, 0, 89, 51], pxmm: 44 }, back: { rect: [0, 0, 89, 51], pxmm: 44 } } }),
   macro: () => {
     const c = { x: 0, z: 0, ry: 0, side: 'front' };
     const f = frontToWorld(32.0, 41.2, c);
@@ -35,10 +35,11 @@ export const SHOTS = {
       art: { front: { rect: [21, 33, 20, 13], pxmm: 260 } } };
   },
   edge: () => {
-    const c = { x: 0, z: 0, ry: 12, side: 'front' };
-    return { ...BASE, w: 3000, h: 1800, surface: 'paper', bg: '#9d958b', sweep: { z0: -60, R: 140 }, envI: 0.45,
-      key: { az: 200, el: 24, i: 7.0, spread: 5 }, cards: [c],
-      camera: { pos: [-38, 9, 148], target: [-6, 0.6, 22], focus: frontToWorld(30, 51, c), fov: 15, aperture: 2.2, near: 2 }, shadowBox: 110,
+    const c = { x: 0, z: 0, ry: 192, side: 'front' };
+    const f = frontToWorld(22, 0, c); f[1] = 0.62;
+    return { ...BASE, w: 3000, h: 1800, surface: 'paper', bg: '#9d958b', sweep: { z0: -70, R: 160 }, envI: 0.3, exposure: 0.85,
+      key: { az: 150, el: 20, i: 8.5, spread: 5, aspect: 1.6, dist: 520, cone: 0.5 }, fill: { i: 0.9, minEl: 20 }, cards: [c],
+      camera: { pos: [f[0] - 34, 11, f[2] + 84], target: [f[0] + 6, 0.5, f[2] - 6], focus: f, fov: 17, aperture: 1.6, near: 2 }, shadowBox: 90, lightDist: 400,
       art: { front: { rect: [0, 0, 89, 51], pxmm: 30 } } };
   },
   ...Object.fromEntries([0, 1, 2].map(k => [`fan-${k + 1}`, () => {

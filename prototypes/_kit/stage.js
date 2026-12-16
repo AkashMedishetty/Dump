@@ -3,10 +3,10 @@
 // Pieces always draw in OUTPUT pixels (stage.w × stage.h), whatever the window, DPR or render scale.
 
 export const PRESETS = {
-  '1080p':    { w: 1920, h: 1080, label: '1920 × 1080 landscape' },
-  '4k':       { w: 3840, h: 2160, label: '3840 × 2160 landscape' },
-  'portrait': { w: 1080, h: 1920, label: '1080 × 1920 portrait' },
-  'floor':    { w: 1920, h: 1080, label: 'Floor 1920 × 1080 (top-down)', floor: true },
+  '1080p':    { w: 1920, h: 1080, label: '1920×1080' },
+  '4k':       { w: 3840, h: 2160, label: '3840×2160 (4K)' },
+  'portrait': { w: 1080, h: 1920, label: '1080×1920 portrait' },
+  'floor':    { w: 1920, h: 1080, label: 'Floor 1920×1080', floor: true },
 };
 
 /** '1080p' | '4k' | 'portrait' | 'floor' | '1536x512' | {w,h,floor} → {key,w,h,floor} */

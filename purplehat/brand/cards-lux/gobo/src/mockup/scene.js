@@ -163,7 +163,7 @@ function buildCard(o = {}) {
   const side = new THREE.MeshPhysicalMaterial({ color: '#3a3a3e', metalness: 1, roughness: 0.42 });
   const mesh = new THREE.Mesh(geo, [face(F), face(B), side]); mesh.castShadow = true; mesh.receiveShadow = true;
   const grp = new THREE.Group(); grp.add(mesh);
-  const resinMat = new THREE.MeshPhysicalMaterial({ color: '#2563EB', metalness: 0, roughness: 0.18, transmission: 0.25, thickness: THICK, ior: 1.53, attenuationColor: new THREE.Color('#2563EB'), attenuationDistance: 0.9, specularIntensity: 0.25, clearcoat: 0.45, clearcoatRoughness: 0.03 });
+  const resinMat = new THREE.MeshPhysicalMaterial({ color: '#2563EB', metalness: 0, roughness: 0.18, transmission: o.resinT ?? 0.25, thickness: THICK, ior: 1.53, attenuationColor: new THREE.Color('#2563EB'), attenuationDistance: 0.9, specularIntensity: 0.25, clearcoat: 0.45, clearcoatRoughness: 0.03 });
   for (const d of D.dots) {
     const cg = new THREE.CylinderGeometry(d.r * 0.999, d.r * 0.999, THICK * 0.985, 96, 1); cg.rotateX(PI / 2);
     const m = new THREE.Mesh(cg, resinMat); m.position.set(d.cx, TH - d.cy, THICK / 2); m.castShadow = false; m.receiveShadow = true; grp.add(m);
@@ -239,7 +239,7 @@ if (SHOT === 'flatlay') {
   post = { ...post, exposure: 1.0, bloom: [0.05, 0.3, 1.2], vignette: 0.16 };
 }
 
-if (SHOT === 'detail' || SHOT === 'macro') {
+if (SHOT === 'detail') {
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), surfaceMat('basalt', 900, { seed: 5, px: 2048, ns: 0.6 }));
   floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
   const { card } = cardOn(0, 0, 0, SHOT === 'detail' ? -0.30 : -0.30, false);
@@ -249,21 +249,33 @@ if (SHOT === 'detail' || SHOT === 'macro') {
     { pos: V3(700, 220, 500), w: 300, h: 300, i: 0.25 } ] });
   scene.environmentIntensity = 1;
   lights.push(areaSpot(scene, { center: V3(-560, 140, -80), look: V3(0, 0, 0), w: 140, h: 600, intensity: 4.2e5, color: '#f3f1ee', angle: 0.6 }));
-  if (SHOT === 'detail') {
-    const el = 30 * PI / 180, az = 28 * PI / 180, dist = 205; const tgt = V3(-2, 0, 2);
-    Object.assign(SH, { cam: { pos: V3(tgt.x + dist * Math.sin(az) * Math.cos(el), dist * Math.sin(el), tgt.z + dist * Math.cos(az) * Math.cos(el)), target: tgt, fov: 25, focus: dist, fstop: 5.6 } });
-  } else {
-    // macro: the 0.6 mm edge and the E slot walls; camera low near the right edge, very shallow focus
-    const pE = card.userData.localToWorld(78, 30, THICK);
-    const tgt = V3(pE.x, 0.4, pE.z); const el = 9 * PI / 180, az = 95 * PI / 180, dist = 95;
-    Object.assign(SH, { cam: { pos: V3(tgt.x + dist * Math.sin(az) * Math.cos(el), dist * Math.sin(el) + 0.4, tgt.z + dist * Math.cos(az) * Math.cos(el)), target: V3(tgt.x - 12, 0.2, tgt.z - 3), fov: 24, focus: dist, fstop: 4 } });
-    lights.push(areaSpot(scene, { center: V3(-200, 90, -700), look: V3(40, 0, 0), w: 600, h: 60, intensity: 3.5e5, angle: 0.5 }));
-  }
+  const el = 30 * PI / 180, az = 28 * PI / 180, dist = 205; const tgt = V3(-2, 0, 2);
+  Object.assign(SH, { cam: { pos: V3(tgt.x + dist * Math.sin(az) * Math.cos(el), dist * Math.sin(el), tgt.z + dist * Math.cos(az) * Math.cos(el)), target: tgt, fov: 25, focus: dist, fstop: 8 } });
   post = { ...post, exposure: 1.05, bloom: [0.08, 0.35, 1.1], vignette: 0.28 };
 }
 
+if (SHOT === 'macro') {
+  // the 0.6 mm edge, the round corner, the E slot walls and the E dot; key low on the camera side, dim panel in the mirror direction
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), surfaceMat('basalt', 900, { seed: 5, px: 2048, ns: 0.6 }));
+  floor.rotation.x = -PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const { card } = cardOn(0, 0, 0, 0, false);
+  const tgt = card.userData.localToWorld(64, 21, THICK); tgt.y = 0.6;            // the E: bowl, bar, dot, right edge
+  const el = 27 * PI / 180, az = 98 * PI / 180, dist = 72;
+  const dir = V3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
+  const mir = V3(-dir.x, dir.y, -dir.z);
+  scene.environment = envMap(renderer, { room: '#030303', panels: [
+    { pos: mir.clone().multiplyScalar(700).add(V3(-60, 60, 0)), w: 700, h: 420, i: 7.5, look: V3(0, 0, 0) },
+    { pos: mir.clone().multiplyScalar(700).add(V3(200, 420, 260)), w: 900, h: 500, i: 1.2, look: V3(0, 0, 0) },
+    { pos: V3(0, 900, 0), w: 900, h: 900, i: 0.05 } ] });
+  scene.environmentIntensity = 1;
+  const kaz = 140 * PI / 180, kel = 16 * PI / 180;
+  lights.push(areaSpot(scene, { center: V3(Math.sin(kaz) * Math.cos(kel), Math.sin(kel), Math.cos(kaz) * Math.cos(kel)).multiplyScalar(600).add(tgt), look: tgt, w: 260, h: 120, intensity: 1.6e5, color: '#f4f2ee', angle: 0.35, nbias: 0.01 }));
+  Object.assign(SH, { cam: { pos: tgt.clone().addScaledVector(dir, dist), target: tgt.clone().add(V3(-3, 0, 2)), fov: 30, focus: dist, fstop: 7.1 } });
+  post = { ...post, exposure: 1.1, bloom: [0.06, 0.3, 1.1], vignette: 0.3 };
+}
+
 if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
-  const torchOn = SHOT !== 'seq1'; const tilt = SHOT === 'seq3' ? 32 : 0;
+  const torchOn = SHOT !== 'seq1'; const tilt = SHOT === 'seq3' ? 42 : 0;
   // charcoal plaster wall at z = 0, honed basalt plinth top at y = 0
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(2600, 1400), surfaceMat('plaster', 1300, { seed: 9, px: 2048, ns: 1.4 }));
   wall.position.set(0, 500, 0); wall.receiveShadow = true; scene.add(wall);
@@ -272,7 +284,7 @@ if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
   plinth.position.set(0, -30, 650); plinth.receiveShadow = true; plinth.castShadow = true; scene.add(plinth);
   
   // card stands in a hairline slot milled into the plinth (3 mm deep), front facing the torch (+z)
-  const card = buildCard({ rough: 0.45, pvd: '#2a2a2e' }); const cz = 600;
+  const card = buildCard({ rough: 0.45, pvd: '#2a2a2e', resinT: 0.9 }); const cz = 600;
   card.position.set(0, TH / 2 - 3, cz); card.rotation.y = tilt * PI / 180; scene.add(card);
   const slot = new THREE.Mesh(new THREE.BoxGeometry(TW + 1.2, 0.2, 1.0), new THREE.MeshBasicMaterial({ color: '#000' })); slot.position.set(0, 0.01, cz); slot.rotation.y = card.rotation.y; scene.add(slot);
   // torch lying on the plinth, head toward the card; the larger head tilts its axis up ~2.6°
@@ -299,9 +311,9 @@ if (SHOT.startsWith('hero') || SHOT.startsWith('seq')) {
   torchSpot = { light: L, jitter: (i, R) => { const a = R() * 2 * PI, r = Math.sqrt(R()) * 1.1; const off = V3(Math.cos(a) * r, Math.sin(a) * r, 0); L.position.copy(led).add(off); L.target.position.copy(led).addScaledVector(axis, 1000).add(off); drawMap(); } };
   lights.push(torchSpot);
   // dim cool room fill so the plaster and stone read in the shadows
-  scene.environment = envMap(renderer, { room: '#020203', panels: [{ pos: V3(300, 1600, 1400), w: 1600, h: 900, i: torchOn ? 0.5 : 0.9, color: '#dfe6ff', look: V3(0, 0, 300) }, { pos: V3(-1500, 500, 900), w: 400, h: 900, i: 0.25, color: '#dfe6ff' }] });
+  scene.environment = envMap(renderer, { room: '#020203', panels: [{ pos: V3(300, 1600, 1400), w: 1600, h: 900, i: torchOn ? 0.5 : 0.9, color: '#e8ebf2', look: V3(0, 0, 300) }, { pos: V3(-1500, 500, 900), w: 400, h: 900, i: 0.25, color: '#e8ebf2' }] });
   scene.environmentIntensity = torchOn ? 1.4 : 2.0;
-  lights.push(areaSpot(scene, { center: V3(500, 1500, 1500), look: V3(0, 0, 450), w: 900, h: 600, intensity: torchOn ? 5.0e6 : 8.0e6, color: '#d8e0ff', angle: 0.55, nbias: 0.5 }));
+  lights.push(areaSpot(scene, { center: V3(500, 1500, 1500), look: V3(0, 0, 450), w: 900, h: 600, intensity: torchOn ? 5.0e6 : 8.0e6, color: '#e6e9f0', angle: 0.55, nbias: 0.5 }));
   if (SHOT === 'hero') Object.assign(SH, { cam: { pos: V3(560, 150, 1230), target: V3(-50, 80, 230), fov: 24, focus: 1290, fstop: 5.6 } });
   else Object.assign(SH, { cam: { pos: V3(250, 175, 1450), target: V3(-6, 70, 300), fov: 28, focus: 1440, fstop: 8 } });
   post = { ...post, exposure: torchOn ? 1.0 : 1.0, tone: THREE.AgXToneMapping, bloom: [0.05, 0.35, 0.97], vignette: 0.30, grain: 0.028 };
