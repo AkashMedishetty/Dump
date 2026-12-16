@@ -1,0 +1,74 @@
+{
+ "week": 3,
+ "slug": "sankranti-everyone-looks-up",
+ "title": "Sankranti: everyone looks up",
+ "series": "Moments",
+ "template": "moment",
+ "motif": "kites",
+ "ground": "blue",
+ "ground_name": "Electric Blue",
+ "lines": [
+  "Sankranti week.",
+  "Everyone looks up."
+ ],
+ "greet": [
+  "Happy Sankranti,",
+  "Hyderabad."
+ ],
+ "blur": 4,
+ "music": {
+  "bpm": 100,
+  "start": 0,
+  "prog": [
+   "D",
+   "G",
+   "Em7",
+   "A"
+  ],
+  "room": 0.55,
+  "wet": 0.22,
+  "layers": [
+   {
+    "kind": "arp",
+    "inst": "pluck",
+    "from": 1.2,
+    "to": 9.6,
+    "step": 0.5,
+    "oct": 4,
+    "vel": 0.35,
+    "gain": 0.6,
+    "pattern": [
+     0,
+     2,
+     1,
+     2,
+     3,
+     2,
+     1,
+     2
+    ]
+   },
+   {
+    "kind": "pad",
+    "from": 0.5,
+    "to": 11.0,
+    "vel": 0.11,
+    "oct": 3
+   },
+   {
+    "kind": "shaker",
+    "from": 2.4,
+    "to": 6.0,
+    "step": 0.5,
+    "vel": 0.08
+   },
+   {
+    "kind": "bass",
+    "from": 2.4,
+    "to": 9.6,
+    "every": 4,
+    "vel": 0.35
+   }
+  ]
+ }
+}

@@ -45,12 +45,12 @@ function plenary(spec, K, ev) {
   const gr = K.GROUNDS[spec.ground || 'white'];
   const bpm = spec.music?.bpm || 120, B = K.grid(bpm), b = B.beat;
   const CO = spec.callouts, NC = CO.length, per = spec.per || 5;          // beats per callout
-  const T = { hookOut: B(4), build: B(4), c0: B(8) };
+  const T = { hookOut: B(3.5), build: B(4.5), c0: B(8.5) };
   T.cs = CO.map((_, i) => T.c0 + i * per * b);
   T.pull = T.c0 + NC * per * b; T.end = T.pull + 5 * b;
   const dur = T.end + 3.9;
   // figure space: 900 x 860, placed at (90, 380) on screen
-  const FX = SAFE.x0, FY = 372, FWd = 900, FHt = 860;
+  const VP = [310, 1205], VC = 757;   // figure viewport (screen y) and its centre
   const room = { x0: 30, y0: 30, x1: 870, y1: 800, r: 70 }, door = [390, 510];
   const stage = { x: 450, y: 120, w: 430, h: 74 };
   const blocks = [115, 372, 629], sp = 31, rows = 10, rowY0 = 250, perRow = 6;
@@ -81,7 +81,7 @@ function plenary(spec, K, ev) {
   const cam0 = [450, 430, 1.0];
   const camKeys = [[0, ...cam0]];
   CO.forEach((c, i) => { camKeys.push([T.cs[i], ...(i ? camKeys[camKeys.length - 1].slice(1) : cam0)]); camKeys.push([T.cs[i] + 0.9, ...(c.focus || cam0)]); });
-  camKeys.push([T.pull, ...camKeys[camKeys.length - 1].slice(1)], [T.pull + 1.1, 450, 470, 0.82]);
+  camKeys.push([T.pull, ...camKeys[camKeys.length - 1].slice(1)], [T.pull + 1.1, 450, 420, 0.86]);
   const camAt = t => { let k = 1; while (k < camKeys.length - 1 && camKeys[k][0] < t) k++; const a = camKeys[k - 1], z = camKeys[k]; const u = K.emph(clamp((t - a[0]) / Math.max(1e-6, z[0] - a[0]))); return [lerp(a[1], z[1], u), lerp(a[2], z[2], u), lerp(a[3], z[3], u)]; };
   const active = t => { let a = -1; for (let i = 0; i < NC; i++) if (t >= T.cs[i]) a = i; return t >= T.pull ? -1 : a; };
   const hl = (i, t) => clamp(seg(t, T.cs[i] + 0.3, T.cs[i] + 0.9) - seg(t, (T.cs[i + 1] ?? T.pull) - 0.1, (T.cs[i + 1] ?? T.pull) + 0.4)); // highlight envelope
@@ -99,9 +99,8 @@ function plenary(spec, K, ev) {
     const built = seg(t, T.build, T.build + 1.4);
     // room outline draws itself (two strokes from the door, round caps)
     const rp = emph(built);
-    const per1 = [[door[0], room.y1], [room.x0 + room.r, room.y1], [room.x0, room.y1 - room.r], [room.x0, room.y0 + room.r], [room.x0 + room.r, room.y0], [450, room.y0]];
-    const per2 = per1.map(([x, y]) => [900 - x, y]);
-    K.polyline(g, rr(per1), C.violet, 6, 0, rp); K.polyline(g, rr(per2), C.violet, 6, 0, rp);
+    const per1 = outlineL, per2 = per1.map(([x, y]) => [900 - x, y]);
+    K.polyline(g, per1, C.violet, 6, 0, rp); K.polyline(g, per2, C.violet, 6, 0, rp);
     // stage + screens
     const sp1 = spring(t - (T.build + 0.5), 3, 0.6);
     K.pill(g, stage.x, stage.y, stage.w * sp1, stage.h * clamp(sp1 * 1.5), C.violet);
@@ -130,30 +129,30 @@ function plenary(spec, K, ev) {
     if (t > T.cs[3] + 0.4) { const e = inout(s4); const x = lerp(840, stage.x + 140, e), y = lerp(250, stage.y, e) - bump(clamp(s4 * 3 % 1)) * 0 ; K.circle(g, x, y, 12, C.blue); if (s4 >= 1) K.ringS(g, x, y, 12 + 40 * decel(seg(t, T.cs[3] + 2.0, T.cs[3] + 2.8)), C.blue, 3, 1 - seg(t, T.cs[3] + 2.0, T.cs[3] + 2.8)); }
     // delegate journey (callout 5): route from outside (airport / hotel capsules) to the door
     const jr = clamp(seg(t, T.cs[4] + 0.2, T.cs[4] + 1.6));
-    if (jr > 0 || t > T.pull) {
-      const j = t > T.pull ? 1 : jr, pts = [[120, 1180], [120, 1040], [300, 960], [450, 960], [450, 812]];
+    if (jr > 0 && t < T.pull + 0.6) {
+      g.save(); g.globalAlpha = 1 - seg(t, T.pull, T.pull + 0.5);
+      const j = jr, pts = [[120, 1180], [120, 1040], [300, 960], [450, 960], [450, 812]];
       K.pill(g, 120, 1220, 150 * decel(clamp(j * 3)), 60, C.violet); K.circle(g, 172, 1220, 18 * decel(clamp(j * 3)), C.blue);
       K.pill(g, 760, 1110, 170 * decel(clamp(j * 3 - 0.4)), 60, C.violet); K.circle(g, 818, 1110, 18 * decel(clamp(j * 3 - 0.4)), C.blue);
       K.polyline(g, pts, C.blue, 5, 0, emph(j)); K.polyline(g, [[760, 1080], [760, 960], [450, 960]], C.blue, 5, 0, emph(clamp(j * 1.4 - 0.3)));
+      g.restore();
     }
     // markers
     CO.forEach((c, i) => { if (!c.marker) return; const p = seg(t, T.cs[i] + 0.15, T.cs[i] + 0.8) * (1 - seg(t, T.pull + 0.2, T.pull + 0.6)); marker(g, K, c.marker[0], c.marker[1], c.n, p * (i <= A || t >= T.pull ? 1 : 0), c.target?.[0], c.target?.[1], camAt(t)[2]); });
   }
-  const rr = pts => { // round the outline corners: sample arcs
-    const out = [pts[0]], [a, bq, c2, d2, e2, f2] = pts; out.push(bq);
-    const arc = (cx, cy, r, a0, a1) => { for (let k = 1; k <= 8; k++) { const a = a0 + (a1 - a0) * k / 8; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
-    const sx = Math.sign(bq[0] - 450) || -1; const r = room.r, x0 = sx < 0 ? room.x0 : 900 - room.x0;
-    arc(x0 - sx * r, room.y1 - r, r, sx < 0 ? Math.PI / 2 : Math.PI / 2, sx < 0 ? Math.PI : 0);
-    out.push(d2); arc(x0 - sx * r, room.y0 + r, r, sx < 0 ? Math.PI : 0, sx < 0 ? Math.PI * 1.5 : -Math.PI / 2); out.push(f2);
-    return out;
-  };
+  const outlineL = (() => { const { x0, y0, y1, r } = room, o = [[door[0], y1], [x0 + r, y1]];
+    const arc = (cx, cy, a0, a1) => { for (let q = 1; q <= 10; q++) { const a = a0 + (a1 - a0) * q / 10; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } };
+    arc(x0 + r, y1 - r, Math.PI / 2, Math.PI); o.push([x0, y0 + r]); arc(x0 + r, y0 + r, Math.PI, Math.PI * 1.5); o.push([450, y0]); return o; })();
 
   function draw(g, t) {
     const cam = camAt(t), k = cam[2], kick = wobble(t - T.build - 2 * b, 5, 0.35) * 5;
     // figure
     if (t >= T.build - 0.1 && t < T.end + 0.7) {
-      g.save(); g.translate(W / 2, FY + 430 + kick); g.scale(k, k); g.translate(-cam[0], -cam[1]);
+      g.save(); g.beginPath(); g.rect(0, VP[0], W, VP[1] - VP[0]); g.clip();
+      g.translate(W / 2, VC + kick); g.scale(k, k); g.translate(-cam[0], -cam[1]);
       figure(g, t); g.restore();
+      const rl = emph(seg(t, T.build, T.build + 0.8)) * (1 - accel(seg(t, T.end, T.end + 0.4)));
+      K.line(g, SAFE.x0, VP[0], lerp(SAFE.x0, SAFE.x1, rl), VP[0], gr.rule, 2); K.line(g, SAFE.x1, VP[1], lerp(SAFE.x1, SAFE.x0, rl), VP[1], gr.rule, 2);
     }
     // hook title; its full stop is the dot that hops down to the door and becomes the first delegate
     if (t < T.hookOut + 0.8) {
@@ -161,7 +160,7 @@ function plenary(spec, K, ev) {
       const rD = 15;
       if (t < T.hookOut) { const d = L_drop(K, t - B(2)); K.blob(g, pos[0], pos[1] + d.y, rD, C.blue, d.sx, d.sy, true); }
       else { // hop to the door (screen coords of figure point (450, 812))
-        const dx = W / 2 + (450 - cam[0]) * k, dy = FY + 430 + (812 - cam[1]) * k, m = K.L.hop(t, T.hookOut, T.hookOut + 0.7, pos[0], pos[1] - rD, dx, dy, 120);
+        const dx = W / 2 + (450 - cam[0]) * k, dy = VC + (812 - cam[1]) * k, m = K.L.hop(t, T.hookOut, T.hookOut + 0.7, pos[0], pos[1] - rD, dx, dy, 120);
         if (t < T.hookOut + 0.7) K.circle(g, m.x, m.y, lerp(rD, 9 * k, seg(t, T.hookOut, T.hookOut + 0.7)), C.blue);
       }
     }
@@ -172,7 +171,7 @@ function plenary(spec, K, ev) {
     K.rise(g, spec.figTitle, SAFE.x0, 1330, { size: 84, weight: 500, ls: -0.03, color: gr.fg }, fp, fq);
     K.rise(g, spec.figLabel, SAFE.x0, 1404, { size: 30, weight: 600, ls: 0.12, color: C.blue }, seg(t, T.pull + 0.7, T.pull + 1.3), fq);
     K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
-    K.endcard(g, t, T.end, b, { ox: W / 2 + (stage.x + 140 - cam[0]) * cam[2], oy: FY + 430 + (stage.y - cam[1]) * cam[2], spec });
+    K.endcard(g, t, T.end, b, { ox: W / 2 + (stage.x + 140 - cam[0]) * cam[2], oy: VC + (stage.y - cam[1]) * cam[2], spec });
   }
   return { dur, draw, cover: T.cs[1] + 2.0 };
 }

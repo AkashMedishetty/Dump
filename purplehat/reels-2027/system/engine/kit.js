@@ -171,10 +171,11 @@ export function guides(g) {
 export const TAGLINE = 'Events for a more connected tomorrow.';
 export function endcardEvents(ev, t0, beat) {
   ev.push({ t: t0, type: 'wipe', dur: 0.55 });
-  ev.push({ t: t0 + 0.5, type: 'draw', dur: 0.75 });
-  for (let i = 0; i < 3; i++) ev.push({ t: t0 + 0.5 + 0.75 + i * beat / 2, type: 'land', i });
-  ev.push({ t: t0 + 0.5 + 0.75 + 1.5 * beat, type: 'word' });
-  ev.push({ t: t0 + 0.5 + 0.75 + 2.2 * beat, type: 'tag' });
+  const td = 0.35;
+  ev.push({ t: t0 + td, type: 'draw', dur: 0.75 });
+  for (let i = 0; i < 3; i++) ev.push({ t: t0 + td + 0.75 + i * beat / 2, type: 'land', i });
+  ev.push({ t: t0 + td + 0.75 + 1.5 * beat, type: 'word' });
+  ev.push({ t: t0 + td + 0.75 + 2.2 * beat, type: 'tag' });
 }
 export function endcard(g, t, t0, beat, o = {}) {
   const { ox = W / 2, oy = H / 2, from = null, cta = '', spec = null } = o;
@@ -185,7 +186,7 @@ export function endcard(g, t, t0, beat, o = {}) {
   else { g.fillStyle = C.warm; g.fillRect(0, 0, W, H); }
   const cx = W / 2, cy = 860, mw = 700, layout = 'primary';
   // custom choreography on the brand pose: strokes draw (0.5-1.25 s), dots land on half-beats, word rises
-  const td = 0.5, tdots = td + 0.75, ps = L.restPose();
+  const td = 0.35, tdots = td + 0.75, ps = L.restPose();
   const S = { P: [0, 0.42], 'h-stem': [0.18, 0.5], 'h-arch': [0.34, 0.64], 'E-top': [0.44, 0.7], 'E-bowl': [0.52, 0.75] };
   for (const [id, [a, b]] of Object.entries(S)) ps.strokes[id] = [0, emph(seg(tl, td + a, td + b))];
   L.DOT_IDS.forEach((id, i) => { ps.dots[id] = L.drop(tl - (tdots + i * beat / 2), { H: 300, h1: 34 }); });

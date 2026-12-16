@@ -1,0 +1,165 @@
+{
+ "week": 2,
+ "slug": "anatomy-conferences-pco",
+ "title": "Conferences & PCO",
+ "series": "Anatomy \u00b7 Fig. 01",
+ "template": "anatomy",
+ "figure": "plenary",
+ "ground": "white",
+ "ground_name": "White",
+ "hook": [
+  "What a PCO",
+  "actually does"
+ ],
+ "figTitle": "Conferences & PCO",
+ "figLabel": "Fig. 01 / 07 \u00b7 Professional Conference Organiser",
+ "per": 5,
+ "callouts": [
+  {
+   "n": 1,
+   "title": "Programme & abstracts",
+   "desc": "Calls for papers, reviews, the agenda: every session in its slot.",
+   "focus": [
+    450,
+    160,
+    1.45
+   ],
+   "marker": [
+    160,
+    -110
+   ],
+   "target": [
+    230,
+    -30
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Registration & badging",
+   "desc": "Every delegate checked in, badged and seated without a queue.",
+   "focus": [
+    450,
+    700,
+    1.5
+   ],
+   "marker": [
+    770,
+    640
+   ],
+   "target": [
+    640,
+    690
+   ]
+  },
+  {
+   "n": 3,
+   "title": "Hall, stage & AV",
+   "desc": "Sightlines, screens, sound: a room where every seat works.",
+   "focus": [
+    450,
+    300,
+    1.15
+   ],
+   "marker": [
+    450,
+    205
+   ],
+   "target": [
+    750,
+    125
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Speakers & sessions",
+   "desc": "Ready room, slides, mics and the walk to the lectern, on cue.",
+   "focus": [
+    700,
+    180,
+    1.6
+   ],
+   "marker": [
+    800,
+    300
+   ],
+   "target": [
+    740,
+    220
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Delegate journey",
+   "desc": "Travel, stays, meals and the way in: the conference before the hall.",
+   "focus": [
+    450,
+    640,
+    0.7
+   ],
+   "marker": [
+    300,
+    1080
+   ],
+   "target": [
+    300,
+    960
+   ]
+  }
+ ],
+ "blur": 4,
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "Dmaj7",
+   "Bm7",
+   "Gmaj7",
+   "A6"
+  ],
+  "room": 0.45,
+  "layers": [
+   {
+    "kind": "arp",
+    "inst": "marimba",
+    "from": 4.0,
+    "to": 16.5,
+    "step": 0.5,
+    "oct": 4,
+    "vel": 0.34,
+    "gain": 0.75
+   },
+   {
+    "kind": "kick",
+    "from": 4.0,
+    "to": 16.5,
+    "beats": [
+     0,
+     2.5
+    ],
+    "vel": 0.45
+   },
+   {
+    "kind": "hats",
+    "from": 6.0,
+    "to": 16.5,
+    "step": 0.5,
+    "off": 0.5,
+    "vel": 0.12
+   },
+   {
+    "kind": "bass",
+    "from": 4.0,
+    "to": 17.0,
+    "every": 2,
+    "vel": 0.4
+   },
+   {
+    "kind": "pad",
+    "from": 2.0,
+    "to": 19.0,
+    "vel": 0.1,
+    "oct": 3
+   }
+  ]
+ }
+}

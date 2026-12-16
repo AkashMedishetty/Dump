@@ -1,0 +1,4842 @@
+{
+ "title": "PurpleHat Events — non-reel social content, 21 Dec 2026 to 28 Feb 2027",
+ "generated": "2026-12-16",
+ "brand": "PhE · Violet #2A0D6E · Electric Blue #2563EB · Warm White #F4F1EB · Night Ink #1A1033 · DM Sans 500 (Satoshi stand-in)",
+ "cadence": {
+  "instagram": "Feed 3–4 a week including the Friday reel (Mon carousel, one mid/late-week single); stories 4–5 days a week",
+  "linkedin": "Company page 2–3 a week (documents + images); Akash 1 a week (Wednesdays)",
+  "facebook": "Cross-posts of every Instagram feed item"
+ },
+ "posting_times_ist": {
+  "instagram_feed": "12:30 or 19:00 (match the reels test)",
+  "stories": "09:30–11:00",
+  "linkedin": "08:30–10:00 Tue–Thu",
+  "facebook": "1–2 h after Instagram"
+ },
+ "reels_calendar": "../reels-2027/calendar.json",
+ "counts": {
+  "instagram · carousel": 11,
+  "facebook · carousel": 11,
+  "linkedin · company · document (PDF carousel, 1200×1500)": 11,
+  "instagram · story": 44,
+  "linkedin · Akash · image 1200×627": 5,
+  "linkedin · company · image 1200×627": 2,
+  "instagram · single": 10,
+  "facebook · single": 10,
+  "linkedin · Akash · image 1200×1500": 5,
+  "linkedin · company · image 1200×1500": 8,
+  "instagram · reel": 9
+ },
+ "png_assets": 200,
+ "items": [
+  {
+   "id": "people-places",
+   "date": "2026-12-21",
+   "day": "Mon",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Brand",
+   "title": "People + Places: what the three dots mean",
+   "caption": "A person is a circle. A place is a capsule. Put one inside the other and it switches on.\n\nThat is the whole idea behind our monogram. The three dots in PhE are people. The strokes are the places they move through: the hall, the stage, the lawn, the lobby.\n\nEverything we make, from a full plenary to a registration form, is built to do one thing: get the right people into the right place, and let the room switch on.\n\nEvents for a more connected tomorrow.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#BrandIdentity",
+    "#EventDesign",
+    "#EventManagement",
+    "#DesignSystem"
+   ],
+   "alt_text": [
+    "Cover. A field of violet dots on warm white swells into the shape of a capsule with a blue dot at its end. Headline: What the three dots mean.",
+    "A violet outlined capsule with an empty circle beside it, outside. Headline: A person is a circle.",
+    "The circle has just reached the open end of the capsule. Headline: A place is a capsule.",
+    "Electric blue card. A white capsule with a white dot switched on at its right end. Headline: Put one inside the other and it switches on.",
+    "Headline: Three people. Three places. One line. Text explains the dots in the PhE monogram are people and the strokes are places.",
+    "Closing card with the large PhE monogram and the line: Events for a more connected tomorrow. A blue Talk to us button."
+   ],
+   "cta": "Save this and follow for the year ahead.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-21_people-places/people-places_ig-carousel_01_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_02_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_03_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_04_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_05_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_06_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "people-places-fb",
+   "date": "2026-12-21",
+   "day": "Mon",
+   "week": 1,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Brand",
+   "title": "People + Places: what the three dots mean",
+   "caption": "A person is a circle. A place is a capsule. Put one inside the other and it switches on.\n\nThat is the whole idea behind our monogram. The three dots in PhE are people. The strokes are the places they move through: the hall, the stage, the lawn, the lobby.\n\nEverything we make, from a full plenary to a registration form, is built to do one thing: get the right people into the right place, and let the room switch on.\n\nEvents for a more connected tomorrow.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#BrandIdentity"
+   ],
+   "alt_text": [
+    "Cover. A field of violet dots on warm white swells into the shape of a capsule with a blue dot at its end. Headline: What the three dots mean.",
+    "A violet outlined capsule with an empty circle beside it, outside. Headline: A person is a circle.",
+    "The circle has just reached the open end of the capsule. Headline: A place is a capsule.",
+    "Electric blue card. A white capsule with a white dot switched on at its right end. Headline: Put one inside the other and it switches on.",
+    "Headline: Three people. Three places. One line. Text explains the dots in the PhE monogram are people and the strokes are places.",
+    "Closing card with the large PhE monogram and the line: Events for a more connected tomorrow. A blue Talk to us button."
+   ],
+   "cta": "Save this and follow for the year ahead.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-21_people-places/people-places_ig-carousel_01_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_02_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_03_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_04_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_05_1080x1350.png",
+    "assets/2026-12-21_people-places/people-places_ig-carousel_06_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "people-places"
+  },
+  {
+   "id": "people-places-li",
+   "date": "2026-12-22",
+   "day": "Tue",
+   "week": 1,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Brand",
+   "title": "People + Places (LinkedIn document)",
+   "caption": "Our monogram, explained in six pages.\n\nA person is a circle. A place is a capsule. Put one inside the other and it switches on. That is the idea behind PhE, and it is how we approach every brief: who needs to be in the room, which room, and what has to happen for it to work.\n\nIt applies to a medical conference with parallel halls, a leadership offsite, an annual day, an installation at a launch, and a registration form on a phone.\n\nSeven services, one idea: Event Management · Conferences & PCO · MICE · Corporate Events · Experiential Installations · Branding & Design · Websites & Apps.\n\nEvents for a more connected tomorrow.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#EventManagement",
+    "#BrandIdentity",
+    "#Conferences",
+    "#Hyderabad"
+   ],
+   "alt_text": [
+    "Cover. A field of violet dots on warm white swells into the shape of a capsule with a blue dot at its end. Headline: What the three dots mean.",
+    "A violet outlined capsule with an empty circle beside it, outside. Headline: A person is a circle.",
+    "The circle has just reached the open end of the capsule. Headline: A place is a capsule.",
+    "Electric blue card. A white capsule with a white dot switched on at its right end. Headline: Put one inside the other and it switches on.",
+    "Headline: Three people. Three places. One line. Text explains the dots in the PhE monogram are people and the strokes are places.",
+    "Closing card with the large PhE monogram and the line: Events for a more connected tomorrow. A blue Talk to us button."
+   ],
+   "cta": "Follow PurpleHat Events for field notes through Q1.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-22_people-places-li/people-places-li_li_01_1200x1500.png",
+    "assets/2026-12-22_people-places-li/people-places-li_li_02_1200x1500.png",
+    "assets/2026-12-22_people-places-li/people-places-li_li_03_1200x1500.png",
+    "assets/2026-12-22_people-places-li/people-places-li_li_04_1200x1500.png",
+    "assets/2026-12-22_people-places-li/people-places-li_li_05_1200x1500.png",
+    "assets/2026-12-22_people-places-li/people-places-li_li_06_1200x1500.png",
+    "assets/2026-12-22_people-places-li/people-places-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "people-places"
+  },
+  {
+   "id": "st-poll-more-bigger",
+   "date": "2026-12-22",
+   "day": "Tue",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — more events or bigger ones?",
+   "caption": "",
+   "on_image_copy": "Poll · 2027 — Next year, will you run more events, or bigger ones?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1000,
+     1260
+    ],
+    "options": [
+     "More",
+     "Bigger"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Next year, will you run more events, or bigger ones? Poll."
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-22_st-poll-more-bigger/st-poll-more-bigger_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "cto-registration-product",
+   "date": "2026-12-23",
+   "day": "Wed",
+   "week": 1,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×627",
+   "pillar": "Point of view",
+   "title": "CTO notes 01 — Registration is a product, not a form",
+   "caption": "Registration is a product, not a form.\n\nMost delegates meet a conference on a phone, weeks before they see the venue. If that first screen is slow, long, or asks for things it never uses, the event has already lost a little trust.\n\nSo we treat registration the way a product team treats onboarding:\n\n• One job per screen. Category, details, payment, done.\n• Ask only for what the organiser will actually use.\n• A confirmation that carries everything: the QR code, the venue, the dates.\n• The same record follows the delegate to the desk, the badge and the certificate.\n\nNone of this is glamorous. All of it shows up on the day as a shorter queue.\n\nIf you run conferences and want to compare notes on registration flows, my inbox is open.",
+   "hashtags": [
+    "#EventTech",
+    "#EventRegistration",
+    "#Conferences",
+    "#ProductDesign",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Warm white card. Left: CTO notes 01, headline Registration is a product, not a form. Right: concentric violet rings with dots orbiting a capsule switched on in blue."
+   ],
+   "cta": "Comment or message to compare notes.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-23_cto-registration-product/cto-registration-product_li-akash_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "services-li",
+   "date": "2026-12-24",
+   "day": "Thu",
+   "week": 1,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×627",
+   "pillar": "Services",
+   "title": "Seven services, one crew",
+   "caption": "One crew, seven services, one point of contact.\n\n• Event Management\n• Conferences & PCO\n• MICE\n• Corporate Events\n• Experiential Installations\n• Branding & Design\n• Websites & Apps\n\nMost events need four or five of these at once. When the people designing the badge also run the registration desk and build the website it links to, things stop falling between vendors.\n\nPlanning for 2027? We are taking briefs for Q1 and Q2 now.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#EventManagement",
+    "#Conferences",
+    "#MICE",
+    "#CorporateEvents",
+    "#Hyderabad"
+   ],
+   "alt_text": [
+    "Warm white card. Headline: Seven services. One crew. The seven PurpleHat services listed below. Right: a field of violet toggle switches, several switched on with blue dots."
+   ],
+   "cta": "Message us with your 2027 brief.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-24_services-li/services-li_li_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-reels-coming",
+   "date": "2026-12-24",
+   "day": "Thu",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Coming 1 January: a reel every Friday",
+   "caption": "",
+   "on_image_copy": "From 1 January — A new reel, every Friday.",
+   "sticker": {
+    "type": "reminder",
+    "y": [
+     560,
+     700
+    ],
+    "options": [
+     "Optional: add a “Notify me” reminder for 1 Jan if the reel is scheduled"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: From 1 January, a new reel every Friday. Rows of strokes and dots like a score."
+   ],
+   "cta": "Turn on the reminder.",
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO.",
+   "assets": [
+    "assets/2026-12-24_st-reels-coming/st-reels-coming_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-christmas",
+   "date": "2026-12-25",
+   "day": "Fri",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Moments",
+   "title": "Merry Christmas",
+   "caption": "",
+   "on_image_copy": "Merry Christmas — All lights on.",
+   "hashtags": [],
+   "alt_text": [
+    "Story: a field of capsule switches, every one switched on with a blue dot. Text: Merry Christmas. All lights on."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-25_st-christmas/st-christmas_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-run-of-show",
+   "date": "2026-12-26",
+   "day": "Sat",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 01 — Run of show",
+   "caption": "The Lexicon, No. 01: Run of show.\n\nThe minute-by-minute script of an event. Who walks on, which slide is up, when the lights change, when the doors open. Every cue, in order, with one person calling it.\n\nIf an event has one document that matters on the day, it is this one.\n\nWe are starting a glossary of the words we use in the control room. Which one should we define next?",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#RunOfShow",
+    "#EventProfs",
+    "#EventManagement",
+    "#ShowCalling"
+   ],
+   "alt_text": [
+    "Dictionary-style card on warm white. Large violet words: Run of show. Noun. Definition: the minute-by-minute script of an event, every cue in order, with one person calling it."
+   ],
+   "cta": "Comment the word we should define next.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-26_lexicon-run-of-show/lexicon-run-of-show_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-lexicon-01",
+   "date": "2026-12-26",
+   "day": "Sat",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Lexicon",
+   "title": "Share — The Lexicon 01",
+   "caption": "",
+   "on_image_copy": "New series — The Lexicon. One event word at a time.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: The Lexicon, one event word at a time, with the Run of show card below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-26_st-share-lexicon-01/st-share-lexicon-01_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-run-of-show-fb",
+   "date": "2026-12-26",
+   "day": "Sat",
+   "week": 1,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 01 — Run of show",
+   "caption": "The Lexicon, No. 01: Run of show.\n\nThe minute-by-minute script of an event. Who walks on, which slide is up, when the lights change, when the doors open. Every cue, in order, with one person calling it.\n\nIf an event has one document that matters on the day, it is this one.\n\nWe are starting a glossary of the words we use in the control room. Which one should we define next?",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#RunOfShow"
+   ],
+   "alt_text": [
+    "Dictionary-style card on warm white. Large violet words: Run of show. Noun. Definition: the minute-by-minute script of an event, every cue in order, with one person calling it."
+   ],
+   "cta": "Comment the word we should define next.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-26_lexicon-run-of-show/lexicon-run-of-show_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "lexicon-run-of-show"
+  },
+  {
+   "id": "st-quiz-pco",
+   "date": "2026-12-27",
+   "day": "Sun",
+   "week": 1,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Quiz — what does PCO stand for?",
+   "caption": "",
+   "on_image_copy": "Quiz — What does PCO stand for?",
+   "sticker": {
+    "type": "quiz",
+    "y": [
+     800,
+     1250
+    ],
+    "options": [
+     "Professional Conference Organiser (correct)",
+     "Programme Coordination Office",
+     "Public Conference Operator"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story quiz: What does PCO stand for?"
+   ],
+   "cta": "Take the quiz.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2026-12-27_st-quiz-pco/st-quiz-pco_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "seven-cues-2027",
+   "date": "2026-12-28",
+   "day": "Mon",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Seven cues for 2027",
+   "caption": "Seven cues for anyone planning an event in 2027.\n\n01 Lock the date before the design.\n02 Design the queue, not just the stage.\n03 Treat registration as the first room.\n04 Rehearse the transitions.\n05 One run of show. One owner.\n06 Plan for the rain.\n07 Leave room for people to meet.\n\nNone of these are new. All of them are skipped every season. Save this for your next planning meeting.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#EventPlanning",
+    "#EventManagement",
+    "#Conferences",
+    "#CorporateEvents",
+    "#EventProfs"
+   ],
+   "alt_text": [
+    "Cover. Rows of violet rounded strokes each followed by a dot, some dots blue, like a musical score. Headline: Seven cues for 2027.",
+    "Large blue number 01. Headline: Lock the date before the design.",
+    "Large blue number 02. Headline: Design the queue, not just the stage.",
+    "Large blue number 03. Headline: Treat registration as the first room.",
+    "Electric blue card. 04. Headline: Rehearse the transitions. Speeches are rarely the problem, the thirty seconds between them are.",
+    "Large blue number 05. Headline: One run of show. One owner.",
+    "Large blue number 06. Headline: Plan for the rain.",
+    "Large blue number 07. Headline: Leave room for people to meet. A network of dots and capsules connected by thin lines.",
+    "Closing card with the PhE monogram. Planning something for 2027? Let’s talk. Talk to us button."
+   ],
+   "cta": "Save for your next planning meeting.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_01_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_02_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_03_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_04_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_05_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_06_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_07_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_08_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_09_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-seven-cues",
+   "date": "2026-12-28",
+   "day": "Mon",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Craft",
+   "title": "Share — Seven cues for 2027",
+   "caption": "",
+   "on_image_copy": "New post — Seven cues for 2027.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Seven cues for 2027, with the carousel cover below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-28_st-share-seven-cues/st-share-seven-cues_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "seven-cues-2027-fb",
+   "date": "2026-12-28",
+   "day": "Mon",
+   "week": 2,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Seven cues for 2027",
+   "caption": "Seven cues for anyone planning an event in 2027.\n\n01 Lock the date before the design.\n02 Design the queue, not just the stage.\n03 Treat registration as the first room.\n04 Rehearse the transitions.\n05 One run of show. One owner.\n06 Plan for the rain.\n07 Leave room for people to meet.\n\nNone of these are new. All of them are skipped every season. Save this for your next planning meeting.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#EventPlanning"
+   ],
+   "alt_text": [
+    "Cover. Rows of violet rounded strokes each followed by a dot, some dots blue, like a musical score. Headline: Seven cues for 2027.",
+    "Large blue number 01. Headline: Lock the date before the design.",
+    "Large blue number 02. Headline: Design the queue, not just the stage.",
+    "Large blue number 03. Headline: Treat registration as the first room.",
+    "Electric blue card. 04. Headline: Rehearse the transitions. Speeches are rarely the problem, the thirty seconds between them are.",
+    "Large blue number 05. Headline: One run of show. One owner.",
+    "Large blue number 06. Headline: Plan for the rain.",
+    "Large blue number 07. Headline: Leave room for people to meet. A network of dots and capsules connected by thin lines.",
+    "Closing card with the PhE monogram. Planning something for 2027? Let’s talk. Talk to us button."
+   ],
+   "cta": "Save for your next planning meeting.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_01_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_02_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_03_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_04_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_05_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_06_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_07_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_08_1080x1350.png",
+    "assets/2026-12-28_seven-cues-2027/seven-cues-2027_ig-carousel_09_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "seven-cues-2027"
+  },
+  {
+   "id": "seven-cues-2027-li",
+   "date": "2026-12-29",
+   "day": "Tue",
+   "week": 2,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Craft",
+   "title": "Seven cues for 2027 (LinkedIn document)",
+   "caption": "Seven cues for anyone planning an event in 2027, from the people who call the show.\n\n1. Lock the date before the design.\n2. Design the queue, not just the stage.\n3. Treat registration as the first room.\n4. Rehearse the transitions.\n5. One run of show. One owner.\n6. Plan for the rain.\n7. Leave room for people to meet.\n\nNone of these are new. All of them get skipped every season, usually in the last three weeks, usually under pressure.\n\nIf you are planning a conference, an annual day or an offsite for the first half of 2027, this is a good checklist to take into your first meeting.",
+   "hashtags": [
+    "#EventPlanning",
+    "#Conferences",
+    "#CorporateEvents",
+    "#EventManagement",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. Rows of violet rounded strokes each followed by a dot, some dots blue, like a musical score. Headline: Seven cues for 2027.",
+    "Large blue number 01. Headline: Lock the date before the design.",
+    "Large blue number 02. Headline: Design the queue, not just the stage.",
+    "Large blue number 03. Headline: Treat registration as the first room.",
+    "Electric blue card. 04. Headline: Rehearse the transitions. Speeches are rarely the problem, the thirty seconds between them are.",
+    "Large blue number 05. Headline: One run of show. One owner.",
+    "Large blue number 06. Headline: Plan for the rain.",
+    "Large blue number 07. Headline: Leave room for people to meet. A network of dots and capsules connected by thin lines.",
+    "Closing card with the PhE monogram. Planning something for 2027? Let’s talk. Talk to us button."
+   ],
+   "cta": "Save the document; share it with your planning team.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_01_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_02_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_03_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_04_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_05_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_06_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_07_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_08_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li_09_1200x1500.png",
+    "assets/2026-12-29_seven-cues-2027-li/seven-cues-2027-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "seven-cues-2027"
+  },
+  {
+   "id": "cto-stop-2027",
+   "date": "2026-12-30",
+   "day": "Wed",
+   "week": 2,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×1500",
+   "pillar": "Point of view",
+   "title": "CTO notes 02 — Three things event tech should stop doing in 2027",
+   "caption": "Three things I would like event technology to stop doing in 2027.\n\n1. Asking delegates to download an app to read one agenda.\nA fast mobile page with the programme, the hall map and their QR code does the job. If an app is needed, it should earn the download.\n\n2. Printing every badge in advance.\nNames change, designations change, people register at the door. Print on site, from the live record, and the badge is right the first time.\n\n3. Collecting data nobody uses.\nEvery extra field on a form slows the queue and adds to what an organiser is responsible for protecting.\n\nLess software, better placed. That is the brief I am giving our team for the new year.\n\nWhat would you add?",
+   "hashtags": [
+    "#EventTech",
+    "#Conferences",
+    "#EventRegistration",
+    "#2027",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "White card with a small capsule switched on. Headline: Three things event tech should stop doing in 2027. A list of three items, signed Akash Medishetty, Chief Technology Officer, PurpleHat Events."
+   ],
+   "cta": "What would you add? Comment below.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-30_cto-stop-2027/cto-stop-2027_li-akash_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-headache",
+   "date": "2026-12-30",
+   "day": "Wed",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — the queue or the Wi-Fi?",
+   "caption": "",
+   "on_image_copy": "Poll — The bigger event headache?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     800,
+     1060
+    ],
+    "options": [
+     "The queue",
+     "The Wi-Fi"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: The bigger event headache? The queue or the Wi-Fi."
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2026-12-30_st-poll-headache/st-poll-headache_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "standby-2027",
+   "date": "2026-12-31",
+   "day": "Thu",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Moments",
+   "title": "Standby, 2027 (New Year’s Eve)",
+   "caption": "Standby.\n\nEvery show starts with a call, and the GO comes at midnight.\n\nThank you to every organising committee, crew member, partner and guest who shared a room with us this year. See you on the other side of the cue.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#NewYearsEve",
+    "#NewYear2027",
+    "#EventProfs"
+   ],
+   "alt_text": [
+    "An unlit cue light, a violet outlined circle, at the centre of six concentric violet rings on warm white. Large violet word: Standby. with a blue full stop."
+   ],
+   "cta": "Turn on notifications for tomorrow’s reel.",
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO.",
+   "assets": [
+    "assets/2026-12-31_standby-2027/standby-2027_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "standby-2027-li",
+   "date": "2026-12-31",
+   "day": "Thu",
+   "week": 2,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Moments",
+   "title": "Year-end thank you (LinkedIn)",
+   "caption": "Standby.\n\nBefore every show there is a moment when everything is ready and nothing has started yet. That is where we are tonight.\n\nThank you to the organising committees, delegates, crews, venues and partners we worked alongside in 2026. From registration desks to stage screens, every room was a team effort.\n\nHappy New Year from all of us at PurpleHat Events. 2027: go.",
+   "hashtags": [
+    "#HappyNewYear",
+    "#PurpleHatEvents",
+    "#Events",
+    "#Hyderabad"
+   ],
+   "alt_text": [
+    "An unlit cue light, a violet outlined circle, at the centre of six concentric violet rings on warm white. Large violet word: Standby. with a blue full stop."
+   ],
+   "cta": "—",
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO.",
+   "assets": [
+    "assets/2026-12-31_standby-2027-li/standby-2027-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "standby-2027"
+  },
+  {
+   "id": "st-countdown-2027",
+   "date": "2026-12-31",
+   "day": "Thu",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Moments",
+   "title": "Countdown to 2027",
+   "caption": "",
+   "on_image_copy": "31 December — Standing by for 2027.",
+   "sticker": {
+    "type": "countdown",
+    "y": [
+     760,
+     1000
+    ],
+    "options": [
+     "Countdown: “2027”, ends 1 Jan 2027 00:00"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Standing by for 2027. An unlit cue light inside rings, with a countdown sticker."
+   ],
+   "cta": "Tap the countdown to get reminded.",
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO.",
+   "assets": [
+    "assets/2026-12-31_st-countdown-2027/st-countdown-2027_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "standby-2027-fb",
+   "date": "2026-12-31",
+   "day": "Thu",
+   "week": 2,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Moments",
+   "title": "Standby, 2027 (New Year’s Eve)",
+   "caption": "Standby.\n\nEvery show starts with a call, and the GO comes at midnight.\n\nThank you to every organising committee, crew member, partner and guest who shared a room with us this year. See you on the other side of the cue.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#NewYearsEve"
+   ],
+   "alt_text": [
+    "An unlit cue light, a violet outlined circle, at the centre of six concentric violet rings on warm white. Large violet word: Standby. with a blue full stop."
+   ],
+   "cta": "Turn on notifications for tomorrow’s reel.",
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO.",
+   "assets": [
+    "assets/2026-12-31_standby-2027/standby-2027_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "standby-2027"
+  },
+  {
+   "id": "reel-01-2027-standby-go",
+   "date": "2027-01-01",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Moments",
+   "title": "2027. Standby... GO.",
+   "caption": "Standby... GO. 2027 starts the way every show does: on a call.\n\nHere is to a year of rooms worth gathering in. Happy New Year from PurpleHat Events, Hyderabad.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#HappyNewYear2027",
+    "#NewYear"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "reel": 1,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "The year opens the way every show opens: on a call. GO drops the cue dot; each bounce stamps a digit of 2027 at full width. The digits clear into three dots that land as the PhE mark. Sets up the 52-week series.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 2,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 1)"
+   ],
+   "alt_text": [],
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO."
+  },
+  {
+   "id": "st-reel-1",
+   "date": "2027-01-01",
+   "day": "Fri",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 1 share — 2027. Standby… GO.",
+   "caption": "",
+   "on_image_copy": "Happy New Year · New reel — And… go.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     700,
+     820
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Electric blue story. Happy New Year, new reel. And… go. Lanes of white capsules and dots below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 1,
+   "reel_title": "2027. Standby... GO.",
+   "assets": [
+    "assets/2027-01-01_st-reel-1/st-reel-1_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-question-2027",
+   "date": "2027-01-03",
+   "day": "Sun",
+   "week": 2,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Question box — what are you planning in 2027?",
+   "caption": "",
+   "on_image_copy": "Ask us — What are you planning in 2027?",
+   "sticker": {
+    "type": "question",
+    "y": [
+     900,
+     1300
+    ],
+    "options": [
+     "Question box: “Tell us about it”"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story with a question box: What are you planning in 2027?"
+   ],
+   "cta": "Send us a question.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-03_st-question-2027/st-question-2027_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "field-notes-mbse",
+   "date": "2027-01-04",
+   "day": "Mon",
+   "week": 3,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 01 — MBSE Summit 2025",
+   "caption": "Field notes, No. 01: MBSE Summit 2025.\n\nINCOSE India’s summit on model-based systems engineering, at PCCOE, Pune, on 13–14 June 2025. The theme: Conquering Complexity with Simplicity.\n\nA summit about simplicity has to feel simple on the ground. So we kept the moving parts few and visible: one registration desk with one list, badges colour-coded by role so the room could read itself, and a stage designed to be readable from the back row.\n\nSwipe for the details.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#MBSESummit2025",
+    "#INCOSE",
+    "#Pune",
+    "#Conferences",
+    "#EventManagement",
+    "#ConferenceOrganiser"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: the MBSE Summit 2025 stage at PCCOE Pune, an LED backdrop with the summit name, flowers along the stage front. Headline: Conquering complexity, kept simple.",
+    "Text card. The brief: a summit about simplicity has to feel simple on the ground. MBSE Summit 2025, INCOSE India, 13–14 June 2025, PCCOE Pune.",
+    "Photo: five crew members seated at the MBSE Summit 2025 registration desk under a large Registration Desk sign. Caption: One desk. One list. One crew in matching shirts.",
+    "Photo: MBSE Summit 2025 badges on a dark surface, each with a coloured role tab such as Speaker and Delegate, with a printed lanyard. Caption: Colour-coded by role, so the room can read itself.",
+    "List card: What we took away. Colour does the talking. The desk sets the tone. Simple is a design decision.",
+    "Closing card with the PhE monogram. Planning a conference in 2027? Let’s talk."
+   ],
+   "cta": "Planning a conference in 2027? Talk to us.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_04_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_05_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_06_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "conference-season-li",
+   "date": "2027-01-04",
+   "day": "Mon",
+   "week": 3,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×627",
+   "pillar": "Services",
+   "title": "Conference season is here",
+   "caption": "January to March is conference season in India. Association meetings, CMEs, annual conferences, one after another.\n\nIf you are on an organising committee this year, the PCO you choose decides how much of your time goes to the science and how much goes to spreadsheets.\n\nWhat a PCO takes off the committee’s plate:\n• Website, registration and payments\n• Abstract submission and review workflow\n• Faculty invitations, travel and stay\n• Hall plans, AV, signage and badges\n• On-site registration, certificates and the run of show\n\nWe do all of it as one team. Talk to us if your 2027 or 2028 conference is in planning.",
+   "hashtags": [
+    "#Conferences",
+    "#PCO",
+    "#MedicalConferences",
+    "#ConferenceOrganiser",
+    "#PurpleHatEvents",
+    "#Hyderabad"
+   ],
+   "alt_text": [
+    "Warm white card. Headline: Conference season is here. Right: a grid of violet capsule toggles, a few switched on with blue dots."
+   ],
+   "cta": "Message us about your next conference.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-04_conference-season-li/conference-season-li_li_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-share-mbse",
+   "date": "2027-01-04",
+   "day": "Mon",
+   "week": 3,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Proof",
+   "title": "Share — Field notes 01 MBSE",
+   "caption": "",
+   "on_image_copy": "Field notes · 01 — MBSE Summit 2025, from the desk.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1300,
+     1390
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: photo of the MBSE Summit 2025 registration crew at their desk. Field notes 01."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-04_st-share-mbse/st-share-mbse_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "field-notes-mbse-fb",
+   "date": "2027-01-04",
+   "day": "Mon",
+   "week": 3,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 01 — MBSE Summit 2025",
+   "caption": "Field notes, No. 01: MBSE Summit 2025.\n\nINCOSE India’s summit on model-based systems engineering, at PCCOE, Pune, on 13–14 June 2025. The theme: Conquering Complexity with Simplicity.\n\nA summit about simplicity has to feel simple on the ground. So we kept the moving parts few and visible: one registration desk with one list, badges colour-coded by role so the room could read itself, and a stage designed to be readable from the back row.\n\nSwipe for the details.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#MBSESummit2025"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: the MBSE Summit 2025 stage at PCCOE Pune, an LED backdrop with the summit name, flowers along the stage front. Headline: Conquering complexity, kept simple.",
+    "Text card. The brief: a summit about simplicity has to feel simple on the ground. MBSE Summit 2025, INCOSE India, 13–14 June 2025, PCCOE Pune.",
+    "Photo: five crew members seated at the MBSE Summit 2025 registration desk under a large Registration Desk sign. Caption: One desk. One list. One crew in matching shirts.",
+    "Photo: MBSE Summit 2025 badges on a dark surface, each with a coloured role tab such as Speaker and Delegate, with a printed lanyard. Caption: Colour-coded by role, so the room can read itself.",
+    "List card: What we took away. Colour does the talking. The desk sets the tone. Simple is a design decision.",
+    "Closing card with the PhE monogram. Planning a conference in 2027? Let’s talk."
+   ],
+   "cta": "Planning a conference in 2027? Talk to us.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_04_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_05_1080x1350.png",
+    "assets/2027-01-04_field-notes-mbse/field-notes-mbse_ig-carousel_06_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "field-notes-mbse"
+  },
+  {
+   "id": "st-quiz-badge",
+   "date": "2027-01-05",
+   "day": "Tue",
+   "week": 3,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Quiz — the green badge",
+   "caption": "",
+   "on_image_copy": "Quiz · Field notes — At MBSE Summit 2025, the green badge was for…",
+   "sticker": {
+    "type": "quiz",
+    "y": [
+     1000,
+     1420
+    ],
+    "options": [
+     "Speakers (correct)",
+     "Delegates",
+     "Organising committee"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story quiz with a photo of colour-coded badges: At MBSE Summit 2025, the green badge was for?"
+   ],
+   "cta": "Take the quiz.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-05_st-quiz-badge/st-quiz-badge_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": "Check against the badge photo before posting: the green tab reads SPEAKER."
+  },
+  {
+   "id": "lexicon-pco",
+   "date": "2027-01-06",
+   "day": "Wed",
+   "week": 3,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 02 — PCO",
+   "caption": "The Lexicon, No. 02: PCO.\n\nProfessional Conference Organiser. The team that runs a conference end to end, so the organising committee can focus on the programme.\n\nWebsite, registration, abstracts, faculty travel, hall plans, badges, the run of show: one desk, one accountable team.\n\nIt is the work behind most of the conferences we run. On Friday’s reel, we take one apart, layer by layer.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#PCO",
+    "#Conferences",
+    "#ConferenceOrganiser",
+    "#MedicalConferences"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet letters: PCO. Noun, Professional Conference Organiser. Definition: the team that runs a conference end to end, so the organising committee can focus on the programme."
+   ],
+   "cta": "Watch Friday’s reel: what a PCO actually does.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-06_lexicon-pco/lexicon-pco_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "cto-badge-interface",
+   "date": "2027-01-06",
+   "day": "Wed",
+   "week": 3,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×627",
+   "pillar": "Point of view",
+   "title": "CTO notes 03 — A badge is an interface",
+   "caption": "A conference badge is an interface. We just don’t design it like one.\n\nIt has one job: tell the person in front of you who you are and why you are here, in under a second, from a metre and a half away.\n\nAt MBSE Summit 2025 the badges were colour-coded by role (speaker, delegate, organising committee and more), with the role printed on a coloured tab. A volunteer at a hall door doesn’t need to read a name to know who goes where.\n\nA few rules we now apply to every badge:\n• Name first and large. Organisation second. Everything else smaller.\n• Role in colour and in words, never colour alone.\n• The QR code on the back, not competing with the name.\n• Printed on site from the live registration record, so it is correct.\n\nSmall object. Seen by everyone, all day.",
+   "hashtags": [
+    "#EventTech",
+    "#Conferences",
+    "#InformationDesign",
+    "#EventDesign",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Warm white card. Headline: A badge is an interface. Right: a tall capsule-shaped photo of colour-coded MBSE Summit 2025 badges and a lanyard."
+   ],
+   "cta": "What makes a badge good, in your experience?",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-06_cto-badge-interface/cto-badge-interface_li-akash_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-share-lexicon-pco",
+   "date": "2027-01-06",
+   "day": "Wed",
+   "week": 3,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Lexicon",
+   "title": "Share — The Lexicon 02 PCO + quiz answer",
+   "caption": "",
+   "on_image_copy": "Answer: Speakers · New post — Green meant speaker. Now: what’s a PCO?",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Green meant speaker. Now, what’s a PCO? With the PCO lexicon card."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-06_st-share-lexicon-pco/st-share-lexicon-pco_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-pco-fb",
+   "date": "2027-01-06",
+   "day": "Wed",
+   "week": 3,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 02 — PCO",
+   "caption": "The Lexicon, No. 02: PCO.\n\nProfessional Conference Organiser. The team that runs a conference end to end, so the organising committee can focus on the programme.\n\nWebsite, registration, abstracts, faculty travel, hall plans, badges, the run of show: one desk, one accountable team.\n\nIt is the work behind most of the conferences we run. On Friday’s reel, we take one apart, layer by layer.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#PCO"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet letters: PCO. Noun, Professional Conference Organiser. Definition: the team that runs a conference end to end, so the organising committee can focus on the programme."
+   ],
+   "cta": "Watch Friday’s reel: what a PCO actually does.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-06_lexicon-pco/lexicon-pco_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "lexicon-pco"
+  },
+  {
+   "id": "field-notes-mbse-li",
+   "date": "2027-01-07",
+   "day": "Thu",
+   "week": 3,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Proof",
+   "title": "Field notes 01 — MBSE Summit 2025 (LinkedIn document)",
+   "caption": "Field notes 01: MBSE Summit 2025, INCOSE India, PCCOE Pune, 13–14 June 2025.\n\nThe theme was Conquering Complexity with Simplicity, and that became our brief for the ground: keep the moving parts few and visible.\n\n• One registration desk, one list, one crew.\n• Badges colour-coded by role, so speakers, delegates and the committee could be told apart at a glance.\n• A stage that reads from the back row.\n\nThank you to INCOSE India and the PCCOE team. The full notes are in the document.",
+   "hashtags": [
+    "#MBSESummit2025",
+    "#INCOSE",
+    "#SystemsEngineering",
+    "#Conferences",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: the MBSE Summit 2025 stage at PCCOE Pune, an LED backdrop with the summit name, flowers along the stage front. Headline: Conquering complexity, kept simple.",
+    "Text card. The brief: a summit about simplicity has to feel simple on the ground. MBSE Summit 2025, INCOSE India, 13–14 June 2025, PCCOE Pune.",
+    "Photo: five crew members seated at the MBSE Summit 2025 registration desk under a large Registration Desk sign. Caption: One desk. One list. One crew in matching shirts.",
+    "Photo: MBSE Summit 2025 badges on a dark surface, each with a coloured role tab such as Speaker and Delegate, with a printed lanyard. Caption: Colour-coded by role, so the room can read itself.",
+    "List card: What we took away. Colour does the talking. The desk sets the tone. Simple is a design decision.",
+    "Closing card with the PhE monogram. Planning a conference in 2027? Let’s talk."
+   ],
+   "cta": "Planning a conference? Message us.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li_01_1200x1500.png",
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li_02_1200x1500.png",
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li_03_1200x1500.png",
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li_04_1200x1500.png",
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li_05_1200x1500.png",
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li_06_1200x1500.png",
+    "assets/2027-01-07_field-notes-mbse-li/field-notes-mbse-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "field-notes-mbse"
+  },
+  {
+   "id": "reel-02-conferences-pco",
+   "date": "2027-01-08",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Anatomy",
+   "title": "Conferences & PCO",
+   "caption": "PCO = Professional Conference Organiser. One partner for the whole conference: the programme, the delegates, the hall and everything between.\n\nFig. 01 of 07: the services of PurpleHat Events, drawn one at a time.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#Conferences",
+    "#PCO",
+    "#MedicalConferences"
+   ],
+   "cta": "Save this for your next event brief.",
+   "reel": 2,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "A plenary hall seen from above, built from the brand shapes (stage pill, rows of delegate dots). It explodes into five layers, each a numbered callout: what a Professional Conference Organiser runs.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 3,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 2)"
+   ],
+   "alt_text": [],
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO"
+  },
+  {
+   "id": "st-reel-2",
+   "date": "2027-01-08",
+   "day": "Fri",
+   "week": 3,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 2 share — What does a PCO actually do?",
+   "caption": "",
+   "on_image_copy": "New reel · Anatomy · Fig. 01 — A PCO, taken apart layer by layer.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     820,
+     940
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: New reel, Anatomy, figure 01. A PCO, taken apart layer by layer. Rings and dots orbit a capsule."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-08_st-reel-2/st-reel-2_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "pco-timeline",
+   "date": "2027-01-11",
+   "day": "Mon",
+   "week": 4,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Cue sheet — A conference, from 12 months out",
+   "caption": "A conference, from twelve months out.\n\nFriday’s reel showed what a PCO runs. This is when. A typical timeline for an association conference, the way we plan it with organising committees. Every event is different; the order rarely is.\n\nT–12 months: venue, dates, committee brief.\nT–9: website and registration live.\nT–7: call for abstracts opens.\nT–5: faculty invitations and travel.\nT–3: abstract review closes; programme drafted.\nT–6 weeks: hall plans, badges, signage, AV.\nT–1 week: rehearsals, final delegate list.\nDay 0: Standby. Go.\n\nSave it, share it with your committee.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Conferences",
+    "#PCO",
+    "#MedicalConferences",
+    "#ConferencePlanning",
+    "#ConferenceOrganiser"
+   ],
+   "alt_text": [
+    "Cover. A field of violet toggle switches, those on the upper left switched on with blue dots. Headline: A conference, from twelve months out.",
+    "Cue sheet table. Twelve months out: venue, dates, brief. Nine: website and registration. Seven: call for abstracts. Five: faculty travel. Three: review closes. Six weeks: halls, badges, signage, AV. One week: rehearsals. Day 0: Standby. Go, highlighted in blue.",
+    "List card: Where it slips. The website goes live late. Faculty travel is booked last. Badges are printed early.",
+    "Service list with line icons: website and registration, abstracts, faculty travel, venue and halls, on-site registration and badges.",
+    "Closing card with the PhE monogram. Your conference is in planning? Let’s talk."
+   ],
+   "cta": "Save and share with your organising committee.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_04_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-pco-timeline",
+   "date": "2027-01-11",
+   "day": "Mon",
+   "week": 4,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Craft",
+   "title": "Share — A conference from 12 months out",
+   "caption": "",
+   "on_image_copy": "Cue sheet — Twelve months, one page.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Twelve months, one page, with the conference cue sheet below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-11_st-share-pco-timeline/st-share-pco-timeline_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "pco-timeline-fb",
+   "date": "2027-01-11",
+   "day": "Mon",
+   "week": 4,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Cue sheet — A conference, from 12 months out",
+   "caption": "A conference, from twelve months out.\n\nFriday’s reel showed what a PCO runs. This is when. A typical timeline for an association conference, the way we plan it with organising committees. Every event is different; the order rarely is.\n\nT–12 months: venue, dates, committee brief.\nT–9: website and registration live.\nT–7: call for abstracts opens.\nT–5: faculty invitations and travel.\nT–3: abstract review closes; programme drafted.\nT–6 weeks: hall plans, badges, signage, AV.\nT–1 week: rehearsals, final delegate list.\nDay 0: Standby. Go.\n\nSave it, share it with your committee.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Conferences"
+   ],
+   "alt_text": [
+    "Cover. A field of violet toggle switches, those on the upper left switched on with blue dots. Headline: A conference, from twelve months out.",
+    "Cue sheet table. Twelve months out: venue, dates, brief. Nine: website and registration. Seven: call for abstracts. Five: faculty travel. Three: review closes. Six weeks: halls, badges, signage, AV. One week: rehearsals. Day 0: Standby. Go, highlighted in blue.",
+    "List card: Where it slips. The website goes live late. Faculty travel is booked last. Badges are printed early.",
+    "Service list with line icons: website and registration, abstracts, faculty travel, venue and halls, on-site registration and badges.",
+    "Closing card with the PhE monogram. Your conference is in planning? Let’s talk."
+   ],
+   "cta": "Save and share with your organising committee.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_04_1080x1350.png",
+    "assets/2027-01-11_pco-timeline/pco-timeline_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "pco-timeline"
+  },
+  {
+   "id": "pco-timeline-li",
+   "date": "2027-01-12",
+   "day": "Tue",
+   "week": 4,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Craft",
+   "title": "Cue sheet — A conference from 12 months out (LinkedIn document)",
+   "caption": "For organising committees: a conference, from twelve months out.\n\nThis is the timeline we work to with association conferences. The months move; the order rarely does.\n\nThe three places it usually slips:\n1. The website goes live late, and registrations and abstracts wait for it.\n2. Faculty travel is booked last, when fares are highest and the programme keeps changing.\n3. Badges are printed early, then names and roles change in the final week.\n\nIf your 2027 or 2028 conference is at T–12 or earlier, this is the right time to bring in a PCO.",
+   "hashtags": [
+    "#Conferences",
+    "#PCO",
+    "#MedicalConferences",
+    "#ConferencePlanning",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. A field of violet toggle switches, those on the upper left switched on with blue dots. Headline: A conference, from twelve months out.",
+    "Cue sheet table. Twelve months out: venue, dates, brief. Nine: website and registration. Seven: call for abstracts. Five: faculty travel. Three: review closes. Six weeks: halls, badges, signage, AV. One week: rehearsals. Day 0: Standby. Go, highlighted in blue.",
+    "List card: Where it slips. The website goes live late. Faculty travel is booked last. Badges are printed early.",
+    "Service list with line icons: website and registration, abstracts, faculty travel, venue and halls, on-site registration and badges.",
+    "Closing card with the PhE monogram. Your conference is in planning? Let’s talk."
+   ],
+   "cta": "Message us if your conference is in planning.",
+   "reel_week": 2,
+   "reel_title": "Conferences & PCO",
+   "assets": [
+    "assets/2027-01-12_pco-timeline-li/pco-timeline-li_li_01_1200x1500.png",
+    "assets/2027-01-12_pco-timeline-li/pco-timeline-li_li_02_1200x1500.png",
+    "assets/2027-01-12_pco-timeline-li/pco-timeline-li_li_03_1200x1500.png",
+    "assets/2027-01-12_pco-timeline-li/pco-timeline-li_li_04_1200x1500.png",
+    "assets/2027-01-12_pco-timeline-li/pco-timeline-li_li_05_1200x1500.png",
+    "assets/2027-01-12_pco-timeline-li/pco-timeline-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "pco-timeline"
+  },
+  {
+   "id": "cto-offline-first",
+   "date": "2027-01-13",
+   "day": "Wed",
+   "week": 4,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×1500",
+   "pillar": "Point of view",
+   "title": "CTO notes 04 — Plan for no signal",
+   "caption": "Plan for no signal.\n\nVenue Wi-Fi that works perfectly at the site visit often struggles at 9 a.m. on day one, when a full hall of delegates opens the same page at once.\n\nThat is exactly when your registration desk is busiest.\n\nSo we build check-in to be offline-first:\n• The delegate list lives on the device, not only in the cloud.\n• A scan works with or without a connection, and syncs when it returns.\n• Two devices can never print the same badge twice.\n• A paper fallback exists, and the crew have rehearsed it.\n\nThe best compliment a registration system can get is that no one remembers it.",
+   "hashtags": [
+    "#EventTech",
+    "#EventRegistration",
+    "#OfflineFirst",
+    "#Conferences",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "White card. Large headline: Plan for no signal. A short paragraph on offline-first check-in, signed Akash Medishetty, Chief Technology Officer, PurpleHat Events."
+   ],
+   "cta": "How does your team handle check-in when the network drops?",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-13_cto-offline-first/cto-offline-first_li-akash_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-kites",
+   "date": "2027-01-13",
+   "day": "Wed",
+   "week": 4,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Moments",
+   "title": "Poll — kites or muggulu?",
+   "caption": "",
+   "on_image_copy": "Poll · Sankranti week — Kites on the terrace, or muggulu at the door?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1000,
+     1260
+    ],
+    "options": [
+     "Kites",
+     "Muggulu"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: Kites on the terrace, or muggulu at the door?"
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up",
+   "assets": [
+    "assets/2027-01-13_st-poll-kites/st-poll-kites_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "sankranti-2027",
+   "date": "2027-01-14",
+   "day": "Thu",
+   "week": 4,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Moments",
+   "title": "Sankranti — Every muggu starts with dots",
+   "caption": "Every muggu starts with dots.\n\nBefore the whole city looks up at the kites, someone kneels at the door at dawn: a grid of points, and lines drawn around them until they become one pattern. It is the oldest kind of design we know, and the one closest to our own.\n\nHappy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events. Tomorrow’s reel looks up.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Sankranti",
+    "#Pongal",
+    "#Muggulu",
+    "#Telangana",
+    "#Festival"
+   ],
+   "alt_text": [
+    "A muggu-style floor pattern drawn in violet capsule loops around a diamond grid of dots, the centre dot in blue, on warm white. Headline: Every muggu starts with dots."
+   ],
+   "cta": "—",
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up",
+   "assets": [
+    "assets/2027-01-14_sankranti-2027/sankranti-2027_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "sankranti-2027-li",
+   "date": "2027-01-14",
+   "day": "Thu",
+   "week": 4,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Moments",
+   "title": "Sankranti (LinkedIn)",
+   "caption": "Every muggu starts with dots: a grid of points, and lines drawn around them until they become one pattern.\n\nHappy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events.",
+   "hashtags": [
+    "#Sankranti",
+    "#Pongal",
+    "#Telangana",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "A muggu-style floor pattern drawn in violet capsule loops around a diamond grid of dots, the centre dot in blue, on warm white. Headline: Every muggu starts with dots."
+   ],
+   "cta": "—",
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up",
+   "assets": [
+    "assets/2027-01-14_sankranti-2027-li/sankranti-2027-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "sankranti-2027"
+  },
+  {
+   "id": "st-bhogi",
+   "date": "2027-01-14",
+   "day": "Thu",
+   "week": 4,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Moments",
+   "title": "Bhogi — share the muggu post",
+   "caption": "",
+   "on_image_copy": "Happy Bhogi — Every muggu starts with dots.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1300,
+     1390
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Happy Bhogi. Every muggu starts with dots. A large muggu of capsule loops around a grid of dots."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up",
+   "assets": [
+    "assets/2027-01-14_st-bhogi/st-bhogi_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "sankranti-2027-fb",
+   "date": "2027-01-14",
+   "day": "Thu",
+   "week": 4,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Moments",
+   "title": "Sankranti — Every muggu starts with dots",
+   "caption": "Every muggu starts with dots.\n\nBefore the whole city looks up at the kites, someone kneels at the door at dawn: a grid of points, and lines drawn around them until they become one pattern. It is the oldest kind of design we know, and the one closest to our own.\n\nHappy Bhogi, Sankranti and Kanuma from all of us at PurpleHat Events. Tomorrow’s reel looks up.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Sankranti"
+   ],
+   "alt_text": [
+    "A muggu-style floor pattern drawn in violet capsule loops around a diamond grid of dots, the centre dot in blue, on warm white. Headline: Every muggu starts with dots."
+   ],
+   "cta": "—",
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up",
+   "assets": [
+    "assets/2027-01-14_sankranti-2027/sankranti-2027_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "sankranti-2027"
+  },
+  {
+   "id": "reel-03-sankranti-everyone-looks-up",
+   "date": "2027-01-15",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Moments",
+   "title": "Sankranti: everyone looks up",
+   "caption": "Bhogi, Sankranti, Kanuma: the week the whole city looks up.\n\nHappy Sankranti from PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Hyderabad",
+    "#Telangana",
+    "#Sankranti",
+    "#MakarSankranti",
+    "#KiteFestival"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "reel": 3,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "Sankranti week in Hyderabad is the one time the whole city looks up. The three dots fly as kites on round-capped strings, dance, one string is cut, and the free dot drifts down to land as the dot of the E.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 4,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 3)"
+   ],
+   "alt_text": [],
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up"
+  },
+  {
+   "id": "st-reel-3",
+   "date": "2027-01-15",
+   "day": "Fri",
+   "week": 4,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 3 share — Sankranti: everyone looks up",
+   "caption": "",
+   "on_image_copy": "Happy Sankranti · New reel — Yesterday we looked down. Today, up.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     820,
+     940
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Happy Sankranti, new reel. Yesterday we looked down. Today, up. A constellation of dots and capsules."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 3,
+   "reel_title": "Sankranti: everyone looks up",
+   "assets": [
+    "assets/2027-01-15_st-reel-3/st-reel-3_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "annual-day-cue",
+   "date": "2027-01-18",
+   "day": "Mon",
+   "week": 5,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Cue sheet — Annual day, from 12 weeks out",
+   "caption": "Annual day in March or April? Then this week is twelve weeks out.\n\nT–12 weeks: brief, budget, date on hold.\nT–10: theme and creative route.\nT–8: run of show, draft one.\nT–6: rehearsal plan for performers.\nT–3: tech rider, stage and LED content.\nT–1: full rehearsal.\nDay 0: Standby. Go.\n\nThe three things that get forgotten are on slide three. Save this for your HR and admin team.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#AnnualDay",
+    "#CorporateEvents",
+    "#HR",
+    "#EventPlanning",
+    "#EmployeeEngagement"
+   ],
+   "alt_text": [
+    "Cover. Violet capsule outlines ripple outward from a blue dot. Headline: Annual day, from twelve weeks out.",
+    "Cue sheet table from twelve weeks out to Day 0. The first row, twelve weeks out: brief, budget, date on hold, is highlighted in blue as the current cue.",
+    "List card: Three things that get forgotten. Rehearsal time for employees on stage. A plan for the awards list. Getting everyone home.",
+    "Closing card with the PhE monogram. Annual day on the calendar? Let’s talk."
+   ],
+   "cta": "Save for your HR team. DM us your date.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_04_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-annual-day",
+   "date": "2027-01-18",
+   "day": "Mon",
+   "week": 5,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Craft",
+   "title": "Share — Annual day from 12 weeks out",
+   "caption": "",
+   "on_image_copy": "Cue sheet · Corporate — Annual day in April? It starts this week.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Annual day in April? It starts this week. Cue sheet card below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-18_st-share-annual-day/st-share-annual-day_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "annual-day-cue-fb",
+   "date": "2027-01-18",
+   "day": "Mon",
+   "week": 5,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Cue sheet — Annual day, from 12 weeks out",
+   "caption": "Annual day in March or April? Then this week is twelve weeks out.\n\nT–12 weeks: brief, budget, date on hold.\nT–10: theme and creative route.\nT–8: run of show, draft one.\nT–6: rehearsal plan for performers.\nT–3: tech rider, stage and LED content.\nT–1: full rehearsal.\nDay 0: Standby. Go.\n\nThe three things that get forgotten are on slide three. Save this for your HR and admin team.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#AnnualDay"
+   ],
+   "alt_text": [
+    "Cover. Violet capsule outlines ripple outward from a blue dot. Headline: Annual day, from twelve weeks out.",
+    "Cue sheet table from twelve weeks out to Day 0. The first row, twelve weeks out: brief, budget, date on hold, is highlighted in blue as the current cue.",
+    "List card: Three things that get forgotten. Rehearsal time for employees on stage. A plan for the awards list. Getting everyone home.",
+    "Closing card with the PhE monogram. Annual day on the calendar? Let’s talk."
+   ],
+   "cta": "Save for your HR team. DM us your date.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-18_annual-day-cue/annual-day-cue_ig-carousel_04_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "annual-day-cue"
+  },
+  {
+   "id": "annual-day-cue-li",
+   "date": "2027-01-19",
+   "day": "Tue",
+   "week": 5,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Craft",
+   "title": "Annual day, from 12 weeks out (LinkedIn document)",
+   "caption": "For HR, admin and internal comms teams: if your annual day is in March or April, this week is twelve weeks out.\n\nA working cue sheet, from brief to Day 0, and the three things that are most often forgotten:\n• Rehearsal time for employees on stage. They have day jobs; book rehearsals like meetings.\n• A plan for the awards list: names, spellings, order, who walks on from where.\n• Getting everyone home after the last cue.\n\nAnnual days, town halls, leadership offsites: talk to us while there is still time to do it well.",
+   "hashtags": [
+    "#AnnualDay",
+    "#CorporateEvents",
+    "#HumanResources",
+    "#EmployeeEngagement",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. Violet capsule outlines ripple outward from a blue dot. Headline: Annual day, from twelve weeks out.",
+    "Cue sheet table from twelve weeks out to Day 0. The first row, twelve weeks out: brief, budget, date on hold, is highlighted in blue as the current cue.",
+    "List card: Three things that get forgotten. Rehearsal time for employees on stage. A plan for the awards list. Getting everyone home.",
+    "Closing card with the PhE monogram. Annual day on the calendar? Let’s talk."
+   ],
+   "cta": "Message us your date.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-19_annual-day-cue-li/annual-day-cue-li_li_01_1200x1500.png",
+    "assets/2027-01-19_annual-day-cue-li/annual-day-cue-li_li_02_1200x1500.png",
+    "assets/2027-01-19_annual-day-cue-li/annual-day-cue-li_li_03_1200x1500.png",
+    "assets/2027-01-19_annual-day-cue-li/annual-day-cue-li_li_04_1200x1500.png",
+    "assets/2027-01-19_annual-day-cue-li/annual-day-cue-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "annual-day-cue"
+  },
+  {
+   "id": "cto-offsite-spec",
+   "date": "2027-01-20",
+   "day": "Wed",
+   "week": 5,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×627",
+   "pillar": "Point of view",
+   "title": "CTO notes 05 — Write your offsite like a product spec",
+   "caption": "Write your offsite like a product spec.\n\nMost offsite briefs start with a destination. The good ones start with a problem.\n\nThe four lines I ask for before we talk about venues:\n1. Outcome: what should be different on the Monday after?\n2. Users: who is in the room, and who is deliberately not?\n3. Constraints: dates, budget, travel time, the people who can’t be away for long.\n4. Success: how will the leadership team know it worked?\n\nWith those four lines, the venue, the agenda, and even the seating plan almost choose themselves. Without them, the offsite becomes a very expensive outing.\n\nIf you are planning a Q1 or Q2 offsite, I’m happy to share the template we use.",
+   "hashtags": [
+    "#Offsite",
+    "#Leadership",
+    "#CorporateEvents",
+    "#ProductThinking",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Warm white card. Headline: Write your offsite like a product spec. Outcome, Users, Constraints, Success. Right: a constellation of violet dots and capsules joined by thin lines."
+   ],
+   "cta": "Comment “spec” for the template.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-20_cto-offsite-spec/cto-offsite-spec_li-akash_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-offsite",
+   "date": "2027-01-20",
+   "day": "Wed",
+   "week": 5,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — offsite in the city or out of town?",
+   "caption": "",
+   "on_image_copy": "Poll · Offsites — Your next offsite: in the city, or out of town?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1060,
+     1320
+    ],
+    "options": [
+     "In the city",
+     "Out of town"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: Your next offsite, in the city or out of town?"
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-20_st-poll-offsite/st-poll-offsite_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "reel-04-doors",
+   "date": "2027-01-22",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Show Call",
+   "title": "Doors",
+   "caption": "Ten seconds before doors, in real time. Somebody calls every one of these cues, so that you never hear them.\n\nShow Call: how a PurpleHat show is run, one cue at a time.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#BehindTheScenes",
+    "#StageManagement",
+    "#EventProduction",
+    "#ShowCaller"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "reel": 4,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "The last ten seconds before doors, called the way a stage manager calls them. The reel runs in real time: five cue rows go STANDBY -> GO on the beat; each GO switches its capsule on. At 19:30:00 the doors open.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 5,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 4)"
+   ],
+   "alt_text": [],
+   "reel_week": 4,
+   "reel_title": "Doors"
+  },
+  {
+   "id": "offsite-not-outing-li",
+   "date": "2027-01-22",
+   "day": "Fri",
+   "week": 5,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Craft",
+   "title": "An offsite is not an outing (LinkedIn)",
+   "caption": "An offsite is not an outing.\n\nAn outing is a day away. An offsite is a decision the team couldn’t make in the office.\n\nBoth are worth doing. But they need different venues, agendas and briefs, and most disappointing offsites are outings that were briefed as offsites, or the other way round.\n\nStart with the outcome: what should be different on the Monday after?",
+   "hashtags": [
+    "#Offsite",
+    "#Leadership",
+    "#CorporateEvents",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Two-column comparison. Left, an empty switch labelled Outing: a day away, starts with a destination. Right, a violet switch turned on labelled Offsite: a decision the team couldn’t make in the office, starts with an outcome."
+   ],
+   "cta": "Message us about your Q1 or Q2 offsite.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-22_offsite-not-outing-li/offsite-not-outing-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "offsite-not-outing"
+  },
+  {
+   "id": "st-reel-4",
+   "date": "2027-01-22",
+   "day": "Fri",
+   "week": 5,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 4 share — Doors",
+   "caption": "",
+   "on_image_copy": "New reel · Show call — Ten seconds before doors.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     600,
+     700
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Electric blue story: New reel, show call. Ten seconds before doors."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 4,
+   "reel_title": "Doors",
+   "assets": [
+    "assets/2027-01-22_st-reel-4/st-reel-4_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "offsite-not-outing",
+   "date": "2027-01-23",
+   "day": "Sat",
+   "week": 5,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Craft",
+   "title": "An offsite is not an outing",
+   "caption": "An offsite is not an outing.\n\nAn outing is a day away. An offsite is a decision the team couldn’t make in the office: a strategy, a reset, a plan for the year.\n\nBoth are good. They just need different venues, different agendas and different briefs. Planning a Q1 offsite? Start with what should be different on the Monday after.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Offsite",
+    "#CorporateEvents",
+    "#Leadership",
+    "#TeamBuilding"
+   ],
+   "alt_text": [
+    "Two-column comparison. Left, an empty switch labelled Outing: a day away, starts with a destination. Right, a violet switch turned on labelled Offsite: a decision the team couldn’t make in the office, starts with an outcome."
+   ],
+   "cta": "DM us about your offsite.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-23_offsite-not-outing/offsite-not-outing_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "offsite-not-outing-fb",
+   "date": "2027-01-23",
+   "day": "Sat",
+   "week": 5,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Craft",
+   "title": "An offsite is not an outing",
+   "caption": "An offsite is not an outing.\n\nAn outing is a day away. An offsite is a decision the team couldn’t make in the office: a strategy, a reset, a plan for the year.\n\nBoth are good. They just need different venues, different agendas and different briefs. Planning a Q1 offsite? Start with what should be different on the Monday after.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Offsite"
+   ],
+   "alt_text": [
+    "Two-column comparison. Left, an empty switch labelled Outing: a day away, starts with a destination. Right, a violet switch turned on labelled Offsite: a decision the team couldn’t make in the office, starts with an outcome."
+   ],
+   "cta": "DM us about your offsite.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-23_offsite-not-outing/offsite-not-outing_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "offsite-not-outing"
+  },
+  {
+   "id": "st-question-offsite",
+   "date": "2027-01-24",
+   "day": "Sun",
+   "week": 5,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Question box — what should an offsite fix?",
+   "caption": "",
+   "on_image_copy": "Ask us — What should your team’s offsite fix?",
+   "sticker": {
+    "type": "question",
+    "y": [
+     760,
+     960
+    ],
+    "options": [
+     "Question box: “One line is enough”"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story with a question box: What should your team’s offsite fix? The offsite vs outing card below."
+   ],
+   "cta": "Send us a question.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-24_st-question-offsite/st-question-offsite_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "control-room-words",
+   "date": "2027-01-25",
+   "day": "Mon",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Lexicon",
+   "title": "The Lexicon — Five words from the control room",
+   "caption": "On Friday you watched the last ten seconds before doors. These are the words that called them.\n\nFive words you will hear on a headset at every show we run.\n\nStandby. Go. Hold. Places. Green room.\n\nShort words, said once, by one voice. That is how a room of a thousand people stays on time without anyone in the audience noticing.\n\nWhich one did you already know?",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#ShowCalling",
+    "#EventProfs",
+    "#Backstage",
+    "#EventManagement",
+    "#LiveEvents"
+   ],
+   "alt_text": [
+    "Cover. A blue cue light surrounded by concentric violet rings. Headline: Five words from the control room.",
+    "Dictionary card. Standby, a call: the warning before a cue.",
+    "Dictionary card. Go, a call: the word that fires the cue, said once, on the beat, by one voice.",
+    "Dictionary card. Hold, a call: stop and wait until the caller clears it.",
+    "Dictionary card. Places, a call: everyone to their starting positions.",
+    "Dictionary card. Green room, noun: the quiet room backstage where speakers and performers wait.",
+    "Closing card with the PhE monogram. Every show, called by one voice."
+   ],
+   "cta": "Comment the word you already knew.",
+   "reel_week": 4,
+   "reel_title": "Doors",
+   "assets": [
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_04_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_05_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_06_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_07_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-control-room",
+   "date": "2027-01-25",
+   "day": "Mon",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Lexicon",
+   "title": "Share — Five words from the control room",
+   "caption": "",
+   "on_image_copy": "The Lexicon — The words behind Friday’s call.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: The words behind Friday’s call, with the Go lexicon card below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 4,
+   "reel_title": "Doors",
+   "assets": [
+    "assets/2027-01-25_st-share-control-room/st-share-control-room_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "control-room-words-fb",
+   "date": "2027-01-25",
+   "day": "Mon",
+   "week": 6,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Lexicon",
+   "title": "The Lexicon — Five words from the control room",
+   "caption": "On Friday you watched the last ten seconds before doors. These are the words that called them.\n\nFive words you will hear on a headset at every show we run.\n\nStandby. Go. Hold. Places. Green room.\n\nShort words, said once, by one voice. That is how a room of a thousand people stays on time without anyone in the audience noticing.\n\nWhich one did you already know?",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#ShowCalling"
+   ],
+   "alt_text": [
+    "Cover. A blue cue light surrounded by concentric violet rings. Headline: Five words from the control room.",
+    "Dictionary card. Standby, a call: the warning before a cue.",
+    "Dictionary card. Go, a call: the word that fires the cue, said once, on the beat, by one voice.",
+    "Dictionary card. Hold, a call: stop and wait until the caller clears it.",
+    "Dictionary card. Places, a call: everyone to their starting positions.",
+    "Dictionary card. Green room, noun: the quiet room backstage where speakers and performers wait.",
+    "Closing card with the PhE monogram. Every show, called by one voice."
+   ],
+   "cta": "Comment the word you already knew.",
+   "reel_week": 4,
+   "reel_title": "Doors",
+   "assets": [
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_01_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_02_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_03_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_04_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_05_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_06_1080x1350.png",
+    "assets/2027-01-25_control-room-words/control-room-words_ig-carousel_07_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "control-room-words"
+  },
+  {
+   "id": "republic-day-2027",
+   "date": "2027-01-26",
+   "day": "Tue",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Moments",
+   "title": "Republic Day 2027",
+   "caption": "Many voices. One republic.\n\nHappy Republic Day from all of us at PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#RepublicDay",
+    "#RepublicDay2027",
+    "#India",
+    "#26January"
+   ],
+   "alt_text": [
+    "A constellation of violet dots and a few capsules joined by thin lines on white, a handful of dots in blue. Headline: Many voices. One republic. Happy Republic Day."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-26_republic-day-2027/republic-day-2027_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "republic-day-2027-li",
+   "date": "2027-01-26",
+   "day": "Tue",
+   "week": 6,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Moments",
+   "title": "Republic Day (LinkedIn)",
+   "caption": "Many voices. One republic.\n\nHappy Republic Day from all of us at PurpleHat Events.",
+   "hashtags": [
+    "#RepublicDay",
+    "#India",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "A constellation of violet dots and a few capsules joined by thin lines on white, a handful of dots in blue. Headline: Many voices. One republic. Happy Republic Day."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-26_republic-day-2027-li/republic-day-2027-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "republic-day-2027"
+  },
+  {
+   "id": "st-republic-day",
+   "date": "2027-01-26",
+   "day": "Tue",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Moments",
+   "title": "Happy Republic Day",
+   "caption": "",
+   "on_image_copy": "Happy Republic Day — Many voices. One republic.",
+   "hashtags": [],
+   "alt_text": [
+    "Story: Happy Republic Day. Many voices. One republic. A constellation of dots and capsules."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-26_st-republic-day/st-republic-day_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "republic-day-2027-fb",
+   "date": "2027-01-26",
+   "day": "Tue",
+   "week": 6,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Moments",
+   "title": "Republic Day 2027",
+   "caption": "Many voices. One republic.\n\nHappy Republic Day from all of us at PurpleHat Events.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#RepublicDay"
+   ],
+   "alt_text": [
+    "A constellation of violet dots and a few capsules joined by thin lines on white, a handful of dots in blue. Headline: Many voices. One republic. Happy Republic Day."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-26_republic-day-2027/republic-day-2027_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "republic-day-2027"
+  },
+  {
+   "id": "cto-data-borrowed",
+   "date": "2027-01-27",
+   "day": "Wed",
+   "week": 6,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×1500",
+   "pillar": "Point of view",
+   "title": "CTO notes 06 — Delegate data is borrowed, not owned",
+   "caption": "Delegate data is borrowed, not owned.\n\nEvery conference collects names, phone numbers, emails, institutions, sometimes registration numbers and dietary needs. That is real personal data, and with India’s Digital Personal Data Protection Act, the expectation that it is handled carefully is now law, not courtesy.\n\nWhat that means in practice for us as the organiser’s technology partner:\n• Collect less. If a field is not used on the day or after it, it doesn’t go on the form.\n• Say why. The consent text is plain English, next to the field, not hidden in a policy.\n• Limit who sees it. Desk crew see what they need to print a badge, not the full record.\n• Delete on schedule. Agree with the committee when the data goes, and then let it go.\n\nIt is less work than it sounds, and it is the right default.\n\n(Organisers: please take your own legal advice on your obligations. This is how we approach it on our side.)",
+   "hashtags": [
+    "#DataPrivacy",
+    "#DPDP",
+    "#EventTech",
+    "#Conferences",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "White card. Headline: Delegate data is borrowed, not owned. Four principles: collect less, say why, limit who sees it, delete on schedule. Signed Akash Medishetty, CTO."
+   ],
+   "cta": "How is your organisation approaching event data this year?",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-27_cto-data-borrowed/cto-data-borrowed_li-akash_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-quiz-standby",
+   "date": "2027-01-27",
+   "day": "Wed",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Quiz — after Standby comes…",
+   "caption": "",
+   "on_image_copy": "Quiz · Control room — In a show call, what comes after “Standby”?",
+   "sticker": {
+    "type": "quiz",
+    "y": [
+     780,
+     1200
+    ],
+    "options": [
+     "Go (correct)",
+     "Action",
+     "Ready"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story quiz: In a show call, what comes after Standby?"
+   ],
+   "cta": "Take the quiz.",
+   "reel_week": 4,
+   "reel_title": "Doors",
+   "assets": [
+    "assets/2027-01-27_st-quiz-standby/st-quiz-standby_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "control-room-words-li",
+   "date": "2027-01-28",
+   "day": "Thu",
+   "week": 6,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Lexicon",
+   "title": "Five words from the control room (LinkedIn document)",
+   "caption": "Standby. Go. Hold. Places. Green room.\n\nFive words you will hear on a headset at any well-run event. Short, said once, by one voice. That discipline is how a room of hundreds stays on time while the audience notices none of it.\n\nWe are building a small glossary of event words, The Lexicon, for clients and teams new to live events. Here is the control-room edition.",
+   "hashtags": [
+    "#ShowCalling",
+    "#LiveEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. A blue cue light surrounded by concentric violet rings. Headline: Five words from the control room.",
+    "Dictionary card. Standby, a call: the warning before a cue.",
+    "Dictionary card. Go, a call: the word that fires the cue, said once, on the beat, by one voice.",
+    "Dictionary card. Hold, a call: stop and wait until the caller clears it.",
+    "Dictionary card. Places, a call: everyone to their starting positions.",
+    "Dictionary card. Green room, noun: the quiet room backstage where speakers and performers wait.",
+    "Closing card with the PhE monogram. Every show, called by one voice."
+   ],
+   "cta": "Which word should we define next?",
+   "reel_week": 4,
+   "reel_title": "Doors",
+   "assets": [
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_01_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_02_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_03_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_04_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_05_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_06_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li_07_1200x1500.png",
+    "assets/2027-01-28_control-room-words-li/control-room-words-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "control-room-words"
+  },
+  {
+   "id": "st-answer-go",
+   "date": "2027-01-28",
+   "day": "Thu",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Quiz answer — Go.",
+   "caption": "",
+   "on_image_copy": "Answer — Go. — Said once, on the beat, by one voice. The room changes; the audience never hears it.",
+   "hashtags": [],
+   "alt_text": [
+    "Electric blue story. Answer: Go. Said once, on the beat, by one voice."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-01-28_st-answer-go/st-answer-go_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "reel-05-staircase",
+   "date": "2027-01-29",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Dot Studies",
+   "title": "Staircase",
+   "caption": "Dot Study 01. The three dots of our mark are its animation device: they drop, bounce and land on the beat.\n\nSound on. Watch it twice.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "reel": 5,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "A staircase of violet capsules. The three dots bounce down it one beat apart, each contact a note, and the last step hands them back to the top. A seamless loop: watch it twice.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 6,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 5)"
+   ],
+   "alt_text": [],
+   "reel_week": 5,
+   "reel_title": "Staircase"
+  },
+  {
+   "id": "equation-li",
+   "date": "2027-01-29",
+   "day": "Fri",
+   "week": 6,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Brand",
+   "title": "People + Places = Experiences (LinkedIn)",
+   "caption": "People + Places = Experiences.\n\nThe idea behind our identity, and the first question in every brief we take: who needs to be in the room, which room, and what has to happen for it to switch on?",
+   "hashtags": [
+    "#EventDesign",
+    "#BrandIdentity",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Three rows on warm white. A violet circle labelled People, plus a violet capsule labelled Places, equals a capsule with a blue dot switched on, labelled Experiences."
+   ],
+   "cta": "—",
+   "reel_week": 5,
+   "reel_title": "Staircase",
+   "assets": [
+    "assets/2027-01-29_equation-li/equation-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "equation"
+  },
+  {
+   "id": "st-reel-5",
+   "date": "2027-01-29",
+   "day": "Fri",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 5 share — Dot Study 01: Staircase",
+   "caption": "",
+   "on_image_copy": "New reel · Dot Study 01 — Watch it twice.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     700,
+     820
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: New reel, Dot Study 01. Watch it twice. Rows of strokes and dots."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 5,
+   "reel_title": "Staircase",
+   "assets": [
+    "assets/2027-01-29_st-reel-5/st-reel-5_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "equation",
+   "date": "2027-01-30",
+   "day": "Sat",
+   "week": 6,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Brand",
+   "title": "People + Places = Experiences",
+   "caption": "People + Places = Experiences.\n\nThe only equation we work with. A circle, a capsule, and the moment one steps inside the other. Yesterday’s Dot Study set the three dots loose; this is where they are always heading.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#EventDesign",
+    "#ExperientialDesign",
+    "#BrandIdentity"
+   ],
+   "alt_text": [
+    "Three rows on warm white. A violet circle labelled People, plus a violet capsule labelled Places, equals a capsule with a blue dot switched on, labelled Experiences."
+   ],
+   "cta": "—",
+   "reel_week": 5,
+   "reel_title": "Staircase",
+   "assets": [
+    "assets/2027-01-30_equation/equation_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "equation-fb",
+   "date": "2027-01-30",
+   "day": "Sat",
+   "week": 6,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Brand",
+   "title": "People + Places = Experiences",
+   "caption": "People + Places = Experiences.\n\nThe only equation we work with. A circle, a capsule, and the moment one steps inside the other. Yesterday’s Dot Study set the three dots loose; this is where they are always heading.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#EventDesign"
+   ],
+   "alt_text": [
+    "Three rows on warm white. A violet circle labelled People, plus a violet capsule labelled Places, equals a capsule with a blue dot switched on, labelled Experiences."
+   ],
+   "cta": "—",
+   "reel_week": 5,
+   "reel_title": "Staircase",
+   "assets": [
+    "assets/2027-01-30_equation/equation_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "equation"
+  },
+  {
+   "id": "field-notes-anmpicon",
+   "date": "2027-02-01",
+   "day": "Mon",
+   "week": 7,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 02 — ANMPICON 2025",
+   "caption": "Field notes, No. 02: ANMPICON 2025.\n\nThe 23rd Annual Conference of the Association of Nuclear Medicine Physicians of India, at AIG Hospital, Gachibowli, Hyderabad, 29–31 August 2025. Theme: Advancing Nuclear Medicine: Precision and Innovation.\n\nThis one is about the welcome. The first thing a delegate sees is the name of the event, and it should be big enough to photograph and clear enough to read from the car park.\n\nSwipe for what makes a welcome work.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#ANMPICON2025",
+    "#NuclearMedicine",
+    "#MedicalConferences",
+    "#Conferences",
+    "#EventBranding"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: large white ANMPICON 2025 letters on a plinth in front of the conference backdrop. Headline: The welcome is the first session.",
+    "Text card: 23rd Annual Conference of the Association of Nuclear Medicine Physicians of India, AIG Hospital, Gachibowli, Hyderabad, 29–31 August 2025.",
+    "Photo: the ANMPICON 2025 entrance with standing letters, the conference backdrop with theme and dates, and a Welcome Delegates sign.",
+    "List card: What makes a welcome work. The name, at human scale. The theme, in one line. Dates and venue, always.",
+    "Closing card with the PhE monogram. Planning a conference in Hyderabad? Let’s talk."
+   ],
+   "cta": "Planning a conference in Hyderabad? Talk to us.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-anmpicon",
+   "date": "2027-02-01",
+   "day": "Mon",
+   "week": 7,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Proof",
+   "title": "Share — Field notes 02 ANMPICON",
+   "caption": "",
+   "on_image_copy": "Field notes · 02 — The welcome is the first session.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1300,
+     1390
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: photo of the ANMPICON 2025 entrance letters. The welcome is the first session."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-01_st-share-anmpicon/st-share-anmpicon_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "field-notes-anmpicon-fb",
+   "date": "2027-02-01",
+   "day": "Mon",
+   "week": 7,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 02 — ANMPICON 2025",
+   "caption": "Field notes, No. 02: ANMPICON 2025.\n\nThe 23rd Annual Conference of the Association of Nuclear Medicine Physicians of India, at AIG Hospital, Gachibowli, Hyderabad, 29–31 August 2025. Theme: Advancing Nuclear Medicine: Precision and Innovation.\n\nThis one is about the welcome. The first thing a delegate sees is the name of the event, and it should be big enough to photograph and clear enough to read from the car park.\n\nSwipe for what makes a welcome work.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#ANMPICON2025"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: large white ANMPICON 2025 letters on a plinth in front of the conference backdrop. Headline: The welcome is the first session.",
+    "Text card: 23rd Annual Conference of the Association of Nuclear Medicine Physicians of India, AIG Hospital, Gachibowli, Hyderabad, 29–31 August 2025.",
+    "Photo: the ANMPICON 2025 entrance with standing letters, the conference backdrop with theme and dates, and a Welcome Delegates sign.",
+    "List card: What makes a welcome work. The name, at human scale. The theme, in one line. Dates and venue, always.",
+    "Closing card with the PhE monogram. Planning a conference in Hyderabad? Let’s talk."
+   ],
+   "cta": "Planning a conference in Hyderabad? Talk to us.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-01_field-notes-anmpicon/field-notes-anmpicon_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "field-notes-anmpicon"
+  },
+  {
+   "id": "field-notes-anmpicon-li",
+   "date": "2027-02-02",
+   "day": "Tue",
+   "week": 7,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Proof",
+   "title": "Field notes 02 — ANMPICON 2025 (LinkedIn document)",
+   "caption": "Field notes 02: ANMPICON 2025, the 23rd Annual Conference of the Association of Nuclear Medicine Physicians of India, AIG Hospital, Gachibowli, Hyderabad.\n\nThis one is about the welcome. Before a delegate reaches the first session, they have already formed a view of the conference from the entrance.\n\nThree rules we design entrances by:\n• The name at human scale: letters people stand beside and photograph.\n• The theme in one line, readable while walking past.\n• Dates and venue, always, because every photo of the entrance becomes an announcement.",
+   "hashtags": [
+    "#ANMPICON2025",
+    "#NuclearMedicine",
+    "#MedicalConferences",
+    "#EventBranding",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: large white ANMPICON 2025 letters on a plinth in front of the conference backdrop. Headline: The welcome is the first session.",
+    "Text card: 23rd Annual Conference of the Association of Nuclear Medicine Physicians of India, AIG Hospital, Gachibowli, Hyderabad, 29–31 August 2025.",
+    "Photo: the ANMPICON 2025 entrance with standing letters, the conference backdrop with theme and dates, and a Welcome Delegates sign.",
+    "List card: What makes a welcome work. The name, at human scale. The theme, in one line. Dates and venue, always.",
+    "Closing card with the PhE monogram. Planning a conference in Hyderabad? Let’s talk."
+   ],
+   "cta": "Message us about your conference.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-02_field-notes-anmpicon-li/field-notes-anmpicon-li_li_01_1200x1500.png",
+    "assets/2027-02-02_field-notes-anmpicon-li/field-notes-anmpicon-li_li_02_1200x1500.png",
+    "assets/2027-02-02_field-notes-anmpicon-li/field-notes-anmpicon-li_li_03_1200x1500.png",
+    "assets/2027-02-02_field-notes-anmpicon-li/field-notes-anmpicon-li_li_04_1200x1500.png",
+    "assets/2027-02-02_field-notes-anmpicon-li/field-notes-anmpicon-li_li_05_1200x1500.png",
+    "assets/2027-02-02_field-notes-anmpicon-li/field-notes-anmpicon-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "field-notes-anmpicon"
+  },
+  {
+   "id": "cto-sensors",
+   "date": "2027-02-03",
+   "day": "Wed",
+   "week": 7,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×1500",
+   "pillar": "Point of view",
+   "title": "CTO notes 08 — Sensors, not screens",
+   "caption": "Sensors, not screens.\n\nWhen people hear “interactive installation” they picture a large touchscreen. Some of the most engaging ones we can build have no screen to touch at all: a floor that responds to footsteps, a wall that ripples as you walk past, a light that follows a crowd.\n\nWhy it works:\n• No instructions. Your body is the controller.\n• Many people at once, so the queue moves.\n• Nothing to wipe down, nothing to crash in front of a guest.\n\nThe engineering is in the unglamorous parts: calibrating the sensor to a real room, keeping the response instant, and making it run for ten hours without anyone touching a laptop.\n\nThat is the kind of problem I enjoy most. On Friday our Instagram reel sketches one: a floor where every tile is a switch.",
+   "hashtags": [
+    "#CreativeTechnology",
+    "#InteractiveDesign",
+    "#ExperientialDesign",
+    "#EventTech",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "White card. Large headline: Sensors, not screens. A short paragraph on screen-free interactive installations, signed Akash Medishetty, CTO."
+   ],
+   "cta": "What is the best installation you have walked through?",
+   "reel_week": 6,
+   "reel_title": "The floor that answers",
+   "assets": [
+    "assets/2027-02-03_cto-sensors/cto-sensors_li-akash_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-app",
+   "date": "2027-02-03",
+   "day": "Wed",
+   "week": 7,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — app or link?",
+   "caption": "",
+   "on_image_copy": "Poll · Conferences — Conference programme: an app, or just a link?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1060,
+     1320
+    ],
+    "options": [
+     "An app",
+     "Just a link"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: Conference programme, an app or just a link?"
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-03_st-poll-app/st-poll-app_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "reel-06-the-floor-that-answers",
+   "date": "2027-02-05",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Lab",
+   "title": "The floor that answers",
+   "caption": "Lab 01: a floor that answers. Each tile is a switch; every visitor is an input; the room responds.\n\nA concept study from our Experiential Installations team.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#ExperientialDesign",
+    "#InteractiveInstallation",
+    "#EventTech",
+    "#InteractiveFloor",
+    "#Projection"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "reel": 6,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "Concept study of an interactive floor: every tile is a capsule switch. Visitors (dots) walk; tiles switch on under them and ripple outwards; when two paths cross, the floor draws a line between them. Callouts: Sense, Think, Answer.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 7,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 6)"
+   ],
+   "alt_text": [],
+   "reel_week": 6,
+   "reel_title": "The floor that answers"
+  },
+  {
+   "id": "lexicon-load-in-li",
+   "date": "2027-02-05",
+   "day": "Fri",
+   "week": 7,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Lexicon",
+   "title": "The Lexicon — Load-in (LinkedIn)",
+   "caption": "Load-in: the hours before the doors when an empty hall becomes an event.\n\nTruss, stage, LED, power, signage, the registration desk. For clients, it is the least visible part of the budget and the one that decides whether the morning runs on time.\n\nTwo questions worth asking any events partner: how long is the load-in window at the venue, and what happens if it shrinks?",
+   "hashtags": [
+    "#EventProduction",
+    "#LiveEvents",
+    "#EventProfs",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet word: Load-in. Noun. Definition: the hours before the doors when an empty hall becomes an event."
+   ],
+   "cta": "Follow for more of The Lexicon.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-05_lexicon-load-in-li/lexicon-load-in-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "lexicon-load-in"
+  },
+  {
+   "id": "st-reel-6",
+   "date": "2027-02-05",
+   "day": "Fri",
+   "week": 7,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 6 share — The floor that answers",
+   "caption": "",
+   "on_image_copy": "New reel · Lab — What if the floor answered every step?",
+   "sticker": {
+    "type": "link",
+    "y": [
+     720,
+     840
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: New reel, Lab. What if the floor answered every step? A field of capsule switches."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 6,
+   "reel_title": "The floor that answers",
+   "assets": [
+    "assets/2027-02-05_st-reel-6/st-reel-6_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-load-in",
+   "date": "2027-02-06",
+   "day": "Sat",
+   "week": 7,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 08 — Load-in",
+   "caption": "The Lexicon, No. 08: Load-in.\n\nThe hours before the doors when an empty hall becomes an event: truss up, stage built, LED wall lit, power run, signage placed, the registration desk set.\n\nNobody in the audience sees it. Everything they do see depends on it.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#LoadIn",
+    "#Backstage",
+    "#EventProduction",
+    "#EventProfs"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet word: Load-in. Noun. Definition: the hours before the doors when an empty hall becomes an event."
+   ],
+   "cta": "Follow for the next word.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-06_lexicon-load-in/lexicon-load-in_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-quiz-mice",
+   "date": "2027-02-06",
+   "day": "Sat",
+   "week": 7,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Quiz — the C in MICE",
+   "caption": "",
+   "on_image_copy": "Quiz · Before Friday’s reel — In MICE, what does the C stand for?",
+   "sticker": {
+    "type": "quiz",
+    "y": [
+     900,
+     1320
+    ],
+    "options": [
+     "Conferences (correct)",
+     "Corporate",
+     "Catering"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story quiz: In MICE, what does the C stand for?"
+   ],
+   "cta": "Take the quiz.",
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter",
+   "assets": [
+    "assets/2027-02-06_st-quiz-mice/st-quiz-mice_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-load-in-fb",
+   "date": "2027-02-06",
+   "day": "Sat",
+   "week": 7,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 08 — Load-in",
+   "caption": "The Lexicon, No. 08: Load-in.\n\nThe hours before the doors when an empty hall becomes an event: truss up, stage built, LED wall lit, power run, signage placed, the registration desk set.\n\nNobody in the audience sees it. Everything they do see depends on it.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#LoadIn"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet word: Load-in. Noun. Definition: the hours before the doors when an empty hall becomes an event."
+   ],
+   "cta": "Follow for the next word.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-06_lexicon-load-in/lexicon-load-in_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "lexicon-load-in"
+  },
+  {
+   "id": "worth-the-queue",
+   "date": "2027-02-08",
+   "day": "Mon",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Worth the queue — five rules for installations",
+   "caption": "Last Friday: a floor that answers every step. This week: what makes an installation worth queueing for.\n\n01 One gesture.\n02 Answer in under a second.\n03 Design for the person watching.\n04 Plan the throughput.\n05 Let the experience carry the brand.\n\nTouch, step, wave: if it needs instructions, it needs a rethink. Swipe for the rest.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#ExperientialDesign",
+    "#Installations",
+    "#BrandExperience",
+    "#InteractiveDesign",
+    "#Activation"
+   ],
+   "alt_text": [
+    "Cover. A field of large violet toggle switches, half switched on with blue dots. Headline: Worth the queue.",
+    "01. One gesture. Touch, step, wave. A single capsule switched on.",
+    "02. Answer in under a second. Rings ripple out from a blue dot.",
+    "03. Design for the person watching. Most of an installation’s audience is the queue.",
+    "Electric blue card. 04. Plan the throughput. Decide how many people a minute before you design anything else.",
+    "05. Let the experience carry the brand. A cropped section of the PhE monogram at large scale.",
+    "Closing card with the PhE monogram. Planning a launch or a stand? Let’s talk."
+   ],
+   "cta": "Planning a launch or an expo stand? Talk to us.",
+   "reel_week": 6,
+   "reel_title": "The floor that answers",
+   "assets": [
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_05_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_06_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_07_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-queue",
+   "date": "2027-02-08",
+   "day": "Mon",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Craft",
+   "title": "Share — Worth the queue",
+   "caption": "",
+   "on_image_copy": "After Friday’s floor — Worth the queue.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Worth the queue, with the carousel cover below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 6,
+   "reel_title": "The floor that answers",
+   "assets": [
+    "assets/2027-02-08_st-share-queue/st-share-queue_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "worth-the-queue-fb",
+   "date": "2027-02-08",
+   "day": "Mon",
+   "week": 8,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Worth the queue — five rules for installations",
+   "caption": "Last Friday: a floor that answers every step. This week: what makes an installation worth queueing for.\n\n01 One gesture.\n02 Answer in under a second.\n03 Design for the person watching.\n04 Plan the throughput.\n05 Let the experience carry the brand.\n\nTouch, step, wave: if it needs instructions, it needs a rethink. Swipe for the rest.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#ExperientialDesign"
+   ],
+   "alt_text": [
+    "Cover. A field of large violet toggle switches, half switched on with blue dots. Headline: Worth the queue.",
+    "01. One gesture. Touch, step, wave. A single capsule switched on.",
+    "02. Answer in under a second. Rings ripple out from a blue dot.",
+    "03. Design for the person watching. Most of an installation’s audience is the queue.",
+    "Electric blue card. 04. Plan the throughput. Decide how many people a minute before you design anything else.",
+    "05. Let the experience carry the brand. A cropped section of the PhE monogram at large scale.",
+    "Closing card with the PhE monogram. Planning a launch or a stand? Let’s talk."
+   ],
+   "cta": "Planning a launch or an expo stand? Talk to us.",
+   "reel_week": 6,
+   "reel_title": "The floor that answers",
+   "assets": [
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_05_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_06_1080x1350.png",
+    "assets/2027-02-08_worth-the-queue/worth-the-queue_ig-carousel_07_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "worth-the-queue"
+  },
+  {
+   "id": "worth-the-queue-li",
+   "date": "2027-02-09",
+   "day": "Tue",
+   "week": 8,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Craft",
+   "title": "Worth the queue (LinkedIn document)",
+   "caption": "Five rules we design experiential installations by, for launches, expos and brand activations.\n\n1. One gesture. If it needs instructions, it needs a rethink.\n2. Answer in under a second. A lag reads as broken.\n3. Design for the person watching. Most of the audience is the queue.\n4. Plan the throughput before the look.\n5. Let the experience carry the brand.\n\nIf you have a launch or an expo on the 2027 calendar, these are the questions worth asking your agency.",
+   "hashtags": [
+    "#ExperientialMarketing",
+    "#BrandActivation",
+    "#Installations",
+    "#EventDesign",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. A field of large violet toggle switches, half switched on with blue dots. Headline: Worth the queue.",
+    "01. One gesture. Touch, step, wave. A single capsule switched on.",
+    "02. Answer in under a second. Rings ripple out from a blue dot.",
+    "03. Design for the person watching. Most of an installation’s audience is the queue.",
+    "Electric blue card. 04. Plan the throughput. Decide how many people a minute before you design anything else.",
+    "05. Let the experience carry the brand. A cropped section of the PhE monogram at large scale.",
+    "Closing card with the PhE monogram. Planning a launch or a stand? Let’s talk."
+   ],
+   "cta": "Message us about your next launch.",
+   "reel_week": 6,
+   "reel_title": "The floor that answers",
+   "assets": [
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_01_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_02_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_03_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_04_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_05_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_06_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li_07_1200x1500.png",
+    "assets/2027-02-09_worth-the-queue-li/worth-the-queue-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "worth-the-queue"
+  },
+  {
+   "id": "st-ramzan",
+   "date": "2027-02-09",
+   "day": "Tue",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Moments",
+   "title": "Ramzan Mubarak (first day of Ramzan, moon-dependent)",
+   "caption": "",
+   "on_image_copy": "Ramzan Mubarak — To long evenings and full tables.",
+   "hashtags": [],
+   "alt_text": [
+    "Story: Ramzan Mubarak. To long evenings and full tables. Strings of violet and blue dot-lamps hang across the lower half."
+   ],
+   "cta": "—",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-09_st-ramzan/st-ramzan_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": "Post on the first day of Ramzan (expected about 8–9 Feb 2027; confirm on the moon sighting). The Ramzan Nights reel runs 5 Mar."
+  },
+  {
+   "id": "cto-website-first-venue",
+   "date": "2027-02-10",
+   "day": "Wed",
+   "week": 8,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×627",
+   "pillar": "Point of view",
+   "title": "CTO notes 07 — The website is the first venue",
+   "caption": "The conference website is the first venue.\n\nDelegates arrive there months before they arrive at the hall, and most come back many times: to register, to submit an abstract, to check the programme, to find the hotel.\n\nSo we design conference sites around the return visit, not the first impression:\n• The dates, venue and the one button that matters, visible without scrolling, on a phone.\n• The programme as real, searchable content, not a PDF that changes every week.\n• Registration and abstracts in the same place, with one login.\n• Pages that still load on a weak connection in a hotel lobby.\n\nA beautiful homepage is good. A website that answers the fifth visit in five seconds is better.",
+   "hashtags": [
+    "#WebDesign",
+    "#EventTech",
+    "#Conferences",
+    "#UX",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Electric blue card. White headline: The website is the first venue. Right: lanes of white capsules and dots moving across blue."
+   ],
+   "cta": "What do you check most often on a conference website?",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-10_cto-website-first-venue/cto-website-first-venue_li-akash_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-play-watch",
+   "date": "2027-02-10",
+   "day": "Wed",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — play first or watch first?",
+   "caption": "",
+   "on_image_copy": "Poll · Installations — At an installation, do you play first, or watch first?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1060,
+     1320
+    ],
+    "options": [
+     "Play first",
+     "Watch first"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: At an installation, do you play first or watch first?"
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-10_st-poll-play-watch/st-poll-play-watch_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "reel-07-mice-letter-by-letter",
+   "date": "2027-02-12",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Anatomy",
+   "title": "MICE, letter by letter",
+   "caption": "MICE: Meetings, Incentives, Conferences, Exhibitions. Four kinds of gathering, one team to plan the travel, stays, rooms and moments in between.\n\nAnatomy, Fig. 02 of 07.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#EventManagement",
+    "#EventPlanning",
+    "#MotionDesign",
+    "#MICE",
+    "#CorporateTravel",
+    "#Incentives"
+   ],
+   "cta": "Save this for your next event brief.",
+   "reel": 7,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "MICE is the industry acronym nobody explains. Each letter opens into its word and a small machine made of brand shapes: Meetings (a table of dots), Incentives (a dot climbing to a podium pill), Conferences (rows facing a stage), Exhibitions (a grid of booths).",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 8,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 7)"
+   ],
+   "alt_text": [],
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter"
+  },
+  {
+   "id": "incentive-cue-li",
+   "date": "2027-02-12",
+   "day": "Fri",
+   "week": 8,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Craft",
+   "title": "An incentive trip, from 16 weeks out (LinkedIn document)",
+   "caption": "For sales and HR leaders: if the reward trip for this financial year is still an idea, this is the sixteen-week plan.\n\nObjective and group → destination and dates → flights and hotel → a programme built around one signature moment → names, IDs and rooming → documents and briefing → airport desk.\n\nWhat separates a reward from a tiring business trip is rarely the destination. It is no queues on arrival, one evening people retell, and free time that is genuinely free.\n\nMICE is one journey, not five bookings. We plan it as one.",
+   "hashtags": [
+    "#MICE",
+    "#IncentiveTravel",
+    "#SalesLeadership",
+    "#CorporateTravel",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. Concentric violet rings with dots orbiting a capsule switched on. Headline: An incentive trip, from sixteen weeks out.",
+    "Cue sheet from sixteen weeks out to Day 0: objective, destination, flights and hotel, programme, rooming list, documents. Day 0, airport desk, go, highlighted.",
+    "List card: What makes it feel like a reward. No queues on arrival. One moment they will retell. Free time that is actually free.",
+    "Closing card with the PhE monogram. Planning a reward trip? Let’s talk."
+   ],
+   "cta": "Message us about your incentive programme.",
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter",
+   "assets": [
+    "assets/2027-02-12_incentive-cue-li/incentive-cue-li_li_01_1200x1500.png",
+    "assets/2027-02-12_incentive-cue-li/incentive-cue-li_li_02_1200x1500.png",
+    "assets/2027-02-12_incentive-cue-li/incentive-cue-li_li_03_1200x1500.png",
+    "assets/2027-02-12_incentive-cue-li/incentive-cue-li_li_04_1200x1500.png",
+    "assets/2027-02-12_incentive-cue-li/incentive-cue-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "incentive-cue"
+  },
+  {
+   "id": "st-reel-7",
+   "date": "2027-02-12",
+   "day": "Fri",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 7 share — MICE, letter by letter (+ quiz answer)",
+   "caption": "",
+   "on_image_copy": "Answer: Conferences · New reel — M. I. C. E. Four letters, opened up.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     820,
+     940
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: Answer, Conferences. New reel: M. I. C. E. Four letters, opened up. The PhE monogram at large scale below."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter",
+   "assets": [
+    "assets/2027-02-12_st-reel-7/st-reel-7_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "incentive-cue",
+   "date": "2027-02-13",
+   "day": "Sat",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Cue sheet — An incentive trip, from 16 weeks out",
+   "caption": "Yesterday’s reel took MICE apart letter by letter. Here is the I, planned properly.\n\nAn incentive trip, from sixteen weeks out:\n\nT–16 weeks: objective, group, budget.\nT–14: destination shortlist and dates.\nT–12: flights blocked, hotel contracted.\nT–8: the programme, built around one signature moment.\nT–6: names, IDs, rooming list.\nT–2: travel documents and the briefing pack.\nDay 0: airport desk. Go.\n\nA reward should feel like one from the first message. Slide three is how.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#MICE",
+    "#MICEIndia",
+    "#IncentiveTravel",
+    "#SalesIncentive",
+    "#CorporateTravel"
+   ],
+   "alt_text": [
+    "Cover. Concentric violet rings with dots orbiting a capsule switched on. Headline: An incentive trip, from sixteen weeks out.",
+    "Cue sheet from sixteen weeks out to Day 0: objective, destination, flights and hotel, programme, rooming list, documents. Day 0, airport desk, go, highlighted.",
+    "List card: What makes it feel like a reward. No queues on arrival. One moment they will retell. Free time that is actually free.",
+    "Closing card with the PhE monogram. Planning a reward trip? Let’s talk."
+   ],
+   "cta": "Planning a reward trip for your team? DM us.",
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter",
+   "assets": [
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_04_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-incentive",
+   "date": "2027-02-13",
+   "day": "Sat",
+   "week": 8,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Craft",
+   "title": "Share — An incentive trip from 16 weeks out",
+   "caption": "",
+   "on_image_copy": "Cue sheet · MICE — The I in MICE, planned properly.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: The I in MICE, planned properly, with the incentive trip cue sheet."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter",
+   "assets": [
+    "assets/2027-02-13_st-share-incentive/st-share-incentive_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "incentive-cue-fb",
+   "date": "2027-02-13",
+   "day": "Sat",
+   "week": 8,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Craft",
+   "title": "Cue sheet — An incentive trip, from 16 weeks out",
+   "caption": "Yesterday’s reel took MICE apart letter by letter. Here is the I, planned properly.\n\nAn incentive trip, from sixteen weeks out:\n\nT–16 weeks: objective, group, budget.\nT–14: destination shortlist and dates.\nT–12: flights blocked, hotel contracted.\nT–8: the programme, built around one signature moment.\nT–6: names, IDs, rooming list.\nT–2: travel documents and the briefing pack.\nDay 0: airport desk. Go.\n\nA reward should feel like one from the first message. Slide three is how.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#MICE"
+   ],
+   "alt_text": [
+    "Cover. Concentric violet rings with dots orbiting a capsule switched on. Headline: An incentive trip, from sixteen weeks out.",
+    "Cue sheet from sixteen weeks out to Day 0: objective, destination, flights and hotel, programme, rooming list, documents. Day 0, airport desk, go, highlighted.",
+    "List card: What makes it feel like a reward. No queues on arrival. One moment they will retell. Free time that is actually free.",
+    "Closing card with the PhE monogram. Planning a reward trip? Let’s talk."
+   ],
+   "cta": "Planning a reward trip for your team? DM us.",
+   "reel_week": 7,
+   "reel_title": "MICE, letter by letter",
+   "assets": [
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-13_incentive-cue/incentive-cue_ig-carousel_04_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "incentive-cue"
+  },
+  {
+   "id": "field-notes-opai",
+   "date": "2027-02-15",
+   "day": "Mon",
+   "week": 9,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 03 — OPAI 2025 registration",
+   "caption": "Field notes, No. 03: OPAI 2025.\n\nThe 35th Annual Conference of the Oculoplastics Association of India, 19–21 September 2025. Theme: Suryodaya – Learn & Enlighten.\n\nThis one is about the desk. From the delegate’s registration on a phone to the badge in their hand: one record, one scan, no retyping.\n\nSwipe for how it flows. And on Friday: four of our rooms, told as the four badges a delegate would have worn.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#OPAI2025",
+    "#Oculoplastics",
+    "#MedicalConferences",
+    "#EventRegistration",
+    "#EventTech"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: the OPAI 2025 registration desk, crew in purple shirts handing lanyards to delegates. Headline: From click to check-in.",
+    "Text card: 35th Annual Conference of the Oculoplastics Association of India, 19–21 September 2025, theme Suryodaya, Learn and Enlighten.",
+    "Photo: a crew member scans a delegate’s phone with a handheld scanner at the OPAI 2025 desk. Caption: Scan, confirm, badge.",
+    "Flow diagram of five capsules, the dot moving further along each one: Register, Confirm, Arrive, Badge, In the room.",
+    "Closing card with the PhE monogram. Want a desk like this? Let’s talk."
+   ],
+   "cta": "Want a registration desk like this? Talk to us.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-opai",
+   "date": "2027-02-15",
+   "day": "Mon",
+   "week": 9,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Proof",
+   "title": "Share — Field notes 03 OPAI",
+   "caption": "",
+   "on_image_copy": "Field notes · 03 — From click to check-in.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1300,
+     1390
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: photo of a delegate’s QR code being scanned at OPAI 2025. From click to check-in."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-15_st-share-opai/st-share-opai_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "field-notes-opai-fb",
+   "date": "2027-02-15",
+   "day": "Mon",
+   "week": 9,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 03 — OPAI 2025 registration",
+   "caption": "Field notes, No. 03: OPAI 2025.\n\nThe 35th Annual Conference of the Oculoplastics Association of India, 19–21 September 2025. Theme: Suryodaya – Learn & Enlighten.\n\nThis one is about the desk. From the delegate’s registration on a phone to the badge in their hand: one record, one scan, no retyping.\n\nSwipe for how it flows. And on Friday: four of our rooms, told as the four badges a delegate would have worn.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#OPAI2025"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: the OPAI 2025 registration desk, crew in purple shirts handing lanyards to delegates. Headline: From click to check-in.",
+    "Text card: 35th Annual Conference of the Oculoplastics Association of India, 19–21 September 2025, theme Suryodaya, Learn and Enlighten.",
+    "Photo: a crew member scans a delegate’s phone with a handheld scanner at the OPAI 2025 desk. Caption: Scan, confirm, badge.",
+    "Flow diagram of five capsules, the dot moving further along each one: Register, Confirm, Arrive, Badge, In the room.",
+    "Closing card with the PhE monogram. Want a desk like this? Let’s talk."
+   ],
+   "cta": "Want a registration desk like this? Talk to us.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-15_field-notes-opai/field-notes-opai_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "field-notes-opai"
+  },
+  {
+   "id": "field-notes-opai-li",
+   "date": "2027-02-16",
+   "day": "Tue",
+   "week": 9,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Proof",
+   "title": "Field notes 03 — OPAI 2025 (LinkedIn document)",
+   "caption": "Field notes 03: OPAI 2025, the 35th Annual Conference of the Oculoplastics Association of India.\n\nThis one is about the registration desk, and the idea that makes it fast: one record from start to finish.\n\nRegister on a phone → confirmation with a personal QR code → scan at the desk → badge printed from the same record → in the room before the first session.\n\nNo retyping, no second spreadsheet, no “can you spell that again?”. The crew spends their time welcoming people, not searching for them.",
+   "hashtags": [
+    "#OPAI2025",
+    "#EventRegistration",
+    "#EventTech",
+    "#MedicalConferences",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Photo in a capsule frame: the OPAI 2025 registration desk, crew in purple shirts handing lanyards to delegates. Headline: From click to check-in.",
+    "Text card: 35th Annual Conference of the Oculoplastics Association of India, 19–21 September 2025, theme Suryodaya, Learn and Enlighten.",
+    "Photo: a crew member scans a delegate’s phone with a handheld scanner at the OPAI 2025 desk. Caption: Scan, confirm, badge.",
+    "Flow diagram of five capsules, the dot moving further along each one: Register, Confirm, Arrive, Badge, In the room.",
+    "Closing card with the PhE monogram. Want a desk like this? Let’s talk."
+   ],
+   "cta": "Message us about registration for your conference.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-16_field-notes-opai-li/field-notes-opai-li_li_01_1200x1500.png",
+    "assets/2027-02-16_field-notes-opai-li/field-notes-opai-li_li_02_1200x1500.png",
+    "assets/2027-02-16_field-notes-opai-li/field-notes-opai-li_li_03_1200x1500.png",
+    "assets/2027-02-16_field-notes-opai-li/field-notes-opai-li_li_04_1200x1500.png",
+    "assets/2027-02-16_field-notes-opai-li/field-notes-opai-li_li_05_1200x1500.png",
+    "assets/2027-02-16_field-notes-opai-li/field-notes-opai-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "field-notes-opai"
+  },
+  {
+   "id": "cto-invisible",
+   "date": "2027-02-17",
+   "day": "Wed",
+   "week": 9,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×627",
+   "pillar": "Point of view",
+   "title": "CTO notes 09 — The best event tech goes unnoticed",
+   "caption": "The best event technology is the kind no delegate ever notices.\n\nNobody leaves a conference saying the QR scanner was excellent. They say: “registration was quick”, “the hall was easy to find”, “my certificate was in my inbox the same evening”.\n\nThat is the bar I hold our software to. Not features, not dashboards: the absence of friction at the exact moments people are tired, late, or in a queue.\n\nHow we test for it:\n• We rehearse the desk with real devices and a real list, not a demo.\n• We time the slowest delegate, not the average one.\n• We watch the first hour on site, and fix what we see before lunch.\n\nInvisible is a lot of work.",
+   "hashtags": [
+    "#EventTech",
+    "#UX",
+    "#Conferences",
+    "#EventRegistration",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Warm white card. Headline: The best event tech goes unnoticed. Right: a capsule-shaped photo of a delegate’s QR code being scanned at a registration desk."
+   ],
+   "cta": "What is one piece of event tech you wish worked better?",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-17_cto-invisible/cto-invisible_li-akash_01_1200x627.png"
+   ],
+   "sizes": [
+    "1200x627"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-qr",
+   "date": "2027-02-17",
+   "day": "Wed",
+   "week": 9,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — QR on phone or printed?",
+   "caption": "",
+   "on_image_copy": "Poll · Registration — Checking in: QR on your phone, or printed?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1060,
+     1320
+    ],
+    "options": [
+     "On my phone",
+     "Printed"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: Checking in, QR on your phone or printed?"
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-17_st-poll-qr/st-poll-qr_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "reel-08-logbook-four-badges",
+   "date": "2027-02-19",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Field Notes",
+   "title": "Logbook: four badges",
+   "caption": "Field Notes 01: the logbook. Four rooms from 2025-26, in the badges their delegates wore.\n\nPlanning a conference for 2027? We would like to print your badge next.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#Conferences",
+    "#EventProduction",
+    "#Hyderabad",
+    "#OPAI2025",
+    "#MBSESummit",
+    "#ANMPICON",
+    "#ASICON"
+   ],
+   "cta": "Planning something for 2027? DM us \"CUE\" or write via the link in bio.",
+   "reel": 8,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "Our recent rooms, as the badges a delegate would have worn: OPAI 2025 (Hyderabad), MBSE Summit 2025 (INCOSE India, PCCOE Pune), ANMPICON 2025 (AIG Hospital, Hyderabad), TG ASICON 2026 (ESCI, Gachibowli). Names, places and dates only: no invented numbers. (Swapped in for the footage-led OPAI reel, now week 11.)",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 9,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 8)"
+   ],
+   "alt_text": [],
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges"
+  },
+  {
+   "id": "lexicon-abstract-li",
+   "date": "2027-02-19",
+   "day": "Fri",
+   "week": 9,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Lexicon",
+   "title": "The Lexicon — Abstract (LinkedIn)",
+   "caption": "Abstract: a short summary of research, submitted to a conference in the hope of a slot on the programme.\n\nFor the organising committee, abstracts are one of the heaviest workloads of the year: submission, reviewer allocation, scoring, scheduling, and the notifications.\n\nWe build abstract systems that keep all of it in one place, so the scientific committee spends its time on the science.",
+   "hashtags": [
+    "#Abstracts",
+    "#MedicalConferences",
+    "#Conferences",
+    "#PCO",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet word: Abstract. Noun. Definition: a short summary of research, submitted to a conference in the hope of a slot on the programme."
+   ],
+   "cta": "Message us about your abstract workflow.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-19_lexicon-abstract-li/lexicon-abstract-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "lexicon-abstract"
+  },
+  {
+   "id": "st-reel-8",
+   "date": "2027-02-19",
+   "day": "Fri",
+   "week": 9,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 8 share — Logbook: four badges",
+   "caption": "",
+   "on_image_copy": "New reel · Field notes — Four rooms, four badges.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1300,
+     1390
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: New reel, field notes. Four rooms, four badges. A rounded photo of conference badges and a lanyard."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-19_st-reel-8/st-reel-8_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-abstract",
+   "date": "2027-02-20",
+   "day": "Sat",
+   "week": 9,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 09 — Abstract",
+   "caption": "The Lexicon, No. 09: Abstract.\n\nA short summary of research, submitted to a conference in the hope of a slot on the programme: a talk, a poster, a video.\n\nBehind every scientific programme is an abstract system: submission, review, scoring, scheduling, and the email that tells a young researcher they are presenting. We build those too.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Abstracts",
+    "#MedicalConferences",
+    "#Research",
+    "#Conferences"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet word: Abstract. Noun. Definition: a short summary of research, submitted to a conference in the hope of a slot on the programme."
+   ],
+   "cta": "Follow for the next word.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-20_lexicon-abstract/lexicon-abstract_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-abstract",
+   "date": "2027-02-20",
+   "day": "Sat",
+   "week": 9,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Lexicon",
+   "title": "Share — The Lexicon 09 Abstract",
+   "caption": "",
+   "on_image_copy": "The Lexicon · 09 — For everyone presenting this season.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: For everyone presenting this season, with the Abstract lexicon card."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-20_st-share-abstract/st-share-abstract_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "lexicon-abstract-fb",
+   "date": "2027-02-20",
+   "day": "Sat",
+   "week": 9,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Lexicon",
+   "title": "The Lexicon 09 — Abstract",
+   "caption": "The Lexicon, No. 09: Abstract.\n\nA short summary of research, submitted to a conference in the hope of a slot on the programme: a talk, a poster, a video.\n\nBehind every scientific programme is an abstract system: submission, review, scoring, scheduling, and the email that tells a young researcher they are presenting. We build those too.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#Abstracts"
+   ],
+   "alt_text": [
+    "Dictionary-style card. Large violet word: Abstract. Noun. Definition: a short summary of research, submitted to a conference in the hope of a slot on the programme."
+   ],
+   "cta": "Follow for the next word.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-20_lexicon-abstract/lexicon-abstract_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "lexicon-abstract"
+  },
+  {
+   "id": "field-notes-tgasicon",
+   "date": "2027-02-22",
+   "day": "Mon",
+   "week": 10,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 04 — TG ASICON 2026",
+   "caption": "Field notes, No. 04: TG ASICON 2026, the fourth badge from Friday’s logbook reel.\n\nThe 12th Annual Conference of the Telangana Association of Surgeons of India, 11–13 September 2026, at the Centenary Convention Centre, ESCI, Gachibowli, Hyderabad.\n\nIts theme was a sentence in two halves: Precision Surgery: Roots in Tradition, Reach for Tomorrow. We carried it through everything we made for it, from the conference website and registration to the badges and the content on the stage screens.\n\nOne idea, every touchpoint.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#TGASICON2026",
+    "#Surgery",
+    "#MedicalConferences",
+    "#ConferenceOrganiser",
+    "#EventBranding"
+   ],
+   "alt_text": [
+    "Cover. Rows of bold violet strokes each followed by a dot, some dots blue. Headline: Roots in tradition. Reach for tomorrow. TG ASICON 2026.",
+    "Text card: 12th Annual Conference, Telangana Association of Surgeons of India, 11–13 September 2026, Centenary Convention Centre, ESCI, Gachibowli, Hyderabad.",
+    "List with icons: conference website, registration, badges, stage content. Headline: One theme, every touchpoint.",
+    "Electric blue card. Headline: A theme is a sentence. Say it the same way everywhere.",
+    "Closing card with the PhE monogram. Planning your 2027 conference? Let’s talk."
+   ],
+   "cta": "Planning your 2027 conference? Talk to us.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "st-share-tgasicon",
+   "date": "2027-02-22",
+   "day": "Mon",
+   "week": 10,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Proof",
+   "title": "Share — Field notes 04 TG ASICON",
+   "caption": "",
+   "on_image_copy": "Field notes · 04 — The fourth badge, opened.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     1250,
+     1340
+    ],
+    "options": [
+     "Tap the post"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: The fourth badge, opened, with the TG ASICON 2026 field notes cover."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-22_st-share-tgasicon/st-share-tgasicon_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "field-notes-tgasicon-fb",
+   "date": "2027-02-22",
+   "day": "Mon",
+   "week": 10,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "carousel",
+   "pillar": "Proof",
+   "title": "Field notes 04 — TG ASICON 2026",
+   "caption": "Field notes, No. 04: TG ASICON 2026, the fourth badge from Friday’s logbook reel.\n\nThe 12th Annual Conference of the Telangana Association of Surgeons of India, 11–13 September 2026, at the Centenary Convention Centre, ESCI, Gachibowli, Hyderabad.\n\nIts theme was a sentence in two halves: Precision Surgery: Roots in Tradition, Reach for Tomorrow. We carried it through everything we made for it, from the conference website and registration to the badges and the content on the stage screens.\n\nOne idea, every touchpoint.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#TGASICON2026"
+   ],
+   "alt_text": [
+    "Cover. Rows of bold violet strokes each followed by a dot, some dots blue. Headline: Roots in tradition. Reach for tomorrow. TG ASICON 2026.",
+    "Text card: 12th Annual Conference, Telangana Association of Surgeons of India, 11–13 September 2026, Centenary Convention Centre, ESCI, Gachibowli, Hyderabad.",
+    "List with icons: conference website, registration, badges, stage content. Headline: One theme, every touchpoint.",
+    "Electric blue card. Headline: A theme is a sentence. Say it the same way everywhere.",
+    "Closing card with the PhE monogram. Planning your 2027 conference? Let’s talk."
+   ],
+   "cta": "Planning your 2027 conference? Talk to us.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_01_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_02_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_03_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_04_1080x1350.png",
+    "assets/2027-02-22_field-notes-tgasicon/field-notes-tgasicon_ig-carousel_05_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "field-notes-tgasicon"
+  },
+  {
+   "id": "field-notes-tgasicon-li",
+   "date": "2027-02-23",
+   "day": "Tue",
+   "week": 10,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "document (PDF carousel, 1200×1500)",
+   "pillar": "Proof",
+   "title": "Field notes 04 — TG ASICON 2026 (LinkedIn document)",
+   "caption": "Field notes 04: TG ASICON 2026, the 12th Annual Conference of the Telangana Association of Surgeons of India, ESCI, Gachibowli, Hyderabad, 11–13 September 2026.\n\nThe theme was a sentence in two halves, “Roots in Tradition, Reach for Tomorrow”, and our approach was simple: say it the same way everywhere. The conference website, registration, badges and stage content all carried one idea.\n\nWhen the identity is consistent from the first click to the last slide, delegates feel a conference is well run before anyone has said a word.\n\nThank you to the organising committee of TG ASICON 2026.",
+   "hashtags": [
+    "#TGASICON2026",
+    "#MedicalConferences",
+    "#EventBranding",
+    "#ConferenceOrganiser",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "Cover. Rows of bold violet strokes each followed by a dot, some dots blue. Headline: Roots in tradition. Reach for tomorrow. TG ASICON 2026.",
+    "Text card: 12th Annual Conference, Telangana Association of Surgeons of India, 11–13 September 2026, Centenary Convention Centre, ESCI, Gachibowli, Hyderabad.",
+    "List with icons: conference website, registration, badges, stage content. Headline: One theme, every touchpoint.",
+    "Electric blue card. Headline: A theme is a sentence. Say it the same way everywhere.",
+    "Closing card with the PhE monogram. Planning your 2027 conference? Let’s talk."
+   ],
+   "cta": "Message us about your 2027 conference.",
+   "reel_week": 8,
+   "reel_title": "Logbook: four badges",
+   "assets": [
+    "assets/2027-02-23_field-notes-tgasicon-li/field-notes-tgasicon-li_li_01_1200x1500.png",
+    "assets/2027-02-23_field-notes-tgasicon-li/field-notes-tgasicon-li_li_02_1200x1500.png",
+    "assets/2027-02-23_field-notes-tgasicon-li/field-notes-tgasicon-li_li_03_1200x1500.png",
+    "assets/2027-02-23_field-notes-tgasicon-li/field-notes-tgasicon-li_li_04_1200x1500.png",
+    "assets/2027-02-23_field-notes-tgasicon-li/field-notes-tgasicon-li_li_05_1200x1500.png",
+    "assets/2027-02-23_field-notes-tgasicon-li/field-notes-tgasicon-li_li-document.pdf"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "field-notes-tgasicon"
+  },
+  {
+   "id": "cto-committee",
+   "date": "2027-02-24",
+   "day": "Wed",
+   "week": 10,
+   "platform": "linkedin",
+   "account": "Akash Medishetty (personal)",
+   "format": "image 1200×1500",
+   "pillar": "Point of view",
+   "title": "CTO notes 10 — Build for the committee, too",
+   "caption": "Build for the organising committee, too.\n\nConference software is usually designed for delegates. But the people who use it most are the organising committee: doctors and professionals running a conference on top of their day jobs.\n\nWhat they actually need from us:\n• One live view of registrations, without asking anyone for a spreadsheet.\n• Abstract review they can do on a phone between patients or meetings.\n• Faculty travel status in one place.\n• Answers in minutes, from a person, when something looks wrong.\n\nA committee that can see everything makes better decisions, and sleeps better in the final week.\n\nThat is the brief for our product work in 2027.",
+   "hashtags": [
+    "#EventTech",
+    "#Conferences",
+    "#MedicalConferences",
+    "#ProductDesign",
+    "#PurpleHatEvents"
+   ],
+   "alt_text": [
+    "White card. Headline: Build for the organising committee, too. A short list of what committees need, signed Akash Medishetty, CTO."
+   ],
+   "cta": "Committee members: what would you want on that dashboard?",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-24_cto-committee/cto-committee_li-akash_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "st-poll-q2",
+   "date": "2027-02-24",
+   "day": "Wed",
+   "week": 10,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Poll — planning Q2 already?",
+   "caption": "",
+   "on_image_copy": "Poll · Q2 — Planning an event for April to June yet?",
+   "sticker": {
+    "type": "poll",
+    "y": [
+     1060,
+     1320
+    ],
+    "options": [
+     "Already on it",
+     "Not yet"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story poll: Planning an event for April to June yet?"
+   ],
+   "cta": "Vote in the poll.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-24_st-poll-q2/st-poll-q2_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "reel-09-orbit",
+   "date": "2027-02-26",
+   "platform": "instagram",
+   "format": "reel",
+   "pillar": "Reel · Dot Studies",
+   "title": "Orbit",
+   "caption": "Dot Study 02: people circling the place they are heading to. Sound on.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#HyderabadEvents",
+    "#EventProfs",
+    "#MotionDesign",
+    "#LoopAnimation",
+    "#BrandIdentity"
+   ],
+   "cta": "Follow for a new cue every Friday.",
+   "reel": 9,
+   "owner": "reels-2027 (separate agent)",
+   "concept": "The Orbit pattern from the guidelines, alive: people circling the place they are heading to. The dots orbit at three radii, slingshot in on the beat and click the capsule ON, then release and orbit again. Seamless loop.",
+   "crosspost": [
+    "facebook",
+    "linkedin (company page, native video)"
+   ],
+   "day": "Fri",
+   "week": 10,
+   "account": "Instagram @purplehatevents",
+   "assets": [
+    "../reels-2027 (week 9)"
+   ],
+   "alt_text": [],
+   "reel_week": 9,
+   "reel_title": "Orbit"
+  },
+  {
+   "id": "services-q2-li",
+   "date": "2027-02-26",
+   "day": "Fri",
+   "week": 10,
+   "platform": "linkedin",
+   "account": "PurpleHat Events (company page)",
+   "format": "image 1200×1500",
+   "pillar": "Services",
+   "title": "Q2 briefs open (LinkedIn)",
+   "caption": "Q2 is closer than it looks.\n\nIf you have a conference, an offsite, a product launch or an annual day between April and June, the good venues and the good dates are being held now.\n\nSeven services, one crew: Event Management · Conferences & PCO · MICE · Corporate Events · Experiential Installations · Branding & Design · Websites & Apps.\n\nSend us the brief, even if it’s three lines.",
+   "hashtags": [
+    "#EventManagement",
+    "#Conferences",
+    "#CorporateEvents",
+    "#MICE",
+    "#PurpleHatEvents",
+    "#Hyderabad"
+   ],
+   "alt_text": [
+    "Services list on warm white with line icons: Event Management, Conferences and PCO, MICE, Corporate Events, Experiential Installations, Branding and Design, Websites and Apps. Headline: Seven ways we bring people together."
+   ],
+   "cta": "Message us or visit purplehatevents.in.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-26_services-q2-li/services-q2-li_li_01_1200x1500.png"
+   ],
+   "sizes": [
+    "1200x1500"
+   ],
+   "crosspost": [],
+   "notes": "",
+   "source_post": "services-q2"
+  },
+  {
+   "id": "st-reel-9",
+   "date": "2027-02-26",
+   "day": "Fri",
+   "week": 10,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Reel support",
+   "title": "Reel 9 share — Dot Study 02: Orbit",
+   "caption": "",
+   "on_image_copy": "New reel · Dot Study 02 — Round and round, then in.",
+   "sticker": {
+    "type": "link",
+    "y": [
+     560,
+     660
+    ],
+    "options": [
+     "Share the reel / link sticker to it"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story: New reel, Dot Study 02. Round and round, then in. Rings and dots orbit a capsule."
+   ],
+   "cta": "Tap the link sticker.",
+   "reel_week": 9,
+   "reel_title": "Orbit",
+   "assets": [
+    "assets/2027-02-26_st-reel-9/st-reel-9_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  },
+  {
+   "id": "services-q2",
+   "date": "2027-02-27",
+   "day": "Sat",
+   "week": 10,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "single",
+   "pillar": "Services",
+   "title": "Seven ways we bring people together — Q2 briefs open",
+   "caption": "Seven ways we bring people together.\n\nEvent Management. Conferences & PCO. MICE. Corporate Events. Experiential Installations. Branding & Design. Websites & Apps.\n\nQ2 is closer than it looks. If you have a conference, an offsite, a launch or an annual day between April and June, now is the right time to talk.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#EventManagement",
+    "#Conferences",
+    "#MICE",
+    "#CorporateEvents",
+    "#ExperientialDesign"
+   ],
+   "alt_text": [
+    "Services list on warm white with line icons: Event Management, Conferences and PCO, MICE, Corporate Events, Experiential Installations, Branding and Design, Websites and Apps. Headline: Seven ways we bring people together."
+   ],
+   "cta": "DM us or visit purplehatevents.in.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-27_services-q2/services-q2_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [
+    "facebook"
+   ],
+   "notes": ""
+  },
+  {
+   "id": "services-q2-fb",
+   "date": "2027-02-27",
+   "day": "Sat",
+   "week": 10,
+   "platform": "facebook",
+   "account": "PurpleHat Events (Facebook page)",
+   "format": "single",
+   "pillar": "Services",
+   "title": "Seven ways we bring people together — Q2 briefs open",
+   "caption": "Seven ways we bring people together.\n\nEvent Management. Conferences & PCO. MICE. Corporate Events. Experiential Installations. Branding & Design. Websites & Apps.\n\nQ2 is closer than it looks. If you have a conference, an offsite, a launch or an annual day between April and June, now is the right time to talk.",
+   "hashtags": [
+    "#PurpleHatEvents",
+    "#Hyderabad",
+    "#EventManagement"
+   ],
+   "alt_text": [
+    "Services list on warm white with line icons: Event Management, Conferences and PCO, MICE, Corporate Events, Experiential Installations, Branding and Design, Websites and Apps. Headline: Seven ways we bring people together."
+   ],
+   "cta": "DM us or visit purplehatevents.in.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-27_services-q2/services-q2_ig-single_01_1080x1350.png"
+   ],
+   "sizes": [
+    "1080x1350"
+   ],
+   "crosspost": [],
+   "notes": "Cross-post of the Instagram item (same assets). Post 1–2 h after Instagram.",
+   "source_post": "services-q2"
+  },
+  {
+   "id": "st-question-ama",
+   "date": "2027-02-28",
+   "day": "Sun",
+   "week": 10,
+   "platform": "instagram",
+   "account": "Instagram @purplehatevents (handle to confirm)",
+   "format": "story",
+   "pillar": "Community",
+   "title": "Question box — ask us anything",
+   "caption": "",
+   "on_image_copy": "Ask us anything — Your next event, our honest answer.",
+   "sticker": {
+    "type": "question",
+    "y": [
+     760,
+     960
+    ],
+    "options": [
+     "Question box: “Ask about your event”"
+    ],
+    "note": "y = vertical position in px on the 1080×1920 frame"
+   },
+   "hashtags": [],
+   "alt_text": [
+    "Story with a question box: Your next event, our honest answer. The services card below."
+   ],
+   "cta": "Send us a question.",
+   "reel_week": null,
+   "reel_title": null,
+   "assets": [
+    "assets/2027-02-28_st-question-ama/st-question-ama_ig-story_01_1080x1920.png"
+   ],
+   "sizes": [
+    "1080x1920"
+   ],
+   "crosspost": [],
+   "notes": ""
+  }
+ ]
+}

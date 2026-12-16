@@ -110,7 +110,7 @@ export const LOGO = { w: LW, h: LH };
 
 /** Photo in a frame: shape = rect | capsule | arch | circle. pos = CSS background-position. */
 export function photo(name, x, y, w, h, o = {}) {
-  const shape = o.shape || 'rect', r = shape === 'capsule' ? Math.min(w, h) / 2 : shape === 'circle' ? w / 2 : shape === 'arch' ? `${w / 2}px ${w / 2}px 0 0` : (o.r ?? 0);
+  const shape = o.shape || 'rect', r = shape === 'capL' ? `${h / 2}px 0 0 ${h / 2}px` : shape === 'capsule' ? Math.min(w, h) / 2 : shape === 'circle' ? w / 2 : shape === 'arch' ? `${w / 2}px ${w / 2}px 0 0` : (o.r ?? 0);
   const br = typeof r === 'number' ? r + 'px' : r;
   return `<div class="a ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${br};background-image:url('${photoURL(name)}');background-position:${o.pos || 'center'};${o.zoom ? `background-size:${o.zoom};` : ''}"></div>`;
 }
@@ -118,7 +118,7 @@ export function photo(name, x, y, w, h, o = {}) {
 // Hand-built art pieces (all flat, brand shapes only)
 export const ART = {
   /** One capsule with its person, at any size. */
-  capsule: (w, h, o = {}) => capsule(o.sw ?? 0, o.sw ?? 0, w - 2 * (o.sw ?? 0), h - 2 * (o.sw ?? 0), { line: o.line ?? C.violet, fill: o.fill ?? 'none', state: o.state ?? 'on', sw: o.sw ?? 6, person: o.person }),
+  capsule: (w, h, o = {}) => { const sw = o.sw ?? 6, ox = o.ox ?? sw; return capsule(ox, sw, w - ox - sw, h - 2 * sw, { line: o.line ?? C.violet, fill: o.fill ?? 'none', state: o.state ?? 'on', sw, person: o.person }); },
   ripple: (w, h, o = {}) => `<rect width="${w}" height="${h}" fill="${o.bg || C.warm}"/>` + ripple(w, h, { dx: w * (o.fx ?? 0.62), dy: h * (o.fy ?? 0.5), n: o.n ?? 26, r: o.r ?? 34, w0: o.w0 ?? 1.3, dw: o.dw ?? 0.09 }),
   /** Muggu (Sankranti floor art): a pulli grid of dots with capsule loops woven around them. */
   muggu(w, h, o = {}) {
@@ -144,8 +144,8 @@ export const ART = {
   /** Cue light: a lamp (dot) with concentric capsule rings — STANDBY / GO. */
   cue(w, h, o = {}) {
     const cx = w * (o.fx ?? 0.5), cy = h * (o.fy ?? 0.5), r = o.r ?? Math.min(w, h) * 0.08; let s = '';
-    for (let i = 1; i <= (o.n ?? 6); i++) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r + i * r * 0.9)}" fill="none" stroke="${o.color || C.violet}" stroke-width="${f2(2.4 + (o.n ?? 6 - i) * 0.0)}" opacity="${(1 - i * 0.12).toFixed(2)}"/>`;
-    return s + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="${o.on === false ? 'none' : C.blue}" stroke="${o.on === false ? (o.color || C.violet) : 'none'}" stroke-width="3"/>`;
+    for (let i = 1; i <= (o.n ?? 6); i++) s += `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r + i * r * 0.9)}" fill="none" stroke="${o.color || C.violet}" stroke-width="${i === 1 ? 4 : 3}" opacity="${(1 - i * 0.09).toFixed(2)}"/>`;
+    return s + `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="${o.on === false ? 'none' : C.blue}" stroke="${o.on === false ? C.blue : 'none'}" stroke-width="6"/>`;
   },
   /** Field of toggles that switch on along a diagonal (progress, momentum). k = share switched on. */
   toggles(w, h, o = {}) {
@@ -196,6 +196,20 @@ export const ART = {
     for (let y = sw * 1.6; y < h; y += sw * 3.2) { let x = -20 - R() * 160;
       while (x < w + 40) { const L = sw * (4 + R() * 16); s += `<line x1="${f2(x)}" y1="${f2(y)}" x2="${f2(x + L)}" y2="${f2(y)}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
         s += `<circle cx="${f2(x + L + gap + rr)}" cy="${f2(y)}" r="${f2(rr)}" fill="${R() < 0.25 ? C.blue : col}"/>`; x += L + gap + 2 * rr + sw * 2.4 + R() * sw * 3; } }
+    return s;
+  },
+  /** Strings of dot-lamps (festive nights): catenary strings with hanging dots. */
+  lamps(w, h, o = {}) {
+    const R = rng(o.seed ?? 8), col = o.color || C.violet; let s = '';
+    const n = o.n ?? 6;
+    for (let i = 0; i < n; i++) {
+      const y0 = h * (0.05 + i * 0.9 / n), sag = h * (0.06 + R() * 0.05), x0 = -40, x1 = w + 40;
+      const yAt = t => y0 + sag * 4 * t * (1 - t);
+      s += `<path d="M${x0} ${f2(y0)} Q${f2(w / 2)} ${f2(y0 + sag * 2)} ${x1} ${f2(y0)}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+      const m = 9 + Math.floor(R() * 4);
+      for (let k = 1; k < m; k++) { const t = k / m + (R() - 0.5) * 0.02, x = x0 + (x1 - x0) * t, y = yAt(t), dl = 18 + R() * 26, r = 10 + R() * 6;
+        s += `<line x1="${f2(x)}" y1="${f2(y)}" x2="${f2(x)}" y2="${f2(y + dl)}" stroke="${col}" stroke-width="2.4"/><circle cx="${f2(x)}" cy="${f2(y + dl + r)}" r="${f2(r)}" fill="${R() < 0.3 ? C.blue : col}"/>`; }
+    }
     return s;
   },
   /** Big mark cropped as a supergraphic (master geometry). */

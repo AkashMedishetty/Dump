@@ -109,3 +109,83 @@ function year(spec, K, ev) {
 
 const MOTIFS = { year };
 export { MOTIFS };
+
+// ====================================================================================== kites
+function kites(spec, K, ev) {
+  const { C, W, H, SAFE, seg, clamp, lerp, decel, accel, emph, inout, wobble, spring, bump } = K;
+  const gr = K.GROUNDS[spec.ground || 'blue'];
+  const bpm = spec.music?.bpm || 100, B = K.grid(bpm), b = B.beat;
+  const T = { l1: B(2), l2: B(3), cross0: B(8), cut: B(10), greet: B(13), land: B(16), end: B(16) };
+  const dur = spec.dur || T.end + 4;
+  const KITE = C.warm, FAR = '#7FA3F3', STR = '#C9D8FA';
+  const anchors = [[150, 2060], [560, 2060], [930, 2060]];
+  const home = [[300, 600], [575, 455], [800, 690]];
+  const R = K.rng(23);
+  const far = Array.from({ length: 16 }, (_, i) => ({ x: 60 + R() * 960, y: 330 + R() * 820, r: 3 + R() * 5.5, ph: R() * 6.28, w: 0.5 + R() * 0.7, t0: 0.3 + R() * 3, lean: (R() - 0.5) * 260 }));
+  // the three kites: climb on GO, sway; kite 3 sweeps left across kite 2's string; kite 2 is cut and falls like a leaf
+  function kitePos(i, t) {
+    const h = home[i], a = anchors[i];
+    const up = decel(seg(t, 0.05 + i * 0.12, 1.3 + i * 0.12));
+    let x = lerp(a[0] + (h[0] - a[0]) * 0.4, h[0], up), y = lerp(1500, h[1], up);
+    x += 34 * Math.sin(t * 1.3 + i * 2.1) + 14 * Math.sin(t * 2.9 + i); y += 22 * Math.sin(t * 1.7 + i * 1.3);
+    if (i === 2) { const u = inout(seg(t, T.cross0, T.cut + 0.9)); x = lerp(x, 430, u); y = lerp(y, 780, u); }
+    if (i === 1 && t > T.cut) {  // falling leaf toward the landing point
+      const f = seg(t, T.cut, T.land), dt = t - T.cut, x0 = h[0] + 34 * Math.sin(T.cut * 1.3 + 2.1), y0 = h[1] + 22 * Math.sin(T.cut * 1.7 + 1.3);
+      return [lerp(x0, LAND[0], inout(f)) + 110 * Math.sin(dt * 2.4) * (1 - f), lerp(y0, LAND[1], K.ss(f)) - 30 * Math.abs(Math.sin(dt * 2.4)) * (1 - f)];
+    }
+    return [x, y];
+  }
+  const LAND = [540, 1120];
+  // a kite: a rounded diamond (a square capsule turned 45 degrees); optional dot at its heart
+  function kite(g, x, y, r, col, dot, rot = 0) {
+    if (r <= 0) return; g.save(); g.translate(x, y); g.rotate(rot); g.scale(0.82, 1.08); g.rotate(Math.PI / 4);
+    g.beginPath(); g.roundRect(-r * 0.7, -r * 0.7, r * 1.4, r * 1.4, r * 0.22); g.fillStyle = col; g.fill(); g.restore();
+    if (dot) K.circle(g, x, y, r * 0.26, dot);
+  }
+  function stringPath(g, a, k, sag, col, lw) {
+    g.save(); g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(a[0], a[1]);
+    g.quadraticCurveTo((a[0] + k[0]) / 2 + sag, (a[1] + k[1]) / 2 + Math.abs(sag) * 0.4, k[0], k[1]); g.stroke(); g.restore();
+  }
+  ev.push({ t: 0.05, type: 'whoosh', dur: 0.9, v: 0.6 });
+  [0, 1, 2].forEach(i => ev.push({ t: 0.9 + i * 0.12, type: 'string', f: [147, 196, 247][i], pan: (i - 1) * 0.5 }));
+  ev.push({ t: T.l1, type: 'bell', pitch: 'A5', v: 0.6 }, { t: T.l2, type: 'bell', pitch: 'D6', v: 0.6 });
+  ev.push({ t: T.cross0, type: 'wind', dur: 2.5, v: 0.8 }, { t: T.cut, type: 'snap', v: 1 }, { t: T.cut, type: 'string', f: 330, v: 0.9 });
+  for (let k = 0; k < 5; k++) ev.push({ t: T.cut + 0.3 + k * 0.75, type: 'note', inst: 'glock', pitch: ['A6', 'F#6', 'E6', 'D6', 'A5'][k], v: 0.5 - k * 0.06 });
+  ev.push({ t: T.greet, type: 'chord', name: 'Dmaj9', inst: 'vibes', dur: 3 });
+  K.endcardEvents(ev, T.end, b);
+
+  function draw(g, t) {
+    // distant kites
+    for (const f of far) {
+      const u = decel(seg(t, f.t0, f.t0 + 1.4)); if (u <= 0) continue;
+      const x = f.x + 16 * Math.sin(t * f.w + f.ph), y = f.y + (1 - u) * 120 + 9 * Math.sin(t * f.w * 1.4 + f.ph);
+      K.line(g, x, y, x + f.lean * 0.25, y + 150 + f.r * 14, FAR, 1.4);
+      kite(g, x, y, f.r * 3.2 * u, FAR, null, 0.25 * Math.sin(t * f.w + f.ph));
+    }
+    // the three
+    for (let i = 0; i < 3; i++) {
+      const k = kitePos(i, t), a = anchors[i], sag = -60 + 30 * Math.sin(t * 0.9 + i);
+      if (i === 1 && t > T.cut) { // slack string falling away
+        const dt = t - T.cut, top = [k[0] * 0 + kitePos(1, T.cut)[0] + dt * 60, kitePos(1, T.cut)[1] + 0.5 * 1900 * dt * dt + 240 * dt];
+        if (top[1] < 2100) stringPath(g, a, [lerp(top[0], a[0], 0.1), top[1]], 180 * Math.min(1, dt * 2), STR, 4);
+      } else stringPath(g, a, k, sag, STR, 4);
+      const r = 62 * spring(t - (0.45 + i * 0.12), 2.5, 0.5);
+      const pv = kitePos(i, t - 0.05), vx = (k[0] - pv[0]) / 0.05, rot = clamp(vx / 900, -0.5, 0.5) + 0.12 * Math.sin(t * 1.9 + i * 1.7) + (i === 1 && t > T.cut ? 0.6 * Math.sin((t - T.cut) * 2.4) : 0);
+      // tail: three dots trailing below the kite
+      for (let j = 1; j <= 3; j++) { const p = kitePos(i, t - j * 0.11); K.circle(g, p[0] + Math.sin(rot) * (r * 1.1 + j * 30) * 0.5, p[1] + r * 1.15 + j * 30, (11 - j * 2.2) * clamp(r / 62), i === 1 ? C.violet : KITE); }
+      kite(g, k[0], k[1], r, KITE, i === 1 ? C.violet : null, rot);
+    }
+    // cut flash: a ring at the crossing
+    const cu = seg(t, T.cut, T.cut + 0.6);
+    if (cu > 0 && cu < 1) K.ringS(g, 568, 1135, 16 + 80 * decel(cu), C.white, 5 * (1 - cu));
+    // type
+    const sz = 104;
+    K.rise(g, spec.lines[0], SAFE.x0, 1290, { size: sz, weight: 500, ls: -0.035, color: C.white }, seg(t, T.l1, T.l1 + 0.7), seg(t, T.cut - 0.3, T.cut + 0.1));
+    K.rise(g, spec.lines[1], SAFE.x0, 1290 + sz * 1.04, { size: sz, weight: 500, ls: -0.035, color: C.warm }, seg(t, T.l2, T.l2 + 0.7), seg(t, T.cut - 0.25, T.cut + 0.15));
+    [].concat(spec.greet).forEach((l, i) => K.rise(g, l, SAFE.x0, 1300 + i * 92, { size: 88, weight: 500, ls: -0.03, color: i ? C.warm : C.white }, seg(t, T.greet + i * b * 0.5, T.greet + i * b * 0.5 + 0.7), seg(t, T.end - 0.2, T.end + 0.2)));
+    K.chrome(g, spec, gr, seg(t, 0.1, 0.7), seg(t, T.end, T.end + 0.3));
+    K.endcard(g, t, T.end, b, { ox: LAND[0], oy: LAND[1], spec });
+  }
+  return { dur, draw, cover: T.l2 + 1.6 };
+}
+MOTIFS.kites = kites;

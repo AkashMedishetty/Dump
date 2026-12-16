@@ -16,7 +16,6 @@ export const T = {
     if (p.photo) {
       const ph = p.photo, y = 150, hh = ph.h ?? 600, ww = S.w - 2 * M;
       h += photo(ph.n, M, y, ww, hh, { shape: ph.shape || 'capsule', pos: ph.pos, zoom: ph.zoom, r: ph.r });
-      if (ph.dot !== false) h += svgBox(S.w - M - 70, y + hh - 70, 92, 92, `<circle cx="46" cy="46" r="40" fill="${C.blue}" stroke="${GROUND[g]}" stroke-width="12"/>`);
       h += div(M, y + hh + 70, 0, 'lbl', escH(p.kicker || ''), `color:${g === 'blue' ? '#fff' : C.blue}`);
       h += div(M, y + hh + 112, S.w - 2 * M, p.tsize || 'd2', rt(p.title), `color:${col}`);
     } else if (p.art) {
@@ -41,9 +40,7 @@ export const T = {
     let y = 200;
     if (p.num) { h += div(M - 8, y - 30, 0, 'xl', escH(p.num), `color:${g === 'blue' ? '#fff' : C.blue};font-size:200px`); y += 200; }
     if (p.kicker) { h += div(M, y, 0, 'lbl', escH(p.kicker), `color:${g === 'blue' ? '#fff' : C.blue}`); y += 54; }
-    h += div(M, y, S.w - 2 * M, p.tsize || 'd3', rt(p.title), `color:${col}`);
-    h += `<div class="a" style="left:${M}px;top:${y}px;width:${S.w - 2 * M}px;visibility:hidden" id="tm"></div>`;
-    if (p.body) h += div(M, p.by ?? (y + (p.blines ?? 2) * (p.tsize === 'd2' ? 100 : 80) + 56), p.bw ?? 820, 'b1', rt(p.body, { stop: false }), `color:${g === 'blue' ? '#fff' : C.ink}`);
+    h += `<div class="a" style="left:${M}px;top:${y}px;width:${S.w - 2 * M}px"><div class="${p.tsize || 'd3'}" style="color:${col}">${rt(p.title)}</div>${p.body ? `<div class="b1" style="margin-top:${p.gap ?? 52}px;max-width:${p.bw ?? 820}px;color:${g === 'blue' ? '#fff' : C.ink}">${rt(p.body, { stop: false })}</div>` : ''}</div>`;
     if (p.art) { const a = p.art; h += a.pattern ? pat(a.pattern, a.x ?? 0, a.y, a.w ?? S.w, a.h, a.vb) : art(a.name, a.x ?? 0, a.y, a.w ?? S.w, a.h, a.o || {}); }
     if (p.note) h += div(M, S.h - 230, S.w - 2 * M, 'b3', rt(p.note, { stop: false }), `color:${g === 'blue' ? 'rgba(255,255,255,.8)' : C.g500};border-top:2px solid ${g === 'blue' ? 'rgba(255,255,255,.35)' : C.sand};padding-top:22px`);
     h += chrome(S, p, ctx, { col, dot: g === 'blue' ? C.warm : C.blue });
@@ -210,6 +207,23 @@ export const T = {
     return { bg: C.warm, html: h };
   },
 
+  /** People + Places = Experiences. */
+  eq(p, S, ctx) {
+    const M = S.M; let h = '';
+    const rows = [['People', `<circle cx="80" cy="80" r="72" fill="none" stroke="${C.violet}" stroke-width="8"/>`, 160],
+      ['Places', `<rect x="4" y="4" width="352" height="152" rx="76" fill="none" stroke="${C.violet}" stroke-width="8"/>`, 360],
+      ['Experiences', `<rect x="4" y="4" width="352" height="152" rx="76" fill="${C.violet}"/><circle cx="280" cy="80" r="52" fill="${C.blue}"/>`, 360]];
+    const ops = ['', '+', '='];
+    rows.forEach(([word, g, w], k) => {
+      const y = 230 + k * 340;
+      if (ops[k]) h += div(M, y - 110, 0, 'd2', ops[k], `color:${C.blue};font-size:90px;line-height:1`);
+      h += svgBox(M, y + 20, w, 160, g);
+      h += div(M + 420, y + 44, 0, 'd2', escH(word), `color:${C.violet};font-size:96px`);
+    });
+    h += chrome(S, p, ctx, {});
+    return { bg: C.warm, html: h };
+  },
+
   // ---------------------------------------------------------------- stories 1080×1920 (safe: 220 top, 420 bottom)
   /** Story: label + headline + room for a sticker (poll / quiz / question / countdown / link). */
   story(p, S) {
@@ -218,10 +232,11 @@ export const T = {
     if (p.photo) h += photo(p.photo.n, p.photo.x ?? 0, p.photo.y ?? 0, p.photo.w ?? S.w, p.photo.h ?? 900, { shape: p.photo.shape || 'rect', r: p.photo.r ?? 0, pos: p.photo.pos, zoom: p.photo.zoom });
     const ty = p.y ?? 300;
     h += `<div class="a lbl" style="left:${M}px;top:${ty}px;color:${g === 'blue' ? '#fff' : C.blue};display:flex;align-items:center;gap:16px"><svg width="14" height="14"><circle cx="7" cy="7" r="7" fill="${g === 'blue' ? C.warm : C.blue}"/></svg>${escH(p.kicker || '')}</div>`;
-    h += div(M - 4, ty + 60, S.w - 2 * M, p.tsize || 'd2', rt(p.title), `color:${col}`);
+    const sz = { d1: 150, d2: 124, d3: 96 }[p.tsize || 'd2'];
+    h += div(M - 4, ty + 60, S.w - 2 * M, p.tsize || 'd2', rt(p.title), `color:${col};${sz ? `font-size:${sz}px;` : ''}`);
     if (p.body) h += div(M, p.by ?? ty + 420, 860, 'b1', rt(p.body, { stop: false }), `color:${g === 'blue' ? '#fff' : C.ink}`);
-    h += logo(M, S.h - 420 - 70 - logoH(130), 130, { color: col, dot: g === 'blue' ? C.warm : C.blue });
-    if (p.foot !== '') h += div(S.w - M - 600, S.h - 420 - 70 - 34, 600, 'b3', escH(p.foot || SITE), `text-align:right;color:${col};font-weight:500`);
+    if (p.cardSrc) { const cw = p.cardW ?? 560, ch = cw * 1350 / 1080, cy = p.cardY ?? 700; h += `<img class="a" src="${p.cardSrc}" style="left:${(S.w - cw) / 2}px;top:${cy}px;width:${cw}px;height:${ch}px;border-radius:24px;outline:2px solid ${g === 'blue' ? '#fff' : C.violet};outline-offset:10px">`; }
+    h += logo(M, 1430 - logoH(110), 110, { color: col, dot: g === 'blue' ? C.warm : C.blue });
     return { bg: GROUND[g], html: h, cls: g === 'blue' ? 'on-blue' : '' };
   },
 
