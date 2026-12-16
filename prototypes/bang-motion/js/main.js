@@ -5,7 +5,7 @@ import { createScene, state as S } from './scene.js';
 const Q = new URLSearchParams(location.search);
 const PORTRAIT = Q.get('ratio') === '9x16';
 const W = PORTRAIT ? 1080 : 1920, H = PORTRAIT ? 1920 : 1080;
-const U = PORTRAIT ? .5 : 1;            // type/offset unit
+const U = PORTRAIT ? .72 : 1;           // type/offset unit
 const D = 18;                            // loop length in seconds
 const $ = id => document.getElementById(id);
 const root = document.documentElement.style;
@@ -21,8 +21,8 @@ const num = new Layer($('num'), { o: 0, x: 900 * U, blur: 40 });
 const numLabel = new Layer($('numLabel'), { o: 0, y: 20 });
 const counter = { v: 0 };
 const field = new Layer($('field'), { sx: 0, o: 1 });
-const g1 = new Layer($('g1'), { x: 1500 * U, o: 1 });
-const g2 = new Layer($('g2'), { x: -1500 * U, o: 1 });
+const g1 = new Layer($('g1'), { x: 1500 * U, o: 0 });
+const g2 = new Layer($('g2'), { x: -1500 * U, o: 0 });
 const endLabel = new Layer($('endLabel'), { o: 0, y: 24 });
 const endTitle = splitChars($('endTitle'), { o: 0, y: 60 * U, blur: 10 });
 const leak = new Layer($('leak'), { o: 0 });
@@ -80,6 +80,7 @@ tl.mark(10.9, 'shock')
 // 11.35 — poster colour-block: field slams in, giant cropped words cross the frame
 tl.mark(11.35, 'slam')
   .to(field, { sx: 1 }, 11.35, .35, 'outExpo')
+  .to(g1, { o: 1 }, 11.44, .01, 'linear').to(g2, { o: 1 }, 11.69, .01, 'linear')
   .to(g1, { x: -60 * U }, 11.45, .55, 'outExpo').to(g1, { x: -330 * U }, 12, 2.7, 'linear')
   .to(g2, { x: 60 * U }, 11.7, .55, 'outExpo').to(g2, { x: 330 * U }, 12.25, 2.45, 'linear')
   .to(world, { s: 1.07 }, 11.4, 3.3, 'linear')
@@ -127,7 +128,8 @@ addEventListener('resize', fit); fit();
 
 // ---------- clock ----------
 const DEBUG = Q.has('debug'), CLEAN = Q.has('clean'), DEMO = Q.has('demo');
-let playing = !CLEAN, base = performance.now(), held = Q.has('t') ? +Q.get('t') : 0;
+// ?demo=1 starts late in the film (end title inside the ring) so previews land on a strong frame
+let playing = !CLEAN, base = performance.now(), held = Q.has('t') ? +Q.get('t') : DEMO ? 11.4 : 0;
 if (Q.has('t')) playing = false;
 const now = () => (playing ? ((performance.now() - base) / 1000) % D : held);
 function seek(t) { held = ((t % D) + D) % D; base = performance.now() - held * 1000; tl.seek(held); gl.render(held); }
@@ -135,7 +137,7 @@ function seek(t) { held = ((t % D) + D) % D; base = performance.now() - held * 1
 // ---------- debug scrub ----------
 const dbg = $('debug'), scrub = $('scrub');
 dbg.hidden = !DEBUG;
-tl.marks.forEach(m => { const s = document.createElement('span'); s.style.left = (m.t / D * 100) + '%'; s.textContent = m.label; $('marks').appendChild(s); });
+tl.marks.forEach((m, i) => { const s = document.createElement('span'); s.style.left = (m.t / D * 100) + '%'; s.style.top = (i % 2 ? -12 : 0) + 'px'; s.textContent = m.label; $('marks').appendChild(s); });
 scrub.addEventListener('input', () => { playing = false; $('pp').textContent = '▶'; seek(+scrub.value); });
 $('pp').addEventListener('click', toggle);
 function toggle() { if (playing) { held = now(); playing = false; } else { base = performance.now() - held * 1000; playing = true; } $('pp').textContent = playing ? '❚❚' : '▶'; }

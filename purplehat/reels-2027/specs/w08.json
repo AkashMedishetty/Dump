@@ -1,0 +1,21 @@
+{
+ "week": 8, "slug": "field-notes-logbook", "title": "Logbook: four badges", "series": "Field Notes · 01",
+ "template": "logbook", "ground": "warm", "ground_name": "Warm White",
+ "role": "Delegate", "kicker": "Logbook",
+ "badges": [
+  {"name": "OPAI 2025", "lines": [], "date": "2025"},
+  {"name": "MBSE Summit 2025", "lines": ["INCOSE India", "PCCOE, Pune"], "date": "2025"},
+  {"name": "ANMPICON 2025", "lines": ["AIG Hospital", "Hyderabad"], "date": "2025"},
+  {"name": "TG ASICON 2026", "lines": ["ESCI, Gachibowli", "Hyderabad"], "date": "11–13 Sept 2026"}
+ ],
+ "line": ["Four rooms.", "One call."],
+ "blur": 4,
+ "music": {
+  "bpm": 100, "start": 0.15, "prog": ["Dmaj7", "Bm9", "Gmaj7", "Asus4"], "room": 0.5,
+  "layers": [
+   {"kind": "pad", "from": 0, "to": 14, "vel": 0.1, "oct": 3},
+   {"kind": "bass", "from": 1.45, "to": 12, "every": 4, "vel": 0.35},
+   {"kind": "shaker", "from": 2.5, "to": 9.8, "step": 0.5, "vel": 0.07}
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+{"name":"phe-card-gobo","private":true,"type":"module","scripts":{"build":"node src/build.mjs"},"dependencies":{"opentype.js":"^2.0.2","three":"^0.187.0"}}

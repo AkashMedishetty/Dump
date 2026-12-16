@@ -32,7 +32,7 @@ void main(){
     float r=.55+.25*sin(uT*.3+fi);
     vec2 d=uv-c; d.x*=1.+.35*sin(fi*1.3+uT*.2);
     float g=exp(-dot(d,d)/(r*r*(.35+.65*uOpen)));
-    float h=mix(uHueA,uHueB,fract(fi*.37));
+    float h = i==0 ? uHueA : i==1 ? uHueB : i==2 ? uHueA+.06 : uHueBase+.04;
     col+=hsv(h,uSat,1.)*g*(.32+.18*uOpen)*uGlow;
   }
   // soft bright core
@@ -59,13 +59,13 @@ vec3 tunnel(vec4 s){
 }
 vec3 ring(vec4 s){
   float a=s.x*6.2832+uFlow*.05;
-  float r=5.2+(s.z-.5)*1.1+sin(a*6.+uFlow*.3)*.25;
+  float r=5.2+(s.z-.5)*1.1+sin(a*5.+uFlow*.4)*.12*(s.w+.5);
   return vec3(cos(a)*r,sin(a)*r,(s.y-.5)*1.2);
 }
 vec3 body(vec4 s){
   float th=s.x*6.2832, ph=acos(2.*s.y-1.);
   vec3 dir=vec3(sin(ph)*cos(th),sin(ph)*sin(th),cos(ph));
-  float r=4.2*pow(s.z,.33);
+  float r=5.4*pow(s.z,.33);
   vec3 p=dir*r*vec3(1.7,.8,1.);
   p+=.9*vec3(sin(p.y*.8+uFlow*.21),sin(p.z*.9+uFlow*.17),sin(p.x*.6+uFlow*.19));
   return p;

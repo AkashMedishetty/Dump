@@ -21,7 +21,7 @@ body { font-family: "Inter Display", Inter, "Helvetica Neue", Arial, sans-serif;
 .thin { font-weight: 300; letter-spacing: -.03em; }
 .num { font-size: calc(var(--u) * 300px); font-weight: 800; letter-spacing: -.06em; line-height: .9;
   font-variant-numeric: tabular-nums; text-shadow: 0 0 60px hsla(var(--hue), 90%, 60%, .45); }
-.label { font-family: Inter, sans-serif; font-size: calc(var(--u) * 40px); font-weight: 500; letter-spacing: .02em;
+.label { font-family: Inter, sans-serif; font-size: max(34px, calc(var(--u) * 40px)); font-weight: 500; letter-spacing: .02em;
   color: hsla(var(--hue), 60%, 88%, .9); }
 .giant { font-size: calc(var(--u) * 560px); font-weight: 900; letter-spacing: -.07em; line-height: .8; color: #07040f; }
 .giant.outline { color: transparent; -webkit-text-stroke: calc(var(--u) * 6px) #fff; }
