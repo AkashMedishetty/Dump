@@ -1,0 +1,80 @@
+{
+ "week": 1,
+ "slug": "2027-standby-go",
+ "title": "2027. Standby... GO.",
+ "series": "Moments",
+ "template": "moment",
+ "motif": "year",
+ "ground": "warm",
+ "ground_name": "Warm White",
+ "big": "2027",
+ "bigSize": 360,
+ "standby": "Standby",
+ "standbyTag": "2027",
+ "lines": [
+  "Fifty-two Fridays.",
+  "Every one called."
+ ],
+ "dur": 14.5,
+ "music": {
+  "bpm": 120,
+  "start": 0,
+  "prog": [
+   "D",
+   "Bm7",
+   "Gmaj7",
+   "Asus4"
+  ],
+  "room": 0.5,
+  "layers": [
+   {
+    "kind": "pulse",
+    "from": 0,
+    "to": 1.5,
+    "vel": 0.25,
+    "step": 1
+   },
+   {
+    "kind": "kick",
+    "from": 4.0,
+    "to": 8.0,
+    "beats": [
+     0,
+     2
+    ],
+    "vel": 0.55
+   },
+   {
+    "kind": "shaker",
+    "from": 4.0,
+    "to": 8.0,
+    "vel": 0.1
+   },
+   {
+    "kind": "arp",
+    "inst": "marimba",
+    "from": 4.0,
+    "to": 8.0,
+    "step": 0.5,
+    "oct": 4,
+    "vel": 0.32,
+    "gain": 0.7
+   },
+   {
+    "kind": "bass",
+    "from": 4.0,
+    "to": 8.0,
+    "every": 2,
+    "vel": 0.45
+   },
+   {
+    "kind": "pad",
+    "from": 4.0,
+    "to": 9.0,
+    "vel": 0.12,
+    "oct": 3
+   }
+  ]
+ },
+ "blur": 5
+}

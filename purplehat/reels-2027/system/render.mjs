@@ -112,7 +112,7 @@ if (!flag('no-video')) {
   const m = JSON.parse(r1.stderr.slice(r1.stderr.lastIndexOf('{'), r1.stderr.lastIndexOf('}') + 1));
   const ln2 = `${LN}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true`;
   const aac = path.join(work, 'score.m4a');
-  ff('-i', wav, '-af', ln2 + ',aresample=48000', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', aac);
+  ff('-i', wav, '-af', ln2 + ',alimiter=limit=0.84:attack=1:release=60:level=disabled,aresample=48000', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', aac);
   ff('-i', silent, '-i', aac, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'copy', '-shortest', '-movflags', '+faststart', full);
   const chk = spawnSync('ffmpeg', ['-hide_banner', '-i', full, '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const I = /I:\s+(-?[\d.]+) LUFS/.exec(chk.slice(chk.lastIndexOf('Summary')))?.[1], TP = /Peak:\s+(-?[\d.]+) dBFS/.exec(chk.slice(chk.lastIndexOf('Summary')))?.[1];
