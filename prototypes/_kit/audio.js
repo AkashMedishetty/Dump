@@ -44,7 +44,7 @@ export function createAudio({ enabled = true, volume = 0.8 } = {}) {
     if (!T || v.node) return;
     try {
       v.node = PRESETS[v.kind] ? PRESETS[v.kind](T, v.opts) : new T.PolySynth(T.Synth);
-      if (v.opts && !PRESETS[v.kind]) v.node.set(v.opts); else if (v.opts && v.kind !== 'sampler') v.node.set(v.opts);
+      if (v.opts && v.kind !== 'sampler') v.node.set(v.opts);
       v.dry = new T.Gain(1).connect(audio._lim); v.send = new T.Gain(v.reverb).connect(verb);
       v.node.connect(v.dry); v.node.connect(v.send);
       if (v.volume != null) v.node.volume.value = v.volume;

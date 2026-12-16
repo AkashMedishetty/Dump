@@ -3,8 +3,8 @@
     python3 system/calendar/plan.py        -> calendar.json, CALENDAR.md, CALENDAR.html (in reels-2027/)
 
 Edit this file, not the outputs. One reel every Friday (52 Fridays, 1 Jan to 24 Dec 2027; 31 Dec is a bonus slot).
-Render specs live in specs/wNN.json; this file reads them for duration/ground and writes specs for the
-code-rendered weeks that do not have one yet (it never overwrites an existing spec).
+Render specs live in specs/wNN.json (weeks 1-9 hand-tuned; weeks 10-52 written by gen_specs.py, which never
+overwrites an existing spec). This file reads them for duration, ground and render status.
 """
 import json, os, datetime as dt, html
 
@@ -17,11 +17,11 @@ PILLARS = {
         role='Service explainers. One service per reel, drawn as an exploded figure (Fig. 01-07) built only from the '
              "brand's strokes, pills and dots, with numbered callouts. Teaches what we do; saves well.",
         sound='Measured: marimba arpeggio, soft kick, a click on every callout. 120 bpm.'),
-    'showcall': dict(name='Show Call', short='SHOW CALL', template='showcall', ground='Night Ink #1A1033 (see open items)',
+    'showcall': dict(name='Show Call', short='SHOW CALL', template='showcall', ground='Warm White #F4F1EB (the paper cue sheet)',
         role='Behind the scenes, told the way a stage manager calls a show: clocks, cue rows, STANDBY -> GO. '
              'The craft clients never see. Code-rendered cue sheets; some weeks use load-in footage.',
         sound='Sub pulse, clock tick, a clean cue tone on every GO, chord hit at the end.'),
-    'dots': dict(name='Dot Studies', short='DOT STUDY', template='dotstudy', ground='Warm White / Electric Blue',
+    'dots': dict(name='Dot Studies', short='DOT STUDY', template='dotstudy', ground='White / Electric Blue',
         role='10-15 s seamless loops: the three dots of the mark doing one physical thing, landing on the beat. '
              'Pure brand, replayable, the series that teaches the audience our animation device.',
         sound='Every contact is a pitched mallet note; nothing else but a little room.'),
@@ -33,7 +33,7 @@ PILLARS = {
         role='Proof from real events only: OPAI 2025, MBSE Summit 2025, ANMPICON 2025, TG ASICON 2026. '
              'Mostly needs footage from the events; the code-rendered "Logbook" format uses names, places and dates only.',
         sound='Felt piano chords, badge-printer and lanyard foley.'),
-    'moments': dict(name='Moments', short='MOMENTS', template='moment', ground='Warm White / Electric Blue / Night Ink',
+    'moments': dict(name='Moments', short='MOMENTS', template='moment', ground='Warm White / Electric Blue / White',
         role="Hyderabad's calendar: New Year, Sankranti, Ramzan, Holi, Ugadi, conference season, monsoon, Bonalu, "
              'Bathukamma, Diwali, year end. Greetings told with the brand device, never clip-art.',
         sound='Warm bells and vibraphone; slower, more air.'),
@@ -82,7 +82,7 @@ wk(1, 'moments', 'Moments', '2027. Standby... GO.', 'code',
    moment='New Year (1 Jan, fixed)')
 
 wk(2, 'anatomy', 'Anatomy · Fig. 01', 'Conferences & PCO', 'code',
-   '"What does a PCO actually do?" in huge type; the full stop is a blue dot that drops.',
+   '"What a PCO actually does" in huge type; the full stop is a blue dot that drops.',
    'A plenary hall seen from above, built from the brand shapes (stage pill, rows of delegate dots). '
    'It explodes into five layers, each a numbered callout: what a Professional Conference Organiser runs.',
    [('0.0', 'Question in two lines; the blue dot drops as the full stop.', 'Tick + low thump.'),
@@ -91,7 +91,7 @@ wk(2, 'anatomy', 'Anatomy · Fig. 01', 'Conferences & PCO', 'code',
                  '02 Registration & badging, 03 Hall, stage & AV, 04 Speakers & sessions, 05 Delegate journey.', 'Kick on 1, click on each callout.'),
     ('15.0-18.0', 'Pull back: the whole figure, title "Conferences & PCO — Fig. 01 / 07".', 'Chord.'),
     ('18.0-21.0', 'End card: mark drops in, PurpleHat Events.', 'Three dot landings.')],
-   ['What does a PCO actually do?', '01 Programme & abstracts', '02 Registration & badging', '03 Hall, stage & AV',
+   ['What a PCO actually does.', '01 Programme & abstracts', '02 Registration & badging', '03 Hall, stage & AV',
     '04 Speakers & sessions', '05 Delegate journey', 'Conferences & PCO · Fig. 01 / 07'],
    'PCO = Professional Conference Organiser. One partner for the whole conference: the programme, the delegates, '
    'the hall and everything between.\n\nFig. 01 of 07: the services of PurpleHat Events, drawn one at a time.',
@@ -99,12 +99,12 @@ wk(2, 'anatomy', 'Anatomy · Fig. 01', 'Conferences & PCO', 'code',
 
 wk(3, 'moments', 'Moments', 'Sankranti: everyone looks up', 'code',
    'Electric Blue sky; three Warm White strings whip up from the bottom edge.',
-   'Sankranti week in Hyderabad is the one time the whole city looks up. The three dots fly as kites on '
-   'round-capped strings, dance, one string is cut, and the free dot drifts down to land as the dot of the E.',
+   'Sankranti week in Hyderabad is the one time the whole city looks up. Three flat diamond kites with dot tails fly on '
+   'round-capped strings, dance, one string is cut, and the free kite drifts down, lands and opens the end card.',
    [('0.0', 'Strings shoot up; the three dots climb on them.', 'Wind, plucked strings.'),
     ('2.0-7.0', 'Kites sway and loop; "Sankranti week." then "Everyone looks up."', 'Bells, light groove.'),
     ('7.0-9.5', 'Two strings cross; one is cut; the dot floats free.', 'Snap, a falling glide.'),
-    ('9.5-12.5', 'It drifts down onto the mark as the E dot.', 'Landing bell.'),
+    ('9.5-12.5', 'It drifts down and lands; the end card opens from that point.', 'Landing bell.'),
     ('12.5-15.0', '"Happy Sankranti, Hyderabad." + logo.', 'Chord, tail.')],
    ['Sankranti week.', 'Everyone looks up.', 'Happy Sankranti, Hyderabad.'],
    'Bhogi, Sankranti, Kanuma: the week the whole city looks up.\n\nHappy Sankranti from PurpleHat Events.',
@@ -118,13 +118,13 @@ wk(4, 'showcall', 'Show Call · 01', 'Doors', 'code',
    [('0.0', 'Clock 19:29:50, cue light blinking; "STANDBY".', 'Sub pulse, clock tick.'),
     ('1.5-11.5', 'Cue list: Q1 House to half, Q2 Walk-in music out, Q3 LED wall: opener, Q4 Presenter mic live, '
                  'Q5 Doors. Each goes GO on a downbeat; the playhead dot moves down.', 'Tick per second, cue tone per GO.'),
-    ('11.5-14.0', '19:30:00 — every capsule on; "DOORS".', 'Hit + chord.'),
+    ('11.5-14.0', '19:30:00, every capsule on; "Doors." in huge type.', 'Hit + chord.'),
     ('14.0-20.0', '"You will never hear the call." then the mark.', 'Tail.')],
    ['19:29:50', 'STANDBY', 'Q1 House to half', 'Q2 Walk-in music out', 'Q3 LED wall: opener', 'Q4 Presenter mic live',
-    'Q5 Doors', 'GO', 'You will never hear the call.'],
+    'Q5 Doors', 'GO', 'Doors.', 'You will never hear the call.'],
    'Ten seconds before doors, in real time. Somebody calls every one of these cues, so that you never hear them.\n\n'
    'Show Call: how a PurpleHat show is run, one cue at a time.',
-   CTA['follow'], ['#ShowCaller'], 'Night Ink ground. ~20 s.', 'showcall')
+   CTA['follow'], ['#ShowCaller'], 'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 wk(5, 'dots', 'Dot Study · 01', 'Staircase', 'code',
    'A blue dot falls into frame and hits the first step on the downbeat.',
@@ -136,11 +136,11 @@ wk(5, 'dots', 'Dot Study · 01', 'Staircase', 'code',
    ['Dot Study 01', 'Staircase'],
    'Dot Study 01. The three dots of our mark are its animation device: they drop, bounce and land on the beat.\n\n'
    'Sound on. Watch it twice.',
-   CTA['follow'], [], 'Warm White. 12 s seamless loop.', 'dotstudy/staircase')
+   CTA['follow'], [], 'White. 12 s seamless loop.', 'dotstudy/staircase')
 
 # ======================================================================================== FEBRUARY
 wk(6, 'lab', 'Lab · 01', 'The floor that answers', 'code',
-   'Top-down: a field of dark capsules; one dot steps in and the capsule under it switches ON.',
+   'An isometric floor of capsule switches on Electric Blue; one dot steps in and the tile under it switches ON.',
    'Concept study of an interactive floor: every tile is a capsule switch. Visitors (dots) walk; tiles switch on '
    'under them and ripple outwards; when two paths cross, the floor draws a line between them. Callouts: '
    'Sense, Think, Answer.',
@@ -176,7 +176,7 @@ wk(8, 'field', 'Field Notes · 01', 'Logbook: four badges', 'code',
    [('0.0', 'Badge 1 prints and swings on its lanyard.', 'Printer whirr, lanyard click.'),
     ('1.5-13.0', 'Badges 2-4 print one per bar and stack; each shows event, place, date.', 'Felt piano chord per badge.'),
     ('13.0-16.5', 'The stack fans out; "Four rooms. One call."', 'Chord.'),
-    ('16.5-20.0', 'End card: "Your badge next?"', 'Landings.')],
+    ('16.5-20.0', 'End card.', 'Landings.')],
    ['OPAI 2025', 'MBSE Summit 2025 · INCOSE India · PCCOE Pune', 'ANMPICON 2025 · AIG Hospital, Hyderabad',
     'TG ASICON 2026 · ESCI, Gachibowli · 11-13 Sept 2026', 'Four rooms. One call.'],
    'Field Notes 01: the logbook. Four rooms from 2025-26, in the badges their delegates wore.\n\n'
@@ -198,14 +198,14 @@ wk(9, 'dots', 'Dot Study · 02', 'Orbit', 'code',
 
 # ======================================================================================== MARCH
 wk(10, 'moments', 'Moments', 'Ramzan nights', 'code',
-   'Night Ink sky; a string of lamps (dots on a stroke) lights one by one.',
+   'Warm White; three strings of lamps (dots on a stroke) light one by one.',
    "Hyderabad's Ramzan nights, told with restraint: strings of dot-lamps light across the frame like the lanes "
    'around the old city after iftar, then gather into the mark. Greeting: "Ramzan Mubarak."',
    [('0.0', 'First lamp lights.', 'Bell.'), ('1.5-8.0', 'Strings of lamps light in waves.', 'Vibraphone, soft pulse.'),
     ('8.0-12.0', 'Greeting line.', 'Chord.'), ('12.0-15.0', 'Mark.', 'Tail.')],
    ['Ramzan Mubarak.', 'From all of us at PurpleHat Events.'],
    'Ramzan Mubarak, Hyderabad. Wishing you long evenings, full tables and good company.',
-   CTA['follow'], ['#Ramzan', '#RamadanMubarak', '#HyderabadNights'], 'Night Ink. 15 s.', 'moment/lamps',
+   CTA['follow'], ['#Ramzan', '#RamadanMubarak', '#HyderabadNights'], 'Warm White. 15 s.', 'moment/lamps',
    moment='Ramzan about 8 Feb - 9 Mar 2027; Eid al-Fitr about 10 Mar (moon-dependent). Option: post an Eid greeting off-cycle.')
 
 wk(11, 'field', 'Field Notes · 02', 'OPAI 2025: the room before', 'footage',
@@ -258,13 +258,13 @@ wk(14, 'moments', 'Moments', 'Ugadi: six tastes, one year', 'code',
 
 # ======================================================================================== APRIL
 wk(15, 'showcall', 'Show Call · 02', 'Changeover', 'code',
-   'Clock: "SESSION 2 ENDS" and a countdown on the stage manager screen.',
+   'The show clock reads 11:29:48 under "CHANGEOVER"; the first cue row goes STANDBY.',
    'The changeover between two sessions, as cues: lectern reset, mics swapped, slides loaded, walk-in sting, '
    'chair cue. Everything that happens while the audience checks its phone.',
    [('0.0', 'Clock + STANDBY.', 'Pulse.'), ('1.5-12.0', 'Six cues GO on the beat.', 'Ticks, tones.'),
     ('12.0-15.0', '"Session 3. On time."', 'Hit.'), ('15.0-19.0', 'End card.', 'Tail.')],
    ['Changeover', 'Q1 Lectern reset', 'Q2 Mics swapped', 'Q3 Deck loaded', 'Q4 Walk-in sting', 'Q5 Chair to stage', 'Q6 Session 3', 'On time.'],
-   'Changeover: the minutes between sessions where a conference is won or lost.', CTA['share'], [], 'Night Ink. ~19 s.', 'showcall')
+   'Changeover: the minutes between sessions where a conference is won or lost.', CTA['share'], [], 'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 wk(16, 'lab', 'Lab · 02', 'Networking, made visible', 'code',
    'A room of scattered dots; two of them draw a line to each other.',
@@ -341,7 +341,7 @@ wk(23, 'field', 'Field Notes · 04', 'ANMPICON 2025, AIG Hospital', 'footage',
    notes='Hospital venue: check filming permissions and patient-area restrictions.')
 
 wk(24, 'anatomy', 'Anatomy · Fig. 05', 'Branding & Design', 'code',
-   'A grid draws itself; a single stroke snaps onto it.',
+   '"An identity is built, not drawn." in huge type; the full stop is a blue dot that drops.',
    'How an event identity is built: grid, mark, type, colour, applications. Five plates, ending on our own mark.',
    [('0.0-1.6', 'Grid + stroke.', 'Tick.'), ('1.6-14.0', 'Five plates: 01 Grid 02 Mark 03 Type 04 Colour 05 Applications.', 'Marimba.'),
     ('14.0-20.0', 'Fig. 05 / 07 + end card.', 'Chord.')],
@@ -362,7 +362,7 @@ wk(26, 'showcall', 'Show Call · 04', 'Plan B is a plan', 'code',
    [('0.0', 'RAIN alert.', 'Tone.'), ('1.5-13.0', 'Six cues GO.', 'Ticks.'), ('13.0-18.0', '"Nobody got wet." + end card.', 'Chord.')],
    ['RAIN · 18:40', 'Q1 Canopy up', 'Q2 Power to dry side', 'Q3 Reroute guests', 'Q4 Music indoors', 'Q5 Dessert moves', 'Nobody got wet.'],
    'Every outdoor event in June has a Plan B. Ours is written before the forecast changes.', CTA['share'], ['#Monsoon'],
-   'Night Ink. ~18 s.', 'showcall')
+   'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 # ======================================================================================== JULY
 wk(27, 'lab', 'Lab · 04', 'The wall that waves back', 'code',
@@ -390,18 +390,20 @@ wk(29, 'moments', 'Moments', 'Bonalu', 'code',
    moment='Ashada Bonalu, Jul-Aug 2027 (confirm Sundays)')
 
 wk(30, 'anatomy', 'Anatomy · Fig. 06', 'Websites & Apps', 'code',
-   'A phone-shaped capsule draws itself in one stroke.',
+   '"The event starts on a phone." in huge type; the full stop is a blue dot that drops.',
    'The event app and website as layers: register, schedule, ticket, live, after. Five plates.',
    [('0.0-1.6', 'Phone stroke.', 'Tick.'), ('1.6-14.0', 'Five plates.', 'Marimba.'), ('14.0-20.0', 'Fig. 06 / 07, end card.', 'Chord.')],
    ['01 Register', '02 Schedule', '03 Ticket', '04 Live', '05 After'], 'The event before the event: its website and app. Fig. 06 of 07.',
    CTA['save'], ['#EventApp', '#WebDesign'], 'White. ~20 s.', 'anatomy/layers')
 
 wk(31, 'showcall', 'Show Call · 05', 'How we write a cue', 'code',
-   'A single cue row, enormous: "Q14 · LX · House to half · GO on applause".',
-   'Anatomy of one line of a run of show: number, department, action, trigger. Then thirty of them scroll past.',
-   [('0.0-6.0', 'One cue, parts labelled.', 'Clicks.'), ('6.0-12.0', 'Cue list scrolls.', 'Ticks.'), ('12.0-17.0', 'End card.', 'Chord.')],
-   ['Q14', 'LX', 'House to half', 'GO on applause'], 'A show is a list. This is how one line of it is written.', CTA['save'], [],
-   'Night Ink. ~17 s.', 'showcall')
+   'The clock reads 19:59:52; Q14 "Lighting · House to half" goes STANDBY.',
+   'Anatomy of one line of a run of show: number, department, action, trigger, called live into the opening at 20:00.',
+   [('0.0-12.0', 'Clock runs to 20:00:00; Q14-Q17 go STANDBY -> GO, each row showing number, department and action.', 'Tick per second, cue tone per GO.'),
+    ('12.0-14.5', '"GO." in huge type.', 'Hit + chord.'), ('14.5-18.0', '"Number. Department. Action. Trigger." then end card.', 'Landings.')],
+   ['19:59:52', 'Q14 Lighting · House to half', 'Q15 Sound · Sting', 'Q16 Video · Title card', 'Q17 Stage · Host walks on', 'GO.',
+    'Number. Department. Action. Trigger.'], 'A show is a list. This is how one line of it is written.', CTA['save'], [],
+   'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 wk(32, 'dots', 'Dot Study · 05', 'Cradle', 'code',
    'Three dots in a row; the first swings out.',
@@ -458,12 +460,12 @@ wk(39, 'showcall', 'Show Call · 06', 'Speaker ready room', 'code',
    'The cues of a speaker ready room: deck received, fonts checked, clicker paired, mic fitted, walk to stage.',
    [('0.0', 'Screen.', 'Tone.'), ('1.5-12.0', 'Cues GO.', 'Ticks.'), ('12.0-17.0', '"On stage." + end card.', 'Chord.')],
    ['Q1 Deck received', 'Q2 Fonts checked', 'Q3 Clicker paired', 'Q4 Mic fitted', 'Q5 Walk to stage', 'On stage.'],
-   'The calmest room at any conference, if it is run well.', CTA['share'], ['#Speakers'], 'Night Ink. ~17 s.', 'showcall')
+   'The calmest room at any conference, if it is run well.', CTA['share'], ['#Speakers'], 'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 # ======================================================================================== OCTOBER
 wk(40, 'moments', 'Moments', 'Bathukamma', 'code',
-   'Rings of capsules stack upwards like flowers.',
-   "Bathukamma, Telangana's festival of flowers, told as concentric rings of capsules stacking into a cone.",
+   'Five named flowers drop, one per beat, into one capsule.',
+   "Bathukamma, Telangana's festival of flowers: five of its flowers (gunugu, tangedu, banti, chamanti, gummadi) drop into one capsule and settle together.",
    [('0.0-7.0', 'Rings stack on the beat.', 'Bells.'), ('7.0-10.0', 'Greeting.', 'Chord.'), ('10.0-13.0', 'Mark.', 'Tail.')],
    ['Bathukamma Subhakankshalu.'], 'Bathukamma greetings from PurpleHat Events.', CTA['follow'], ['#Bathukamma'],
    'Warm White. 13 s.', 'moment/set', moment='Bathukamma about 30 Sep - 8 Oct 2027 (confirm)')
@@ -484,10 +486,10 @@ wk(43, 'anatomy', 'Anatomy · Index', 'Seven figures, one company', 'code',
    ['Fig. 01-07'], 'All seven, in one place.', CTA['site'], [], 'White. ~16 s.', 'anatomy/layers')
 
 wk(44, 'moments', 'Moments', 'Diwali', 'code',
-   'A single lamp lights in a dark frame.', 'One lamp lights another until the frame is full; "A room full of light starts with one."',
+   'On Electric Blue, a single lamp lights; four strings answer.', 'One lamp lights another until the frame is full; "A room full of light starts with one."',
    [('0.0-7.0', 'Lamps.', 'Bells.'), ('7.0-11.0', 'Line.', 'Chord.'), ('11.0-14.0', 'Mark.', 'Tail.')],
    ['A room full of light starts with one.', 'Happy Diwali.'], 'Happy Diwali from PurpleHat Events.', CTA['share'], ['#Diwali'],
-   'Night Ink. 14 s.', 'moment/lamps', moment='Diwali about 29 Oct 2027 (confirm)')
+   'Electric Blue. 15 s.', 'moment/lamps', moment='Diwali about 29 Oct 2027 (confirm)')
 
 # ======================================================================================== NOVEMBER
 wk(45, 'showcall', 'Show Call · 07', 'Strike', 'code',
@@ -495,7 +497,7 @@ wk(45, 'showcall', 'Show Call · 07', 'Strike', 'code',
    'The cues after the applause: house lights, guests out, strike, load-out, the room handed back empty.',
    [('0.0', 'Show down.', 'Tone.'), ('1.5-12.0', 'Cues GO in reverse.', 'Ticks.'), ('12.0-17.0', '"Handed back." + end card.', 'Chord.')],
    ['Q1 House lights', 'Q2 Guests out', 'Q3 Strike', 'Q4 Load-out', 'Q5 Hand back', 'Handed back.'],
-   'The last cue of every show: give the room back as we found it.', CTA['follow'], [], 'Night Ink. ~17 s.', 'showcall')
+   'The last cue of every show: give the room back as we found it.', CTA['follow'], [], 'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 wk(46, 'field', 'Field Notes · 08', 'Crew', 'footage',
    'Portrait: a crew member on headset turns to camera.', 'Four crew portraits on headset, each with their call sign. No names unless they agree.',
@@ -530,12 +532,13 @@ wk(50, 'field', 'Field Notes · 09', '2027, logged', 'code',
    notes='Needs the client to confirm the list of 2027 events that can be named.')
 
 wk(51, 'showcall', 'Show Call · 08', 'Last call of the year', 'code',
-   '"Q52 · STANDBY".', 'Fifty-two Fridays, one cue each: the year as a run of show, scrolled to its last line.',
-   [('0.0-12.0', 'Cue list of the year scrolls; Q52 GO.', 'Ticks.'), ('12.0-17.0', 'End card.', 'Chord.')],
-   ['Q52', 'GO'], 'Q52. Thank you for watching all year.', CTA['follow'], [], 'Night Ink. ~17 s.', 'showcall')
+   'The show clock reads 23:59:50; Q48 goes STANDBY.', 'Fifty-two Fridays, one cue each: the year as a run of show, called down to its last line at midnight.',
+   [('0.0-10.0', 'Q48 Count-in, Q49 Five things, Q50 2027 logged, Q51 This one, Q52 Standby 2028 go STANDBY -> GO.', 'Tick per second, cue tone per GO.'),
+    ('10.0-14.0', '00:00:00; "GO."; "Fifty-two Fridays. Every one called."', 'Hit + chord.'), ('14.0-20.0', 'End card.', 'Landings.')],
+   ['23:59:50', 'Q48 Count-in', 'Q49 Five things', 'Q50 2027, logged', 'Q51 This one', 'Q52 Standby 2028', 'GO.', 'Fifty-two Fridays. Every one called.'], 'Q52. Thank you for watching all year.', CTA['follow'], [], 'Warm White (paper cue sheet). ~20 s.', 'showcall')
 
 wk(52, 'moments', 'Moments', "Season's greetings", 'code',
-   'Lamps on a string light across Warm White.', "Season's greetings to close the year; the string of lamps becomes the baseline of the mark.",
+   'Lamps on a string light across Warm White.', "Season's greetings to close the year: three strings of lamps light across Warm White, then the end card.",
    [('0.0-7.0', 'Lamps.', 'Bells.'), ('7.0-11.0', 'Greeting.', 'Chord.'), ('11.0-14.0', 'Mark.', 'Tail.')],
    ["Season's greetings.", 'See you in 2028.'], "Season's greetings from PurpleHat Events.", CTA['follow'], ['#Christmas', '#SeasonsGreetings'],
    'Warm White. 14 s.', 'moment/lamps', moment="Christmas 25 Dec (fixed). Bonus slot 31 Dec: re-render week 1's spec with year 2028.")
@@ -559,6 +562,19 @@ def slugify(s):
     import re
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:40]
 
+OPEN_ITEMS = [
+    'Website: purplehatevents.in is written as the site but must be confirmed. Phone and email are placeholders.',
+    'OPAI 2025: named without a city (the city is unconfirmed; the event photo suggests Kolkata). Confirm the city and dates, '
+    'plus the exact names and dates of MBSE Summit 2025 and ANMPICON 2025. Only TG ASICON 2026 (11-13 Sept 2026, ESCI Gachibowli) is confirmed.',
+    'Festival dates follow the lunar calendar (Sankranti, Ramzan, Holi, Ugadi, Bonalu, Ganesh Chaturthi, Bathukamma, Diwali): confirm each before scheduling.',
+    'Footage weeks (11, 17, 20, 23, 28, 35, 37, 46) need shoots or archive footage and written permission to show the venues and people.',
+    'Lab reels are concept studies, labelled on screen; nothing claims PhE has built them.',
+    'Typeface: the brand face is Satoshi; the reels use the guidelines\' stand-in, DM Sans (brand/fonts). Supply Satoshi files to swap it in (one line in engine/kit.js).',
+    'Night Ink is defined as a ground but is not used: on phones it reads as violet, which the screen rules forbid as a background.',
+    'Week 50 (2027, logged) needs the list of 2027 events that can be named.',
+    'Posting time: test 12:30 vs 19:00 IST in Jan-Feb, then fix one slot.',
+]
+
 def build():
     weeks = []
     for w in W:
@@ -566,7 +582,7 @@ def build():
         files = out_files(n, slug)
         status = w['status'] or ('rendered' if files.get('mp4') else 'spec ready' if sp else
                                  'shot list (needs footage)' if w['production'] == 'footage' else 'planned')
-        if spec and spec.get('requires'): status += ' · needs module: ' + ', '.join(spec['requires'])
+        if spec and spec.get('requires'): r = spec['requires']; status += ' · needs: ' + (r if isinstance(r, str) else ', '.join(r))
         weeks.append(dict(
             week=n, date=date_of(n).isoformat(), weekday='Friday', month=date_of(n).strftime('%B'),
             pillar=w['pillar'], pillar_name=PILLARS[w['pillar']]['name'], series=w['series'], title=w['title'], slug=slug,
@@ -589,7 +605,7 @@ def build():
         rules=['Flat colour only. No violet backgrounds, no gradients, glows or soft blurs.',
                'Logo drawn from brand/code/phe-logo.js; never retraced.',
                'Only real events: OPAI 2025, MBSE Summit 2025, ANMPICON 2025, TG ASICON 2026. No invented clients, numbers or testimonials.'],
-        weeks=weeks)
+        open_items=OPEN_ITEMS, weeks=weeks)
     json.dump(cal, open(os.path.join(ROOT, 'calendar.json'), 'w'), indent=1, ensure_ascii=False)
     write_md(cal); write_html(cal)
     print('calendar: %d weeks, %d code-rendered, %d footage, %d rendered' % (
@@ -603,6 +619,7 @@ def write_md(cal):
          '## Pillars', '', '| Pillar | What it is | Ground | Sound | Weeks |', '|---|---|---|---|---|']
     for k, p in cal['pillars'].items():
         L.append(f"| **{p['name']}** | {p['role']} | {p['ground']} | {p['sound']} | {', '.join(map(str, p['weeks']))} |")
+    L += ['', '## Open items for the client', ''] + [f'- {x}' for x in cal['open_items']]
     L += ['', '## The year', '', '| Wk | Date (Fri) | Pillar | Title | Production | Status |', '|---|---|---|---|---|---|']
     for w in cal['weeks']:
         L.append(f"| {w['week']} | {w['date']} | {w['series']} | {w['title']} | {w['production']} | {w['status']} |")

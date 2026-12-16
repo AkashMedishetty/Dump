@@ -17,10 +17,10 @@ const BASE = { holes, surface: 'stone', exposure: 1.0, envI: 0.38, key: { az: 19
 
 export const SHOTS = {
   hero: () => {
-    const hero = { x: -6, z: 14, ry: -8, side: 'front' };
-    const stack = fan(7, { x: 46, z: -66, ry: -38, dry: 3.4, dx: 0.6, dz: 1.2 });
+    const hero = { x: -4, z: 14, ry: 24, side: 'front' };
+    const stack = fan(7, { x: 46, z: -92, ry: -14, dry: 4.5, dx: 0.8, dz: -0.6 });
     return { ...BASE, w: 3000, h: 2000, cards: [hero, ...stack],
-      camera: { pos: [70, 190, 300], target: [6, 0, 0], focus: frontToWorld(30, 38, hero), fov: 21, aperture: 4.2 },
+      camera: { pos: [14, 168, 328], target: [8, 0, -22], focus: frontToWorld(30, 36, hero), fov: 16, aperture: 5.0 }, key: { ...BASE.key, az: 160, el: 17, dist: 560, cone: 0.42, i: 10 }, fill: { i: 0.8, minEl: 22 }, envI: 0.24, exposure: 0.8,
       shadowBox: 150, art: { front: { rect: [0, 0, 89, 51], pxmm: 44 } } };
   },
   flatlay: () => ({ ...BASE, w: 3000, h: 2000, key: { ...BASE.key, az: 192, el: 24, i: 7.2 },
@@ -30,7 +30,7 @@ export const SHOTS = {
   macro: () => {
     const c = { x: 0, z: 0, ry: 0, side: 'front' };
     const f = frontToWorld(32.0, 41.2, c);
-    return { ...BASE, w: 2400, h: 2400, key: { ...BASE.key, az: 186, el: 15, i: 9.0, spread: 4 }, cards: [c],
+    return { ...BASE, w: 2400, h: 2400, key: { ...BASE.key, az: 166, el: 15, i: 9.0, spread: 4 }, cards: [c],
       camera: { pos: [f[0], f[1] + 41, f[2] + 29], target: f, fov: 12.5, aperture: 0.35, near: 2 }, shadowBox: 16, lightDist: 200, shadowRes: 4096, normalBias: 0.004,
       art: { front: { rect: [21, 33, 20, 13], pxmm: 260 } } };
   },

@@ -44,7 +44,7 @@ function plyMaterial(o) {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vLocal; varying vec3 vObjN; varying vec3 vTv; varying vec3 vBv; varying vec3 vNv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLocal = position; vObjN = normal; vTv = normalize(normalMatrix*vec3(1,0,0)); vBv = normalize(normalMatrix*vec3(0,1,0)); vNv = normalize(normalMatrix*vec3(0,0,1));');
-    const lightsChunk = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= hfShadow( directLight.direction );');
+    const lightsChunk = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= hfShadow( directLight.direction );').replace('getSpotLightInfo( spotLight, geometryPosition, directLight );', 'getSpotLightInfo( spotLight, geometryPosition, directLight );\n\t\tdirectLight.color *= hfShadow( directLight.direction );');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
 varying vec3 vLocal; varying vec3 vObjN; varying vec3 vTv; varying vec3 vBv; varying vec3 vNv;
@@ -113,7 +113,7 @@ float edgeH(vec3 p){ float s = p.x + p.y; return 0.0030*gnoise(vec2(s*6.0, p.z*3
 
 function surfaceMaterial(kind) {
   const P = kind === 'stone'
-    ? { color: '#D8D3CA', rough: 0.62, amp: 1 }
+    ? { color: '#CEC7BB', rough: 0.62, amp: 1 }
     : { color: kind === 'oak' ? '#D6C7AE' : '#A59D94', rough: 0.86, amp: 0.25 };
   const m = new THREE.MeshPhysicalMaterial({ color: lin(P.color), roughness: P.rough, metalness: 0, specularIntensity: 0.6 });
   m.onBeforeCompile = sh => {
@@ -124,12 +124,14 @@ float stoneH(vec2 p){ float pore = smoothstep(0.42, 0.56, gnoise(p*7.0+31.0)) * 
   return uAmp*(0.0035*gnoise(p*2.5) + 0.0022*gnoise(p*11.0+1.0) - 0.012*pore) + (1.0-uAmp)*0.004*(gnoise(p*3.0)+0.5*gnoise(p*14.0)); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
 { vec2 p = vW.xz;
-  float tone = 1.0 + uAmp*(0.06*gnoise(p*0.010) + 0.04*gnoise(p*0.045+3.0) + 0.022*gnoise(p*0.35+9.0) + 0.018*gnoise(p*2.6)) + (1.0-uAmp)*(0.03*gnoise(p*0.02) + 0.012*gnoise(p*1.5));
-  float speck = smoothstep(0.40, 0.50, gnoise(p*1.3+17.0)) * uAmp;
-  float fleck = smoothstep(0.44, 0.52, gnoise(p*3.7+5.0)) * uAmp;
-  float vein = smoothstep(0.035, 0.0, abs(gnoise(p*0.06+vec2(2.0, 8.0)) + 0.35*gnoise(p*0.3))) * uAmp;
-  diffuseColor.rgb *= tone; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.80,0.78,0.74), speck*0.55);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.07, fleck*0.6); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.93,0.91,0.88), vein*0.35); }`)
+  float tone = 1.0 + uAmp*(0.07*gnoise(p*0.008) + 0.05*gnoise(p*0.03+3.0) + 0.035*gnoise(p*0.16+9.0) + 0.02*gnoise(p*0.9) + 0.02*gnoise(p*3.2)) + (1.0-uAmp)*(0.03*gnoise(p*0.02) + 0.012*gnoise(p*1.5));
+  float speck = smoothstep(0.36, 0.48, gnoise(p*0.9+17.0)) * smoothstep(-0.2, 0.3, gnoise(p*0.05+1.0)) * uAmp;
+  float fine = smoothstep(0.40, 0.55, gnoise(p*2.6+5.0)) * uAmp;
+  float fleck = smoothstep(0.42, 0.52, gnoise(p*1.7+41.0)) * uAmp;
+  float vein = smoothstep(0.03, 0.0, abs(gnoise(p*0.05+vec2(2.0, 8.0)) + 0.4*gnoise(p*0.25))) * uAmp;
+  diffuseColor.rgb *= tone; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.78,0.75,0.70), speck*0.7);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.88,0.86,0.83), fine*0.5);
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*1.06, fleck*0.7); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*vec3(0.90,0.88,0.85), vein*0.0); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec2 p = vW.xz; vec2 dx = dFdx(p), dy = dFdy(p); float h0 = stoneH(p); normal = perturbN(-vViewPosition, normal, h0, stoneH(p+dx), stoneH(p+dy), faceDirection); }`);
   };
@@ -235,11 +237,13 @@ export async function renderShot(cfg) {
 
   // lights
   const target = new THREE.Vector3(...(cfg.lightTarget || cfg.camera.target));
-  const key = new THREE.DirectionalLight(new THREE.Color(cfg.key.color || '#fffaf3'), cfg.key.i); key.castShadow = true;
+  const KD = cfg.key.dist || 0;   // >0: a real window-ish spot with inverse-square falloff across the set
+  const key = KD ? new THREE.SpotLight(new THREE.Color(cfg.key.color || '#fffaf3'), cfg.key.i * KD * KD, 0, cfg.key.cone || 0.5, cfg.key.penumbra ?? 1, 2) : new THREE.DirectionalLight(new THREE.Color(cfg.key.color || '#fffaf3'), cfg.key.i); key.castShadow = true;
   const fill = new THREE.DirectionalLight(new THREE.Color(cfg.fill?.color || '#e9eefc'), cfg.fill?.i ?? 1.0); fill.castShadow = true;
   const LD = cfg.lightDist || 600;
   for (const [L, res] of [[key, cfg.shadowRes || 4096], [fill, 2048]]) {
     const b = cfg.shadowBox; L.shadow.mapSize.set(res, res); Object.assign(L.shadow.camera, { left: -b, right: b, top: b, bottom: -b, near: Math.max(1, LD - 300), far: LD + 300 });
+    if (L.isSpotLight) { L.shadow.focus = Math.min(1, Math.atan(b * 1.2 / KD) / L.angle); Object.assign(L.shadow.camera, { near: Math.max(1, KD - 400), far: KD + 400 }); }
     L.shadow.bias = cfg.shadowBias ?? -0.00004; L.shadow.normalBias = cfg.normalBias ?? 0.01; L.target.position.copy(target); scene.add(L, L.target);
   }
   const keyDir = dirFrom(cfg.key.az, cfg.key.el);
@@ -263,7 +267,7 @@ export async function renderShot(cfg) {
     // window area light: jitter direction inside a disc of angular radius `spread`
     const a = 2 * Math.PI * halton(i, 5), r = Math.sqrt(halton(i, 7)) * Math.tan(THREE.MathUtils.degToRad(cfg.key.spread ?? 3));
     const kd = keyDir.clone().addScaledVector(keyU, Math.cos(a) * r * (cfg.key.aspect ?? 1.6)).addScaledVector(keyV, Math.sin(a) * r).normalize();
-    key.position.copy(target).addScaledVector(kd, LD);
+    key.position.copy(target).addScaledVector(kd, KD || LD);
     // sky: cosine-weighted hemisphere, elevation >= minEl, biased to the window side
     const u1 = rnd(), u2 = rnd(); const minS = Math.sin(THREE.MathUtils.degToRad(cfg.fill?.minEl ?? 22));
     const sinEl = Math.sqrt(minS * minS + (1 - minS * minS) * u1); const az = 2 * Math.PI * u2;

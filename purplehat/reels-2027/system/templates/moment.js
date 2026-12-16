@@ -271,7 +271,7 @@ function set(spec, K, ev) {
     K.pillS(g, cx, cy, cw * cp, ch * clamp(cp * 1.2), gr.stroke, 8);
     names.forEach((n, i) => {
       const td = T.d0 + i * b, [x, y] = slot(i); if (t < td - 0.45) return;
-      const d = K.L.drop(t - td, { H: 520, h1: 40 }), sx = d.sx, sy = d.sy;
+      const d = K.L.drop(t - td, { H: 420, h1: 40 }), sx = d.sx, sy = d.sy;
       K.blob(g, x, y + r + d.y, r, i === N - 1 ? (gr.bg === C.blue ? C.white : C.blue) : (gr.bg === C.blue ? C.warm : C.violet), sx, sy, true);
       K.rise(g, n.toUpperCase(), x, cy - ch / 2 - 40 - (i % 2) * 40, { size: 24, weight: 600, ls: 0.14, color: gr.fg, align: 'center' }, seg(t, td, td + 0.4), seg(t, T.end - 0.2, T.end + 0.2));
     });

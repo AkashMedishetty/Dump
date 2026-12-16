@@ -131,6 +131,7 @@ export function createPanel({ id = 'piece', title = 'Piece', subtitle = 'Operato
   panel.on = (k, f) => ((subs[k] = subs[k] || []).push(f), f);
   panel.setOptions = (k, options) => { const s = specs.get(k); if (!s) return; s.options = options; render(k); };
   panel.show = (k, on) => { const s = specs.get(k); if (s) { s.visible = on; const r = rows.get(k); if (r) r.style.display = on ? '' : 'none'; } };
+  panel.mount = (section, node) => sectionEl(section).appendChild(node);
   panel.hint = (section, text) => { const p = document.createElement('div'); p.className = 'kp-hint'; p.textContent = text; sectionEl(section).appendChild(p); };
   panel.button = (key, label, text, onClick, section) => panel.add(key, { type: 'button', label, text, onClick, section });
 

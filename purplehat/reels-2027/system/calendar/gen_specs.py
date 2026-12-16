@@ -77,7 +77,7 @@ add(base(10, 'ramzan-nights', 'Ramzan nights', 'Moments', 'moment', 'warm', moti
 add(base(12, 'holi-in-three-colours', 'Holi, in three colours', 'Moments', 'moment', 'warm', motif='splash',
          colors=['blue', 'white', 'warm', 'blue', 'white', 'blue'], greet=['Happy Holi.', 'In three colours.'],
          music=m_moment(120, ('D', 'G', 'Em7', 'A'))))
-add(layers(13, 'anatomy-corporate-events', 'Corporate Events', 'Fig. 03', 'white', ['Annual day.', 'Launch.', 'Town hall.'], [
+add(layers(13, 'anatomy-corporate-events', 'Corporate Events', 'Fig. 03', 'white', ['Annual day.', 'Launch.', 'Town hall.', 'Offsite.'], [
     ('The story', 'What the room should feel and remember when it leaves.'),
     ('The stage', 'Set, screens, light and sound, built around the story.'),
     ('The room', 'Seating, flow and timing for every guest.'),
@@ -111,7 +111,7 @@ add(base(21, 'lab-wayfinding', 'Wayfinding that breathes', 'Lab · 03', 'lab', '
          callouts=co([('Register', 'Your badge knows which hall you are in.'), ('Walk', 'The lane ahead of you lights; behind you, it fades.'),
                       ('Arrive', 'No signs to read, no queue at the help desk.')]), final=['The floor', 'shows the way.'], music=m_lab()))
 add(base(22, 'telangana-formation-day', 'Telangana Formation Day', 'Moments', 'moment', 'warm', motif='year', big='2 June', bigSize=250,
-         standby='Standby', standbyTag='2 June', lines=['Telangana Formation Day.', 'Proudly from Hyderabad.'], blur=5,
+         standby='Standby', standbyTag='2 June', ticks=0, lines=['Telangana Formation Day.', 'Proudly from Hyderabad.'], blur=5,
          music=m_moment(120, ('D', 'Bm7', 'Gmaj7', 'Asus4'))))
 add(layers(24, 'anatomy-branding-design', 'Branding & Design', 'Fig. 05', 'white', ['An identity', 'is built,', 'not drawn.'], [
     ('Grid', 'Proportions every application will share.'),
@@ -143,7 +143,7 @@ add(showcall(31, 'show-call-how-we-write-a-cue', 'How we write a cue', 5, 'warm'
 add(base(32, 'dot-study-cradle', 'Cradle', 'Dot Study · 05', 'dotstudy', 'blue', study='cradle', requires='dotstudy/cradle',
          name='Cradle', sub='The middle dot never moves.', loop=True, blur=5, music=m_loop(90, 10.67)))
 add(base(33, 'independence-day', 'Independence Day', 'Moments', 'moment', 'warm', motif='year', big='15 August', bigSize=170,
-         standby='Standby', standbyTag='15 Aug', lines=['Free to gather.', 'Happy Independence Day.'], blur=5,
+         standby='Standby', standbyTag='15 Aug', ticks=0, lines=['Free to gather.', 'Happy Independence Day.'], blur=5,
          music=m_moment(120, ('D', 'Bm7', 'Gmaj7', 'Asus4'))))
 add(base(34, 'lab-live-poll', 'Live poll, live room', 'Lab · 05', 'lab', 'white', sim='poll', requires='lab/poll',
          line='Ask the room.', callouts=co([('Ask', 'A question appears on the stage screen.'), ('Vote', 'Each answer flies from a seat as a dot.'),
@@ -199,7 +199,7 @@ add(base(50, 'field-notes-2027-logged', '2027, logged', 'Field Notes · 09', 'lo
              {'kind': 'pad', 'from': 0, 'to': 14, 'vel': 0.1, 'oct': 3}, {'kind': 'bass', 'from': 1.45, 'to': 12, 'every': 4, 'vel': 0.35},
              {'kind': 'shaker', 'from': 2.5, 'to': 9.8, 'step': 0.5, 'vel': 0.07}]}))
 add(showcall(51, 'show-call-last-call', 'Last call of the year', 8, 'warm', {'at': '00:00', 'left': 'Show clock', 'right': '2028 00:00'},
-    [('Q48', 'Show', 'Count-in'), ('Q49', 'Show', 'Diwali'), ('Q50', 'Show', '2027, logged'), ('Q51', 'Show', 'This one'), ('Q52', 'Show', 'Standby 2028')],
+    [('Q48', 'Show', 'Count-in'), ('Q49', 'Show', 'Five things'), ('Q50', 'Show', '2027, logged'), ('Q51', 'Show', 'This one'), ('Q52', 'Show', 'Standby 2028')],
     'GO.', ['Fifty-two Fridays.', 'Every one called.'], bigSize=300))
 add(base(52, 'seasons-greetings', "Season's greetings", 'Moments', 'moment', 'warm', motif='lamps', strings=3, lampsPer=10,
          greet=["Season's greetings."], sub='See you in 2028.', music=m_moment(90, ('Dmaj9', 'Bm9', 'Gmaj7', 'A6'))))
