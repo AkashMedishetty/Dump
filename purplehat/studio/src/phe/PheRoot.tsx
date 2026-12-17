@@ -15,6 +15,16 @@ import { PheMediumCrowd, PheMediumCrowdWide, CROWD_FRAMES } from "../purplehat/m
 import { PheMediumPlotter } from "../purplehat/mediums/plotter";
 import { IsoCompositions } from "../purplehat/mediums/isometric/IsoRoot";
 import { InkWashCompositions } from "../purplehat/mediums/ink-wash/InkWashRoot";
+import { Week01, WEEK01_FRAMES, WEEK01_FPS } from "../purplehat/weeks/w01/Week01";
+import { W02Compositions } from "../purplehat/weeks/w02/Root";
+import { OverlayCompositions } from "../purplehat/overlays/Root";
+import { RunOfShowCompositions } from "../purplehat/hooks/run-of-show-vs-reality/Root";
+import { WalkieDecoder, WD_FRAMES } from "../purplehat/hooks/walkie-decoder";
+import { PheWeek03, WEEK03_FRAMES, WEEK03_FPS } from "../purplehat/weeks/w03/Week03";
+import { PheHookDelegateHi, DELEGATE_HI_FRAMES } from "../purplehat/hooks/delegate-hi/DelegateHi";
+import { PheWeek06, WEEK06_FRAMES, WEEK06_FPS } from "../purplehat/weeks/w06/Week06";
+import { PheWeek04, DOORS_FRAMES } from "../purplehat/weeks/w04";
+import { W05Compositions } from "../purplehat/weeks/w05";
 export const PheCompositions: React.FC = () => (
   <>
   <Composition id="PheKitSheet" component={PheKitSheet} durationInFrames={90} fps={30} width={1080} height={1920} />
@@ -37,5 +47,15 @@ export const PheCompositions: React.FC = () => (
   <PheMediumPlotter />
   <IsoCompositions />
   <InkWashCompositions />
+  <Composition id="PheWeek-01" component={Week01} durationInFrames={WEEK01_FRAMES} fps={WEEK01_FPS} width={1080} height={1920} defaultProps={{ muted: false }} />
+  <W02Compositions />
+  <OverlayCompositions />
+  <RunOfShowCompositions />
+  <Composition id="PheHook-walkie-decoder" component={WalkieDecoder} durationInFrames={WD_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ muted: false, debug: false as boolean | "force" }} />
+  <Composition id="PheWeek-03" component={PheWeek03} durationInFrames={WEEK03_FRAMES} fps={WEEK03_FPS} width={1080} height={1920} />
+  <Composition id="PheHook-delegate-hi" component={PheHookDelegateHi} durationInFrames={DELEGATE_HI_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ muted: false, blur: true }} />
+  <Composition id="PheWeek-06" component={PheWeek06} durationInFrames={WEEK06_FRAMES} fps={WEEK06_FPS} width={1080} height={1920} defaultProps={{ muted: false }} />
+  <Composition id="PheWeek-04" component={PheWeek04} durationInFrames={DOORS_FRAMES} fps={30} width={1080} height={1920} />
+  <W05Compositions />
   </>
 );

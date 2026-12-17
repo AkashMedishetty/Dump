@@ -1,0 +1,24 @@
+{
+  "title": "A delegate just typed hi",
+  "fps": 30,
+  "bpm": 120,
+  "frames": 420,
+  "note": "120 bpm = 15 frames a beat; every hit below is a beat or an 8th/16th of one. Picture (DelegateHi.tsx) and sound (score.py) both read this file.",
+  "hook": { "keyH": 0, "keyI": 7, "toSend": 10, "send": 15, "open": [16, 29] },
+  "cards": [
+    { "id": "badge", "at": 30, "hits": [45, 60] },
+    { "id": "map", "at": 75, "hits": [90, 105] },
+    { "id": "sessions", "at": 120, "hits": [135, 150] },
+    { "id": "poll", "at": 165, "hits": [180, 195] },
+    { "id": "cert", "at": 210, "hits": [225, 240] }
+  ],
+  "typing": [19, 66, 111, 156, 201],
+  "pollVotes": [168, 172, 176, 180, 184, 188, 191, 195, 199, 203],
+  "stamp": 225,
+  "push": 240,
+  "pull": [255, 263],
+  "drop": 270,
+  "lines": [270, 285, 300],
+  "typeOut": 330,
+  "end": { "head": 345, "dots": [352, 356, 360], "heroDepart": 341 }
+}
