@@ -2,6 +2,7 @@
 //   node src/build.mjs                                  plates (print/*.pdf) + all mockups (mockups/*.png)
 //   node src/build.mjs plates                           plates only
 //   node src/build.mjs mockups [hero,macro,...] [--draft]   mockups only (draft = 40 % size, few frames)
+//   node src/build.mjs board                           sequence board from the three seq frames
 //   node src/build.mjs loop [--draft]                   3 s reel loop (mockups/the-switch-loop.mp4, needs ffmpeg)
 import { createRequire } from 'module';
 import { renderPlates } from './plates.mjs';
@@ -22,8 +23,11 @@ try {
     const { renderShots, SHOTS } = await import('./shots.mjs');
     const names = only ? only.split(',') : Object.keys(SHOTS).filter(n => !n.startsWith('_'));
     const num = k => { const a = args.find(x => x.startsWith(`--${k}=`)); return a ? +a.split('=')[1] : null; };
+    const { renderSequenceBoard } = await import('./shots.mjs');
     await renderShots(browser, names, { ...(draft ? { scale: 0.4, frames: 10 } : {}), ...(num('scale') ? { scale: num('scale') } : {}), ...(num('frames') ? { frames: num('frames') } : {}), ...(outDir ? { dir: outDir } : {}) });
+    if (names.some(n => n.startsWith('seq'))) await renderSequenceBoard(browser, outDir ? { dir: outDir } : {});
   }
+  if (what === 'board') { const { renderSequenceBoard } = await import('./shots.mjs'); await renderSequenceBoard(browser); }
   if (what === 'all' || what === 'loop') {
     const { renderLoop } = await import('./shots.mjs');
     await renderLoop(browser, draft ? { scale: 0.5, frames: 6, fps: 15 } : {});

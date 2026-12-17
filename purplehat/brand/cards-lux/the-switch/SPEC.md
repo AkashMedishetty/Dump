@@ -58,7 +58,7 @@ Every number below is generated from `src/design.mjs`, and the plates are drawn 
 | Back ply | Warm White 100 % cotton, 300–350 gsm, ≈ 0.45 mm (Warm White ≈ C3 M4 Y8 K0) | Crane Lettra Pearl White 300 gsm, or Indian cotton rag from SA Creative (Bengaluru) |
 | Insert | Smooth uncoated natural white, 350 gsm, **caliper 0.42–0.44 mm (critical)**. Grain long, parallel to the pull. | Any premium smooth uncoated natural white board. Reject sheets over 0.45 mm. |
 
-The mockups show these materials as specified: through-dyed violet, cotton back, smooth insert, Night Ink linen surface.
+The mockups show these materials as specified: through-dyed violet, cotton back, smooth insert. They are staged on dark honed stone with a Night Ink cast.
 
 ---
 
@@ -178,11 +178,12 @@ None of these have been visited or contacted. Order physical samples.
 
 ## 9. Mockups (`mockups/`)
 
-Three.js renders made from the real part geometry above (not retraced), on Night Ink linen. The key light is a soft box from the top-left and a small cool kicker from the right lights the cut edges.
-- `the-switch-hero.png`: closed, OFF, three-quarter view
+Three.js renders made from the real part geometry above (not retraced), on dark honed stone with a Night Ink cast. A soft box lights from the top-left and a small cool kicker from the right lights the cut edges. In the macro the key comes from the front-left so that the violet slot wall catches the light.
+- `the-switch-hero.png`: closed, OFF, three-quarter view, with a second card behind it showing the letterpress back
 - `the-switch-flatlay.png`: front (OFF) and back
 - `the-switch-macro.png`: the slot at about 45°, showing the violet cut wall and the blue circle
 - `the-switch-seq-1-off.png`, `seq-2-half.png`, `seq-3-on.png`: the pull sequence from one camera
+- `the-switch-sequence.png`: the three pull frames on one board (OFF, sliding, ON)
 - `the-switch-loop.mp4`: a 3 s, 4:5 reel loop (a CG previz; shoot the real loop with the dummy)
 
 The real photography brief has neutral hands and no jewellery or props. Frame 2 is a thumb in the notch. Hands are deliberately not rendered here.

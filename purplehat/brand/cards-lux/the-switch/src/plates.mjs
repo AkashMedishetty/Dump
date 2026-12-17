@@ -134,7 +134,7 @@ function assemblySheet() {
   const layer = (x0, x1, z0, z1, fill, stroke = 'none') => `<rect x="${f2(sx + x0 * sk)}" y="${f2(sy - z1 * sk * tk)}" width="${f2((x1 - x0) * sk)}" height="${f2((z1 - z0) * sk * tk)}" fill="${fill}" stroke="${stroke}" stroke-width="0.12"/>`;
   const zb = PLY.back, zr = PLY.back + PLY.rails;
   let sec = '';
-  const X0 = 50;   // section from x = 50 to 98
+  const X0 = 50, X1 = 92;   // section from x = 50 to 92 (mouth at 89)
   const L = (a, b, z0, z1, f) => layer(a - X0, b - X0, z0, z1, f);
   sec += L(X0, 89, 0, zb, '#E8E2D7');                                           // back ply
   sec += L(X0, SLOT.x0, zr, zr + PLY.front, INK.violet) + L(SLOT.x1, 89, zr, zr + PLY.front, INK.violet);   // front ply cut at the slot
@@ -142,8 +142,8 @@ function assemblySheet() {
   sec += ins(0);
   sec += `<rect x="${f2(sx + (INSERT.x0 + TRACK.u0 - X0) * sk)}" y="${f2(sy - (zb + PLY.insert) * sk * tk - 0.8)}" width="${f2((TRACK.u1 - TRACK.u0) * sk)}" height="0.8" fill="${INK.night}"/>`;
   sec += `<rect x="${f2(sx + (INSERT.x0 + KNOB.u - KNOB.d / 2 - X0) * sk)}" y="${f2(sy - (zb + PLY.insert) * sk * tk - 0.8)}" width="${f2(KNOB.d * sk)}" height="0.8" fill="${INK.blue}"/>`;
-  sec += [['back ply 0.45', PLY.back / 2], ['insert 0.43 (free)', zb + PLY.insert / 2], ['front ply 0.43', zr + PLY.front / 2]].map(([l, z]) => txt(sx + (98 - X0) * sk + 3, sy - z * sk * tk + 0.8, l, { size: 2 })).join('');
-  sec += [`SECTION A-A through the slot (y 39.50), OFF, x 50-98. Thickness exaggerated \u00D7${tk}.`, `Front ply ${PLY.front} \u00B7 channel ${PLY.rails} (rails sit outside this section) \u00B7 insert ${PLY.insert} \u00B7 back ply ${PLY.back}`, `= ${PLY.total.toFixed(2)} mm + glue film \u2248 1.45 mm.`].map((l, i) => txt(sx, sy + 7 + i * 3.4, l, { size: 2.2 })).join('');
+  sec += [['back ply 0.45', PLY.back / 2], ['insert 0.43 (free)', zb + PLY.insert / 2], ['front ply 0.43', zr + PLY.front / 2]].map(([l, z]) => txt(sx + (X1 - X0) * sk + 3, sy - z * sk * tk + 0.8, l, { size: 2 })).join('');
+  sec += [`SECTION A-A through the slot (y 39.50), OFF, x 50-92 (mouth at x 89). Thickness exaggerated \u00D7${tk}.`, `Front ply ${PLY.front} \u00B7 channel ${PLY.rails} (rails sit outside this section) \u00B7 insert ${PLY.insert} \u00B7 back ply ${PLY.back}`, `= ${PLY.total.toFixed(2)} mm + glue film \u2248 1.45 mm.`].map((l, i) => txt(sx, sy + 7 + i * 3.4, l, { size: 2.2 })).join('');
   sec += dim(sx + (SLOT.x0 - X0) * sk, sy - PLY.total * sk * tk - 5, sx + (SLOT.x1 - X0) * sk, sy - PLY.total * sk * tk - 5, 'slot 16.00');
   const notes = [
     'ORDER OF WORK', '1  Letterpress the back-ply sheet (2685 C), let cure 24 h.', '2  Print the insert sheet: 5255 C field, then 2727 C knob.', '3  Die-cut: front ply (outline + slot + notch), back ply (outline + notch), rails (U piece), insert.',

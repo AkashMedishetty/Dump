@@ -60,7 +60,7 @@ function basalt(tone = '#2a2a2d', repeatMM = 180) {
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) spk[((y + dy + N) % N) * N + (x + dx + N) % N] = s * (0.4 + R() * 0.6); }
   const c = new THREE.Color(tone); const [br, bg, bb] = [c.r, c.g, c.b].map(v => Math.pow(v, 1 / 2.2) * 255);   // back to sRGB-ish bytes
   const map = texFrom(N, d => { for (let i = 0; i < N * N; i++) {
-    const v = (big[i] - 0.5) * 6 + (mid[i] - 0.5) * 7 + (fine[i] - 0.5) * 9 + spk[i] * 7;
+    const v = (big[i] - 0.5) * 6 + (mid[i] - 0.5) * 7 + (fine[i] - 0.5) * 7 + spk[i] * 2.2;
     d[i * 4] = br + v; d[i * 4 + 1] = bg + v; d[i * 4 + 2] = bb + v * 1.05; d[i * 4 + 3] = 255; } }, { srgb: true });
   const rough = texFrom(N, d => { for (let i = 0; i < N * N; i++) { const r = 0.52 + (mid[i] - 0.5) * 0.1 + (big[i] - 0.5) * 0.08 + Math.max(0, -spk[i]) * 0.3 - Math.max(0, spk[i]) * 0.2; d[i * 4] = 255; d[i * 4 + 1] = Math.min(255, r * 255); d[i * 4 + 2] = 0; d[i * 4 + 3] = 255; } });
   const h = new Float32Array(N * N); for (let i = 0; i < N * N; i++) h[i] = fine[i] * 0.6 + mid[i] * 0.4 - Math.max(0, -spk[i]) * 0.5;
@@ -170,12 +170,15 @@ function frontMaterial(seg, look) {
 }
 
 // ------------------------------------------------------------------ card assembly
-function domeGeometry(R, Hd) {
-  // JETvarnish 3D dome: a near-flat plateau with a slight crown and a rounded, surface-tension edge of width e
-  const e = Math.min(0.3, R * 0.08), pts = [], nE = 48, nP = 32;
-  for (let i = 0; i <= nE; i++) { const t = 1 - i / nE; pts.push(new THREE.Vector2(R - e + e * t, Hd * 0.94 * Math.pow(Math.max(0, 1 - t * t), 0.5))); }
-  for (let i = 1; i <= nP; i++) { const r = (R - e) * (1 - i / nP), u = r / (R - e); pts.push(new THREE.Vector2(r, Hd * (0.94 + 0.06 * (1 - u * u)))); }
-  const g = new THREE.LatheGeometry(pts, 160); g.computeVertexNormals(); return g;
+function domeGeometry(R, Hd, prof = {}) {
+  // JETvarnish 3D dome over the printed dot: surface tension pulls the varnish into a shallow lens. The profile is a
+  // super-ellipse h(u) = H (1 - u^p)^q: a gently crowned top (so a reflected light reads as a narrow line, not a sheet)
+  // and a soft, rounded wetting edge (no hard rim).
+  const p = prof.p ?? 2.2, q = prof.q ?? 0.6, n = 120, pts = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - Math.pow(1 - t, 1.8);        // dense samples near the edge
+    const r = R * (1 - u); pts.push(new THREE.Vector2(r, Hd * Math.pow(Math.max(0, 1 - Math.pow(r / R, p)), q))); }
+  const g = new THREE.LatheGeometry(pts, 180);   // rim (r = R) -> axis
+  g.computeVertexNormals(); return g;
 }
 const backTexCache = {};
 function makeCard(c, cfg) {
@@ -196,14 +199,15 @@ function makeCard(c, cfg) {
   const hidden = new THREE.MeshBasicMaterial({ visible: false });
   const box = new THREE.BoxGeometry(TW, T, TH); const me = new THREE.Mesh(box, [edgeMat, edgeMat, hidden, hidden, edgeMat, edgeMat]); me.position.y = T / 2; me.receiveShadow = true;
   // shadow caster (slightly lower than the faces so the faces don't self-shadow)
-  const caster = new THREE.Mesh(new THREE.BoxGeometry(TW - 0.02, T - 0.06, TH - 0.02), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  // (inset 0.4 mm so the lit cut edges are not self-shadowed by the caster's own side faces)
+  const caster = new THREE.Mesh(new THREE.BoxGeometry(TW - 0.8, T - 0.06, TH - 0.8), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   caster.position.y = (T - 0.06) / 2; caster.castShadow = true;
   grp.add(mt, mb, me, caster);
   // JV-B domes on the dots that fall on the card
   const domeR = (cfg.dotR || 5.1) - (look.insetB ?? 0.2), domeH = (look.jvB ?? 0.18) * (look.reliefBoost ?? 1);
   for (const d of c.seg.dots) {
     if (d[0] + d[2] < 0 || d[0] - d[2] > TW || d[1] + d[2] < 0 || d[1] - d[2] > TH) continue;
-    const dm = new THREE.Mesh(domeGeometry(domeR, domeH), new THREE.MeshPhysicalMaterial({ color: look.blue || '#2563EB', roughness: 0.42, clearcoat: 1, clearcoatRoughness: look.domeRough ?? 0.035, specularIntensity: 0.4, side: THREE.DoubleSide, sheen: 0 }));
+    const dm = new THREE.Mesh(domeGeometry(domeR, domeH, look.domeProfile), new THREE.MeshPhysicalMaterial({ color: look.blue || '#2563EB', roughness: 0.42, clearcoat: 1, clearcoatRoughness: look.domeRough ?? 0.035, specularIntensity: 0.4, side: THREE.DoubleSide, sheen: 0 }));
     dm.position.set(d[0] - TW / 2, T + 0.0005, d[1] - TH / 2); dm.castShadow = true; dm.receiveShadow = false; grp.add(dm);
   }
   if (c.side === 'back') { grp.rotation.x = Math.PI; grp.position.y = T; }    // flip about the long axis: back face up
@@ -221,8 +225,15 @@ function envFrom(cfg) {
   es.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(amb, amb, amb * 1.05), side: THREE.BackSide })));
   for (const p of cfg.env?.panels || []) {
     const az = p.az * Math.PI / 180, el = p.el * Math.PI / 180, d = 60;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...(p.color || [1, 0.96, 0.9])).multiplyScalar(p.i), side: THREE.DoubleSide }));
-    m.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); m.lookAt(0, 0, 0); es.add(m);
+    // soft panels (a scrim / softbox) fall off towards their edges like a real diffuser; plain panels are flat
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(...(p.color || [1, 0.96, 0.9])).multiplyScalar(p.i), side: THREE.DoubleSide });
+    if (p.soft) { const N = 128, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d'); const id = g.createImageData(N, N);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = Math.abs(x / (N - 1) - 0.5) * 2, v = Math.abs(y / (N - 1) - 0.5) * 2;
+        const k = Math.pow(Math.max(0, 1 - Math.pow(u, p.soft[0] || 6)), 1.5) * Math.pow(Math.max(0, 1 - Math.pow(v, p.soft[1] || 6)), 1.5) * (1 - (p.soft[2] || 0) * (y / (N - 1)));
+        const b = Math.round(Math.pow(k, 1 / 2.2) * 255); const i = (y * N + x) * 4; id.data[i] = id.data[i + 1] = id.data[i + 2] = b; id.data[i + 3] = 255; }
+      g.putImageData(id, 0, 0); mat.map = new THREE.CanvasTexture(cv); mat.map.colorSpace = THREE.SRGBColorSpace; }
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), mat);
+    m.position.set(Math.sin(az) * Math.cos(el) * d, Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d); m.lookAt(0, 0, 0); if (p.roll) m.rotateZ(p.roll * Math.PI / 180); es.add(m);
   }
   const pm = new THREE.PMREMGenerator(renderer); const rt = pm.fromScene(es, 0, 0.1, 300); pm.dispose(); return rt.texture;
 }

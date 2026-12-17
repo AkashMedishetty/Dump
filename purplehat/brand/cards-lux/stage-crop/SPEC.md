@@ -9,7 +9,7 @@
 |---|---|
 | Trim | **89.00 × 51.00 mm**, square corners |
 | Bleed | 3 mm on all sides (artwork 95 × 57 mm) |
-| Safe zone | 3 mm inside trim. All type and the back mark sit inside it. On the front, only the deliberate crops run to the bleed, and the dot sits ≥ 5.9 mm inside trim. |
+| Safe zone | 3 mm inside trim. All type and the back mark sit inside it. On the front, only the deliberate crops run to the bleed. Every dot sits ≥ 5.9 mm inside trim on all six crops. |
 | Finished thickness | ≈ 1.0 mm (duplex mounted) |
 | Orientation | Landscape, front and back head to head |
 
@@ -67,21 +67,25 @@ Each PDF is vector, at trim plus 3 mm bleed, with crop marks, registration targe
 | 10 | `back/10-back-sep-electric-blue.pdf` | Back, 2727 C (the holder's dot) |
 | 11 | `back/11-trim-and-mount.pdf` | Trim line and mounting note (not printed) |
 | | `proof-front-h-dot.pdf`, `proof-back.pdf` | Proofs with trim (magenta) and 3 mm safe (cyan) guides |
-| | `team/<crop>/…` | The same front plate set for the other five crops |
-| | `team/00-team-system-overview.pdf` | All six crops tiled, labelled |
+| | `team/<crop>/01…07` | The same front plate set (ink, 3 separations, LAM, JV-A, JV-B) for the other five crops |
+| | `team/00-team-system-overview.pdf` | The six crops as two edge-to-edge rows, labelled |
 
-**Team crops** (master mark at 0.400 mm/unit, card offset = column × 89, row × 51):
+**Team crops.** All six use the master mark at 0.400 mm/unit. Each card shows **exactly one dot**. The mark has three dots, so a row of three cards laid edge to edge is the largest tiling that keeps one dot per card. The set is therefore two rows of three, and **each row rebuilds the whole PhE on its own**. `L, T` give the card's top-left corner in CTO-card millimetres (`src/design.mjs` → `CROPS`).
 
-| Crop | Position | Dot in frame |
-|---|---|---|
-| `p-shoulder` (P · Shoulder) | top left | none |
-| `h-head` (h · Head) | top middle | none |
-| `e-top` (E · Top) | top right | none |
-| `p-dot` (P · Dot) | bottom left | dot-P |
-| **`h-dot` (h · Dot, CTO)** | bottom middle | **dot-h** |
-| `e-dot` (E · Dot) | bottom right | dot-E |
+| Row | Crop | L, T | Dot in frame (centre) |
+|---|---|---|---|
+| A | `p-stem` (P · Stem) | −89, 0 | dot-P (53.60, 36.44) |
+| A | **`h-dot` (h · Arch, CTO)** | 0, 0 | **dot-h (70.00, 40.00)** |
+| A | `e-bowl` (E · Bowl) | 89, 0 | dot-E (41.00, 40.00) |
+| B | `p-bowl` (P · Bowl) | −62, 16 | dot-P (26.60, 20.44) |
+| B | `h-shoulder` (h · Shoulder) | 27, 16 | dot-h (43.00, 24.00) |
+| B | `e-stop` (E · Full stop) | 116, 16 | dot-E (14.00, 24.00) |
 
-The mark has only three dots, so only the bottom row can carry a dot. If the creative director's "one dot per card" rule is firm, issue the top-row crops only as a set completer (studio, pitch kit), or cap the named set at three people.
+- **Row A** is the CTO's row. The dots sit on y 40 and the h ascender runs off the top.
+- **Row B** shifts the seams 27 mm and moves the mark up 16 mm. The cut points change, and the lower half of each card becomes open Night Ink, the "stage floor".
+- Row B's vertical position was chosen so that no stroke meets a trim edge as a thin sliver. For example, the E bowl's top bar is either fully off the card or fully on it.
+- The build refuses to write if any crop has anything other than one dot inside the trim.
+- **The back is per person anyway, because of the name.** Print the holder's own dot (P, h or E) in 2727 C and the other two in 2685 C. The CTO's back file is `back/`.
 
 ### Front geometry (CTO card, h-dot)
 
@@ -89,7 +93,7 @@ All values in mm from the top-left of trim, generated from `brand/logo-geom.js` 
 
 - **h-stem:** x 29.60–39.20, runs off the top, ends (round cap) at y 43.46.
 - **h-arch:** x 39.20–74.80, top at y 4.00. The right leg ends (round cap) at y 31.40.
-- **P bowl:** enters from the left edge, x ≤ 21.04, y ≤ 27.17.
+- **P bowl:** enters from the left edge, x ≤ 21.05, y ≤ 27.17. The brief said 28.47; the master geometry gives 27.17, because the bowl's lowest point is the arc bottom at 103.02 u plus half the stroke.
 - **E bowl:** sliver at the right, x 83.72 to the bleed, y 3.91–44.80.
 - **Dot:** Ø 10.20, x 64.90–75.10, y 34.90–45.10, 3.50 mm clear of the arch cap.
 
@@ -119,7 +123,7 @@ All values in mm from the top-left of trim, generated from `brand/logo-geom.js` 
 |---|---|---|
 | 100 (one name) | ₹70–130 | plus ₹5–10k minimum JETvarnish setup |
 | 250 (one name) | **₹35–90** | plus ₹5–10k minimum job charge |
-| 6 × 100 (team set, six crops) | ₹45–100 | one make-ready. Crops are files, with no per-person tooling |
+| 6 × 100 (team set, six crops) | ₹45–100 | One make-ready. The crops are files, so there is no per-person tooling. |
 
 These are estimates based on Indian digital-embellishment pricing (₹15–60 per card for JETvarnish alone), Indigo duplex print, soft-touch lamination and hand mounting. Get written quotes before committing.
 
@@ -137,5 +141,17 @@ These are estimates based on Indian digital-embellishment pricing (₹15–60 pe
 1. One letter, under the lights: the master **h** at 4.4× runs off the card, which is a confident crop instead of another centred logo.
 2. Luxury comes from the finish, not from ornament: gloss strokes flash against dead-matte soft-touch, and one blue dome catches the light like a drop.
 3. The CTO holds the h: the middle dot, the one that connects People and Places into Experiences.
-4. It is a system, not a single card: six crops, one per person, and together they rebuild PhE. That works at pitches and on social.
+4. It is a system, not a single card: six crops, one per person and one dot each, in two rows of three. Either row laid edge to edge rebuilds PhE, which works at pitches and on social.
 5. It is fully digital (no dies, no blocks), so each new hire costs only a file, and every crop is generated from the master geometry, never retraced.
+
+## 10. Presentation files (`mockups/`)
+
+These are three.js renders made in headless Chromium. The card face is evaluated from the same master geometry as the plates.
+
+| File | What it shows |
+|---|---|
+| `stage-crop-hero.png` | The CTO card on honed basalt in the pool of one narrow spot raking from 10 o'clock. The gloss strokes flash along the diagonal, the soft-touch stays matte, and the dome catches a point. |
+| `stage-crop-flatlay.png` | Front and back, top-down |
+| `stage-crop-macro.png` | The 180 µm dome at 60° off its normal, next to the h-arch terminal |
+| `stage-crop-system.png` | The six crops as two edge-to-edge rows, each rebuilding PhE |
+| `stage-crop-tilt-1/2/3.png` | The same card seen from 41°, 49° and 57°. The flash slides along the strokes; the field never shines. |

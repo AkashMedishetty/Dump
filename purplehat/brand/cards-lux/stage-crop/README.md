@@ -7,13 +7,13 @@ npm install && node src/build.mjs
 ```
 
 That one command writes:
-- `print/`: 46 vector PDFs, all at 89 × 51 mm trim with 3 mm bleed, crop marks and a slug.
+- `print/`: 49 vector PDFs, all at 89 × 51 mm trim with 3 mm bleed, crop marks and a slug.
   - **CTO card** (`h-dot/`): front composite, 3 ink separations, soft-touch LAM, JV-A stroke gloss and JV-B dot dome.
   - **Back** (`back/`): composite, violet and blue separations, trim/mount.
   - Two proofs with trim and safe guides.
-  - **Team set** (`team/`): the same front plate set for the other five crops, plus an overview of all six.
+  - **Team set** (`team/`): the same front plate set for the other five crops, plus an overview. There are six crops with exactly one dot each, in two rows of three, and each row laid edge to edge rebuilds PhE.
 - `mockups/`: three.js renders in headless Chromium (SwiftShader WebGL), with progressive accumulation for soft light, depth of field and anti-aliasing.
-  - `hero`, `flatlay`, `macro` and `system` (six crops rebuilding PhE).
+  - `hero`, `flatlay`, `macro` and `system` (the six crops as two rows, each rebuilding PhE).
   - `tilt-1`, `tilt-2`, `tilt-3`: the gloss flash moving across the strokes as the viewing angle changes.
 
 A full build takes about 8 minutes on 4 cores.
@@ -26,9 +26,9 @@ Partial builds:
 | Path | |
 |---|---|
 | `SPEC.md` | Vendor print specification: stock, colour, order of operations, plate list, tolerances, INR cost, vendors, rationale |
-| `src/design.mjs` | All geometry in mm. The six crops are the master `brand/logo-geom.js` at 0.400 mm/unit plus an offset of a whole number of cards. Lines and arcs are parsed from the master centre-lines for the renderer. Imports `guidelines/src/lib.mjs` (read-only), so the mark is never retraced. |
+| `src/design.mjs` | All geometry in mm. The six crops are the master `brand/logo-geom.js` at 0.400 mm/unit plus a per-crop offset (`CROPS`: L, T). The build checks that each crop has exactly one dot in the trim. Lines and arcs are parsed from the master centre-lines for the renderer. Imports `guidelines/src/lib.mjs` (read-only), so the mark is never retraced. |
 | `src/plates.mjs` | Plate and proof PDFs via Playwright `page.pdf` with `preferCSSPageSize`. DM Sans is embedded via `@font-face` from `brand/fonts/DMSans.ttf`. |
-| `src/scene/scene.js` | Renderer. The card front is an exact signed-distance evaluation of the master strokes (not a texture), so it stays sharp at macro. It has soft-touch sheen and micro-grain, a clearcoat varnish with a 40 µm shoulder, a lathe-modelled 180 µm dome, a layered paper edge and a procedural honed basalt. |
-| `src/shots.mjs` | Camera, light and card layout for each mockup |
+| `src/scene/scene.js` | Renderer. The card front is an exact signed-distance evaluation of the master strokes (not a texture), so it stays sharp at macro. It has soft-touch sheen and micro-grain, a clearcoat varnish with a 40 µm shoulder, a lathe-modelled 180 µm lens dome, soft scrim reflections, a layered paper edge and a procedural honed basalt. |
+| `src/shots.mjs` | Camera, light and card layout for each mockup. `HERO='{...}'` and `MACRO='{...}'` environment overrides are available for look development. |
 
 The contact details are placeholders (`PERSON` in `src/design.mjs`, mirroring `guidelines/src/print.mjs`).

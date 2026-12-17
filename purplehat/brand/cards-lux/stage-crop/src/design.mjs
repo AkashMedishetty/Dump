@@ -30,18 +30,23 @@ export const INK = {
 export const S = 0.4;
 const dh = DOTS.find(d => d.id === 'dot-h');
 export const BASE_OFF = { x: 70 - dh.cx * S, y: 40 - dh.cy * S };       // (-40.496, -18.836)
-// Six crops on a 3 x 2 grid of trimmed cards laid edge to edge (cards abut; col/row are card offsets).
+// The team set: six named crops, EXACTLY one dot each. The mark has three dots, so a single edge-to-edge row of three
+// cards is the most that can tile with one dot per card. The set is therefore two rows ("phases") of three:
+//   Row A (the CTO's row): the cards abut at L = -89, 0, 89 with the dot on y 40, so the h ascender runs off the top.
+//   Row B: the same word reframed: the cards abut at L = -62, 27, 116 and sit 16 mm lower on the mark (dots on y 24),
+//          so the seams fall in new places and the bottom of every card is open Night Ink, the "stage floor".
+// Each row laid edge to edge rebuilds the whole PhE. L / T = the card's top-left corner in CTO-card millimetres.
 export const CROPS = [
-  { id: 'p-shoulder', name: 'P · Shoulder', col: -1, row: -1 },
-  { id: 'h-head', name: 'h · Head', col: 0, row: -1 },
-  { id: 'e-top', name: 'E · Top', col: 1, row: -1 },
-  { id: 'p-dot', name: 'P · Dot', col: -1, row: 0 },
-  { id: 'h-dot', name: 'h · Dot (CTO)', col: 0, row: 0, holder: PERSON.name },
-  { id: 'e-dot', name: 'E · Dot', col: 1, row: 0 },
+  { id: 'p-stem', name: 'P · Stem', set: 'A', col: -1, L: -89, T: 0 },
+  { id: 'h-dot', name: 'h · Arch (CTO)', set: 'A', col: 0, L: 0, T: 0, holder: PERSON.name },
+  { id: 'e-bowl', name: 'E · Bowl', set: 'A', col: 1, L: 89, T: 0 },
+  { id: 'p-bowl', name: 'P · Bowl', set: 'B', col: -1, L: -62, T: 16 },
+  { id: 'h-shoulder', name: 'h · Shoulder', set: 'B', col: 0, L: 27, T: 16 },
+  { id: 'e-stop', name: 'E · Full stop', set: 'B', col: 1, L: 116, T: 16 },
 ];
 export const crop = id => CROPS.find(c => c.id === id);
 /** Offset (mm) that maps logo units to card mm for a crop: card = unit * S + off */
-export const cropOff = c => ({ x: BASE_OFF.x - c.col * TW, y: BASE_OFF.y - c.row * TH });
+export const cropOff = c => ({ x: BASE_OFF.x - c.L, y: BASE_OFF.y - c.T });
 
 // ------------------------------------------------------------------ analytic segments (for the renderer's SDF)
 // Parses the master centre-lines into line and arc segments in card mm, plus the dots. Used by the WebGL shader so the

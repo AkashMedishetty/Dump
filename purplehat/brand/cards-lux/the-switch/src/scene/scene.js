@@ -91,7 +91,7 @@ float inkAmt = max(inkA, inkB);
 if (abs(gFs) > 0.5) { vec2 ddx = dFdx(gD), ddy = dFdy(gD);
   normal = perturbN(-vViewPosition, normal, Htot(gD), Htot(gD + ddx), Htot(gD + ddy), faceDirection); }
 `)
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.sheenColor *= (1.0 - 0.7*inkAmt);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.sheenColor *= (1.0 - 0.95*inkAmt);')
       .replace('#include <lights_fragment_begin>', lights);
   };
   m.customProgramCacheKey = () => 'ply-' + (o.key || 'x');
@@ -117,10 +117,10 @@ float edgeH(vec3 p){ float s = p.x + p.y; return 0.0025*gnoise(vec2(s*5.0, p.z*2
 // table: Night Ink linen (plain weave, slubs, per-thread tone) or oiled dark walnut
 function surfaceMaterial(cfg) {
   const kind = cfg.surface || 'linen';
-  const P = kind === 'walnut' ? { color: cfg.surfaceColor || '#3b2a20', rough: 0.5, spec: 0.5 } : { color: cfg.surfaceColor || '#1f1830', rough: 0.88, spec: 0.35 };
+  const P = kind === 'walnut' ? { color: cfg.surfaceColor || '#3b2a20', rough: 0.5, spec: 0.5 } : kind === 'stone' ? { color: cfg.surfaceColor || '#1b1820', rough: cfg.surfaceRough ?? 0.62, spec: 0.5 } : { color: cfg.surfaceColor || '#1f1830', rough: 0.88, spec: 0.35 };
   const m = new THREE.MeshPhysicalMaterial({ color: lin(P.color), roughness: P.rough, metalness: 0, specularIntensity: P.spec, sheen: kind === 'linen' ? 0.35 : 0, sheenRoughness: 0.55, sheenColor: lin(cfg.sheenColor || '#4a4560') });
   m.onBeforeCompile = sh => {
-    sh.uniforms.uKind = { value: kind === 'walnut' ? 1 : 0 }; sh.uniforms.uPitch = { value: cfg.pitch || 0.7 };
+    sh.uniforms.uKind = { value: kind === 'walnut' ? 1 : kind === 'stone' ? 2 : 0 }; sh.uniforms.uPitch = { value: cfg.pitch || 0.7 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform float uKind; uniform float uPitch;\n${NOISE}
 float gTone;
@@ -152,7 +152,15 @@ float walnutH(vec2 p){
   gTone = 0.78 + 0.30*smoothstep(0.0, 0.7, ring) - 0.18*smoothstep(0.85, 1.0, ring) + 0.08*gnoise(p*vec2(0.01, 0.3)) - 0.35*pore;
   return 0.006*gnoise(p*vec2(0.3, 3.0)) - 0.010*pore;
 }
-float surfH(vec2 p){ return uKind > 0.5 ? walnutH(p) : linenH(p); }`)
+// honed basalt: fine dark grain, a few pale crystals, soft cloudy variation, faint hone marks
+float stoneH(vec2 p){
+  float g = gnoise(p*3.1) * 0.5 + gnoise(p*7.7+2.0) * 0.3 + gnoise(p*19.0+5.0) * 0.2;
+  float cry = smoothstep(0.62, 0.80, hash12(floor(p*5.0)) * (0.6 + 0.6*gnoise(p*0.7)));
+  float cloud = gnoise(p*0.022) * 0.6 + gnoise(p*0.07+9.0) * 0.4;
+  gTone = 0.92 + 0.10*cloud + 0.05*g + 0.22*cry;
+  return 0.0016*g + 0.0008*gnoise(vec2(p.x*0.4, p.y*9.0));
+}
+float surfH(vec2 p){ return uKind > 1.5 ? stoneH(p) : (uKind > 0.5 ? walnutH(p) : linenH(p)); }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
 { vec2 p = vW.xz; float h = surfH(p); float lt = 1.0 + 0.06*gnoise(p*0.01) + 0.03*gnoise(p*0.05+4.0);
   diffuseColor.rgb *= gTone * lt; }`)
@@ -247,9 +255,9 @@ export async function renderShot(cfg) {
   const insArt = cfg.art?.insert, backArt = cfg.art?.back;
   const insTex = insArt ? await artTexture(insArt, renderer) : null, backTex = backArt ? await artTexture(backArt, renderer) : null;
   const mats = {
-    front: [plyMaterial({ key: 'front', color: VIOLET, rough: cfg.violetRough ?? 0.78, sheen: cfg.violetSheen ?? 0.18, sheenColor: '#3d2585', spec: cfg.violetSpec ?? 0.5, mottle: 0.7, paperAmp: 1.0, seed: 3 }), edgeMaterial(VIOLET, { lift: cfg.edgeLift ?? 1.35, sheen: 0.3, sheenColor: '#4a2d9a', spec: 0.1, rough: 1.0 })],
+    front: [plyMaterial({ key: 'front', color: VIOLET, rough: cfg.violetRough ?? 0.78, sheen: cfg.violetSheen ?? 0.18, sheenColor: '#3d2585', spec: cfg.violetSpec ?? 0.5, mottle: cfg.violetMottle ?? 1.1, paperAmp: cfg.violetTooth ?? 1.7, seed: 3 }), edgeMaterial(VIOLET, { lift: cfg.edgeLift ?? 1.35, sheen: 0.3, sheenColor: '#4a2d9a', spec: 0.1, rough: 1.0 })],
     rails: [plyMaterial({ key: 'rails', color: VIOLET, rough: 0.9, seed: 9 }), edgeMaterial(VIOLET, { lift: 1.1, sheen: 0.25, sheenColor: '#3d2585', spec: 0.15 })],
-    back: [plyMaterial({ key: 'back', color: WARM, rough: 0.9, sheen: 0.3, inkA: '#2A0D6E', inkRough: 0.62, seed: 5, art: backTex ? { tex: backTex, rect: backArt.rect, face: -1, mirror: true, depth: cfg.lpDepth ?? 0.08 } : null }), edgeMaterial(WARM, { lift: 1.0 })],
+    back: [plyMaterial({ key: 'back', color: WARM, rough: 0.9, sheen: 0.3, inkA: '#2A0D6E', inkRough: cfg.lpInkRough ?? 0.62, seed: 5, art: backTex ? { tex: backTex, rect: backArt.rect, face: -1, mirror: true, depth: cfg.lpDepth ?? 0.08 } : null }), edgeMaterial(WARM, { lift: 1.0 })],
     insert: [plyMaterial({ key: 'insert', color: INS, rough: 0.82, sheen: 0.25, spec: 0.3, inkA: cfg.nightInk || '#1A1033', inkB: cfg.knob || '#2563EB', inkRough: 0.72, paperAmp: 0.7, seed: 11, art: insTex ? { tex: insTex, rect: insArt.rect, face: 1 } : null }), edgeMaterial(INS, { lift: 0.98 })],
   };
   const T = D.ply.back + D.ply.rails + D.ply.front;
