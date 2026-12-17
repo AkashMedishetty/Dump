@@ -189,21 +189,6 @@ export function paintBoulder(e: Emitter, b: Boulder, tone: Tone, t0: number, opt
   return o;
 }
 
-/** a reflection: pale vertical dry strokes hanging from the waterline under the rock (the water breaks them later) */
-export function reflectBoulder(e: Emitter, b: Boulder, waterY: number, tone: Tone, t0: number) {
-  const R = rng(b.seed + 900);
-  const n = Math.round(b.rx / 22);
-  for (let i = 0; i < n; i++) {
-    const u = (i + 0.5) / n;
-    const x = b.cx - b.rx * 0.9 + u * b.rx * 1.8 + R.range(-6, 6);
-    const L = b.ry * (0.5 + 0.9 * Math.sin(u * Math.PI)) * R.range(0.6, 1.1);
-    const dark = u > 0.45 ? 1 : 0.6; // the shadow side reflects darker
-    e.stroke([[x, waterY + R.range(2, 8)], [x + R.range(-2, 2), waterY + L * 0.5], [x + R.range(-3, 3), waterY + L]], {
-      layer: "wash", w: R.range(24, 38), ink: 0.12 * tone.ink * dark, dry: 0.5, t0: t0 + i * 0.8, dur: 6, seed: b.seed + 910 + i, taper: [0.05, 0.6],
-    });
-  }
-}
-
 /** palmyra (toddy) palm: a tall dry-brushed trunk, a skirt of dead fronds, a round head of stiff fan leaves */
 export function palm(e: Emitter, x: number, y: number, h: number, lean: number, s: number, t0: number, seed: number, tone: Tone) {
   const R = rng(seed);
@@ -501,9 +486,8 @@ function torsGroup(e: Emitter) {
   ripple(e, 250, 640, WY + 6, 2.4, T.shore + 6, 603, 0.6);
   ripple(e, 700, 1090, WY + 1, 3, T.shore + 12, 604, 0.75);
   for (const [gx, n] of [[120, 7], [560, 5], [880, 6]] as const) reeds(e, gx, WY + 2, n, T.shore + 8, 610 + gx);
-  front.forEach((b, i) => reflectBoulder(e, b, WY + 6, MID, T.lake + i * 4));
-  e.ripples(-40, WY + 10, 1120, WY + 420, 620);
-  e.mist(-40, WY + 150, 1120, WY + 400, 0.95, "down");
+  // the water is left as paper; only the shadow of the near rocks touches it
+  e.wash([[-40, WY + 4], [1120, WY + 4], [1120, WY + 40], [-40, WY + 40]], { ink: 0.1, t0: T.lake, dur: 24, seed: 630, origin: [500, WY], blur: 4, edge: 0, passes: 3, fade: [[0, WY + 4], [0, WY + 40]] });
 }
 
 /** the near shore: an outcrop of dark boulders carrying the chhatri (local coordinates, plinth at y = 2530) */
@@ -534,7 +518,7 @@ export function buildVertical(e: Emitter, logoFrame: { x: number; y: number; k: 
   const { W, H, camEnd: CAM_END } = WORLD["9x16"];
   moonSky(e, -20, 1100, 700, { x: 700, y: 330, rx: 104, ry: 104 }, T.sky);
   farRidge(e, -40, 1120, 720, T.ridge, 11, FAR, 40);
-  e.mist(-40, 690, 1120, 860, 0.9, "down");
+  e.mist(-40, 690, 1120, 900, 0.95, "down");
   farTors(e);
   torsGroup(e);
   // open water: left as paper, with a few ripple marks and a coracle
@@ -557,16 +541,16 @@ export function buildWide(e: Emitter, logoFrame: { x: number; y: number; k: numb
   const { W, H, camEnd: CAM_END, camStart: CAM_START } = WORLD["16x9"];
   moonSky(e, 2340, 5220, 440, { x: 4330, y: 175, rx: 88, ry: 88 }, T.sky);
   e.mist(2240, -40, 3100, 480, 1, "left");
-  farRidge(e, 2200, 5240, 500, T.ridge, 12, FAR, 40, 110);
-  e.mist(2200, 470, 5240, 610, 0.9, "down");
-  e.mist(2200, 380, 2800, 620, 1, "left");
+  farRidge(e, 2260, 5240, 500, T.ridge, 12, FAR, 40, 110);
+  e.mist(2140, 470, 5280, 650, 0.95, "down");
+  e.mist(2140, 380, 2860, 660, 1, "left");
   farTors(placed(e, 4300, -60, 0.6));
   const ts = 0.8, tox = 3620, toy = 840 - WY * ts;
   torsGroup(placed(e, tox, toy, ts));
   // the far shore of the open water: a low pale bank and a few distant rocks
-  farRidge(e, 2400, 3680, 640, T.shore, 13, { ...FAR, ink: 0.4 }, 30, 40);
-  e.mist(2400, 620, 3680, 690, 0.95, "down");
-  e.mist(2400, 560, 2900, 700, 1, "left");
+  farRidge(e, 2440, 3680, 640, T.shore, 13, { ...FAR, ink: 0.4 }, 30, 40);
+  e.mist(2340, 620, 3720, 720, 0.95, "down");
+  e.mist(2340, 560, 2940, 730, 1, "left");
   const R = rng(641);
   const marks: [number, number, number][] = [[3500, 700, 110], [3150, 760, 140], [2850, 690, 90], [3400, 900, 160], [2950, 980, 130], [3650, 1010, 150], [2700, 860, 120]];
   marks.forEach(([x, y, len], i) => rippleSet(e, x + R.range(-20, 20), y, len, T.lake + 8 + i * 6, 660 + i * 11, 0.5));

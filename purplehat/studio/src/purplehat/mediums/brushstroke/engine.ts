@@ -219,7 +219,7 @@ export function makePlan(data: StrokeData, place: LogoPlace): Plan {
     p.tx[i] = s.x; p.ty[i] = s.y; p.ta[i] = s.a; p.tL[i] = s.L; p.tw[i] = s.w;
     p.tspr[i] = Math.floor(p.spr[i] / p.bends) * p.bends + s.bend; p.tflip[i] = s.flip;
     p.pk[i] = s.pk; p.ps[i] = s.s; p.plat[i] = s.lat;
-    p.rg[i] = T.regroup + s.gs * 36 + hash(i, 31) * 8;
+    p.rg[i] = T.regroup + s.gs * 40 + hash(i, 31) * 10;
     p.pass[i] = s.pass;
   });
   const dotSorted = byPos(dotIdx);
@@ -296,6 +296,12 @@ class Flow {
         const v = vel(this.ws, this.x[i], this.y[i], f);
         // fine strokes are lighter: they ride the current a little faster
         const g = m * (1 + 0.12 * p.layer[i]);
+        // the strokes the mark will need are gathered while they swirl, so the regroup is a short merge
+        if (p.role[i]) {
+          const pull = 0.03 * smooth(T.flow + 16, T.regroup + 24, f);
+          v.vx += ((p.tx[i] - this.x[i]) * pull) / Math.max(g, 1e-3);
+          v.vy += ((p.ty[i] - this.y[i]) * pull) / Math.max(g, 1e-3);
+        }
         this.x[i] += v.vx * g;
         this.y[i] += v.vy * g;
         const sp = Math.hypot(v.vx, v.vy) * g;
@@ -415,33 +421,54 @@ export function drawFrame(ctx: CanvasRenderingContext2D, p: Plan, sp: Sprites, f
         if (u > 0) {
           // target: dots coil in place; mark strokes first fly to a point earlier on their centre line, then
           // slide along it into their slot, head first, so each letter is written by the current in pen order
-          let TX = p.tx[i], TY = p.ty[i], TA = p.ta[i];
-          const SPLIT = 0.5;
-          let uP = u, uP2 = easeInOut(clamp01(u0 + 0.02));
+          const SPLIT = 0.55;
           if (role === 1) {
-            const path = p.paths[p.pk[i]], s0 = p.ps[i], se = Math.max(0, s0 - (0.6 * s0 + 18));
-            const v = easeOut(clamp01((u0 - SPLIT) / (1 - SPLIT)));
-            const c = at(path, lerp(se, s0, v));
-            const lat = p.plat[i];
-            const P = p.place.px(c.x - Math.sin(c.a) * lat, c.y + Math.cos(c.a) * lat);
-            TX = P.x; TY = P.y; TA = c.a + Math.PI;
-            uP = easeInOut(clamp01(u0 / SPLIT));
-            uP2 = easeInOut(clamp01((u0 + 0.02) / SPLIT));
-            if (u0 > SPLIT) L *= 1 + 0.5 * (1 - v);
+            const path = p.paths[p.pk[i]], s0 = p.ps[i], se = s0 * 0.5;
+            const lat = p.plat[i], K = p.place.k;
+            const onLine = (q: PathPt) => p.place.px(q.x - Math.sin(q.a) * lat, q.y + Math.cos(q.a) * lat);
+            if (u0 < SPLIT) {
+              // a Hermite curve from where the current left the stroke to the entry point, arriving tangent to the
+              // centre line and still moving, so the stroke merges into the letter instead of hitting it
+              const ce = at(path, se), E = onLine(ce);
+              const dist = Math.hypot(E.x - x, E.y - y);
+              const m0x = Math.cos(a + Math.PI) * dist * 0.25, m0y = Math.sin(a + Math.PI) * dist * 0.25;
+              const vv = ((s0 - se) * K * 1.6) / (1 - SPLIT) * SPLIT + dist * 0.9; // arrive along the line, from behind
+              const m1x = Math.cos(ce.a) * vv, m1y = Math.sin(ce.a) * vv;
+              const t = u0 / SPLIT, tt = 2 * t * t - t * t * t;
+              const t2 = tt * tt, t3 = t2 * tt;
+              const h00 = 2 * t3 - 3 * t2 + 1, h10 = t3 - 2 * t2 + tt, h01 = -2 * t3 + 3 * t2, h11 = t3 - t2;
+              const d00 = 6 * t2 - 6 * tt, d10 = 3 * t2 - 4 * tt + 1, d01 = -6 * t2 + 6 * tt, d11 = 3 * t2 - 2 * tt;
+              const X = h00 * x + h10 * m0x + h01 * E.x + h11 * m1x;
+              const Y = h00 * y + h10 * m0y + h01 * E.y + h11 * m1y;
+              const hx = d00 * x + d10 * m0x + d01 * E.x + d11 * m1x, hy = d00 * y + d10 * m0y + d01 * E.y + d11 * m1y;
+              const head = Math.atan2(hy, hx) + Math.PI;
+              a = a + angDiff(a, head) * smooth(0, 0.3, t);
+              x = X; y = Y;
+              L *= 1 + 0.45 * Math.sin(Math.PI * t);
+            } else {
+              // then it slides along the centre line into its slot, slowing as it lands
+              const v = clamp01((u0 - SPLIT) / (1 - SPLIT));
+              const ve = 1 - (1 - v) * (1 - v);
+              const c = at(path, lerp(se, s0, ve)), P = onLine(c);
+              x = P.x; y = P.y; a = c.a + Math.PI;
+              L *= 1 + 0.6 * (1 - ve);
+            }
+          } else {
+            // dots: a bowed flight into the coil
+            const TX = p.tx[i], TY = p.ty[i];
+            const uP2 = easeInOut(clamp01(u0 + 0.02));
+            const dx = TX - x, dy = TY - y, dist = Math.hypot(dx, dy);
+            const bk = dist * (0.32 + 0.16 * hash(i, 51));
+            const bow = Math.sin(Math.PI * u) * bk, bow2 = Math.sin(Math.PI * uP2) * bk;
+            const nx = dist > 1e-3 ? -dy / dist : 0, ny = dist > 1e-3 ? dx / dist : 0;
+            const hx = (uP2 - u) * dx + (bow2 - bow) * nx, hy = (uP2 - u) * dy + (bow2 - bow) * ny;
+            const fly = Math.atan2(hy, hx) + Math.PI;
+            const a1 = a + angDiff(a, fly) * smooth(0, 0.25, u0);
+            a = a1 + angDiff(a1, p.ta[i]) * smooth(0.7, 1, u0);
+            x = lerp(x, TX, u) + nx * bow;
+            y = lerp(y, TY, u) + ny * bow;
+            L *= 1 + 0.9 * Math.sin(Math.PI * u0) * (1 - u0);
           }
-          // in flight the stroke points along its path, head first, and stretches; the path bows to one side
-          // (the same hand for every stroke), so the strokes pour in as a spiral
-          const dx = TX - x, dy = TY - y, dist = Math.hypot(dx, dy);
-          const bk = dist * (0.32 + 0.16 * hash(i, 51));
-          const bow = Math.sin(Math.PI * uP) * bk, bow2 = Math.sin(Math.PI * uP2) * bk;
-          const nx = dist > 1e-3 ? -dy / dist : 0, ny = dist > 1e-3 ? dx / dist : 0;
-          const hx = (uP2 - uP) * dx + (bow2 - bow) * nx, hy = (uP2 - uP) * dy + (bow2 - bow) * ny;
-          const fly = Math.atan2(hy, hx) + Math.PI;
-          const a1 = a + angDiff(a, fly) * smooth(0, 0.25, u0);
-          a = a1 + angDiff(a1, TA) * (role === 1 ? smooth(0.38, 0.56, u0) : smooth(0.7, 1, u0));
-          x = lerp(x, TX, uP) + nx * bow;
-          y = lerp(y, TY, uP) + ny * bow;
-          L *= 1 + 0.9 * Math.sin(Math.PI * u0) * (1 - u0);
           L = lerp(L, p.tL[i], u);
           w = lerp(w, p.tw[i], u);
           o = lerp(o, 0.96, u);

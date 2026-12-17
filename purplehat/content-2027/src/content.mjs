@@ -40,7 +40,7 @@ We compose experiences.`.replace('a 2,000-seat plenary', 'a full plenary'),
       { t: 'text', kicker: 'Two', title: 'A place|is a capsule.', tsize: 'd2', body: 'A hall, a lawn, a ballroom, a stage. Empty until someone walks in.', by: 560, art: { name: 'capsule', x: 80, y: 860, w: 920, h: 220, o: { state: 'arrive', sw: 7, ox: 330 } } },
       { t: 'statement', ground: 'blue', kicker: 'Three', title: 'Put one inside|the other and it|switches on.', tsize: 'd2', y: 300, art: { name: 'capsule', x: 80, y: 820, w: 920, h: 300, o: { state: 'on', sw: 8, line: '#FFFFFF', person: '#FFFFFF' } } },
       { t: 'text', kicker: 'The mark', title: 'Three people.|Three places.|One line.', tsize: 'd2', body: 'The dots in PhE sit under the P, the h and the E. They are the people. The strokes are the places they move through.', by: 640, bw: 860 },
-      END('Events for a more|connected tomorrow.', { body: 'Follow along for field notes, cue sheets and the words we use in the control room.' }),
+      END('We compose|experiences.', { body: 'Follow along for field notes, cue sheets and the words we use in the control room.' }),
     ],
     alts: [
       'Cover. A field of violet dots on warm white swells into the shape of a capsule with a blue dot at its end. Headline: What the three dots mean.',

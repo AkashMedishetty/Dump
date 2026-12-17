@@ -88,7 +88,7 @@ const FORMATS: Record<HeroFormat, Fmt> = {
     H: 1920,
     k: 720 / GEOMETRY.width,
     tag: { size: 50, lh: 64, weight: 400, tracking: -0.005 },
-    tagLines: ["Events for a more", "connected tomorrow."],
+    tagLines: ["We compose", "experiences."],
     url: { size: 28, lh: 36, weight: 500, tracking: 0.22 },
     groupScreenY: 880,
     z4: 0.78,

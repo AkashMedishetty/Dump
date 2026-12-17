@@ -57,7 +57,7 @@ const FORMATS: Record<StingFormat, Fmt> = {
     // optical centre of the 9:16 safe area (no text in the top 220 / bottom 420 px)
     cy: 900,
     tag: { size: 56, lh: 68, weight: 400, tracking: -0.005 },
-    tagLines: ["Events for a more", "connected tomorrow."],
+    tagLines: ["We compose", "experiences."],
     gap: 1.0,
   },
 };

@@ -317,9 +317,9 @@ function shotBadge(P: Press, f: number, f2: number, fmt: Fmt) {
   heroBadge(P, cx, top, s, ang, dy, f);
 
   // headline: two passes on beats, the full stop is the one accent dot and lands on the next
-  const size = v ? fit("Conference", 900, 168) : fit("Conference", 800, 168);
+  const size = v ? fit("Conference", 900, 168) : fit("Conference", 820, 196);
   const x = v ? 90 : 1000;
-  const b1 = v ? 1320 : 520, b2 = b1 + size * 0.98;
+  const b1 = v ? 1320 : 500, b2 = b1 + size * 0.98;
   const c1 = pass(f, 45, b1 - size * 0.78, b1 + 6, 5);
   const c2 = pass(f, 60, b2 - size * 0.78, b2 + 6, 5);
   if (c1 > 0) text(P, "violet", "Conference", x, b1, size, { track: -0.035, clipY: c1 });
@@ -377,7 +377,7 @@ function shotPeople(P: Press, f: number, f2: number, fmt: Fmt) {
         { x: 1620, top: 570, s: 0.92, st: V("violet", "paper") },
       ];
   list.forEach((b, i) => {
-    const land = f0 + 10 + Math.round(i * (v ? 4.5 : 3.4));
+    const land = f0 + 8 + Math.round(i * (v ? 4.5 : 3.4));
     const len = b.top + 60;
     let dy: number, ang: number;
     if (f2 < land) {
@@ -581,7 +581,7 @@ function shotProgramme(P: Press, f: number, f2: number, fmt: Fmt, photos: Photos
       : { e, x: i % 2 ? 1000 : X, y: hb + 70 + Math.floor(i / 2) * 400, cw: 340, ch: 236, tx: (i % 2 ? 1000 : X) + 374, row: false },
   );
   cells.forEach((c, i) => {
-    const fi = f0 + 15 + i * 15; // a row per beat
+    const fi = f0 + i * 15; // a row per beat, the first as the sheet lands
     if (v) rule(c.y + 264, X, R, f0 + 4 + i * 3);
     else if (i < 2) rule(c.y + 290, X, R, f0 + 4 + i * 3);
     if (f < fi) return;
@@ -635,9 +635,9 @@ function shotProgramme(P: Press, f: number, f2: number, fmt: Fmt, photos: Photos
 // ------------------------------------------------------------------ sheet 5: the PhE poster
 export function posterLayout(fmt: Fmt) {
   if (fmt === "9x16") {
-    const place = placeLogo("primary", { width: 760, left: 90, top: 400 });
+    const place = placeLogo("primary", { width: 760, left: 90, top: 470 });
     const tx = place.x + 0.75 * place.k;
-    return { place, tx, tsize: 118, t1: 1122, t2: 1240, url: 1440, usize: 34 };
+    return { place, tx, tsize: 118, t1: 1196, t2: 1314, url: 1472, usize: 34 };
   }
   const place = placeLogo("primary", { width: 640, left: 150, top: 300, frameW: 1920, frameH: 1080 });
   const tx = 1010;

@@ -14,6 +14,7 @@ import { PheMediumOnetake, ONETAKE_FRAMES } from "../purplehat/mediums/onetake/O
 import { PheMediumCrowd, PheMediumCrowdWide, CROWD_FRAMES } from "../purplehat/mediums/crowd";
 import { PheMediumPlotter } from "../purplehat/mediums/plotter";
 import { IsoCompositions } from "../purplehat/mediums/isometric/IsoRoot";
+import { InkWashCompositions } from "../purplehat/mediums/ink-wash/InkWashRoot";
 export const PheCompositions: React.FC = () => (
   <>
   <Composition id="PheKitSheet" component={PheKitSheet} durationInFrames={90} fps={30} width={1080} height={1920} />
@@ -35,5 +36,6 @@ export const PheCompositions: React.FC = () => (
   <Composition id="PheMedium-crowd-16x9" component={PheMediumCrowdWide} durationInFrames={CROWD_FRAMES} fps={30} width={1920} height={1080} />
   <PheMediumPlotter />
   <IsoCompositions />
+  <InkWashCompositions />
   </>
 );

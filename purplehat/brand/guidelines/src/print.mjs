@@ -105,7 +105,7 @@ export function tag(variant, side) {
   if (variant === 1) {
     if (side === 'front') {
       s += bg(w, h, '#FFFFFF') + inset(C.violet, 0.4); s += markG(19, r - markH(46) / 2 - 1, 46, { color: C.violet, dot: C.blue });
-      s += T(73, r - 1.6, 'Events for a more', { size: 2.7, fill: C.violet, weight: 400 }) + T(73, r + 2.4, 'connected tomorrow.', { size: 2.7, fill: C.violet, weight: 400 });
+      s += T(73, r - 1.6, 'We compose', { size: 2.7, fill: C.violet, weight: 400 }) + T(73, r + 2.4, 'experiences.', { size: 2.7, fill: C.violet, weight: 400 });
     } else {
       s += bg(w, h, C.warm) + inset(C.blue);
       s += `<circle cx="${w - r}" cy="${r}" r="${r - 8}" fill="none" stroke="${C.blue}" stroke-width="0.6"/>`;

@@ -56,7 +56,7 @@ export function endCardTimes(beats: [number, number, number], fps: number, strok
   return { strokesStart, wordAt, wordDur: 12, tagAt, urlAt, settled, idleAt: beats[2] + Math.round(1.0 * fps) };
 }
 
-export const EndCard: React.FC<EndCardProps> = ({ frame, fps, beats, place: placeIn, tagline = ["Events for a more", "connected tomorrow."], url = END_CARD_URL, heroFrom, heroDepart, strokeScale = 0.6 }) => {
+export const EndCard: React.FC<EndCardProps> = ({ frame, fps, beats, place: placeIn, tagline = ["We compose", "experiences."], url = END_CARD_URL, heroFrom, heroDepart, strokeScale = 0.6 }) => {
   usePheFont();
   const L = endCardLayout();
   const place = placeIn ?? L.place;

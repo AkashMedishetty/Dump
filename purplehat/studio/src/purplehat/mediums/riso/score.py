@@ -257,7 +257,7 @@ pop(sec(90), 81, 0.32)  # the full stop
 f0 = S["people"]
 roller(sec(f0), 0.36, 0.24)
 for i, n in enumerate([74, 76, 78, 81, 83, 86, 81, 74]):
-    land = f0 + 10 + round(i * 4.5)
+    land = f0 + 8 + round(i * 4.5)
     marimba(sec(land), n, 0.2 + 0.03 * (i >= 6), pan=-0.5 + i / 7)
 
 f0 = S["places"]
@@ -272,9 +272,9 @@ for k in range(3):
 f0 = S["programme"]
 roller(sec(f0), 0.22, 0.14)
 for i, n in enumerate([74, 78, 81, 86]):
-    kachunk(sec(f0 + 15 + 15 * i), 0.4)
-    roller(sec(f0 + 15 + 15 * i + 2), 0.18, 0.16)
-    marimba(sec(f0 + 15 + 15 * i), n, 0.14, pan=0.2)
+    kachunk(sec(f0 + 15 * i), 0.4)
+    roller(sec(f0 + 15 * i + 2), 0.18, 0.16)
+    marimba(sec(f0 + 15 * i), n, 0.14, pan=0.2)
 
 f0 = S["poster"]
 spinup(sec(f0 - 2), sec(f0 + 33), 0.22)

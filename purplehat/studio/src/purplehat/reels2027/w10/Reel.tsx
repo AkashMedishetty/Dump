@@ -181,11 +181,11 @@ const Lamp: React.FC<{ frame: number; s: number; i: number; sway: number }> = ({
     <g>
       {cordLen > 1 && top.y > hook.y ? <Stroke d={cordD} width={STRING_W - 2} color={C.violet} cap="round" /> : null}
       <g transform={`translate(${cx} ${cy + r}) scale(${xf.sx * k} ${xf.sy * k}) translate(0 ${-r})`}>
-        <circle cx={0} cy={0} r={r - RING_W / 2} fill={C.warm} stroke={lit > 0 ? C.violet : C.violet200} strokeWidth={RING_W} />
+        <circle cx={0} cy={0} r={r - RING_W / 2} fill={C.warm} stroke={C.violet} strokeWidth={lit > 0 ? RING_W : RING_W * 0.55} />
         {lit > 0 ? <circle cx={0} cy={0} r={Math.max(0, r * lit)} fill={C.violet} /> : null}
       </g>
       {ring > 0 && ring < 1 ? (
-        <circle cx={cx} cy={cy} r={r * (1.25 + 0.95 * ring)} fill="none" stroke={C.violet200} strokeWidth={4.5 * (1 - ring)} />
+        <circle cx={cx} cy={cy} r={r * (1.25 + 0.95 * ring)} fill="none" stroke={C.violet} strokeWidth={3 * (1 - ring)} />
       ) : null}
     </g>
   );

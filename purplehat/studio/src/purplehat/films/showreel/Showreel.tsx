@@ -207,7 +207,7 @@ const EndCardWide: React.FC<{ frame: number; fps: number; heroFrom: { x: number;
   // right column: a hairline divider, the tagline and the URL, aligned to the lockup's top and wordmark baseline
   const colX = 1010;
   const wordBase = place.y + 238.27 * place.k;
-  const tag = layoutText(["Events for a more", "connected tomorrow."], { size: 76, lh: 88, weight: 500, tracking: -0.02 }, colX, place.y + 76 * 0.72 + 4);
+  const tag = layoutText(["We compose", "experiences."], { size: 76, lh: 88, weight: 500, tracking: -0.02 }, colX, place.y + 76 * 0.72 + 4);
   const divX = 900;
   return (
     <g>
