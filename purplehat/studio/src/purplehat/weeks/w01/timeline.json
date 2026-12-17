@@ -1,0 +1,29 @@
+{
+  "fps": 30,
+  "bpm": 120,
+  "beat": 15,
+  "frames": 480,
+  "feed": 7,
+  "sheets": {
+    "standby": [0, 75],
+    "three": [75, 90],
+    "two": [90, 105],
+    "one": [105, 120],
+    "go": [120, 150],
+    "year": [150, 285],
+    "poster": [285, 480]
+  },
+  "cues": {
+    "blink": [15, 30],
+    "blinkOff": 23,
+    "contacts": [165, 180, 195, 210],
+    "lines": [225, 240],
+    "stopLand": 255,
+    "strokes0": 287,
+    "dots": [315, 330, 345],
+    "word": 348,
+    "tag": 360,
+    "url": 375,
+    "register": 319
+  }
+}

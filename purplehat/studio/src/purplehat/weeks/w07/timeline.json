@@ -1,0 +1,19 @@
+{
+  "_doc": "Beat sheet for PheWeek-07 (MICE, letter by letter). 120 bpm at 30 fps: one beat = 15 frames; beat n lands on frame offset + 15 n. Picture (scene.ts) and score (score.py) both read this file. Section beats are relative to the section start.",
+  "fps": 30,
+  "bpm": 120,
+  "beat": 15,
+  "offset": 6,
+  "frames": 590,
+  "hook": { "letters": [0, 1, 2, 3], "fig": 3.5 },
+  "sections": [4, 9, 14, 19],
+  "rel": { "sheet": 0, "lift": 0.5, "land": 1, "num": 1.25, "word": 1.5, "desc": [2, 2.25], "accent": 2.5, "credit": 3, "tape": 3.5 },
+  "collapse": [24, 24.25, 24.5, 24.75],
+  "labels": [25.25, 25.5, 25.75, 26],
+  "clear": [27, 27.75],
+  "flood": [28, 29.25],
+  "dots": [29.75, 30.25, 30.75],
+  "word": 31,
+  "tag": [31.75, 32.25, 32.75],
+  "url": 33.25
+}

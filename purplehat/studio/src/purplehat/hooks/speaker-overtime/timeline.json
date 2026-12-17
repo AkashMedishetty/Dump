@@ -1,0 +1,28 @@
+{
+  "title": "20 Minutes, They Said",
+  "fps": 30,
+  "bpm": 100,
+  "frames": 547,
+  "note": "100 bpm = 18 frames a beat. Picture (SpeakerOvertime.tsx) and sound (score.py) both read this file, so every hit lands on its frame.",
+  "hook": { "zero": 6, "flicker": [10, 13], "blue": 15, "minus": 18, "shrink": [27, 36] },
+  "setup": { "line": 36, "twenty": 54, "minutes": 57, "strike": 72, "out": [84, 90] },
+  "cards": [90, 126, 162, 180, 198],
+  "ramp": [210, 252],
+  "silence": 270,
+  "caption": [273, 277, 281, 285],
+  "bass": 288,
+  "whip": [295, 306],
+  "board": {
+    "before": ["11:40|Q&A  |20M", "12:00|TEA  |15M", "12:15|PANEL|45M", " 1:00|LUNCH|60M"],
+    "after":  ["11:48|Q&A  |12M", "12:00|PANEL|45M", "12:45|TEA  |15M", " 1:00|LUNCH|60M"],
+    "rowStart": [312, 322, 325, 0],
+    "stagger": 1,
+    "step": 3,
+    "jitter": [322, 346],
+    "ring": [334, 348],
+    "pin": 351,
+    "push": [351, 366]
+  },
+  "payoff": { "lines": [369, 378, 387], "hop": [381, 396], "out": 420 },
+  "end": { "dots": [444, 448, 452], "heroDepart": 436 }
+}

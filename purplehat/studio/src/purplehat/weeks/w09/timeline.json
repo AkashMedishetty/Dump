@@ -1,0 +1,60 @@
+{
+  "_doc": "Beat sheet for PheWeek-09 (Dot Study 02 \u00b7 Orbit, folded paper). 120 bpm at 30 fps: one beat = 15 frames; beat n lands on frame offset + 15 n. Picture (scene.ts) and score (score.py) both read this file.",
+  "fps": 30,
+  "bpm": 120,
+  "beat": 15,
+  "offset": 0,
+  "frames": 450,
+  "title": {
+    "label": 0.5,
+    "head": 1,
+    "out": 5.5
+  },
+  "camera": {
+    "macroUntil": 4.5,
+    "wideAt": 8,
+    "trackFrom": 8.5,
+    "trackTo": 10.5,
+    "landFrom": 14.75,
+    "landTo": 16,
+    "pushFrom": 18.5,
+    "pushTo": 22.5
+  },
+  "strokes": {
+    "P": [
+      10,
+      11.6
+    ],
+    "h-stem": [
+      11.25,
+      12.1
+    ],
+    "h-arch": [
+      12,
+      13
+    ],
+    "E-top": [
+      13,
+      13.7
+    ],
+    "E-bowl": [
+      13.5,
+      15
+    ]
+  },
+  "flutter": 1,
+  "depart": 1.6,
+  "land": {
+    "P": 16,
+    "h": 17,
+    "E": 18
+  },
+  "end": {
+    "word": 19,
+    "tag": [
+      20,
+      20.5
+    ],
+    "url": 21.5
+  }
+}

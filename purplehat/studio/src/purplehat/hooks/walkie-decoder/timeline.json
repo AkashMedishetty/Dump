@@ -1,0 +1,76 @@
+{
+  "fps": 30,
+  "duration": 540,
+  "key": "D",
+  "hook": {
+    "start": 0,
+    "sub": 10,
+    "strike": 21,
+    "end": 40
+  },
+  "lines": [
+    {
+      "cut": 40,
+      "said": "We\u2019re good.",
+      "meant": "We are not good.",
+      "gag": "emph",
+      "emph": 2
+    },
+    {
+      "cut": 94,
+      "said": "Two minutes.",
+      "meant": "Eleven minutes.",
+      "gag": "emph",
+      "emph": 0
+    },
+    {
+      "cut": 139,
+      "said": "Holding.",
+      "meant": "Panicking quietly.",
+      "gag": "tremble"
+    },
+    {
+      "cut": 178,
+      "said": "Can someone check the green room?",
+      "meant": "The speaker has vanished.",
+      "gag": "vanish"
+    },
+    {
+      "cut": 220,
+      "said": "Small change in the run of show.",
+      "meant": "Everything has moved.",
+      "gag": "scatter"
+    }
+  ],
+  "doors": {
+    "cut": 259,
+    "said": "Doors in five.",
+    "meant": "Doors in five.",
+    "strikeTry": 267,
+    "strikePeak": 272,
+    "strikeBack": 279,
+    "meant_at": 276,
+    "shrug": 289,
+    "silence": 299
+  },
+  "pull": {
+    "exit": 320,
+    "push": 322,
+    "pushEnd": 334,
+    "grab": 334,
+    "dolly": 336,
+    "dollyEnd": 370,
+    "head1": 360,
+    "head2": 376,
+    "headExit": 402,
+    "sink": 408
+  },
+  "end": {
+    "beats": [
+      432,
+      438,
+      444
+    ],
+    "heroDepart": 408
+  }
+}
