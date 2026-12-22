@@ -30,13 +30,13 @@ def build(F):
     for r in range(4):
         m, e = heat('r-row%d' % r, 1); rows.append(e); f0 = merged('coil', par, [m]); f0.visible_shadow = False
         for c in range(-3, 4):
-            x = c*46.+(23 if r % 2 == 0 else 0)+g.uniform(-3, 3); q = empty('lamp', (x, 62.+r*66, g.uniform(-5, 5)+(12-r*3)), P.root); q.rotation_euler = (0, 0, g.uniform(0, 3))
+            x = math.copysign((33.+7*r)*(1+.0*r)+46.*(abs(c+.5)-.5)+g.uniform(-3, 3), c+.5); q = empty('lamp', (x, 62.+r*66, g.uniform(-5, 5)+(12-r*3)), P.root); q.rotation_euler = (0, 0, g.uniform(0, 3))
             for o in src+[f0]: d = link(bpy.data.objects.new('l', o.data), q); d.visible_shadow = False
     for o in src: o.hide_render = True
     kl = bpy.data.lights.new('fil', 'POINT'); kl.color = lin('#FFB06A'); kl.shadow_soft_size = 4.; ko = link(bpy.data.objects.new('fil', kl), P.root); ko.location = (0, 0, -1.); rl = area('rowl', tuple(P.M @ Vector((0, 170, 60))), tuple(P.M @ Vector((0, 170, -170))), 300, 1., '#FFB87A'); rl.visible_glossy = ko.visible_glossy = w.H.fill.visible_glossy = False; day = dimmer(w)
     def level(t): return (.05+.10*ramp(t, 2, 11)) if t < 12 else mix(.55, 1., out3(ramp(t, 12, 20)))
     def each(f):
-        t = T_(f); k = level(t); d = mix(1., .055, smooth(ramp(t, -2, 9))); day(d, max(d, .10), max(d, .16)); glow(fe, k, 34.); kl.energy = 3.0e4*k**2.2
+        t = T_(f); k = level(t); d = mix(1., .055, smooth(ramp(t, -2, 9))); day(d, max(d, .10), max(d, .045)); glow(fe, k, 34.); kl.energy = 3.0e4*k**2.2
         for i, e in enumerate(rows): glow(e, (1. if t >= 12+6*i else .12)*(.8+.2*out3(ramp(t, 12+6*i, 18+6*i))), 24.)
         rl.data.energy = 9e5*sum(t >= 12+6*i for i in range(4))/4
     def cam(f):

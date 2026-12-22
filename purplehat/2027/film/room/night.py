@@ -4,7 +4,7 @@ from room import r04_light as LG, r09_seat as SE
 from mathutils.bvhtree import BVHTree
 YW, ZW, SW = 905., 322., 8.2                                                                    # the wall of rods: where it stands, its middle, its scale
 CY, R0, DR, NR = 1010., 372., 100., 8                                                           # the rows: centre of the arcs, first radius, step, how many
-HERO = dict(loc=(0., -352., 196.), dip=-1.5, lens=27.)
+HERO = dict(loc=(0., -286., 204.), dip=-1.0, lens=32.)
 def chords(a, b, size=30., r=2.5, d=1.05, pitch=32.):
     """A square lattice truss from a to b as (points, faces) parts."""
     a, b = np.asarray(a, float), np.asarray(b, float); u = (b-a)/np.linalg.norm(b-a); L_ = np.linalg.norm(b-a); v = np.array([0, 1., 0]) if abs(u[1]) < .9 else np.array([1., 0, 0]); w_ = np.cross(u, v); h = size/2; c = [a+v*sv*h+w_*sw*h for sv, sw in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; out = [(*tube_part(p, p+u*L_, r, 18), 0) for p in c]; n = max(1, round(L_/pitch)); s = L_/n

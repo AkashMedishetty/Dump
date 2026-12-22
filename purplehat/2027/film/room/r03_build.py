@@ -1,6 +1,6 @@
 """114-162. Two lengths of stage truss rush at each other. "We build" is milled into one, "it." into the other: the sentence is only there once they are joined. Then the pins drop in."""
 from room.kit import *
-A = START['r03_build']; R = 2.55; S = 24.; ZT = 150.; PIN = 4.3
+A = START['r03_build']; R = 2.55; S = 30.; ZT = 150.; PIN = 4.3
 def module(sx, C):
     """One end of a truss: four chords, end frame, lattice, weld beads, spigots on the left one. x = 0 is the joint."""
     p = []; L_ = 170.; add = lambda q, mi=0: p.append((*q, mi)); g = np.random.default_rng(3 if sx < 0 else 5); X = lambda x: sx*x
@@ -15,7 +15,7 @@ def module(sx, C):
         add(tube_part((X(xr-.15), y, z), (X(xr+.1), y, z), R, 72, R-.05)); add(tube_part((X(xr+.1), y, z), (X(L_), y, z), R-.05, 72)); V, F = tube_part((X(0), y, z), (X(.001), y, z), r0, 72, .01); add((V, F), 0)
         for i in range(44): a = 2*math.pi*i/44; add(ball_part((X(xr)+g.uniform(-.02, .02), y+R*math.cos(a), z+R*math.sin(a)), .235, (1, 1, 1), 6, 8), 1)
         if sx < 0: q = [(0, 2.0), (1., 2.02), (3.4, 1.86), (6.6, 1.34), (7.2, 1.1), (7.4, .8), (7.42, .01)]; [add(tube_part((-X(xa)*1., y, z), (-X(xb)*1., y, z), ra, 48, rb), 2) for (xa, ra), (xb, rb) in zip(q[:-1], q[1:])]
-    e = 11.
+    e = 20.5 if sx < 0 else 8.
     for a, b in ((0, 1), (2, 3), (0, 2), (1, 3)): c, d = np.array([X(e), *ch[a]]), np.array([X(e), *ch[b]]); add(tube_part(c, d, 1.15, 40)); weld(c, d-c, 1.15, R); weld(d, c-d, 1.15, R)
     for a, b in ((0, 1), (2, 3), (0, 2), (1, 3)):
         for i in range(5):

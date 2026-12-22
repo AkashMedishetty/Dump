@@ -8,10 +8,10 @@ def biscuit():
     """A butter biscuit as a relief: scalloped edge, raised rim, soft raised letters, docker holes, a browned skin."""
     nx, ny = 520, 412; px = nx/BW_; W_, H_ = nx, ny; im = np.zeros((ny, nx), np.float32); pil = Image.new('L', (W_, H_), 0); d = ImageDraw.Draw(pil); f = ImageFont.truetype(TTF % 'ExpandedExtraBold', 82); d.text((W_/2, H_*.475), 'We', 255, font=f, anchor='ms'); d.text((W_/2, H_*.695), 'feed it.', 255, font=f, anchor='ms'); L_ = gaussian_filter(np.asarray(pil, np.float32)/255, 1.6); Y, X = np.mgrid[0:ny, 0:nx]; x, y = (X-nx/2+.5)/px, (ny/2-Y-.5)/px
     a, b = BW_/2-.35, BH_/2-.35; per = lambda u, v: .13*np.abs(np.sin(u*math.pi/.62))*(v > 0)+0; ex, ey = np.abs(x)/a, np.abs(y)/b; q = (ex**9+ey**9)**(1/9); an = np.arctan2(y/b, x/a); arc = np.where(ex > ey, y, x); sc = .20*np.abs(np.sin(arc*math.pi/.70)); dist = (1-q)*b+sc-.10; g = np.random.default_rng(3); n1 = gaussian_filter(g.normal(0, 1, (ny, nx)), 2.2)*4; n2 = gaussian_filter(g.normal(0, 1, (ny, nx)), 14)*26; n3 = gaussian_filter(g.normal(0, 1, (ny, nx)), .8)*1.6
-    edge = np.clip(dist/.34, 0, 1); dome = np.sqrt(np.clip(1-(1-edge)**2, 0, 1)); rim = np.exp(-((dist-.62)/.15)**2); h = .66*dome+.12*rim+.17*L_+.010*n1+.018*n2+.006*n3
+    edge = np.clip(dist/.34, 0, 1); dome = np.sqrt(np.clip(1-(1-edge)**2, 0, 1)); rim = np.exp(-((dist-.62)/.15)**2); h = .66*dome+.12*rim+.21*L_+.010*n1+.018*n2+.006*n3
     for u in np.linspace(-a+1.15, a-1.15, 8):
         for v in (-b+1.05, b-1.05): h -= .30*np.exp(-(((x-u)**2+(y-v)**2)/.0085))
-    toast = np.clip(.30+.30*L_+.34*rim+.62*np.clip(1-dist/.42, 0, 1)+.10*n2+.05*n1, 0, 1); return x, y, np.where(dist > 0, h, -.02), toast, dist
+    toast = np.clip(.26+.46*L_+.34*rim+.62*np.clip(1-dist/.42, 0, 1)+.10*n2+.05*n1, 0, 1); return x, y, np.where(dist > 0, h, -.02), toast, dist
 def build(F):
     FR = list(F); T_ = lambda f: f-A; w = World('white', (), ring=False, lit=(2, 4), at_u=.5, win=(270, 46, 540), pitch=420., bars=(1, 3), fill=.95, power=7.4); k0 = frame((0, 0, 2.2), 90., 60., 33., .485, lens=52)
     tb = turned('table', [(0, 0), (44., 0), (45., -.4), (45.4, -1.6), (44., -3.), (0, -3.)], principled('r-table', '#1247CC', rough=.16, coat=.8, coat_rough=.05, spec=.4), 180, 1); tb.location = (0, 0, 3.1)
