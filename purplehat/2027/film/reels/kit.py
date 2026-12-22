@@ -56,3 +56,8 @@ def reveal(name, hex_, F, fn, axis=1, rough=.6, spec=.1, keep=1):
     l.new(g.outputs['Position'], sp.inputs[0]); c.operation = 'GREATER_THAN' if keep > 0 else 'LESS_THAN'; l.new(sp.outputs[axis], c.inputs[0]); l.new(v.outputs[0], c.inputs[1]); l.new(c.outputs[0], mx.inputs[0]); l.new(tr.outputs[0], mx.inputs[1]); l.new(b.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], o.inputs['Surface']); bake_value(t, v.outputs[0].path_from_id('default_value'), F, [fn(f) for f in F]); return m
 def words_ink(): return principled('t-inkw', '#0A0538', rough=.7, spec=.05)                   # for words on white: full sun lifts it to the brand's indigo
 NAVY = '#07064A'                                                                            # ink for things in the blue hall
+
+def way_(psi, dip): return np.array([math.cos(psi)*math.cos(dip), math.sin(psi)*math.cos(dip), -math.sin(dip)])
+def frame(T, psi, dip, D, sy, lens=40, **k):
+    """A camera pose: the lens looks along heading psi, down by dip (degrees), with T at height sy (0..1) in the middle of the picture and D cm away."""
+    f = lens/36*1920; e = math.atan((.5-sy)*1920/f); p, d = math.radians(psi), math.radians(dip); l = np.asarray(T, float)-D*way_(p, d-e); return dict(loc=tuple(l), at=tuple(l+D*way_(p, d)), lens=lens, **k)
