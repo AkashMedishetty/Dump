@@ -41,14 +41,14 @@ def render(reel, out):
     import importlib; from remember import film as FM, hall; from remember.film import shoot; R = importlib.import_module('reels.'+reel); p = json.load(open(out+'/plan.json'))['spp']; [os.makedirs(out+'/'+d, exist_ok=True) for d in ('exr', 'lock')]; T = time.time(); lim = float(os.environ.get('HOURS', '1.9'))*3600; done = lambda f: not p[str(f)] or os.path.exists('%s/exr/%04d.json' % (out, f)); B = int(os.environ.get('BLOCK', 8)); jobs = []
     for fn, a, b in R.CUTS: F = [f for f in sorted(map(int, p)) if a <= f < b and p[str(f)]]; jobs += [F[i:i+B] for i in range(0, len(F), B)]
     for J in jobs:
-        J = [f for f in J if not done(f)]
+        key = '%s/lock/%04d' % (out, J[0]); J = [f for f in J if not done(f)]                      # a block belongs to one worker, however far it has got
         if not J or time.time()-T > lim: continue
-        try: os.mkdir('%s/lock/%04d' % (out, J[0]))
+        try: os.mkdir(key)
         except FileExistsError: continue
         fn = next(fn for fn, a, b in R.CUTS if a <= J[0] < b); sc = FM.start(PCT, 8); c = sc.cycles; c.max_bounces, c.diffuse_bounces, c.use_light_tree = 4, 2, getattr(fn, 'tree', False); each, gr = fn(range(J[0]-2, J[-1]+3)); hall.thrift()
         for f in J:
             t = time.time(); c.samples = p[str(f)]; sc.frame_set(f); each and each(f); e = '%s/exr/%04d' % (out, f); shoot('%s/.%04d.exr' % (out, f)); os.rename('%s/.%04d.exr' % (out, f), e+'.exr'); json.dump({k: (list(map(float, v)) if isinstance(v, (tuple, list, np.ndarray)) else v) for k, v in gr(f).items()}, open(e+'.json', 'w')); print(reel, f, p[str(f)], '%.0f s' % (time.time()-t), flush=True)
-        os.rmdir('%s/lock/%04d' % (out, J[0]))
+        os.rmdir(key)
 def up(a):
     """To 1080 x 1920, in a domain where a highlight does not ring, then a touch of sharpness back."""
     q = np.log2(np.maximum(a, 0)*24+1); q = cv2.resize(q, (1080, 1920), interpolation=cv2.INTER_LANCZOS4) if q.shape[0] != 1920 else q; l = q.mean(2); q = q+(.45*(l-cv2.GaussianBlur(l, (0, 0), 1.15)))[..., None]; return ((2**np.maximum(q, 0)-1)/24).astype(np.float32)

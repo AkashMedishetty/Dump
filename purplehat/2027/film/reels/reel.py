@@ -12,8 +12,8 @@ def main(name, pct, spp, out, sel=None):
     B = int(os.environ.get('BLOCK', '10')); jobs = [(fn, F[i:i+B]) for fn, a, b in R.CUTS for F in [[f for f in W if a <= f < b]] for i in range(0, len(F), B)]
     for fn, F in jobs:
         if time.time()-T > lim: break
-        F = [f for f in F if not os.path.exists(f'{out}/jpg/{f:04d}.jpg')]; lk = f'{out}/lock/{F[0]:04d}' if F else None
-        if not F: continue
+        B0 = F; F = [f for f in F if not os.path.exists(f'{out}/jpg/{f:04d}.jpg')]; lk = f'{out}/lock/{B0[0]:04d}'                  # a block belongs to one worker, however far it has got
+        if not F or any(os.path.exists(f'{out}/lock/{f:04d}') for f in B0): continue
         try: os.close(os.open(lk, os.O_CREAT | os.O_EXCL))
         except FileExistsError: continue
         sc = FM.start(pct, spp); c = sc.cycles; c.max_bounces, c.diffuse_bounces, c.use_light_tree = 4, 2, False; t0 = time.time(); each, gr = fn(range(F[0]-2, F[-1]+3)); hall.thrift(); print(name, F[0], 'built %.1f s' % (time.time()-t0), flush=True)

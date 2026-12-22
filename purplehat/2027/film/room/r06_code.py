@@ -1,6 +1,6 @@
-"""258-318. A wall of flip-dots: 2,300 lacquered discs, white on one side, blue on the other. Ones and noughts that click over into the words, and then into a QR code. It is real: it opens purplehatevents.in."""
+"""258-318. A wall of flip-dots: 3,315 lacquered discs, white on one side, blue on the other. Ones and noughts that click over into the words, and then into a QR code. It is real: it opens purplehatevents.in."""
 from room.kit import *
-A = START['r06_code']; NX, NY = 39, 65; D0 = 81.5
+A = START['r06_code']; NX, NY = 51, 65; D0 = 81.5
 QR = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qr.txt')).read().split()                      # opens https://purplehatevents.in
 FONT = {'W': '10001 10001 10001 10101 10101 11011 10001', 'e': '00000 00000 01110 10001 11111 10000 01110', 'c': '00000 00000 01110 10001 10000 10001 01110', 'o': '00000 00000 01110 10001 10001 10001 01110', 'd': '00001 00001 01101 10011 10001 10001 01111', 'i': '1 0 1 1 1 1 1', 't': '010 010 111 010 010 010 011', '.': '0 0 0 0 0 0 1'}
 def dots(lines, y0, lead=10):

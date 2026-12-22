@@ -11,7 +11,7 @@ The PurpleHat services film. 30 seconds, 9:16, 24 frames a second, 120 beats a m
 | 114–162 | We build it. | aluminium truss, steel pins | Stage & production |
 | 162–210 | We light it. | a glowing wire in clear glass | Light & LED |
 | 210–258 | We tune it. | white sand on a loudspeaker | Sound |
-| 258–318 | We code it. | 2,535 flip-dots; they turn into a QR code that opens purplehatevents.in | Websites & apps |
+| 258–318 | We code it. | 3,315 flip-dots; they turn into a QR code that opens purplehatevents.in | Websites & apps |
 | 318–378 | We wake it. | a wall of rods that answers a hand | Experiential installations |
 | 378–426 | We dress it. | blue satin over lacquered letters | Brand activations |
 | 426–474 | We seat it. | brass on velvet, oak | Conferences & PCO |
