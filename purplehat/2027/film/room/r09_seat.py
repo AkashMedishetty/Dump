@@ -24,7 +24,7 @@ def build(F):
     for r in range(1, 6): rbox('step', 900, 100., 30.*r, .4, coat('r-step', '#1746C8', .5, .06), loc=(0, 100.*r+8, 15.*r), parent=P.root)
     hero = empty('hero', (0, 4, 46), P.root); hero.rotation_euler = (rec, 0, 0); sz = 17.2
     for i, s in enumerate(('We', 'seat', 'it.')): t = solid_text('word', s, sz, br, .55, .10, (0, -7.7, H_-17.2-i*sz*.93), (math.pi/2, 0, 0), parent=hero)
-    softbox(P, (-120, -190, 190), (0, 0, 80), 170, 120, 2.6e5, seen=False); mirror(P, (-60, -330, 150), (0, 0, 90), 330, 190, 2.1, '#FFF6E8')
+    softbox(P, (-120, -190, 190), (0, 0, 80), 170, 120, 2.6e5, seen=False); mirror(P, (-95, -330, 185), (0, 0, 90), 250, 210, 3.0, '#FFF4E2', .5); mirror(P, (190, -250, 60), (0, 0, 90), 120, 200, .9, '#7FA6FF', .5)
     def cam(f):
         t = T_(f); e = out3(ramp(t, -3, 13)); s = ramp(t, 10, 48); tg = np.array([0, 0., 46+H_/2+1]); k = frame(tuple(tg), 90.+13*(1-e), 9.+17*(1-e), 146.+46*(1-e)-7*s, .47, lens=48); return P.cam(dict(k, roll=7*(1-e)+.5*settle(t, 12, 2.2, 2.), fstop=.7, focus=(0, -8, 80)))
     w.camera(cam, F); return None, grade(w)

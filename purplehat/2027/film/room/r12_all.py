@@ -1,10 +1,7 @@
-"""558-618. All of it at once, at night, everything on. The lens comes to rest exactly where the film began. Then every lamp goes out, and for one beat there is nothing."""
+"""558-618. All of it at once. From above, the rows stand exactly as they were drawn; the lens dives through the lamps to the last row. On the stage a hand of light conducts, closes, and every lamp goes out. For one beat there is nothing."""
 from room.night import *
 A = START['r12_all']
 def cam_all(t):
-    """From just behind the ribbon up to the pose of the first line."""
-    e = quint(ramp(t, -36, 40)) if False else smooth(ramp(t, -12, 44)); k = frame((0, 0, 0), 90., 21., 460., .615, lens=26); l0, a0 = np.array([0., -560., 128.]), np.array([0., -100., 118.]); l1, a1 = np.array(k['loc']), np.array(k['at']); return dict(loc=tuple(l0+(l1-l0)*e), at=tuple(a0+(a1-a0)*e), lens=40+(26-40)*smooth(ramp(t, -12, 26)), fstop=mix(1.2, 5.6, e), focus=mix(560., 700., e), roll=2.2*math.sin(math.pi*ramp(t, -8, 40)))
+    e = smooth(ramp(t, -4, 34)); e2 = smooth(ramp(t, 2, 36)); s = ramp(t, 30, 60); l0, l1 = np.array([0., 470., 806.]), np.array(HERO['loc']); y = l0[1]+(l1[1]-l0[1])*e; z = l0[2]+(l1[2]-l0[2])*e; return pose((0., y+14*s, z), mix(86., HERO['dip'], e2), mix(18., HERO['lens'], e), 4., mix(760., 1050., e), 3.5*math.sin(math.pi*ramp(t, -4, 34)))
 def build(F):
-    off = lambda t, r: (1.-ramp(t, 47.5+.35*r, 50+.35*r))*(.9+.1*math.exp(-((t % 12)/4.))); w, each0 = night_hall(F, A, off)
-    def each(f): each0(f)
-    w.camera(lambda f: cam_all(f-A), F); return each, grade(w, bloom=.12, thr=1.0, haze=.0)
+    off = lambda t, r: (1.-ramp(t, 47.6+.30*r, 49.6+.30*r))*(.93+.07*math.exp(-((t % 12)/4.))); con = lambda t: 1.-smooth(ramp(t, 40, 47)) ; w, each = night_hall(F, A, off, con, wave=lambda t: (9*math.sin((t-6)*math.pi/12)*(1-ramp(t, 34, 42)), 4*math.sin(t*.2))); w.camera(lambda f: cam_all(f-A), F); return each, grade(w, bloom=.14, thr=1.0, fade=.02)

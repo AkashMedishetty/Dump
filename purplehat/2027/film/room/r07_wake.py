@@ -10,7 +10,7 @@ def build(F):
     q = np.load(os.path.join(os.path.dirname(__file__), 'hand.npz')); HO, HC, HF = q['open'].astype(float), q['curl'].astype(float), [tuple(map(int, f)) for f in q['faces']]; r = np.hypot(C_[:, 0], C_[:, 1]+1.); wv = np.random.default_rng(1).uniform(.96, 1.04, n)
     def hand(t):
         if t < 0 or t > 29: return np.zeros(n)
-        o = smooth(ramp(t, 6, 15)); V = HC+(HO-HC)*o; V = V-[0., 1.5, 0.]; s = 1.62; ti = math.radians(31-9*o+3*math.sin(t*.35)); ro = math.radians(-9+7*o); V = V*s; y, z = V[:, 1].copy(), V[:, 2].copy(); V[:, 1], V[:, 2] = y*math.cos(ti)-z*math.sin(ti)*.0, z*math.cos(ti)+y*math.sin(ti); x, y = V[:, 0].copy(), V[:, 1].copy(); V[:, 0], V[:, 1] = x*math.cos(ro)-y*math.sin(ro), x*math.sin(ro)+y*math.cos(ro)
+        o = smooth(ramp(t, 6, 15)); V = HC+(HO-HC)*o; V = V-[0., 1.5, 0.]; s = 1.36; ti = math.radians(31-9*o+3*math.sin(t*.35)); ro = math.radians(-9+7*o); V = V*s; y, z = V[:, 1].copy(), V[:, 2].copy(); V[:, 1], V[:, 2] = y*math.cos(ti)-z*math.sin(ti)*.0, z*math.cos(ti)+y*math.sin(ti); x, y = V[:, 0].copy(), V[:, 1].copy(); V[:, 0], V[:, 1] = x*math.cos(ro)-y*math.sin(ro), x*math.sin(ro)+y*math.cos(ro)
         dz = -26+31.*back(ramp(t, 0, 12), 1.1) if t < 12 else 5.+1.2*math.sin((t-12)*.3)-34*in2(ramp(t, 21, 28)); V[:, 2] += dz; tr = BVHTree.FromPolygons(V.tolist(), HF); h = np.zeros(n); lo, hi = V[:, :2].min(0)-1, V[:, :2].max(0)+1
         for i in np.nonzero(((C_ > lo) & (C_ < hi)).all(1))[0]:
             c = tr.ray_cast(Vector((C_[i, 0], C_[i, 1], 60)), Vector((0, 0, -1)))
@@ -31,5 +31,5 @@ def build(F):
         if top: K_(c.outputs[0], b.inputs['Emission Color']); K_(rng(hgt, .15, 2.2, 0., 1.05, True), b.inputs['Emission Strength'])
     me.materials.append(mt); me.materials.append(mt2); o = link(bpy.data.objects.new('rods', me), P.root); shape_anim(o, FR, [V(T_(f)) for f in FR]); pl = rbox('plate', 60, 1., 90, .2, principled('r-plate', '#07103F', rough=.7), loc=(0, .9, 0), parent=P.root)
     def cam(f):
-        t = T_(f); e = smooth(ramp(t, 22, 36)); a_ = 1-out3(ramp(t, -3, 12)); s = ramp(t, 30, 60); k = frame((0, 0, 0), 90.+(17+10*a_-1.0*t*.35)*(1-e), 7.*(1-e)+6*a_, D0-(9+10*a_)*(1-e)-2.5*s, .47, lens=50); return P.cam(dict(k, roll=-6*(1-e)-5*a_, fstop=mix(.42, .9, e), focus=(0, -2.5-4.*(1-e), 0)))
+        t = T_(f); e = smooth(ramp(t, 22, 36)); a_ = 1-out3(ramp(t, -3, 12)); s = ramp(t, 30, 60); k = frame((-1.6*(1-e), 0, 0), 90.+(17+10*a_-1.0*t*.35)*(1-e), 7.*(1-e)+6*a_, D0-(9+10*a_)*(1-e)-2.5*s, .47, lens=50); return P.cam(dict(k, roll=-6*(1-e)-5*a_, fstop=mix(.42, .9, e), focus=(0, -2.5-4.*(1-e), 0)))
     w.camera(cam, F); return None, grade(w)

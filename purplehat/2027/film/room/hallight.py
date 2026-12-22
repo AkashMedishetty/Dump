@@ -21,7 +21,8 @@ def empty_hall(F, masks, sweep, A, power=46., day=1.):
     U, V = np.meshgrid(np.linspace(-.9, 1.9, nx), np.linspace(.36, 1.5, ny)); L_ = floor_points(K0, np.stack([U.ravel(), V.ravel()], 1), 0.)+np.array(to)*Hs/to.z; F_ = [tuple(f) for f in grid(ny, nx)]
     for i, (a, t0, t1) in enumerate(masks):
         m = bpy.data.materials.new('stencil'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K_ = nt.nodes.new, nt.links.new; tx = N('ShaderNodeTexImage'); tx.image = picture('mask%d' % i, a); tx.extension = 'CLIP'; tx.interpolation = 'Cubic'; tr, bl, mx, o_ = N('ShaderNodeBsdfTransparent'), N('ShaderNodeBsdfDiffuse'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); bl.inputs[0].default_value = (0, 0, 0, 1); K_(tx.outputs['Color'], mx.inputs[0]); K_(bl.outputs[0], mx.inputs[1]); K_(tr.outputs[0], mx.inputs[2]); K_(mx.outputs[0], o_.inputs[0]); o = mesh_obj('stencil', L_, F_, m, False); uvs(o, np.stack([U.ravel(), 1-V.ravel()], 1)); o.visible_camera = o.visible_diffuse = o.visible_glossy = o.visible_transmission = False; g.append((o, t0, t1))
-    w.H.key.visible_glossy = False; key = w.H.key; d0 = Vector(w.H.dir); e0 = key.data.energy
+    w.H.key.visible_glossy = False; key = w.H.key; d0 = Vector(w.H.dir); key.data.color = (1., .185, .031); e0 = key.data.energy*22.         # the floor swallows red and green, so the letters get light that comes back white
+   
     def each(f):
         t = f-A; tu, si, st = sweep(t); d = Matrix.Rotation(math.radians(tu), 3, 'Z') @ d0; key.rotation_mode = 'QUATERNION'; key.rotation_quaternion = d.to_track_quat('-Z', 'Y'); key.data.angle = math.radians(si); key.data.energy = e0*st; w.H.dir = d
         for o, a, b in g: o.hide_render = not a <= t < b
