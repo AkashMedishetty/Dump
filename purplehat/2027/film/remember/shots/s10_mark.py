@@ -48,7 +48,7 @@ def chair(h, F):
     for f in F:
         x = f-CLACK; q = 1-ramp(f, CLACK-4.2, CLACK)**1.7 if x < 0 else -.018*math.exp(-x/2.2)*math.sin(x*1.9); z = fall(f, CLACK, 7.5, 330, 1.8) if x < 0 else hop(f, CLACK, 1.6, 1.05, 2.4); P = pose(q, 0., z, -.10*(1-ramp(f, CLACK-6, CLACK)))
         for k in range(3): M[k].append(B @ P[k])
-    for o, m in zip(h.ob, M): bake(o, F, m, [f >= CLACK-8 for f in F])
+    for o, m, back_ in zip(h.ob, M, (1, 0, 0)): bake(o, F, m, [f >= CLACK-8 and not (back_ and 551 <= f < 614) for f in F])   # far above, the back would bite a piece out of the last dot
 def names(w, F):
     """Names and slots go quiet as the P lies down: from far above the stroke has to be one dark tone."""
     m = coat('m-names', '#FFFFFF', .5); b = nodes(m).inputs['Base Color']; d = lin(DEEP)
@@ -57,8 +57,10 @@ def names(w, F):
     for k in ('main', 'gloss', 'band', 'rubber'):                                              # and the shine goes, or the sky turns the indigo grey
         b = nodes(w.C[k]).inputs['Specular IOR Level']; v = b.default_value; bake_value(w.C[k].node_tree, b.path_from_id('default_value'), F, [mix(v, .04, smooth(ramp(f, 384, 420))) for f in F])
 # ------------------------------------------------------------------ light: the day runs past while the mark is built, and stops with it
-AZ = lambda f: float(keys(f, [(342, 66), (378, 72, in2), (449, 128, smooth), (508, 126, smooth), (541, 135, lin_), (624, 135.5, lin_)]))
-EL = lambda f: float(keys(f, [(342, 38), (384, 43, smooth), (449, 60, smooth), (624, 61, lin_)]))
+LAST = [f+o for f in (558, 582) for o in ST]                                                   # the figure once more, whole: the sun steps round the mark like the hand of a clock
+def step(f): return sum(ramp(f, h-.5, h+1.2)-.10*settle(f, h+1.2, 1.5, 1.7)*(f > h+1.2) for h in LAST)
+AZ = lambda f: float(keys(f, [(342, 66), (378, 72, in2), (449, 128, smooth), (482, 128), (506, 124, smooth), (541, 130, lin_), (700, 130)]))+7.*step(f)
+EL = lambda f: float(keys(f, [(342, 38), (384, 43, smooth), (449, 60, smooth), (482, 60), (506, 75, smooth), (541, 77, lin_), (557, 68, smooth), (700, 68)]))-1.6*step(f)
 BARS = [(120, -900, 74), (252, -680, 30), (420, 760, 74), (520, 980, 30)]
 def light(w, F):
     def rot(f): a, e = math.radians(AZ(f)), math.radians(EL(f)); return (-Vector((math.cos(e)*math.cos(a), math.cos(e)*math.sin(a), math.sin(e)))).to_track_quat('-Z', 'Y').to_matrix().to_4x4()
@@ -88,7 +90,7 @@ def shot(f):
     if f < 612: e = smooth(ramp(f, 539, 541.5))*(1-(1-ramp(f, 539, 559))**3.2); p = (S-T1_)/math.exp(c)*in2(ramp(f, 540, 557))**.8; k = math.exp(mix(b2, c, e)); return mix(S-p*k, T1_, ramp(f, 556, 558)), k, 90, 90, 1.*(1-e), mix(50, FLAT, e)
     e = in2(ramp(f, 611, 624.5)); p = (S-T1_)/math.exp(c)*(1-out3(ramp(f, 611, 621))); k = math.exp(mix(c, math.log(6), e)); return S-p*k, k, 90, 90, -10*e, mix(FLAT, 40, e)
 def cam(f):
-    T, k, th, ps, roll, lens = shot(f); j = sum(settle(f, h, 1.9, 2.) for h in HIT+[CLACK] if h <= f); k *= 1+.011*j; th, ps = math.radians(th), math.radians(ps); D = k*lens/20.25; d = np.array([math.cos(th)*math.cos(ps), math.cos(th)*math.sin(ps), -math.sin(th)]); u = (math.sin(th)*math.cos(ps), math.sin(th)*math.sin(ps), math.cos(th))
+    T, k, th, ps, roll, lens = shot(f); j = sum(settle(f, h, 1.9, 2.) for h in HIT+[CLACK] if h <= f)+.4*sum(settle(f, h, 1.9, 2.) for h in LAST if h <= f); k *= 1+.011*j; th, ps = math.radians(th), math.radians(ps); D = k*lens/20.25; d = np.array([math.cos(th)*math.cos(ps), math.cos(th)*math.sin(ps), -math.sin(th)]); u = (math.sin(th)*math.cos(ps), math.sin(th)*math.sin(ps), math.cos(th))
     return dict(loc=T-d*D, at=T, up=u, lens=lens, roll=roll+.35*settle(f, 342, 1.9, 2.4)+.25*j, fstop=float(keys(f, [(342, .9), (384, 2.), (430, 8.), (486, 8.), (495, .5), (506, .5), (518, 3.), (545, 3.), (556, 8.)], smooth)), focus=float(D))
 def build(F):
     F = list(F); w = World('white', ('badges', 'carpet', 'cable', 'sign', 'queue', 'tray', 'reel'), chair=F[-1] >= 485, ring=True, lit=(-396, 10), az=66, el=36, fill=1.5, room=False); M = w.M; n = len(F)
@@ -104,7 +106,7 @@ def build(F):
     for o in [r.root]+list(r.root.children_recursive): o.hide_render = F[-1] < 417
     w.sign.bake(F, lambda f: bar(w.sign, f)); queue(w.queue, F)
     if w.chair:
-        chair(w.chair, F); vis = [f < 549 for f in F]
+        chair(w.chair, F); vis = [508 <= f < 549 for f in F]
         bake(w.chair.word, F, [w.chair.word.matrix_basis.copy()]*n, vis)
     bake(w.ring, F, [Matrix.Identity(4)]*n, [f < 520 for f in F]); x0 = C(0, 0)[0]
     for body, size, xx, yy, face, a, b in (('You forgot the chair.', 836, x0-2, -304, 'AnekLatin-ExpandedSemiBold', 442, 491), ('PurpleHat Events', 700, x0-4, -318, 'AnekLatin-ExpandedSemiBold', 526, 999), ('We compose experiences.', 700, x0-3, -416, 'AnekLatin-ExpandedMedium', 526, 999)):

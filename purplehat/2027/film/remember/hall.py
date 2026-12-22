@@ -13,8 +13,9 @@ def coat(name, hex_, rough=.34, orange=.10, wear=.0, metal=0., spec=.5, scale=1.
     if m.get('done'): return m
     b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; s = scale
     K_(rng(M('ADD', M('MULTIPLY', noise(P, .10*s, 6, .6), .6), M('MULTIPLY', noise(P, .9*s, 5, .7), .4)), .38, .64, max(.06, rough-.08), rough+.12), b.inputs['Roughness']); K_(bump(noise(P, 7.*s, 3, .5), orange, .03), b.inputs['Normal']); m['done'] = 1; return m
-def mats():
-    return dict(white=coat('m-white', '#F4F5F9', .33), indigo=coat('m-indigo', INDIGO, .36, .08), seat=coat('m-blue', BLUE, .30, .08), blue=coat('m-blue', BLUE, .30, .08), foot=principled('m-foot', '#15161C', rough=.6), word=principled('m-word', '#FFFFFF', rough=.55, spec=.3), ink=principled('m-ink', '#1B0850', rough=.7, spec=.10), steel=anodised('m-steel', '#C9CCD6', rough=.26, wear=.12, scale=.5, metal=1., streak=(1, 9, 1), bump=.02))
+SEAT = '#4F8BFF'                                                                            # the dot colour the brand uses on dark; the blue hall is the dark version of the mark
+def mats(blue=False):
+    return dict(white=coat('m-white', '#F4F5F9', .33), indigo=coat('m-indigo', INDIGO, .36, .08), seat=coat('m-seat', SEAT if blue else BLUE, .46, .08, spec=.22), blue=coat('m-blue', BLUE, .30, .08), foot=principled('m-foot', '#15161C', rough=.6), word=principled('m-word', '#FFFFFF', rough=.55, spec=.3), ink=principled('m-ink', '#1B0850', rough=.7, spec=.10), steel=anodised('m-steel', '#C9CCD6', rough=.26, wear=.12, scale=.5, metal=1., streak=(1, 9, 1), bump=.02))
 
 def white_floor(name='white-floor', hex_='#F2F3F6', low='#EBEDF1'):
     """Painted hall floor, white: roller lap marks, satin patches, hairline scuffs, a little grit."""
@@ -43,7 +44,7 @@ def quiet(m, col, bounce, k=.62):
 class Hall:
     """One hall, two colours. The windows are real holes in the back wall, so light patches, bars and the view all agree."""
     def __init__(s, colour='blue', back=620., lit=(0, -70), az=66., el=27., power=9., sky=.30, win=(178, 46, 540), pitch=296., at_u=.52, wall_h=690., glass=2.6, soft=.5, sun_hex=None, sky_hex=('#E4ECFB', '#C9D6F0'), fill=1., bars=(1, 3), walls=True, room=True, half=1180., front=-1500.):
-        s.colour, s.M = colour, mats(); blue = colour == 'blue'; s.floor = rbox('floor', 5200, 5200, 4, .1, matte_floor() if blue else white_floor(), loc=(0, 0, -2)); s.cam = camera(lens=50); s.cam.data.clip_start = .5; s.cam.data.clip_end = 9000
+        blue = colour == 'blue'; s.colour, s.M = colour, mats(blue); s.floor = rbox('floor', 5200, 5200, 4, .1, matte_floor() if blue else white_floor(), loc=(0, 0, -2)); s.cam = camera(lens=50); s.cam.data.clip_start = .5; s.cam.data.clip_end = 9000
         a, e = math.radians(az), math.radians(el); to = Vector((math.cos(e)*math.cos(a), math.cos(e)*math.sin(a), math.sin(e))); s.dir = -to; s.key = sun('sun', s.dir, power, sun_hex or ('#FFF6E8' if blue else '#FFFDF9'), soft); world(*sky_hex, sky); s.obs = []
         if fill: s.fill = area('fill', (-260, -900, 420), (0, 0, 40), 700, fill*(6.5e6 if blue else 3.2e6), '#FFFFFF')
         if not walls: return

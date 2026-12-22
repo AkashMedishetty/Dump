@@ -10,7 +10,7 @@ from remember.things import *
 from remember.rig import *
 T0 = 6                                                                                       # hits fall on frames 6, 18, 30 ... (120 bpm at 24 fps, 12 frames a beat)
 def beat(k): return T0+12*k
-SUN = dict(blue=dict(az=66, el=27, power=8.4), white=dict(az=66, el=34, power=6.6, sky=.44, glass=2.2))
+SUN = dict(blue=dict(az=66, el=27, power=8.4), white=dict(az=66, el=34, power=6.6, sky=.40, glass=2.2, sun_hex='#FFF6E6', sky_hex=('#A6C4FF', '#7DA6FF')))
 KIND = dict(badges=Badges, carpet=Carpet, cable=Cable, sign=Sign, queue=Queue, tray=Tray, reel=Reel)
 
 class World:
