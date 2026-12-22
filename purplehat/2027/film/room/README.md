@@ -25,8 +25,9 @@ The PurpleHat services film. 30 seconds, 9:16, 24 frames a second, 120 beats a m
 
 - `edit.py` which set plays when, the lines, the captions. `kit.py` materials and tools. `hallight.py` the empty hall and its sunlight letters. `night.py` the full hall.
 - `r01_room.py` to `r14_mark.py`, one file a set.
-- `sim_satin.py`, `sim_ribbon.py` the two cloth simulations. Run them once before rendering; they write to `/opt/phe/work/sim/`.
-- `caps.py` lays the captions over the finished frames. `sound.py` makes the sound.
+- `sim_satin.py`, `sim_ribbon.py` the two cloth simulations (own solvers, a minute and half a minute). Run them once before rendering; they write to `/opt/phe/work/sim/`.
+- `caps.py` is the last pass over the finished frames: it pulls every violet back to the blue of the brand, then lays the captions. `sound.py` makes the sound.
+- `qr.txt` is the pattern of the QR code, one line a row. It was read back from the finished picture with a scanner library, also small and blurred.
 - `hand.npz` is made from the generic hand model of the WebXR Input Profiles project (`@webxr-input-profiles/assets` 1.0.20, MIT licence, see `LICENSE-hand.md`).
 
 ## Render
