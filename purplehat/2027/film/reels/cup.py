@@ -104,7 +104,7 @@ def build(F):
     k1, k2 = over(C0, WIDE, .365), over(C0, CLOSE, .365); I_ = words_ink(); A = say(w, k1, ['Remember', 'this cup'], .655, 148, mat=I_); B_ = say(w, k1, ['Which one', 'is yours?'], .655, 148, mat=I_, dot=False); C_ = say(w, k2, ['Take', 'a new one'], .655, 148, mat=I_)
     end = C0+r2(math.radians(-7)) @ np.array([-2.9, 2.6])
     def cam(f):
-        t0 = 1-out5(ramp(f, 0, 8)); high = WIDE; c = C0.copy(); sy = .365; hit = sum(settle(f, h, 2.4, 1.6, 1.) for h in [6, ASK, NEW] if f >= h)+.35*sum(settle(f, b, 2.6, 1.2, 1.) for a, b, m in MOVES if f >= b)
+        t0 = 1-out5(ramp(f, .3, 8.3)); high = WIDE; c = C0.copy(); sy = .365; hit = sum(settle(f, h, 2.4, 1.6, 1.) for h in [6, ASK, NEW] if f >= h)+.35*sum(settle(f, b, 2.6, 1.2, 1.) for a, b, m in MOVES if f >= b)
         high = WIDE-20*smooth(ramp(f, RING, 118)) if f < ASK-3 else mix(WIDE-20, WIDE, out3(ramp(f, ASK-3, ASK+2))); sy = mix(.365, .47, smooth(ramp(f, RING+4, 90)))*(f < ASK-3)+mix(.47, .365, out3(ramp(f, ASK-3, ASK+2)))*(f >= ASK-3)
         if f > OUT: high = mix(WIDE, CLOSE, quint(ramp(f, OUT+1, NEW+1)))
         high *= 1-.012*ramp(f, 6, RING) if f < RING else 1-.012*ramp(f, ASK, OUT) if ASK < f < OUT else 1-.02*ramp(f, NEW, DIVE)
