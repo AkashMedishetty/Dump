@@ -121,29 +121,28 @@ def water_ball(M, r=.0205, loc=(0, 0, 0), wob=(.05, .03), phase=0., seg=128):
 
 def line(M, top, z0, x=0., y=0., r=.0006): return tube('line', [(x, y, z0), (x, y, z0+top*.5), (x, y, z0+top)], r, M['steel'], seg=10, cap=2)
 
-# ------------------------------------------------------------------ rain: every drop is a thin line that ends in a dot
-def mat_rain(name='rain', power=2.2):
-    """Backlit water: bright where it faces the light behind it, clear in the middle, never grey."""
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new
-    t = N('ShaderNodeBsdfTransparent'); e = N('ShaderNodeEmission'); e.inputs[0].default_value = (*lin('#EAF2FF'), 1); e.inputs[1].default_value = power; lw = N('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5
-    mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value = .1; mr.inputs[2].default_value = .85; mr.inputs[3].default_value = .16; mr.inputs[4].default_value = .95; K(lw.outputs['Facing'], mr.inputs[0]); mx = N('ShaderNodeMixShader'); K(mr.outputs[0], mx.inputs[0]); K(t.outputs[0], mx.inputs[1]); K(e.outputs[0], mx.inputs[2])
-    o = N('ShaderNodeOutputMaterial'); K(mx.outputs[0], o.inputs[0]); return m
+# ------------------------------------------------------------------ rain: real drops. Motion blur makes the streaks; slowed down, they hang there as beads of water
+def bead_mesh(seg=14, rings=9):
+    V = [(0, 0, 1.)]; F = []
+    for i in range(1, rings):
+        th = math.pi*i/rings
+        for k in range(seg): a = 2*math.pi*k/seg; V.append((math.sin(th)*math.cos(a), math.sin(th)*math.sin(a), math.cos(th)))
+    V.append((0, 0, -1.)); n = len(V)-1
+    F += [(0, 1+k, 1+(k+1) % seg) for k in range(seg)]
+    for i in range(rings-2): F += [(1+i*seg+k, 1+(i+1)*seg+k, 1+(i+1)*seg+(k+1) % seg, 1+i*seg+(k+1) % seg) for k in range(seg)]
+    F += [(1+(rings-2)*seg+(k+1) % seg, 1+(rings-2)*seg+k, n) for k in range(seg)]; return np.array(V), F
 
-def rain(mat, n, view, near=.35, far=2.9, half=(.30, .52), z0=0., size=(.0009, .0021), seed=3, clear=.055, tail=(9, 22), top=None):
-    """n drops in the view cone. view = (camera loc, forward unit, right unit); half = half-width and half-height of the cone at 1 m.
-    Drops near the axis are left out so nothing touches the punctuation. Returns the object and a per-drop fall offset setter."""
-    r = np.random.default_rng(seed); C, f, rt = [np.array(v, float) for v in view]; up = np.array([0, 0, 1.]); dep = (near**3+(far**3-near**3)*r.random(n))**(1/3); V = []; F = []; A = 8
-    ring = [(math.cos(2*math.pi*k/A), math.sin(2*math.pi*k/A)) for k in range(A)]; X = r.uniform(-1, 1, n)*half[0]*dep; Z = r.uniform(-1, 1, n)*half[1]*dep; count = 0
-    for d, x, z in zip(dep, X, Z):
-        p = C+f*d+rt*x+up*(z+z0)
-        if math.hypot(p[0], p[1]) < clear: continue
-        s = r.uniform(*size)*(1+1.2*r.random()**6); L_ = s*r.uniform(*tail); b = len(V); count += 1
-        prof = [(0, -s), (s*.72, -s*.70), (s, 0), (s*.74, s*.72), (s*.30, s*1.75), (s*.17, s*3.2), (s*.10, L_*.7), (0, L_)]     # bead, neck, hair-thin tail
-        for pr, pz in prof:
-            for cx, cy in ring: V.append((p[0]+pr*cx, p[1]+pr*cy, p[2]+pz))
-        for i in range(len(prof)-1):
-            for k in range(A): k2 = (k+1) % A; F.append((b+i*A+k, b+i*A+k2, b+(i+1)*A+k2, b+(i+1)*A+k))
-    o = mesh_obj('rain', V, F, mat); o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False; return o
+def rain(mat, P, S, seed=3):
+    """One mesh of water beads at points P with radii S. Bigger drops sit flatter and wobble, like real ones."""
+    r = np.random.default_rng(seed); B, F0 = bead_mesh(); V = []; F = []; m = len(B)
+    for i, (p, s) in enumerate(zip(np.asarray(P, float), S)):
+        flat = 1-min(.30, s*85)*r.uniform(.35, 1.); sk = r.uniform(.93, 1.08); a = r.uniform(0, 6.28); c, q = math.cos(a), math.sin(a); X = B*[s*sk/flat**.5, s/sk/flat**.5, s*flat]
+        X = X+np.stack([.05*s*np.sin(B[:, 2]*3+a), 0*B[:, 0], .06*s*np.sin(B[:, 0]*4+a)], 1); V.append(np.stack([X[:, 0]*c-X[:, 1]*q, X[:, 0]*q+X[:, 1]*c, X[:, 2]], 1)+p); F += [tuple(i*m+j for j in f) for f in F0]
+    return mesh_obj('rain', np.concatenate(V), F, mat)
+
+def only_through(o):
+    """Seen only in water, glass and polished metal: the strip lights that draw the edges of every drop."""
+    o.visible_camera = o.visible_diffuse = o.visible_shadow = False; return o
 
 # ------------------------------------------------------------------ helpers shared by the hanging hardware
 def set_uv(o, UV):
