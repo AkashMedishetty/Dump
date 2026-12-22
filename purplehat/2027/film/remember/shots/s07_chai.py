@@ -1,9 +1,11 @@
 """234-264. The camera drops where the arrow pointed: straight down on to seven cups of chai on a blue tray, then to the rim, eye to eye with them.
 They chatter and walk, more and more. On 258 a note too low to hear draws one ring across each cup."""
 from remember.world import *
+import remember.things as TH
+CARAMEL = ('#A67031', '#C28E49', '#E0BE84')                                               # under blue light the tea of the white hall turns pink; this one stays tea
 RING = 258
 def build(F):
-    w = World('blue', ('tray', 'badges'), ring=False, lit=(-404, -96), fill=1.3); t = w.tray; g = rng_(6); w.badges.set(np.full(w.badges.n, w.badges.REST))
+    old, TH.CHAI = TH.CHAI, CARAMEL; w = World('blue', ('tray', 'badges'), ring=False, lit=(-404, -96), fill=1.3); TH.CHAI = old; t = w.tray; g = rng_(6); w.badges.set(np.full(w.badges.n, w.badges.REST))
     way = [np.array(h)/max(np.hypot(*h), 1e-3)*(3.1 if i else 0) for i, h in enumerate(t.home)]; way[5] = np.array([2.4, .6]); way[0] = np.array([-2.0, 1.6]); st = g.integers(0, 3, 7)
     def shake(f): return float(keys(f, [(234, .25), (242, .5, smooth), (256, 1., smooth), (258.5, 1.15), (264, 1.3)]))
     for i, (e, tea, V) in enumerate(t.cups):
