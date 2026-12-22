@@ -123,7 +123,7 @@ def build(F):
     g_ = grade(w)
     def fin(f): q = g_(f); q.update(haze=q.get('haze', 1.)*0.) if lit(f) < .5 else None; return q
     return each, fin
-CUTS = [(build, 0, N)]
+CUTS = [(build, 0, N)]; STILL = [(138, 174), (240, 288)]          # the holds: here the final may compute frames (see quick.py)
 if __name__ == '__main__':
     k = frame(**FAR); l, m, f = eye(k)
     for n, P in dict(mine=(*H, 2), near=(CC[0]-45.5, CC[1], 1.2), far=(CC[0]+45.5, CC[1], 1.2), left=(CC[0]-45.5, CC[1]+45.5, 1.2), before=(CC[0]-ISL+45.5, CC[1], 1.2)).items(): d = m.T @ (np.array(P)-l); print(n, np.round((.5+f*d[0]/-d[2]/1080, .5-f*d[1]/-d[2]/1920), 3))

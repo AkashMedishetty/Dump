@@ -1,21 +1,52 @@
-# Reels after the film: "Remember this."
+# Five reels: "Remember this."
 
-The film plays a memory test on the viewer. The reels go on playing. Each one is a small game that can be lost, set in the same hall,
-with one real object from an event. People watch a game twice, and they write the answer in the comments.
+The film plays a memory test on the viewer. The reels go on playing. Each one is a small game with one real thing from an event, in the same two halls,
+the blue one and the white one. People watch a game twice, and they write the answer in the comments.
 
-**Rules.** 7 to 12 seconds. One line on the floor, one object, one question. The first frame already shows the object in the sun.
-Cuts and moves on 120 beats a minute. No two reels end the same way: the object itself becomes the last dot, each time in a different
-place on the mark. It loops without a seam.
+**The rules.** 10 to 12 seconds. First an order, then a game on the beat, then a question in complete silence, then a dry answer that says what we do.
+Every reel loops without a seam. No two end the same way, and the mark sits where it would really be: on a badge, a napkin, a cable, a roll of tape, the back of a chair.
+120 beats a minute, every noise recorded from a real thing, no synthesiser.
 
-| | Reel | The game | How it ends |
-|---|---|---|---|
-| 1 | **Remember this cup.** | Seven glasses of chai on a tray, one is fuller. They swap places, two beats a swap, then one beat, then half | They stop. "Which one?" One beat of nothing. The loop starts again, and the answer is in the caption |
-| 2 | **Remember this name.** | One badge, "Zoya". Then 335 badges fall in a wave, and she is somewhere in it | The wave stands up again. One badge is late. It is hers |
-| 3 | **Follow this cable.** | Twelve cables cross on the floor. The camera follows one from the plug, under and over the others | A lamp goes on, somewhere you were not looking |
-| 4 | **Remember this knock.** | Five switches click in our own rhythm: long, short, short, long. "Now you." | The same five clicks, and the hall lights up window by window |
-| 5 | **Count the chairs.** | The hall from above, chairs are put out in rows faster and faster | "200. One was missing." The gap is a dashed ring, and the last chair drops into it |
-| 6 | **Remember this chair.** | The 15 second film again, at the end of the series | "You remembered." |
+| Post | Reel | Length | What happens | The answer |
+|---|---|---|---|---|
+| 1 | **Remember this name.** | 12 s | One badge. Twelve more slam down in front of it, then 660 around them. She turns her back: "What was the name?" | Zoya |
+| 2 | **Remember this cup.** | 10 s | Seven cups of chai change places, then the tray spins twice. "Which one is yours?" | Bottom right, exactly where it started. Every move is real and can be followed |
+| 3 | **Remember this cable.** | 11 s | One dark cable among nine loses its colour and runs into a tangle. "Which one was it?" | The fourth from the right |
+| 4 | **Count the chairs.** | 12 s | They land one a beat, then faster than you can count. "How many?" | 44. The 45th was missing, front row, on the right |
+| 5 | **Remember this switch.** | 12 s | 300 switches play like a drum machine. "Which one was it?" | The only one that never moved. It turns off the sun |
 
-Between them, short films from real events with the same rule: one thing, in the sun, and what it took. These need the footage.
+Posted in this order the grid alternates blue and white. The film "Remember this chair." goes first and stays pinned.
 
-Not started. The first one can be made as soon as the film's look is agreed.
+## Captions
+
+1. **Name.** 673 badges. You only had to keep one name. What was it?
+2. **Cup.** Seven cups of chai. Every move is real, so you can win this one. Top, middle or bottom?
+3. **Cable.** Nine cables, and they all look the same. Which one was it? We label them.
+4. **Chairs.** Say a number before it ends. Then count again.
+5. **Switch.** 300 switches. One of them never moved. Did you see which?
+
+The answer goes into the first comment a day later, not into the caption.
+
+## Posting
+
+- 1080 × 1920, 24 pictures a second, sound at -14 LUFS. Words stay clear of the buttons and the caption.
+- Covers: `film/reels/covers/`. The words are inside the 3:4 crop of the profile grid.
+- Nobody on screen is a real person: the names on the badges are made up.
+
+## Making them again
+
+```bash
+python film/reels/reel.py cup 36 4 preview/cup            # every frame, small (a quarter of an hour with four workers)
+python film/reels/sound.py sound cup                      # the sound, half a minute
+python film/reels/quick.py plan cup preview/cup final/cup # which frames the final needs
+python film/reels/quick.py render cup final/cup           # start as many as there are processors
+python film/reels/quick.py join cup final/cup             # computes the frames between, enlarges, grades
+```
+
+Python here is the one Blender's `bpy` 5.3 is installed in. A final takes 30 to 60 minutes on four processors instead of two and a half hours: in the holds
+only every third to sixth frame is rendered, and the ones between are computed along the motion.
+
+## Next in the series
+
+- **Sign.** "Remember this way." Arrows turn, the hall turns with them. "Which way was it?" "Ask us."
+- Short films from real events with the same rule: one thing, in the sun, and what it took. These need the footage.

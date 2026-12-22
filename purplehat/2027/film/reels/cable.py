@@ -61,4 +61,4 @@ def build(F):
         x, r = road_x(f), ride(f); q = rest(x); y = yc(f); v = (yc(min(f+2, ASK))-yc(max(f-2, 42)))/4 if 42 < f < ASK else 0.; bump = sum(settle(f, h, 2.3, 1.7, .4) for h in (6, ASK, 192, SAY) if f >= h)+.6*sum(settle(f, h, 2.2, 1.4, .5) for h in (66, 78, 90, 96, 102, 108) if f >= h); z = mix(H0, 16.5+3.*math.sin(f*.21), r); dp = math.radians(mix(DIP, 21., r)); go = math.sin(math.pi*ramp(f, GO, 192))+math.sin(math.pi*ramp(f if f > 100 else f+N, LEAVE, N+6)); z -= 9*go; dp -= math.radians(8)*go; y -= 0.
         l_ = np.array([x, y+drift(f, 1, .25)*(1-r), z+.5*bump+drift(f, 2, .15)*(1-r)]); return dict(loc=l_, at=l_+40*np.array([math.cos(dp), math.sin(v*.10), -math.sin(dp)]), lens=LENS-3*r, roll=-clamp(v, -1.6, 1.6)*11*r+.8*bump, fstop=mix(.55, .9, r), focus=mix(40., 46., r))
     w.camera(cam, F); return None, grade(w)
-CUTS = [(build, 0, N)]
+CUTS = [(build, 0, N)]; STILL = [(7, 40), (129, 174), (215, 247)]          # the holds: here the final may compute frames (see quick.py)

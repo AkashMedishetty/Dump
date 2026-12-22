@@ -1,6 +1,6 @@
 """Remember this name. 12 s.
 Out of the blue head of a badge: Zoya. Then twelve more people in three seconds, each badge slamming down between us and the last one and throwing the camera back, until the
-lens is flung over a field of four hundred names. One push and they all go down, away from us, except the first. She has turned her back: What was the name?"""
+lens is flung over a field of 673 names. One push and they all go down, away from us, except the first. She has turned her back: What was the name?"""
 from reels.kit import *
 N = 288; HIT = [42, 54, 66, 78, 84, 90, 96, 102, 105, 108, 111, 114]; FIELD, PUSH, BACK, ANSWER, IN = 117, 150, 174, 222, 277
 WHO = [('Zoya', 'Delegate'), ('Imran', 'Faculty'), ('Dr. Meera', 'Speaker'), ('Joseph', 'Press'), ('Farah', 'Delegate'), ('Arjun', 'Crew'), ('Nisha', 'Guest'), ('Omar', 'Delegate'), ('Dr. Priya', 'Speaker'), ('Samuel', 'Volunteer'), ('Tara', 'Delegate'), ('Dev', 'Crew'), ('Leela', 'Guest')]
@@ -51,4 +51,4 @@ def build(F):
         if t > 0: c = P0+SIDE*3.1; e = np.array([*(c+D*1.9), 12.85]); g = np.array([*c, 12.85]); l = l+(e-l)*t; a = a+(g+(g-e)*6-a)*t; fo = mix(fo, 1.9, t); roll *= 1-t
         return dict(loc=l+d*(1-t)+np.array([0, 0, j*.5*(1-t)]), at=a+d*.5*(1-t), lens=q['lens'], roll=roll, fstop=mix(st, 1.2, t), focus=fo)
     w.camera(cam, F); g = grade(w); return shown([(A, 0, HIT[0]+3), (B, BACK-1, ANSWER-3), (C_, ANSWER-3, N)]), g
-CUTS = [(build, 0, N)]
+CUTS = [(build, 0, N)]; STILL = [(8, 42), (176, 222), (224, 276)]          # the holds: here the final may compute frames (see quick.py)

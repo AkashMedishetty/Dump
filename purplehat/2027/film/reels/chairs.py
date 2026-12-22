@@ -59,7 +59,7 @@ def build(F):
         q = at_(v); l, a = np.array(q['loc']), np.array(q['at']); s = math.exp(v[5])/340.; d = np.array([drift(f, 1, .9), drift(f, 3, .5), drift(f, 2, .7)])*math.sin(math.pi*ramp(f, 0, N)); up_ = np.array([0, 0, 1.1*j*s]); roll = 3.*math.sin(math.pi*ramp(f, UP, ASK))-3.*math.sin(math.pi*ramp(f, DOWN, RING))
         return dict(loc=l+d+up_, at=a+d*.6+up_*.4, lens=q['lens'], roll=roll+.18*j, fstop=float(keys(f, [(0, .42), (UP, .42), (80, 2.2), (DOWN, 3.), (RING, .42), (N, .42)], smooth)), focus=math.exp(v[5])-4)
     w.camera(cam, F); return shown([(T1, 0, UP+6), (T2, ASK, DOWN+3), (T3, RING-3, SAY), (T4, SAY, GONE+15)]), grade(w, haze=.06)
-CUTS = [(build, 0, N)]
+CUTS = [(build, 0, N)]; STILL = [(129, 174), (187, 207), (213, 264)]          # the holds: here the final may compute frames (see quick.py)
 if __name__ == '__main__':
     for name, k in (('A', A_), ('B', B_), ('C', C_)):
         l, m, f = eye(at_(vec(k)))

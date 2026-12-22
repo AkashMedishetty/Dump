@@ -104,7 +104,7 @@ def build(F):
     k1, k2 = over(C0, WIDE, .365), over(C0, CLOSE, .365); I_ = words_ink(); A = say(w, k1, ['Remember', 'this cup'], .655, 148, mat=I_); B_ = say(w, k1, ['Which one', 'is yours?'], .655, 148, mat=I_, dot=False); C_ = say(w, k2, ['Take', 'a new one'], .655, 148, mat=I_)
     end = C0+r2(math.radians(-7)) @ np.array([-2.9, 2.6])
     def cam(f):
-        t0 = 1-out5(ramp(f, .3, 8.3)); high = WIDE; c = C0.copy(); sy = .365; hit = sum(settle(f, h, 2.4, 1.6, 1.) for h in [6, ASK, NEW] if f >= h)+.35*sum(settle(f, b, 2.6, 1.2, 1.) for a, b, m in MOVES if f >= b)
+        t0 = 1-out5(ramp(f, 1, 9)); high = WIDE; c = C0.copy(); sy = .365; hit = sum(settle(f, h, 2.4, 1.6, 1.) for h in [6, ASK, NEW] if f >= h)+.35*sum(settle(f, b, 2.6, 1.2, 1.) for a, b, m in MOVES if f >= b)
         high = WIDE-20*smooth(ramp(f, RING, 118)) if f < ASK-3 else mix(WIDE-20, WIDE, out3(ramp(f, ASK-3, ASK+2))); sy = mix(.365, .47, smooth(ramp(f, RING+4, 90)))*(f < ASK-3)+mix(.47, .365, out3(ramp(f, ASK-3, ASK+2)))*(f >= ASK-3)
         if f > OUT: high = mix(WIDE, CLOSE, quint(ramp(f, OUT+1, NEW+1)))
         high *= 1-.012*ramp(f, 6, RING) if f < RING else 1-.012*ramp(f, ASK, OUT) if ASK < f < OUT else 1-.02*ramp(f, NEW, DIVE)
@@ -114,5 +114,5 @@ def build(F):
         if t1 > 0: high = math.exp(mix(math.log(high), math.log(9.0), t1)); u = min(1, t1*2.2); c = mix(c, end, u); sy = mix(sy, .5, u)
         q = over(c+np.array([drift(f, 1, .10), drift(f, 2, .10)])*(1-max(t0, t1)), high, sy); z = 5.4*max(t0, t1); q['loc'] = (q['loc'][0], q['loc'][1], q['loc'][2]+z+.35*hit); return dict(q, roll=roll+.10*hit, fstop=mix(5., 2., max(t0, t1)), focus=q['loc'][2]-4.6)
     w.camera(cam, F); g_ = grade(w); return shown([(A, 3, RING), (B_, ASK, OUT+2), (C_, NEW-1, N)]), g_
-CUTS = [(build, 0, N)]
+CUTS = [(build, 0, N)]; STILL = [(9, 42), (130, 174), (189, 228)]          # the holds: here the final may compute frames (see quick.py)
 if __name__ == '__main__': print('yours starts in place', MINE, 'and ends in place', PLACE[-1][MINE])
