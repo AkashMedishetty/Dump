@@ -42,12 +42,15 @@ def bake(ob, frames, mats, vis=None):
 
 def bake_value(idb, path, frames, vals, idx=0): act = idb.animation_data.action if idb.animation_data and idb.animation_data.action else _bag(idb); curve(act, idb, path, idx, frames, vals)
 
+def facing(d, up):
+    """Camera turn that looks along d with 'up' upwards on the screen. Safe when looking straight down."""
+    z = -Vector(d).normalized(); x = Vector(up).cross(z).normalized(); y = z.cross(x); return Matrix((x, y, z)).transposed().to_quaternion()
 class Cam:
-    """Camera from a function f -> dict(loc, at, roll, lens, fstop, focus)."""
+    """Camera from a function f -> dict(loc, at, roll, lens, fstop, focus). Give 'up' as well when it looks (nearly) straight down."""
     def __init__(s, cam, fn, frames):
         M, L, FD, FS = [], [], [], []
         for f in frames:
-            k = fn(f); loc, tgt = Vector(k['loc']), Vector(k['at']); q = (tgt-loc).to_track_quat('-Z', 'Y') @ Quaternion((0, 0, 1), math.radians(k.get('roll', 0))); M.append(Matrix.LocRotScale(loc, q, Vector((1, 1, 1)))); L.append(k['lens']); FS.append(k.get('fstop', .1)); fo = k.get('focus', k['at']); FD.append(fo if isinstance(fo, (int, float)) else (q.inverted() @ (Vector(fo)-loc)).z*-1)
+            k = fn(f); loc, tgt = Vector(k['loc']), Vector(k['at']); q = (facing(tgt-loc, k['up']) if 'up' in k else (tgt-loc).to_track_quat('-Z', 'Y')) @ Quaternion((0, 0, 1), math.radians(k.get('roll', 0))); M.append(Matrix.LocRotScale(loc, q, Vector((1, 1, 1)))); L.append(k['lens']); FS.append(k.get('fstop', .1)); fo = k.get('focus', k['at']); FD.append(fo if isinstance(fo, (int, float)) else (q.inverted() @ (Vector(fo)-loc)).z*-1)
         bake(cam, frames, M); cam.data.dof.use_dof = True; cam.data.dof.aperture_blades = 0; d = cam.data; bake_value(d, 'lens', frames, L); bake_value(d.dof, 'aperture_fstop', frames, FS) if False else None
         act = d.animation_data.action; curve(act, d, 'dof.focus_distance', 0, frames, FD); curve(act, d, 'dof.aperture_fstop', 0, frames, FS)
 

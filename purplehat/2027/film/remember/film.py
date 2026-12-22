@@ -8,6 +8,7 @@ from phe3d.core import *
 def start(pct, spp):
     core._M.clear(); core.FONT.clear(); sc = reset(); setup(1080, 1920, spp, pct, blur=True, fps=24, view='Raw', bounces=5); sc.render.motion_blur_shutter = .5
     if hasattr(sc.render, 'motion_blur_position'): sc.render.motion_blur_position = 'CENTER'
+    sc.render.use_persistent_data = False                                                     # cached scenes light an object wrongly on the frame after it stops moving
     sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('THREADS', '2')); return sc
 def run(name, frames, pct, spp, out):
     todo = [f for f in frames if not os.path.exists(f'{out}/{f:04d}.jpg')]
