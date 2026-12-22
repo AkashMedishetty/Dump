@@ -14,13 +14,19 @@ DEEP = '#1B0850'                                                                
 def cast(colour):
     """Materials by role. 'main' is the colour of the strokes, 'on' is what is printed on them."""
     b = colour == 'blue'; w, i = ('#F6F7FA', DEEP); main, on = (w, i) if b else (i, w); n = '-'+colour
-    return dict(colour=colour, main=coat('t-main'+n, main, .42, .06, spec=.5 if b else .25), gloss=coat('t-gloss'+n, main, .30, .05, spec=.5 if b else .3), on=principled('t-on'+n, on, rough=.5, spec=.3), blue=coat('t-blue', BLUE, .34, .06), blueg=coat('t-blueg', BLUE, .20, .04), white=coat('t-white', w, .34, .06), ink=principled('t-ink', INDIGO, rough=.5, spec=.3), wpaint=principled('t-wpaint', '#FFFFFF', rough=.5, spec=.3), steel=anodised('t-steel', '#D3D6DE', rough=.24, wear=.10, scale=.5, metal=1., streak=(1, 9, 1), bump=.02), band=coat('t-band'+n, BLUE if b else DEEP, .34, .06, spec=.5 if b else .3), rubber=coat('t-rubber'+n, main, .50, .16, spec=.35 if b else .22, scale=3.), foot=principled('t-foot', '#15161C', rough=.6), brass=principled('t-brass', '#C99A4B', rough=.24, metal=1.), china=principled('t-china', '#FBFBFC', rough=.14, coat=.6, coat_rough=.04, spec=.5), chai=principled('t-chai', '#9A5A2A', rough=.10, spec=.5, coat=.5, coat_rough=.02, sss=.25, sss_radius=(1, .5, .25)), pile=pile('t-pile'+n, main), weave=weave('t-weave'+n, main), belt=weave('t-belt', BLUE, .16))
+    return dict(colour=colour, main=coat('t-main'+n, main, .42, .06, spec=.5 if b else .25), gloss=coat('t-gloss'+n, main, .30, .05, spec=.5 if b else .3), on=principled('t-on'+n, on, rough=.55, spec=.2), blue=coat('t-blue', BLUE, .34, .06), blueg=coat('t-blueg', BLUE, .36, .05, spec=.35), white=coat('t-white', w, .34, .06), ink=principled('t-ink', DEEP, rough=.6, spec=.15), wpaint=principled('t-wpaint', '#FFFFFF', rough=.5, spec=.3), steel=anodised('t-steel', '#D3D6DE', rough=.24, wear=.10, scale=.5, metal=1., streak=(1, 9, 1), bump=.02), band=coat('t-band'+n, BLUE if b else DEEP, .34, .06, spec=.5 if b else .3), rubber=coat('t-rubber'+n, main, .50, .16, spec=.35 if b else .22, scale=3.), foot=principled('t-foot', '#15161C', rough=.6), brass=principled('t-brass', '#C99A4B', rough=.24, metal=1.), china=principled('t-china', '#FBFBFC', rough=.14, coat=.6, coat_rough=.04, spec=.5), chai=chai_mat(), pile=pile('t-pile'+n, main), weave=weave('t-weave'+n, main), belt=weave('t-belt', BLUE, .16))
 
+def chai_mat(name='t-chai'):
+    """Irani chai: boiled milk and tea, opaque and tan, a paler skin on top and a ring of fine froth where it meets the cup."""
+    m = principled(name, '#A9713C', rough=.13, spec=.45, coat=.35, coat_rough=.03)
+    if m.get('done'): return m
+    b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); r = M('SQRT', M('ADD', M('MULTIPLY', sp.outputs[0], sp.outputs[0]), M('MULTIPLY', sp.outputs[1], sp.outputs[1]))); fr = rng(M('ADD', r, M('MULTIPLY', noise(P, 1.7, 5, .6), .55)), 3.42, 3.72, 0, .8, True); sk = rng(noise(P, .55, 5, .62, .8), .42, .66, 0, .35, True); c = mix_(sk, '#A46C38', '#BE8A54'); c = mix_(fr, c, '#DDB98C'); K_(c, b.inputs['Base Color']); K_(rng(fr, 0, .8, .12, .5), b.inputs['Roughness']); m['done'] = 1; return m
 def pile(name, hex_):
     """Exhibition carpet: short needle-felt, ribbed along the roll."""
-    dark = hex_ == DEEP; m = principled(name, hex_, rough=.95, spec=.06, sheen=.0 if dark else .3, sheen_tint='#FFFFFF')
+    dark = hex_ == DEEP; m = principled(name, hex_, rough=1., spec=.04, sheen=.0 if dark else .35, sheen_tint='#FFFFFF')
     if m.get('done'): return m
-    b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeUVMap').outputs[0]; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); rib = M('ABSOLUTE', M('SINE', M('MULTIPLY', sp.outputs[0], 6.6))); fz = noise(P, 5., 4, .7); fl = noise(P, .25, 5, .6); d = '#D9DCE6' if not dark else '#12053A'; K_(mix_(rng(M('ADD', M('MULTIPLY', rib, .5), M('MULTIPLY', fz, .5)), .2, .8, 0, 1), d, hex_), b.inputs['Base Color']); K_(bump(M('ADD', M('ADD', M('MULTIPLY', rib, .6), M('MULTIPLY', fz, .7)), M('MULTIPLY', fl, .5)), .55, .16), b.inputs['Normal']); m['done'] = 1; return m
+    b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeUVMap').outputs[0]; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); rib = M('ABSOLUTE', M('SINE', M('MULTIPLY', sp.outputs[0], 3.6))); fz = noise(P, 9., 5, .75); tuft = noise(P, 2.6, 4, .7); walk = noise(P, .06, 5, .6); d = '#CDD2DE' if not dark else '#0F0433'
+    k = M('ADD', M('ADD', M('MULTIPLY', rib, .22), M('MULTIPLY', fz, .55)), M('MULTIPLY', tuft, .35)); K_(mix_(rng(k, .38, .74, 0, 1, True), d, hex_), b.inputs['Base Color']); K_(bump(M('ADD', M('ADD', M('MULTIPLY', rib, .30), M('MULTIPLY', fz, .9)), M('ADD', M('MULTIPLY', tuft, .8), M('MULTIPLY', walk, .5))), .8, .20), b.inputs['Normal']); m['done'] = 1; return m
 def weave(name, hex_, pitch=.22):
     """Webbing: a flat diagonal rib in the normal and a hair of sheen."""
     m = principled(name, hex_, rough=.62, spec=.25, sheen=.2, sheen_tint='#FFFFFF')
@@ -61,7 +67,7 @@ def inst(name, me, parent=None): return link(bpy.data.objects.new(name, me), par
 # ------------------------------------------------------------------ P: the badges, a domino run in four lanes
 BW, BH, BT, LANE, GAP = 10.6, 14.6, .42, 11.5, 7.4
 ROLE = ['Delegate', 'Speaker', 'Delegate', 'Crew', 'Delegate', 'Faculty', 'Delegate', 'Guest', 'Delegate', 'Press', 'Delegate', 'Volunteer']
-NAME = ['Ananya', 'Rahul', 'Farah', 'Kiran', 'Meera', 'Imran', 'Divya', 'Joseph', 'Lakshmi', 'Arjun', 'Zoya', 'Vikram', 'Nisha', 'Samuel', 'Priya', 'Omar', 'Tara', 'Dev', 'Asha', 'Naveen', 'Leela', 'Yusuf', 'Ritu', 'Sanjay']
+NAME = ['Ananya', 'Dr. Rahul', 'Farah', 'Kiran', 'Dr. Meera', 'Imran', 'Divya', 'Joseph', 'Dr. Lakshmi', 'Arjun', 'Zoya', 'Dr. Vikram', 'Nisha', 'Samuel', 'Dr. Priya', 'Omar', 'Tara', 'Dev', 'Dr. Asha', 'Naveen', 'Leela', 'Dr. Yusuf', 'Ritu', 'Sanjay']
 class Badges:
     """s.n badges. set(phi) wants one angle per badge: 90 stands, REST lies on its neighbour. s.s is the distance of each along the run."""
     REST = 3.2
@@ -73,15 +79,15 @@ class Badges:
             for z, nz in ((BT+.012, 1), (-.012, -1)): parts.append((np.array([(x, y, z) for x, y in bp]), [tuple(range(len(bp)))[::nz]], 1))
             sl = [(x*1.0, y+BH-1.55) for x, y in rounded(2.6, .72, .35, 6)]; parts += [(np.array([(x, y, z) for x, y in sl]), [tuple(range(len(sl)))[::nz]], 3) for z, nz in ((BT+.02, 1), (-.02, -1))]
             for body, size, yy, mi in ((NAME[j % len(NAME)], 2.25, 9.15, 2), (ROLE[j % len(ROLE)], 1.12, 6.2, 2)):
-                o = text(body, size, None, (0, yy, BT+.02), align='CENTER', face='AnekLatin-ExpandedSemiBold' if size > 2 else 'AnekLatin-ExpandedMedium'); bpy.context.view_layer.update(); ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); vv = np.array([v.co[:] for v in ev.vertices])+np.array([0, yy, BT+.02]); ff = [tuple(p.vertices) for p in ev.polygons]; parts.append((vv, ff, mi)); back = vv*np.array([-1, 1, 1]); back[:, 2] = -.02; parts.append((back, [f[::-1] for f in ff], mi)); bpy.data.objects.remove(o)
+                o = text(body, size, None, (0, yy, BT+.02), align='CENTER', face='AnekLatin-ExpandedSemiBold' if size > 2 else 'AnekLatin-ExpandedMedium'); bpy.context.view_layer.update(); fit = min(1., 9.1/max(o.dimensions.x, 1e-3)); o.data.size = size*fit; bpy.context.view_layer.update(); ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); vv = np.array([v.co[:] for v in ev.vertices])+np.array([0, yy, BT+.02]); ff = [tuple(p.vertices) for p in ev.polygons]; parts.append((vv, ff, mi)); back = vv*np.array([-1, 1, 1]); back[:, 2] = -.02; parts.append((back, [f[::-1] for f in ff], mi)); bpy.data.objects.remove(o)
             VV, FF, MI, b = [], [], [], 0
             for v, f, mi in parts: VV.append(v); FF += [tuple(i+b for i in x) for x in f]; MI += [mi]*len(f); b += len(v)
             me.from_pydata(np.vstack(VV).tolist(), [], FF); me.update(); [me.materials.append(C[x]) for x in ('gloss', 'band', 'on', 'foot')]; me.polygons.foreach_set('material_index', MI); s.me.append(me)
-        r = rng_(3); order = r.permutation(4096) % names; lanes = [(-1.5+a)*LANE for a in range(4)]
+        r = rng_(3); lanes = [(-1.5+a)*LANE for a in range(4)]
         for a, off in enumerate(lanes):
             pad = math.sqrt(max(0, (W/2)**2-(abs(off)+BW/2)**2)) if abs(off)+BW/2 < W/2 else 0.; z = -pad+.3
             while z < L_+pad-BH*.55:
-                p, ang = at('P', z, off); c = np.interp(z, u, np.gradient(np.unwrap(np.arctan2(t[:, 1], t[:, 0])), u)); s.items.append((p[0], p[1], ang, z, a, order[k])); k += 1; z += GAP/max(.45, 1-c*off)                     # same gap on the ground in every lane
+                p, ang = at('P', z, off); c = np.interp(z, u, np.gradient(np.unwrap(np.arctan2(t[:, 1], t[:, 0])), u)); s.items.append((p[0], p[1], ang, z, a, (7*int(z/GAP)+5*a+(int(z/GAP)//24)*3) % names)); k += 1; z += GAP/max(.45, 1-c*off)                     # same gap on the ground in every lane
         s.s = np.array([i[3] for i in s.items]); s.lane = np.array([i[4] for i in s.items]); s.n = len(s.items); s.ob = [inst('b', s.me[i[5]]) for i in s.items]; s.jit = r.normal(0, 1, (s.n, 3)); s.base = [Matrix.Translation((x+.10*j[0], y+.10*j[1], .02)) @ Matrix.Rotation(ang-math.pi/2+.012*j[2], 4, 'Z') for (x, y, ang, *_), j in zip(s.items, s.jit)]; s.set(np.full(s.n, s.REST))
     def mat(s, i, phi): return s.base[i] @ Matrix.Rotation(math.radians(phi), 4, 'X')                       # falls forward along the run, face up
     def set(s, phi):
@@ -114,6 +120,9 @@ class Carpet:
         return np.vstack(out)
     def bake(s, frames, fn): shape_anim(s.ob, frames, [s.verts(*np.atleast_1d(fn(f))) for f in frames])
     def head(s, x): p = s.q0+s.d*x; return Vector((p[0], p[1], s.radius(x)))
+    def core(s, over=5.):
+        """The cardboard tube inside the roll, its own object with its axis along x: place it with head(x), turn it about x. It is hollow, a lens can go through it."""
+        m = coat('t-card', '#C9A77C', .75, .20, spec=.15); r, t_, l = s.CORE-.75, .55, W/2+over; o = lathe('core', [(r, -l), (r, l), (r+t_, l), (r+t_, -l), (r, -l)], m, 96); e = empty('core'); o.parent = e; o.rotation_euler = (0, math.pi/2, 0); return e
 
 # ------------------------------------------------------------------ h arch: the cable
 class Cable:
@@ -145,7 +154,8 @@ class Sign:
     """A direction sign, 2.4 m. Local x runs along the board, the face is +z. set(matrix). At rest it lies on the bar, face up."""
     def __init__(s, C):
         s.C = C; u, q, t, n = path('E-top'); s.l = u[-1]+W; s.t = 3.2; c = (q[0]+q[-1])/2; s.root = empty('sign'); P = rounded(s.l, W, W/2-.01, 24); V, F = plate(P, s.t, .35); V[:, 1] -= W/2; s.board = mesh_obj('board', V, F, C['main'], smooth=False, parent=s.root); m = s.board.modifiers.new('n', 'WEIGHTED_NORMAL'); s.board.data.polygons.foreach_set('use_smooth', [True]*len(F)); s.rest = Matrix.Translation((c[0], c[1], .02)); x0, x1, h, z = -s.l/2+27, s.l/2-22, 2.6, s.t+.03; a = 15.
-        for zz, sg in ((z, 1), (-.03, -1)): k = lambda P: [(x, y*sg, zz) for x, y in P]; mesh_obj('shaft', k([(x0, -h), (x1-h*1.2, -h), (x1-h*1.2, h), (x0, h)]), [(0, 1, 2, 3)[::sg]], C['on'], smooth=False, parent=s.root); g = h*1.414; mesh_obj('head', k([(x1-a, a), (x1-a-g, a-g), (x1-2*g, 0), (x1-a-g, -a+g), (x1-a, -a), (x1, 0)]), [(0, 1, 2, 5)[::sg], (5, 2, 3, 4)[::sg]], C['on'], smooth=False, parent=s.root)
+        g = h*math.sqrt(2); pts = [(x0, -h), (x1-2*g-.0-h+h, -h), (x1-a-g+0., -a+g-0.), (x1-a, -a), (x1, 0), (x1-a, a), (x1-a-g, a-g), (x1-2*g, h), (x0, h)]; tri = [(0, 1, 7), (0, 7, 8), (1, 2, 3), (1, 3, 4), (1, 4, 7), (7, 4, 5), (7, 5, 6)]
+        for zz, sg in ((z, 1), (-.03, -1)): mesh_obj('arrow', [(x, y*sg, zz) for x, y in pts], [f[::sg] for f in tri], C['on'], smooth=False, parent=s.root)
         s.set(s.rest)
     def set(s, M): s.root.matrix_basis = M
     def bake(s, frames, fn):
@@ -180,12 +190,15 @@ class Queue:
 class Tray:
     """Seven small cups of Irani chai on a round blue tray. Cups can walk (dx, dy), tilt and hop."""
     R = RD
-    def __init__(s, C, h=3.2):
+    def __init__(s, C, h=3.2, cups=None):
+        cups = C['colour'] == 'blue' if cups is None else cups                                # by the time the hall is white the chai is gone: an empty blue tray
         s.C = C; x, y = DOT['P']; s.root = empty('tray', (x, y, 0)); r = s.R; s.z = .85; lathe('tray', [(0, .85), (r-1.7, .85), (r-1.2, 1.1), (r-.55, h-.15), (r-.25, h), (r, h-.12), (r, h-.4), (r-.6, .9), (r-1.2, .1), (r-2., 0), (0, 0)], C['blueg'], 144, parent=s.root); s.home = [(0., 0.)]+[(15.2*math.cos(a), 15.2*math.sin(a)) for a in np.radians(np.arange(6)*60+30)]; s.cups = []
-        for i, (cx, cy) in enumerate(s.home):
+        for i, (cx, cy) in enumerate(s.home if cups else []):
             e = empty('cup', (cx, cy, s.z), s.root); rc, hc = 3.9, 5.6; lathe('cup', [(0, .35), (1.9, .35), (2.0, 0), (2.35, 0), (2.5, .3), (3.1, 1.5), (3.6, 3.3), (rc, hc-.12), (rc-.05, hc), (rc-.18, hc-.02), (rc-.30, hc-.3), (3.32, 3.3), (2.8, 1.6), (1.8, .75), (0, .7)], C['china'], 72, parent=e); z = hc-1.05; n = 44; m = 72; R_ = 3.60; rr = R_*np.linspace(0, 1, n)[1:]; a = 2*math.pi*np.arange(m)/m; V = [(0, 0, z)]+[(q*math.cos(b), q*math.sin(b), z) for q in rr for b in a]; F = [(0, 1+k, 1+(k+1) % m) for k in range(m)]+[(1+j*m+k, 1+(j+1)*m+k, 1+(j+1)*m+(k+1) % m, 1+j*m+(k+1) % m) for j in range(n-2) for k in range(m)]; tea = mesh_obj('chai', V, F, C['chai'], parent=e)
             pts = [(3.35+.0, 0, 4.4), (4.6, 0, 4.7), (5.5, 0, 4.0), (5.55, 0, 2.9), (4.7, 0, 1.9), (3.05, 0, 1.6)]; from scipy.interpolate import CubicSpline as CS; k = np.arange(6); hp = CS(k, np.array(pts))(np.linspace(0, 5, 40)); ho = tube('handle', hp, .34, C['china'], 16, 4, parent=e); ho.rotation_euler = (0, 0, i*1.3+.4); s.cups.append((e, tea, np.array(V)))
-    def surface(s, V, z=None): return V
+    def spun(s, th, a, z=0.):
+        """The tray rocking on its rim like a dropped coin: th is the tilt, a where the low point is (both radians)."""
+        x, y = DOT['P']; r = s.R; ax = Vector((-math.sin(a), math.cos(a), 0)); return Matrix.Translation((x, y, z+r*math.sin(th))) @ Matrix.Rotation(th, 4, ax)
     def ripple(s, V, amp, ph, lam=.62, decay=.35):
         """One ring running out from the middle: ph in cm from the centre."""
         r = np.hypot(V[:, 0], V[:, 1]); W_ = V.copy(); W_[:, 2] += amp*np.sin(2*math.pi*(r-ph)/lam)*np.exp(-((r-ph)/decay)**2/2); return W_

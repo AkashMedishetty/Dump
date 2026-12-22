@@ -14,7 +14,7 @@ def coat(name, hex_, rough=.34, orange=.10, wear=.0, metal=0., spec=.5, scale=1.
     b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; s = scale
     K_(rng(M('ADD', M('MULTIPLY', noise(P, .10*s, 6, .6), .6), M('MULTIPLY', noise(P, .9*s, 5, .7), .4)), .38, .64, max(.06, rough-.08), rough+.12), b.inputs['Roughness']); K_(bump(noise(P, 7.*s, 3, .5), orange, .03), b.inputs['Normal']); m['done'] = 1; return m
 def mats():
-    return dict(white=coat('m-white', '#F4F5F9', .33), indigo=coat('m-indigo', INDIGO, .36, .08), seat=coat('m-blue', BLUE, .30, .08), blue=coat('m-blue', BLUE, .30, .08), foot=principled('m-foot', '#15161C', rough=.6), word=principled('m-word', '#FFFFFF', rough=.55, spec=.3), ink=principled('m-ink', INDIGO, rough=.55, spec=.3), steel=anodised('m-steel', '#C9CCD6', rough=.26, wear=.12, scale=.5, metal=1., streak=(1, 9, 1), bump=.02))
+    return dict(white=coat('m-white', '#F4F5F9', .33), indigo=coat('m-indigo', INDIGO, .36, .08), seat=coat('m-blue', BLUE, .30, .08), blue=coat('m-blue', BLUE, .30, .08), foot=principled('m-foot', '#15161C', rough=.6), word=principled('m-word', '#FFFFFF', rough=.55, spec=.3), ink=principled('m-ink', '#1B0850', rough=.7, spec=.10), steel=anodised('m-steel', '#C9CCD6', rough=.26, wear=.12, scale=.5, metal=1., streak=(1, 9, 1), bump=.02))
 
 def white_floor(name='white-floor', hex_='#F2F3F6', low='#EBEDF1'):
     """Painted hall floor, white: roller lap marks, satin patches, hairline scuffs, a little grit."""
@@ -31,7 +31,7 @@ def plaster(name, hex_, low=None):
 
 def matte_floor(name='blue-floor', hex_=BLUE, low='#2059E0'):
     """The same floor in electric blue: dead matte, or low sun turns it pale."""
-    m = principled(name, hex_, rough=.66, spec=.09)
+    m = principled(name, hex_, rough=.68, spec=.055)
     if m.get('done'): return m
     b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; big = noise(P, .006, 6, .6); roll = noise(mapping(P, (1, .06, 1)), .11, 4, .6); fine = noise(P, .9, 4, .65); grit = noise(P, 5.5, 3, .6); scuff = noise(mapping(P, (1, .08, 1)), .06, 8, .74, 1.4)
     c = mix_(rng(M('ADD', M('MULTIPLY', big, .5), M('MULTIPLY', roll, .5)), .38, .62, 0, 1, True), low, hex_); c = mix_(rng(scuff, .67, .73, 0, .35, True), c, '#5B8DF7'); K_(quiet(m, c, '#6F87B8'), b.inputs['Base Color'])
@@ -42,9 +42,9 @@ def quiet(m, col, bounce, k=.62):
 
 class Hall:
     """One hall, two colours. The windows are real holes in the back wall, so light patches, bars and the view all agree."""
-    def __init__(s, colour='blue', back=620., lit=(0, -70), az=66., el=27., power=9., sky=.30, win=(178, 46, 540), pitch=296., at_u=.52, wall_h=690., glass=2.6, soft=.5, sun_hex=None, sky_hex=('#E4ECFB', '#C9D6F0'), fill=1., bars=(1, 3), walls=True):
+    def __init__(s, colour='blue', back=620., lit=(0, -70), az=66., el=27., power=9., sky=.30, win=(178, 46, 540), pitch=296., at_u=.52, wall_h=690., glass=2.6, soft=.5, sun_hex=None, sky_hex=('#E4ECFB', '#C9D6F0'), fill=1., bars=(1, 3), walls=True, room=True, half=1180., front=-1500.):
         s.colour, s.M = colour, mats(); blue = colour == 'blue'; s.floor = rbox('floor', 5200, 5200, 4, .1, matte_floor() if blue else white_floor(), loc=(0, 0, -2)); s.cam = camera(lens=50); s.cam.data.clip_start = .5; s.cam.data.clip_end = 9000
-        a, e = math.radians(az), math.radians(el); to = Vector((math.cos(e)*math.cos(a), math.cos(e)*math.sin(a), math.sin(e))); s.dir = -to; s.key = sun('sun', s.dir, power, sun_hex or ('#FFE9CC' if blue else '#FFFBF4'), soft); world(*sky_hex, sky); s.obs = []
+        a, e = math.radians(az), math.radians(el); to = Vector((math.cos(e)*math.cos(a), math.cos(e)*math.sin(a), math.sin(e))); s.dir = -to; s.key = sun('sun', s.dir, power, sun_hex or ('#FFF6E8' if blue else '#FFFDF9'), soft); world(*sky_hex, sky); s.obs = []
         if fill: s.fill = area('fill', (-260, -900, 420), (0, 0, 40), 700, fill*(6.5e6 if blue else 3.2e6), '#FFFFFF')
         if not walls: return
         mw = plaster('wall-'+colour, *((BLUE, '#1F56DA') if blue else ('#F3F4F7', '#E9ECF1'))); tr = coat('trim-'+colour, BLUE if blue else '#F7F8FB', .4); w, z0, z1 = win; t = (back-lit[1])/to.y; xc = lit[0]+to.x*t+(.5-at_u)*w; B = lambda x0, x1, za, zb, m=mw, d=34., y=back: s.obs.append(rbox('w', x1-x0, d, zb-za, .5, m, seg=2, loc=((x0+x1)/2, y+d/2, (za+zb)/2)))
@@ -55,6 +55,26 @@ class Hall:
             for i in range(bars[0]): u = x-w/2+w*(i+1)/(bars[0]+1); B(u-2.6, u+2.6, z0, z1, tr, 6., back+12)
             for i in range(bars[1]): v = z0+(z1-z0)*(i+1)/(bars[1]+1); B(x-w/2, x+w/2, v-2.6, v+2.6, tr, 6., back+12)
         B(-3000, 3000, 0, 15, tr, 2.4, back-2.4); g = mesh_obj('out', [(-4000, back+400, -200), (4000, back+400, -200), (4000, back+400, 1600), (-4000, back+400, 1600)], [(0, 1, 2, 3)], emission('out', '#FFFCF5', glass)); g.visible_diffuse = g.visible_shadow = False
+        if room: s.room(mw, tr, back, half, front, wall_h, pitch, xs)
+    def room(s, mw, tr, back, half, front, h, pitch, xs):
+        """Side walls with pilasters and tall doors, a front wall, a ceiling on deep beams with round lamps. Only the lens and mirrors see them, so the light in the hall stays exactly as set."""
+        out = []; add = lambda o: (out.append(o), o)[1]; box = lambda w, d, z, x, y, zz, m=mw, b=.6: add(rbox('room', w, d, z, b, m, seg=2, loc=(x, y, zz))); L_ = back-front; cy = (back+front)/2
+        for sx in (-1, 1):
+            box(20, L_, h+50, sx*(half+10), cy, h/2+25); box(2.4, L_, 15, sx*(half-1.2), cy, 7.5, tr)
+            for k in range(int(L_//pitch)+1): box(16, 46, h+46, sx*(half-8), back-150-k*pitch, h/2+23)
+            for dy in (-1, 1):                                                                 # a pair of hall doors with push bars and kick plates
+                y = back-150-2.5*pitch+dy*56; box(5, 108, 262, sx*(half-3), y, 131, tr, .8); add(tube('bar', [(sx*(half-9), y-40, 104), (sx*(half-9), y+40, 104)], 1.7, s.M['steel'], 20, 4)); box(.6, 96, 24, sx*(half-5.9), y, 15, s.M['steel'], .1)
+            box(9, 236, 12, sx*(half-4.5), back-150-2.5*pitch, 271, tr)
+        box(2*half, 20, h+50, 0, front-10, h/2+25); box(2*half, 20, 60, 0, back+10, h+24); box(2*half, 2.4, 15, 0, front+1.2, 7.5, tr)
+        for k in range(int(2*half//pitch)+1): box(46, 16, h+46, xs[0]+pitch/2+round((-half-xs[0])/pitch)*pitch+k*pitch, front+8, h/2+23)
+        add(rbox('ceil', 2*half, L_, 6, .1, mw, seg=1, loc=(0, cy, h+48)))
+        lamp = emission('lamp', '#FFFDF6', 1.6)
+        for x in xs:
+            if abs(x-pitch/2) < half: box(20, L_, 46, x-pitch/2, cy, h+22)
+            if abs(x) < half:
+                for k in range(3): y = back-330-k*2*pitch; add(tube('flex', [(x, y, h+44), (x, y, h-58)], .8, s.M['foot'], 10, 2)); add(lathe('shade', [(0, 26), (5, 25), (9, 21), (26, 6), (31, 0), (30.4, 0), (25, 5.2), (8.6, 20), (0, 22)], s.M['white'] if s.colour == 'blue' else tr, 72, loc=(x, y, h-84))); add(lathe('bulb', [(0, 0), (24, 0), (24, .4), (0, .4)], lamp, 48, loc=(x, y, h-82)))
+        for o in out:
+            for q in [o]+list(o.children): q.visible_diffuse = q.visible_shadow = q.visible_transmission = False
     def view(s, loc, at_, lens, fstop=None, focus=None, roll=0.): look(s.cam, loc, at_, roll, lens, fstop, focus)
 def road(lines, size, mat, x, y, stretch=1., lead=1.12, face='AnekLatin-ExpandedSemiBold', al='LEFT', rot=0., z=.06, dot=None):
     """Floor lettering, first line farthest away, stretched along the way you look like a road marking. Returns the objects."""

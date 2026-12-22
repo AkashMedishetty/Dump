@@ -11,6 +11,6 @@ for o, w in ((-900, 70), (-680, 30), (760, 70), (980, 30)): q = c0+sd*o; b = mes
 b = Badges(C_); Carpet(C_); Cable(C_); Sign(C_); Queue(C_); Tray(C_); Reel(C_)
 if ch: h = Hero(H.M); h.put(on_dot(DOT['E'], math.radians(90)), q=0.)
 y0 = 0
-if words == 1: text('PurpleHat Events', 66, H.M['ink'], (C(0, 0)[0]-20, -316, .06), align='LEFT'); text('We compose experiences.', 45, H.M['ink'], (C(0, 0)[0]-20, -396, .06), align='LEFT', face='AnekLatin-ExpandedMedium'); y0 = -92
+if words == 1: text('PurpleHat Events', 66, H.M['ink'], (C(0, 0)[0]-3, -316, .06), align='LEFT'); text('We compose experiences.', 45, H.M['ink'], (C(0, 0)[0]-3, -396, .06), align='LEFT', face='AnekLatin-ExpandedMedium'); y0 = -92
 if words == 2: text('You forgot the chair.', 47, H.M['ink'], (C(0, 0)[0], -290, .06), align='LEFT'); y0 = -40
 d = 4200; fw = 1070 if not roll else 600; H.cam.data.lens = 36*d/(fw*1920/1080) if not roll else 36*d/(960); look(H.cam, (0, y0-.01, d), (0, y0, 0), roll); e = '/tmp/le_%s.exr' % os.path.basename(out); t0 = time.time(); shoot(e); G.save(out, G.finish3(G.load(e), 1)); print('ok %.1f s' % (time.time()-t0), out)
