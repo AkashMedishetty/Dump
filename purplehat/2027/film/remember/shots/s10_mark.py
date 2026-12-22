@@ -140,4 +140,4 @@ def build(F):
     c = Vector((*DOT['E'], 0)); bake(w.ring, F, [Matrix.Translation(c) @ Matrix.Rotation(-math.radians(2.2*max(0, f-450)), 4, 'Z') @ Matrix.Translation(-c) for f in F], [f < 511 for f in F]); x0 = C(0, 0)[0]   # the ring turns while it waits
     for body, size, xx, yy, face, a, b, k in (('You forgot the chair.', 836, x0-2, -304, 'AnekLatin-ExpandedSemiBold', 442, 491, None), ('PurpleHat Events', 836, x0-5, -334, 'AnekLatin-ExpandedSemiBold', 526, 999, 'name'), ('We compose experiences.', 836, x0-4, -452, 'AnekLatin-ExpandedMedium', 526, 999, 'tag')):
         o = text(body, 60, M['ink'], (xx, yy, .06), align='LEFT', face=face); bpy.context.view_layer.update(); o.data.size *= size/o.dimensions.x; m = o.matrix_basis.copy(); bake(o, F, [Matrix.Translation((0, 0, lift(f, k) if k else 0)) @ m for f in F], [a <= f < b for f in F])
-    w.camera(cam, F); return None, grade(w, haze=0., bloom=.03, thr=2.4, halo=0., ev=.04, warm=.015, lilac=.7)
+    w.camera(cam, F); return None, grade(w, haze=0., bloom=.03, thr=2.4, halo=0., ev=.04)

@@ -58,7 +58,7 @@ python sound/events.py                                                          
 python sound/score.py out.wav                                                   # the whole soundtrack, 14 seconds of work
 ```
 
-The soundtrack is recorded samples only (VSCO 2, VCSL, Kenney, Sonic Pi: all CC0), placed and tuned by `sound/kit.py`. Nothing in it is synthesised.
+The soundtrack is recorded samples only (VSCO 2, VCSL, Kenney, Sonic Pi: all CC0), placed and tuned by `sound/kit.py`. Only the room echo is computed.
 
 ## For whoever builds a shot
 

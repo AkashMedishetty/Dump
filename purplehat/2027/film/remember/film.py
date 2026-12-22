@@ -5,6 +5,7 @@ import sys, os, time, importlib, bpy; sys.path.insert(0, os.path.join(os.path.di
 from phe3d import grade as G
 from phe3d import core
 from phe3d.core import *
+from remember import hall
 def start(pct, spp):
     core._M.clear(); core.FONT.clear(); sc = reset(); setup(1080, 1920, spp, pct, blur=True, fps=24, view='Raw', bounces=5); sc.render.motion_blur_shutter = .5
     if hasattr(sc.render, 'motion_blur_position'): sc.render.motion_blur_position = 'CENTER'
@@ -13,7 +14,7 @@ def start(pct, spp):
 def run(name, frames, pct, spp, out):
     todo = [f for f in frames if not os.path.exists(f'{out}/{f:04d}.jpg')]
     if not todo: return
-    sc = start(pct, spp); S = importlib.import_module('remember.shots.'+name); t0 = time.time(); each, gr = S.build(range(min(todo)-2, max(todo)+3)); print(name, 'built %.1f s' % (time.time()-t0), flush=True); t0 = time.time()
+    sc = start(pct, spp); S = importlib.import_module('remember.shots.'+name); t0 = time.time(); each, gr = S.build(range(min(todo)-2, max(todo)+3)); hall.thrift(); print(name, 'built %.1f s' % (time.time()-t0), flush=True); t0 = time.time()
     for f in todo:
         if os.path.exists(f'{out}/{f:04d}.jpg'): continue
         sc.frame_set(f)

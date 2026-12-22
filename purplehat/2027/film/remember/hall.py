@@ -34,12 +34,28 @@ def matte_floor(name='blue-floor', hex_=BLUE, low='#2059E0'):
     """The same floor in electric blue: dead matte, or low sun turns it pale."""
     m = principled(name, hex_, rough=.68, spec=.055)
     if m.get('done'): return m
+    m['paint'] = hex_
     b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; big = noise(P, .006, 6, .6); roll = noise(mapping(P, (1, .06, 1)), .11, 4, .6); fine = noise(P, .9, 4, .65); grit = noise(P, 5.5, 3, .6); scuff = noise(mapping(P, (1, .08, 1)), .06, 8, .74, 1.4)
     c = mix_(rng(M('ADD', M('MULTIPLY', big, .5), M('MULTIPLY', roll, .5)), .38, .62, 0, 1, True), low, hex_); c = mix_(rng(scuff, .67, .73, 0, .35, True), c, '#5B8DF7'); K_(quiet(m, c, '#6F87B8'), b.inputs['Base Color'])
     K_(rng(M('ADD', M('MULTIPLY', big, .5), M('MULTIPLY', fine, .5)), .35, .65, .52, .72), b.inputs['Roughness']); K_(bump(M('ADD', M('MULTIPLY', fine, .5), M('MULTIPLY', grit, .5)), .16, .05), b.inputs['Normal']); m['done'] = 1; return m
 def quiet(m, col, bounce, k=.62):
     """What the lens sees is the true colour; what the surface throws on to white things is greyer, the way a colourist would cool it down."""
-    nt = m.node_tree; N, K_ = nt.nodes.new, nt.links.new; lp = N('ShaderNodeLightPath'); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = k; K_(lp.outputs['Is Diffuse Ray'], mu.inputs[0]); x = N('ShaderNodeMix'); x.data_type = 'RGBA'; K_(mu.outputs[0], x.inputs['Factor']); K_(col, x.inputs[6]) if not isinstance(col, str) else setattr(x.inputs[6], 'default_value', (*lin(col), 1)); x.inputs[7].default_value = (*lin(bounce), 1); return x.outputs[2]
+    m['bounce'], m['quiet'] = bounce, k; nt = m.node_tree; N, K_ = nt.nodes.new, nt.links.new; lp = N('ShaderNodeLightPath'); mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = k; K_(lp.outputs['Is Diffuse Ray'], mu.inputs[0]); x = N('ShaderNodeMix'); x.data_type = 'RGBA'; K_(mu.outputs[0], x.inputs['Factor']); K_(col, x.inputs[6]) if not isinstance(col, str) else setattr(x.inputs[6], 'default_value', (*lin(col), 1)); x.inputs[7].default_value = (*lin(bounce), 1); return x.outputs[2]
+
+def thrift():
+    """Speed, not looks: grain, scuffs and finger marks are worked out only where the lens looks straight at a surface. Light that has bounced sees the plain paint."""
+    n = 0
+    for m in bpy.data.materials:
+        nt = m.node_tree
+        if nt is None or m.get('thrift') or not any(x.type in ('TEX_NOISE', 'TEX_VORONOI') for x in nt.nodes): continue
+        P = [x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED']; O = next((x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL' and x.is_active_output), None)
+        if len(P) != 1 or O is None or not O.inputs['Surface'].links or O.inputs['Surface'].links[0].from_node != P[0]: continue
+        p, N, K_ = P[0], nt.nodes.new, nt.links.new; q = N('ShaderNodeBsdfPrincipled'); lp = N('ShaderNodeLightPath'); mx = N('ShaderNodeMixShader')
+        for i, j in zip(p.inputs, q.inputs):
+            if hasattr(i, 'default_value') and not i.name.endswith(('Normal', 'Tangent')): j.default_value = i.default_value
+        if m.get('bounce'): c = lin(m['paint']); b = lin(m['bounce']); f = N('ShaderNodeMix'); f.data_type = 'RGBA'; f.inputs[6].default_value = (*c, 1); f.inputs[7].default_value = (*[x+(y-x)*m['quiet'] for x, y in zip(c, b)], 1); K_(lp.outputs['Is Diffuse Ray'], f.inputs['Factor']); K_(f.outputs[2], q.inputs['Base Color'])
+        K_(lp.outputs['Is Camera Ray'], mx.inputs[0]); K_(q.outputs[0], mx.inputs[1]); K_(p.outputs[0], mx.inputs[2]); K_(mx.outputs[0], O.inputs['Surface']); m['thrift'] = 1; n += 1
+    return n
 
 class Hall:
     """One hall, two colours. The windows are real holes in the back wall, so light patches, bars and the view all agree."""

@@ -1,5 +1,5 @@
-"""162-198. We ride behind the end of a queue belt. It shoots from post to post round the bowl, one click every three frames, the camera leaning into the bend
-after it. Shut in. One held breath. Then every belt lets go at once and whips back past the lens."""
+"""162-198. Straight down the middle of an empty queue. A belt shoots from post to post, away from us on the right, round the far bend and back on the left, one click
+every three frames, while we push in. Shut in. One held breath. Then every belt lets go at once and we are out between the far posts."""
 from remember.world import *
 G0, FREE = 162.8, 191.6                                                                       # first belt leaves its post; clicks fall on 165, 168 ... 186
 def build(F):
@@ -13,8 +13,9 @@ def build(F):
     def front(f): return st*(np.clip(k_(f), 0, 1).sum() if f < FREE else N)
     def soft(f): return float(np.mean([front(f+d) for d in np.linspace(-3.4, 1.6, 11)]))        # where the lens thinks the clip is: late, and smoother
     def cam(f):
-        s = soft(f); rec = out3(ramp(f, FREE+.6, 198.5)); s0 = s-float(keys(f, [(162, 104), (170, 84), (186, 78), (192, 66)], smooth)); (p, a), (t, b) = at('E-bowl', s0, 0.), at('E-bowl', s+float(keys(f, [(162, 60), (186, 44), (192, 16)], smooth)), 0.)
-        side = float(keys(f, [(162, -20), (174, -30), (184, -34), (192, -46)], smooth)); l = p+side*np.array([-math.sin(a), math.cos(a)]); back_ = np.array([math.cos(b), math.sin(b)]); l = l-back_*62*rec; z = float(keys(f, [(162, 118), (172, 111), (184, 108), (191, 113)], smooth))+34*rec
-        click = sum(settle(f, g+2.2, 2.3, 1.4, .8)*(f >= g+2.2) for g in go)*(f < FREE); wh = 1-out3(ramp(f, 161.4, 166)); d = np.array([t[0]-l[0], t[1]-l[1]]); r = math.radians(-78)*wh; d = np.array([d[0]*math.cos(r)-d[1]*math.sin(r), d[0]*math.sin(r)+d[1]*math.cos(r)]); lean = math.degrees((b-a))*.24
-        return dict(loc=(l[0], l[1], z+click*.6+2.4*settle(f, FREE+3, 2., 2.2)*(f > FREE+3)), at=(l[0]+d[0], l[1]+d[1], float(keys(f, [(162, 78), (186, 82), (192, 84)], smooth))+click), lens=float(keys(f, [(162, 22), (186, 24), (198, 20)], smooth)), roll=lean*(1-rec)-6*wh, fstop=.8, focus=float(np.linalg.norm(d)))
+        # straight down the middle of the queue, pushing in while it closes; one creep during the held breath; then out between the two far posts
+        x, y, z = (float(keys(f, K)) for K in ([(162, 655), (186, 486, lambda t: t), (191.6, 420, lambda t: t), (198.5, 176, in2)], [(162, -30), (180, -58, smooth), (191.6, -52, smooth), (197, -48, smooth)], [(162, 118), (186, 99, smooth), (191.6, 94, smooth), (197, 82, smooth)]))
+        click = sum(settle(f, g+2.2, 2.3, 1.4, .8)*(f >= g+2.2) for g in go)*(f < FREE); wh = 1-out3(ramp(f, 161.4, 165.6)); l = np.array([x+1.6*click, y, z+.8*click+2.2*settle(f, FREE+3, 2., 2.2)*(f > FREE+3)])
+        q, _ = at('E-bowl', soft(f), 0.); t = np.array([120., mix(-54., q[1], .22), float(keys(f, [(162, 76), (186, 72, smooth), (198, 84, smooth)]))]); d = t-l; r = math.radians(-78)*wh; d = np.array([d[0]*math.cos(r)-d[1]*math.sin(r), d[0]*math.sin(r)+d[1]*math.cos(r), d[2]])
+        return dict(loc=l, at=l+d, lens=float(keys(f, [(162, 24), (186, 23, smooth), (191.6, 22, smooth), (198, 17, smooth)])), roll=float(keys(f, [(162, -9), (174, 5, smooth), (186, -4, smooth), (191.6, -2, smooth), (198, 9, in2)]))+.9*click, fstop=.7, focus=float(max(60., np.linalg.norm(np.array([*q, 90.])-l))) if f < FREE else mix(260., 120., ramp(f, FREE, 198)))
     w.camera(cam, F); return None, grade(w)
