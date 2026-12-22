@@ -3,6 +3,7 @@ The preview of a reel holds every frame, so it says where that is safe: a gap is
 python quick.py plan <reel> <preview folder> <out folder>         which frames to render          -> <out>/plan.json
 python quick.py render <reel> <out folder>                        one worker; start as many as there are processors
 python quick.py join <reel> <out folder> [first-last]             computes the frames between, enlarges, finishes (grain at full size)
+python quick.py check <reel> <preview folder> <out folder>        every computed frame against the preview; above 1.4 look at it (a fine even pattern can fool the motion estimate), give it samples in plan.json, render and join it again
 KEEP=<folder> names a render whose frames (jpg and exr, any size) are used as they are."""
 import sys, os, json, time, math, shutil; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H), H]
 import numpy as np, cv2
@@ -79,4 +80,9 @@ def join(reel, out, sel=None):
             if (a, b) not in FL: ga, gb = show(A), show(B); FL.clear(); FL[a, b] = flow(ga, gb), flow(gb, ga)
             x = np.maximum(between(A, B, t, *FL[a, b]), 0); mix = lambda u, v: u if u is None or isinstance(u, (str, bool)) else [mix(i, j) for i, j in zip(u, v)] if isinstance(u, list) else u*(1-t)+v*t; q = {k: mix(qa[k], qb[k]) for k in qa}
         G.save('%s/jpg/.%04d.jpg' % (out, f), G.finish3(up(x), f, **q)); os.rename('%s/jpg/.%04d.jpg' % (out, f), o)
-if __name__ == '__main__': dict(plan=plan, render=render, join=join)[sys.argv[1]](*sys.argv[2:])
+def check(reel, prev, out):
+    p = json.load(open(out+'/plan.json')); n = p['n']; K = {int(k) for k in p['spp']}
+    def e(f):
+        a, b = (cv2.GaussianBlur(cv2.resize(cv2.imread('%s/jpg/%04d.jpg' % (d, f)), (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32), (0, 0), 1) for d in (out, prev)); return float(np.abs(a-b).max(2).reshape(48, 10, 27, 10).mean((1, 3)).max())
+    E = [e(f) for f in range(n)]; L = sorted(((E[f]/(1+max([E[k] for k in range(max(0, f-4), min(n, f+5)) if k in K] or [0])), f) for f in range(n) if f not in K), reverse=True); print(reel, len(L), 'computed frames; furthest from the preview, against the rendered ones around them:', ' '.join('%d %.2f' % (f, r) for r, f in L[:8]))
+if __name__ == '__main__': dict(plan=plan, render=render, join=join, check=check)[sys.argv[1]](*sys.argv[2:])

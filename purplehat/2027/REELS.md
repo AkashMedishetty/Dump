@@ -39,7 +39,7 @@ The answer goes into the first comment a day later, not into the caption.
 ## Posting
 
 - 1080 × 1920, 24 pictures a second, sound at -14 LUFS. Words stay clear of the buttons and the caption.
-- Covers: `film/reels/covers/`. The words are inside the 3:4 crop of the profile grid.
+- Finished films and their covers are in `ready-to-post/`, numbered in the order above; 0 is the services film. The words of every cover are inside the 3:4 crop of the profile grid.
 - Nobody on screen is a real person: the names on the badges are made up.
 
 ## Making them again
@@ -50,10 +50,12 @@ python film/reels/sound.py sound cup                      # the sound, half a mi
 python film/reels/quick.py plan cup preview/cup final/cup # which frames the final needs
 python film/reels/quick.py render cup final/cup           # start as many as there are processors
 python film/reels/quick.py join cup final/cup             # computes the frames between, enlarges, grades
+python film/reels/quick.py check cup preview/cup final/cup # names the computed frames that differ from the preview
 ```
 
 Python here is the one Blender's `bpy` 5.3 is installed in. A final takes 30 to 60 minutes on four processors instead of two and a half hours: in the holds
-only every third to sixth frame is rendered, and the ones between are computed along the motion.
+only every third to sixth frame is rendered, and the ones between are computed along the motion. `check` compares those with the preview:
+a fine even pattern, such as the wall of rods, can fool the motion estimate. Give such a frame samples in `plan.json`, render and join it again.
 
 ## Next in the series
 

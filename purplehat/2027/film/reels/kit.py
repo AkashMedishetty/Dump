@@ -26,6 +26,10 @@ def flat_mark(width, x=0., y=0.):
     for id_ in ('P', 'h-stem', 'h-arch', 'E-top', 'E-bowl'):
         u, q, t, n = path(id_, 4.); h = W/2; a = np.linspace(-math.pi/2, math.pi/2, 13); L_ = q-n*h; R_ = q+n*h; P = np.vstack([L_, R_]); m = len(q); F = [(i, i+1, m+i+1, m+i) for i in range(m-1)]; out.append((P*k+[x, y], F, 'stroke'))
         for c, d, e in ((q[0], -t[0], n[0]), (q[-1], t[-1], n[-1])): C_ = np.array([c+h*(math.cos(b)*d+math.sin(b)*e) for b in a]); F = [tuple(range(len(C_)))]; V = C_; A_, B_ = V[1]-V[0], V[2]-V[1]; nz = A_[0]*B_[1]-A_[1]*B_[0]; out.append((V*k+[x, y], F if nz > 0 else [F[0][::-1]], 'stroke'))
+    from mathutils.geometry import delaunay_2d_cdt as merge                                     # one sheet without overlaps: where the arch meets the stem two faces would lie in each other, and that can render as a dark spot
+    V, F, n = [], [], 0
+    for P, f_, _ in out: V += [Vector(p) for p in P]; F += [tuple(i+n for i in f) for f in f_]; n += len(P)
+    v, _, f, *_ = merge(V, [], F, 1, 1e-6*width); out = [(np.array([p[:] for p in v]), [tuple(t) for t in f], 'stroke')]
     a = np.linspace(0, 2*math.pi, 49)[:-1]
     for c in DOT.values(): out.append((np.stack([c[0]+RD*np.cos(a), c[1]+RD*np.sin(a)], 1)*k+[x, y], [tuple(range(48))], 'dot'))
     return out
