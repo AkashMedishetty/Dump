@@ -40,7 +40,7 @@ Times are frames, 24 a second. A beat is 12 frames and hits fall on 6, 18, 30 ..
 | 50-90 | s02_badges | Out of blue: the first of 335 name badges tips over. The camera runs round to the far end, where rows of names stand in front of the lens and the wave comes at us through them. One card hesitates, then falls on the lens: all white |
 | 90-126 | s03_carpet | Out of white: a carpet roll fills the frame from side to side and chases the lens, unrolling a white road to the windows. It runs out, slaps flat on 114, and its cardboard tube swallows the lens |
 | 126-162 | s04_cable | Out of the tube, into the middle of twelve racing cables. Some are ahead of us already, three shoot past right under the lens. Out of the dark into the windows; whip right |
-| 162-198 | s05_queue | A belt shoots from post to post, eight clicks up a scale (165, 168 ... 186). Shut in. One held breath. Then every belt lets go at once |
+| 162-198 | s05_queue | Down the middle of a queue. Belts shoot across from post to post on both sides, eight clicks up a scale (165, 168 ... 186). Shut in. One held breath. Then every belt lets go at once |
 | 198-234 | s06_sign | Our backs to the windows, hard sun on a white board, deep blue behind it. One thin line turns into an arrow 2.4 m long. Up. No: right. No: left. It spins and stops: down. The camera obeys every time |
 | 234-264 | s07_chai | Straight down on to seven cups of chai on a blue tray. They chatter and walk to the rim. On 258 one ring runs across each cup |
 | 264-284 | s08_switch | A brass tumbler switch in white porcelain. On 270, by itself: khat. Black |
