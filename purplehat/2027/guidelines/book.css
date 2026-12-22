@@ -1,5 +1,5 @@
 @font-face{font-family:Anek;src:url(../fonts/anek-latin.woff2);font-weight:100 800;font-stretch:75% 125%}
-@font-face{font-family:Anek;src:url(../fonts/anek-latin-ext.woff2);font-weight:100 800;font-stretch:75% 125%;unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:Anek;src:url(../fonts/anek-latin-ext.woff2);font-weight:100 800;font-stretch:75% 125%;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
 @font-face{font-family:AnekTe;src:url(../fonts/anek-telugu.woff2);font-weight:100 800;font-stretch:75% 125%}
 @font-face{font-family:AnekDe;src:url(../fonts/anek-devanagari.woff2);font-weight:100 800;font-stretch:75% 125%}
 @page{size:1920px 1080px;margin:0}
