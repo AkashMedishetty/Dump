@@ -12,9 +12,10 @@ def mark_mask(width, y, w=1080, h=1920, ss=2):
     for V, F, kind in flat_mark(width, 0, 0):
         for f in F: d.polygon([((w/2+V[i, 0])*ss, (h*y-V[i, 1])*ss) for i in f], fill=255)
     return np.asarray(im.resize((w, h), Image.BOX), np.float32)/255
-def empty_hall(F, masks, sweep, A, power=46., day=1.):
+def empty_hall(F, masks, sweep, A, power=46., glass=2.2, outside=None):
     """masks: [(picture, first local frame, frame after the last), ...]. sweep(t) -> (turn of the sun in degrees, its size in degrees, its strength)."""
-    FR = list(F); w = World('blue', (), ring=False, lit=(0, -40), back=1050., el=21., win=(330, 40, 700), pitch=470., bars=(2, 5), fill=.5, power=power, sky=.22, glass=2.2, wall_h=840., half=1000.); w.H.floor.data.materials[0] = polished()
+    FR = list(F); w = World('blue', (), ring=False, lit=(0, -40), back=1050., el=21., win=(330, 40, 700), pitch=470., bars=(2, 5), fill=.5, power=power, sky=.22, glass=glass, wall_h=840., half=1000.); w.H.floor.data.materials[0] = polished()
+    if outside: next(n for n in bpy.data.materials['out'].node_tree.nodes if n.type == 'EMISSION').inputs[0].default_value = (*lin(outside), 1)      # the sky in the windows
     for o in w.H.obs:
         if abs(o.location.y-(1050+12+3)) < 2.5: o.visible_shadow = False
     to = -w.H.dir; Hs = 42.; nx, ny = 46, 60; g = []

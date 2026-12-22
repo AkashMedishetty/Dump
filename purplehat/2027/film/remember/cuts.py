@@ -22,4 +22,4 @@ if __name__ == '__main__':
     src, k, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]; F = eye(k); assert len(F) == k*24, len(F); T = tempfile.mkdtemp(); ear(k, T+'/a.wav')
     if src == '-': os.replace(T+'/a.wav', out); sys.exit()
     for i, f in enumerate(F): os.symlink('%s/%04d.jpg' % (os.path.abspath(src), f), '%s/%04d.jpg' % (T, i))
-    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', T+'/%04d.jpg', '-i', T+'/a.wav', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out])
+    subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-framerate', '24', '-i', T+'/%04d.jpg', '-i', T+'/a.wav', '-c:v', 'libx264', '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-crf', '14', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out])

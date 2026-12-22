@@ -15,7 +15,16 @@ Every reel loops without a seam. No two end the same way, and the mark sits wher
 | 4 | **Count the chairs.** | 12 s | They land one a beat, then faster than you can count. "How many?" | 44. The 45th was missing, front row, on the right |
 | 5 | **Remember this switch.** | 12 s | 300 switches play like a drum machine. "Which one was it?" | The only one that never moved. It turns off the sun |
 
-Posted in this order the grid alternates blue and white. The film "Remember this chair." goes first and stays pinned.
+Posted in this order the grid alternates blue and white. The film "Remember this chair." goes first and stays pinned. "Give us an empty room." is pinned next to it.
+
+## The services film: "Give us an empty room."
+
+30 seconds, for everything we do. A hall stands empty, then all of it goes in, one line on every fourth beat, and each line is made of the thing it talks about:
+sunlight, ink, truss, a glowing wire, sand on a loudspeaker, flip-dots, a wall of rods, satin, brass on velvet, a biscuit, a ribbon. The last line gives the room back.
+All sets, materials and files: [film/room/README.md](film/room/README.md).
+
+Caption: **Give us an empty room.** We draw it, build it, light it, tune it, code it, wake it, dress it, seat it, feed it, open it. Then we give it back.
+The dots in the middle are a real QR code. Pause and scan it.
 
 ## Captions
 
