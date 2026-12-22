@@ -10,7 +10,7 @@ from remember.things import *
 from remember.rig import *
 T0 = 6                                                                                       # hits fall on frames 6, 18, 30 ... (120 bpm at 24 fps, 12 frames a beat)
 def beat(k): return T0+12*k
-SUN = dict(blue=dict(az=66, el=27, power=8.4), white=dict(az=66, el=34, power=6.6, sky=.40, glass=2.2, sun_hex='#FFF6E6', sky_hex=('#A6C4FF', '#7DA6FF')))
+SUN = dict(blue=dict(az=66, el=27, power=8.4), white=dict(az=66, el=34, power=6.6, sky=.60, glass=2.2, sun_hex='#FFEFD6', sky_hex=('#7FB2FF', '#4C8CFF')))
 KIND = dict(badges=Badges, carpet=Carpet, cable=Cable, sign=Sign, queue=Queue, tray=Tray, reel=Reel)
 
 class World:
@@ -18,7 +18,7 @@ class World:
         k = dict(SUN[colour]); k.update(hall); s.colour = colour; s.H = Hall(colour, lit=lit, **k); s.M, s.C, s.cam = s.H.M, cast(colour), s.H.cam
         for n in KIND: setattr(s, n, KIND[n](s.C) if n in things else None)
         s.chair = Hero(s.M) if chair else None; s.paint = s.M['word'] if colour == 'blue' else s.M['ink']
-        if ring: m = mat_paint('ring-'+colour, '#FFFFFF' if colour == 'blue' else BLUE, .3); s.ring = Ink(.05).ring(DOT['E'], RD+7, 1.1, (7., 4.2)).done(m, 'ring')
+        if ring: m = mat_paint('ring-'+colour, '#FFFFFF' if colour == 'blue' else BLUE, .3); s.ring = Ink(.05).ring(DOT['E'], RD+7, 3.2, (10., 6.4)).done(m, 'ring')
     def camera(s, fn, frames): Cam(s.cam, fn, frames)
     def words(s, lines, size, x, y, stretch=1., rot=0., al='LEFT', dot=None, mat=None, face='AnekLatin-ExpandedSemiBold', lead=1.12): return road(lines, size, mat or s.paint, x, y, stretch, lead, face, al, rot, .06, dot or (s.M['blue'] if s.colour == 'white' else s.paint))
     def sun_at(s):

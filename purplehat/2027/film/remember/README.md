@@ -24,28 +24,41 @@ white hall with indigo things and three electric-blue dots (what we do: the exac
 a direction sign = E top bar, a belt queue = E bowl. The three dots: a tray of Irani chai, a cable reel, and the chair.
 It is the only chair in the film.
 
-**The sound is the same joke.** Every thing plays its own recorded noise; together they become a groove. The white half ends on a
-tihai: a phrase said three times whose last stroke should land on the one. It does not come. Silence. Then the chair lands,
-and that clack is the missing stroke.
+**The sound is the same joke.** Every thing plays its own recorded noise; together they play one figure, sixteenths 0, 2, 3, 4, 6
+(X . X X X . X .): four strokes and a dot, like the letters. The white half is a tihai: the phrase three times, one letter each, and the
+last stroke should land on 450. It does not come. Silence. The logo's three dots are three notes, A, D and F sharp, and the third is
+the missing one: the chair's own clack has rung with it since frame 6, and on 498 it plays it. The finished mark plays the whole figure
+once more, every part landing on its own note, the three dots last.
 
 ## Timeline
 
+Times are frames, 24 a second. A beat is 12 frames and hits fall on 6, 18, 30 ... `edit.py` holds the cuts.
+
 | Frames | Shot | What happens |
 |---|---|---|
-| 0-50 | s01_chair | The round blue seat fills the frame, swings down, clack on 6, camera kicks back: **Remember this chair.** painted on the floor, still from 9 to 41. On 42 the chair snaps shut and falls on the lens: all blue by 48 |
-| 50-90 | s02_badges | Out of blue: 335 name badges go down like dominoes round a long bend, camera racing the wave at badge height. The last one hesitates, then falls on the lens: all white |
-| 90-126 | s03_carpet | Out of white: a carpet roll chases the lens across the hall, unrolling a white road to the windows. It runs out, slaps flat, the cardboard tube jumps up and swallows the lens |
-| 126-162 | s04_cable | Out of the tube: twelve cables race round a bend, blue plugs nose to nose, chasing the lens. Whip right |
-| 162-198 | s05_queue | Out of the whip: a belt shoots from post to post, click click click, camera riding the clip. Everything is shut in. Then all belts let go at once |
-| 198-234 | s06_sign | One thin white line. It turns: an arrow, 2.4 m long. It spins, points right (camera goes right), changes its mind, points up (camera is thrown at the ceiling), then down: camera drops |
-| 234-264 | s07_chai | Straight down on to seven cups of chai on a blue tray. They chatter and walk to the rim. On 258 one ring runs across one cup |
+| 0-50 | s01_chair | The round blue seat fills the frame, swings down, clack on 6, the camera is kicked back: **Remember this chair.** painted on the floor. On 42 the chair snaps shut and falls on the lens: all blue by 48 |
+| 50-90 | s02_badges | Out of blue: the first of 335 name badges tips over. The camera runs round to the far end, where rows of names stand in front of the lens and the wave comes at us through them. One card hesitates, then falls on the lens: all white |
+| 90-126 | s03_carpet | Out of white: a carpet roll fills the frame from side to side and chases the lens, unrolling a white road to the windows. It runs out, slaps flat on 114, and its cardboard tube swallows the lens |
+| 126-162 | s04_cable | Out of the tube, into the middle of twelve racing cables. Some are ahead of us already, three shoot past right under the lens. Out of the dark into the windows; whip right |
+| 162-198 | s05_queue | A belt shoots from post to post, eight clicks up a scale (165, 168 ... 186). Shut in. One held breath. Then every belt lets go at once |
+| 198-234 | s06_sign | Our backs to the windows, hard sun on a white board, deep blue behind it. One thin line turns into an arrow 2.4 m long. Up. No: right. No: left. It spins and stops: down. The camera obeys every time |
+| 234-264 | s07_chai | Straight down on to seven cups of chai on a blue tray. They chatter and walk to the rim. On 258 one ring runs across each cup |
 | 264-284 | s08_switch | A brass tumbler switch in white porcelain. On 270, by itself: khat. Black |
 | 284-342 | s09_arm | One gold edge in the dark: a forearm. The hairs rise in a wave towards the wrist, where a woven blue band says **Remember this.** |
-| 342-378 | s10_rise | On the hit: white hall, full daylight. The badges stand up in the same wave, same line across the frame, now indigo |
-| 378-450 | s11_mark | Everything slams home in a tihai while the camera climbs. The mark lies on its side and fills the phone; then a quarter turn sets it upright |
-| 450-498 | s12_gap | The last stroke does not come. Silence. One dot is missing, a dashed blue ring on the floor. **You forgot the chair.** |
-| 498-546 | s12_gap | The chair falls past the lens into the ring. Clack. The camera drops to its seat: **We didn't.** |
-| 546-624 | s12_gap | Back up: the mark is whole. **PurpleHat Events / We compose experiences.** Then into the blue seat, which is frame 0 |
+| 342-450 | s10_mark | White hall, full daylight. The badges stand up in the wave the hairs made. Then P (384), h (408), E (432) slam home, four strokes and a dot each, while the camera climbs and the sun runs round. On 450 the picture turns upright and goes flat |
+| 450-498 | s10_mark | It was the mark all along, one dot short: **You forgot the chair.** A dashed ring turns in the gap, in silence. On 482 we fall out of the sky and the light runs back to the morning the film began in |
+| 498-540 | s10_mark | The chair drops into the ring and opens: clack. Over the seat: **We didn't.** |
+| 540-624 | s10_mark | Back up: **PurpleHat Events / We compose experiences.** On every hit one part of the mark lands and the sun steps on; the three dots come last (594, 597, 600). Then into the last dot, whose blue is frame 0 |
+
+## Making it
+
+```
+python film.py <shot|all> <f0> <f1> <percent> <samples> <outdir> [step] [k/n]     # frames; runs in Blender's own Python, skips what exists
+python sound/events.py                                                          # after the badges or their camera moved: where each card is heard
+python sound/score.py out.wav                                                   # the whole soundtrack, 14 seconds of work
+```
+
+The soundtrack is recorded samples only (VSCO 2, VCSL, Kenney, Sonic Pi: all CC0), placed and tuned by `sound/kit.py`. Nothing in it is synthesised.
 
 ## For whoever builds a shot
 
@@ -63,7 +76,7 @@ y = 620; look towards +y and you look into the sun. Global frame numbers everywh
 **House style**
 
 1. *Life size or nothing.* No models, no little figures, no toys. Big things need deep focus; close things need real detail.
-2. *Always into the sun*, or with it raking across. Never flat front light. Three layers in every frame: something soft near the
+2. *Into the sun*, or with it raking across. Once, for the sign, with our backs to it: then what is behind must be in deep shade. Never flat light. Three layers in every frame: something soft near the
    lens, the hero in hard sun, a real place behind.
 3. *Nothing glides.* Things fall, roll, unroll, snap, spin down, are pulled or are pushed. Falls speed up. Stops overshoot once and settle.
    Starts are never all on the same frame; one member of every group is late.

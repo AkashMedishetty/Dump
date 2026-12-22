@@ -8,7 +8,7 @@ from orch import SR, midi, filt, shelf, sat, hall, comp, limit, master, db, sect
 FPS, N16 = 24., 3.
 KN, VC, VM = '/opt/phe/samples/kenney/', '/opt/phe/samples/vcsl/Idiophones/Struck Idiophones/', '/opt/phe/samples/vcsl/Membranophones/'
 VI = '/opt/phe/samples/vcsl/Idiophones/'; VP = VSCO+'Percussion/'
-TUNE = json.load(open('/opt/phe/work/snd/tune.json')) if os.path.exists('/opt/phe/work/snd/tune.json') else {}
+TUNE = json.load(open(H+'/tune.json'))
 SEC = 26.
 def _kw():
     import pyloudnorm as p; m = p.Meter(SR); return [f for f in m._filters.values()]

@@ -43,7 +43,7 @@ def section(name):
     T = {'vln.spic': 'Strings/Violin Section/Spic', 'vln.sus': 'Strings/Violin Section/susVib', 'vln.trem': 'Strings/Violin Section/Trem', 'vln.pizz': 'Strings/Violin Section/Pizz', 'vla.spic': 'Strings/Viola Section/spic', 'vla.sus': 'Strings/Viola Section/susvib', 'vla.trem': 'Strings/Viola Section/trem',
          'vc.spic': 'Strings/Cello Section/spic', 'vc.sus': 'Strings/Cello Section/susvib', 'vc.trem': 'Strings/Cello Section/trem', 'vc.pizz': 'Strings/Cello Section/pizzT', 'cb.spic': 'Strings/Solo Contrabass/Spic', 'cb.sus': 'Strings/Solo Contrabass/SusVib', 'cb.trem': 'Strings/Solo Contrabass/Trem', 'cb.pizz': 'Strings/Solo Contrabass/Pizz',
          'hn.sus': 'Brass/F Horn/sus', 'hn.stac': 'Brass/F Horn/stac', 'tbn.stac': 'Brass/Tenor Trombone/stac', 'tbn.sus': 'Brass/Tenor Trombone/sus', 'tba.stac': 'Brass/Tuba/stac', 'tba.sus': 'Brass/Tuba/sus', 'tpt.stac': 'Brass/Trumpet/stac', 'tpt.sus': 'Brass/Trumpet/susvib', 'harp': 'Strings/Harp', 'glock': 'Percussion/Glock', 'marimba': 'Percussion/Marimba', 'piano': 'Keys/Upright Piano'}
-    return Section(T[name])
+    return Section(T[name], 0 if name == 'harp' else 1)                                      # the harp's own files already use scientific pitch
 
 # ------------------------------------------------------------------ timeline
 def db(x): return 10**(x/20)

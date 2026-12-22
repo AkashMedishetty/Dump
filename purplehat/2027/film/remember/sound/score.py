@@ -68,6 +68,7 @@ for h, a in ((K('cloth1', semis=-2, cut=.3), -1), (K('bookPlace2', semis=-3), -2
 for f, st, a in ((116.8, 3, -8), (119.4, 0, -6), (122.4, -3, -5), (125.2, -7, -3)): M.put('chair', P('LogDrumLo_MedM_v2_rr1_Sum', semis=st, cut=.2), f, a, 0, -10)                            # the tube, hollow, coming for us
 # ------------------------------------------------------------------ cables, 126-162
 for f, n, st, g, p in ((128, 'dieShuffle1', -3, -9, -.3), (137, 'dieShuffle3', -5, -8, .3), (146, 'dieShuffle2', -2, -9, -.2), (131, 'chipsHandle6', -5, -11, .2), (141, 'chipsHandle4', -6, -11, -.3), (150, 'chipsHandle2', -4, -10, .1)): M.put('rattle', K(n, semis=st, cut=.9, fade=.15), f, g, p, -15)
+for f, p, st in ((141.2, .15, 2), (147.6, -.6, 4), (153.2, .6, 6)): M.put('rattle', K('clothBelt2', semis=st, cut=.22, fade=.1), f, -7, p, -14); M.put('air', S('perc_swoosh', semis=st+3), f, -13, p, -16)   # three cables shoot past right under the lens
 cell(40, 0); riff(40, D2, 0); cell(48, .5); riff(48, D1, .5, acc=0)
 def tabla(n0, B, g=-7.):
     for o, b, a in B: M.put('tabla', T(b, cut=.30, fade=.12), f_(n0+o)+hum(.08), g+a, -.2 if b.startswith(('ghe', 'ke')) else .2, -12)
@@ -180,5 +181,5 @@ G = dict(chair=2, air=-1, drum=2, hat=1, cards=2, roll=1, rattle=4, tabla=2, cli
 def main(out):
     t = np.arange(M.n)/SR*FPS; music = sum(M.t[k]*db(G[k]) for k in G if k in M.t and k != 'khat'); x = music+M.halls(rt=1.9, bright=.6, pre=.022)*db(-1.)
     x = lp_sweep(x, [(0, 20000), (118.5, 20000), (125.5, 620), (126.5, 620), (131, 20000), (700, 20000)]); d = int(.0069*SR); c = np.zeros_like(x); c[d:] = x[:-d]; x = x+c*(np.interp(t, [120, 125, 127, 131], [0, .55, .55, 0]).astype(np.float32))[:, None]                                 # inside the cardboard tube
-    x = x+M.t['khat']*db(G['khat']); x = shelf(x, 130, -3., False); x = shelf(x, 1900, 4.5); x = shelf(x, 7000, 1.5); x = comp(x, -13, 2., .015, .14, 0.); y = master(x, SEC, -14., -1.2, 32); sf.write(out, y, SR, subtype='PCM_24'); return y
+    x = x+M.t['khat']*db(G['khat']); x = shelf(x, 130, -3., False); x = shelf(x, 1900, 4.5); x = shelf(x, 7000, 1.5); x = comp(x, -13, 2., .015, .14, 0.); y = master(x, SEC, -14., -1.8, 32); sf.write(out, y, SR, subtype='PCM_24'); return y
 if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else '/opt/phe/work/snd/mix.wav')

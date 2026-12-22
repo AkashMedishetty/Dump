@@ -43,7 +43,7 @@ def quiet(m, col, bounce, k=.62):
 
 class Hall:
     """One hall, two colours. The windows are real holes in the back wall, so light patches, bars and the view all agree."""
-    def __init__(s, colour='blue', back=620., lit=(0, -70), az=66., el=27., power=9., sky=.30, win=(178, 46, 540), pitch=296., at_u=.52, wall_h=690., glass=2.6, soft=.5, sun_hex=None, sky_hex=('#E4ECFB', '#C9D6F0'), fill=1., bars=(1, 3), walls=True, room=True, half=1180., front=-1500.):
+    def __init__(s, colour='blue', back=620., lit=(0, -70), az=66., el=27., power=9., sky=.30, win=(178, 46, 540), pitch=296., at_u=.52, wall_h=690., glass=2.6, soft=.5, sun_hex=None, sky_hex=('#E4ECFB', '#C9D6F0'), fill=1., bars=(1, 3), walls=True, room=True, half=1180., front=-1500., roof=False):
         blue = colour == 'blue'; s.colour, s.M = colour, mats(blue); s.floor = rbox('floor', 5200, 5200, 4, .1, matte_floor() if blue else white_floor(), loc=(0, 0, -2)); s.cam = camera(lens=50); s.cam.data.clip_start = .5; s.cam.data.clip_end = 9000
         a, e = math.radians(az), math.radians(el); to = Vector((math.cos(e)*math.cos(a), math.cos(e)*math.sin(a), math.sin(e))); s.dir = -to; s.key = sun('sun', s.dir, power, sun_hex or ('#FFF6E8' if blue else '#FFFDF9'), soft); world(*sky_hex, sky); s.obs = []
         if fill: s.fill = area('fill', (-260, -900, 420), (0, 0, 40), 700, fill*(6.5e6 if blue else 3.2e6), '#FFFFFF')
@@ -57,6 +57,7 @@ class Hall:
             for i in range(bars[1]): v = z0+(z1-z0)*(i+1)/(bars[1]+1); B(x-w/2, x+w/2, v-2.6, v+2.6, tr, 6., back+12)
         B(-3000, 3000, 0, 15, tr, 2.4, back-2.4); g = mesh_obj('out', [(-4000, back+400, -200), (4000, back+400, -200), (4000, back+400, 1600), (-4000, back+400, 1600)], [(0, 1, 2, 3)], emission('out', '#FFFCF5', glass)); g.visible_diffuse = g.visible_shadow = False
         if room: s.room(mw, tr, back, half, front, wall_h, pitch, xs)
+        if roof: r = mesh_obj('roof', [(-4000, back+17, wall_h), (4000, back+17, wall_h), (4000, back+17, 4000), (-4000, back+17, 4000)], [(0, 1, 2, 3)], mw); r.visible_camera = r.visible_diffuse = r.visible_glossy = False   # no sun over the top: the far wall stays deep
     def room(s, mw, tr, back, half, front, h, pitch, xs):
         """Side walls with pilasters and tall doors, a front wall, a ceiling on deep beams with round lamps. Only the lens and mirrors see them, so the light in the hall stays exactly as set."""
         out = []; add = lambda o: (out.append(o), o)[1]; box = lambda w, d, z, x, y, zz, m=mw, b=.6: add(rbox('room', w, d, z, b, m, seg=2, loc=(x, y, zz))); L_ = back-front; cy = (back+front)/2

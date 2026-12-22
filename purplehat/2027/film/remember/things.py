@@ -153,9 +153,9 @@ class Cable:
 class Sign:
     """A direction sign, 2.4 m. Local x runs along the board, the face is +z. set(matrix). At rest it lies on the bar, face up."""
     def __init__(s, C):
-        s.C = C; u, q, t, n = path('E-top'); s.l = u[-1]+W; s.t = 3.2; c = (q[0]+q[-1])/2; s.root = empty('sign'); P = rounded(s.l, W, W/2-.01, 24); V, F = plate(P, s.t, .35); V[:, 1] -= W/2; s.board = mesh_obj('board', V, F, C['main'], smooth=False, parent=s.root); m = s.board.modifiers.new('n', 'WEIGHTED_NORMAL'); s.board.data.polygons.foreach_set('use_smooth', [True]*len(F)); s.rest = Matrix.Translation((c[0], c[1], .02)); x0, x1, h, z = -s.l/2+27, s.l/2-22, 2.6, s.t+.03; a = 15.
+        s.C = C; u, q, t, n = path('E-top'); s.l = u[-1]+W; s.t = 3.2; c = (q[0]+q[-1])/2; s.root = empty('sign'); P = rounded(s.l, W, W/2-.01, 24); V, F = plate(P, s.t, .35); V[:, 1] -= W/2; s.board = mesh_obj('board', V, F, C['main'], smooth=False, parent=s.root); m = s.board.modifiers.new('n', 'WEIGHTED_NORMAL'); s.board.data.polygons.foreach_set('use_smooth', [True]*len(F)); s.rest = Matrix.Translation((c[0], c[1], .02)); x0, x1, h, z = -s.l/2+26, s.l/2-19, 4.3, s.t+.03; a = 16.5; s.arrow = []
         g = h*math.sqrt(2); pts = [(x0, -h), (x1-2*g-.0-h+h, -h), (x1-a-g+0., -a+g-0.), (x1-a, -a), (x1, 0), (x1-a, a), (x1-a-g, a-g), (x1-2*g, h), (x0, h)]; tri = [(0, 1, 7), (0, 7, 8), (1, 2, 3), (1, 3, 4), (1, 4, 7), (7, 4, 5), (7, 5, 6)]
-        for zz, sg in ((z, 1), (-.03, -1)): mesh_obj('arrow', [(x, y*sg, zz) for x, y in pts], [f[::sg] for f in tri], C['on'], smooth=False, parent=s.root)
+        for zz, sg in ((z, 1), (-.03, -1)): s.arrow.append(mesh_obj('arrow', [(x, y*sg, zz) for x, y in pts], [f[::sg] for f in tri], C['on'], smooth=False, parent=s.root))
         s.set(s.rest)
     def set(s, M): s.root.matrix_basis = M
     def bake(s, frames, fn):
