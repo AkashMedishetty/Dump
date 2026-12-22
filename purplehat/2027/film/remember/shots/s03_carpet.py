@@ -18,7 +18,7 @@ def build(F):
         p = p0.lerp(p1, e**1.2) if f < 119 else p1; p.z += hop*(f < 119); q0 = Matrix.Rotation(-(L_-7)/R-(f-112.6)*2.4*(1-e), 4, 'X').to_quaternion(); q1 = ax.to_track_quat('X', 'Z'); return Matrix.LocRotScale(p, q0.slerp(q1, e), Vector((1, 1, 1)))
     k = c.core(); bake(k, F, [core(f) for f in F]); motes(260, (x0-160, x0+160, -300, 240, 3, 140), (.05, .16), 9, 2.2, (.3, -.2, .1), F)
     def cam(f):
-        l, t, le = lens_(f); D = np.linalg.norm(t-l); j = np.array([drift(f, 1, .5), 0, drift(f, 2, .5)])*ramp(f, 93, 98)*(1-ramp(f, 113, 119)); sh = settle(f, 114, 2.2, 2.2, .9); return dict(loc=l+j+np.array([0, 0, sh]), at=t+j*.3, lens=le, roll=float(keys(f, [(90, 8), (98, -5), (108, 4), (118, 0)], smooth)), fstop=float(keys(f, [(90, .9), (98, .7), (112, .8), (118, .45), (126, .6)], smooth)), focus=float(keys(f, [(90, 5), (94, 28), (112, 78), (119, 20), (126, 26)], smooth)))
+        l, t, le = lens_(f); D = np.linalg.norm(t-l); j = np.array([drift(f, 1, .5), 0, drift(f, 2, .5)])*ramp(f, 93, 98)*(1-ramp(f, 113, 119)); sh = settle(f, 114, 2.2, 2.2, .9); up = np.array([0, 0, D*.20*smooth(ramp(f, 93, 99))*(1-smooth(ramp(f, 109, 115)))]); return dict(loc=l+j+np.array([0, 0, sh]), at=t+j*.3+up, lens=le, roll=float(keys(f, [(90, 8), (98, -5), (108, 4), (118, 0)], smooth)), fstop=float(keys(f, [(90, .9), (98, .7), (112, .8), (118, .45), (126, .6)], smooth)), focus=float(keys(f, [(90, 5), (94, 28), (112, 78), (119, 20), (126, 26)], smooth)))
     w.camera(cam, F); g = grade(w)
     def fin(f): q = g(f); q['haze'] = .10*(1-ramp(f, 116, 119)); return q
     return None, fin

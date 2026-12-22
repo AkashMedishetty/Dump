@@ -62,8 +62,8 @@ class Hall:
         for sx in (-1, 1):
             box(20, L_, h+50, sx*(half+10), cy, h/2+25); box(2.4, L_, 15, sx*(half-1.2), cy, 7.5, tr)
             for k in range(int(L_//pitch)+1): box(16, 46, h+46, sx*(half-8), back-150-k*pitch, h/2+23)
-            for dy in (-1, 1):                                                                 # a pair of hall doors with push bars and kick plates
-                y = back-150-2.5*pitch+dy*56; box(5, 108, 262, sx*(half-3), y, 131, tr, .8); add(tube('bar', [(sx*(half-9), y-40, 104), (sx*(half-9), y+40, 104)], 1.7, s.M['steel'], 20, 4)); box(.6, 96, 24, sx*(half-5.9), y, 15, s.M['steel'], .1)
+            for dy in (-1, 1):                                                                 # a pair of hall doors with push bars
+                y = back-150-2.5*pitch+dy*56; box(5, 108, 262, sx*(half-3), y, 131, mw, .8); add(tube('bar', [(sx*(half-9), y-40, 104), (sx*(half-9), y+40, 104)], 1.7, s.M['steel'], 20, 4))
             box(9, 236, 12, sx*(half-4.5), back-150-2.5*pitch, 271, tr)
         box(2*half, 20, h+50, 0, front-10, h/2+25); box(2*half, 20, 60, 0, back+10, h+24); box(2*half, 2.4, 15, 0, front+1.2, 7.5, tr)
         for k in range(int(2*half//pitch)+1): box(46, 16, h+46, xs[0]+pitch/2+round((-half-xs[0])/pitch)*pitch+k*pitch, front+8, h/2+23)

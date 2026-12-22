@@ -9,10 +9,10 @@ def build(F):
     for i, (e, tea, V) in enumerate(t.cups):
         h = np.array(t.home[i]); M = []
         for f in F:
-            a = shake(f); k = (f+st[i]) % 3; hop = a*.34*(1-((k-1.)/1.)**2 if k < 2 else 0)*(.6+.4*hash1(int(f+st[i])//3, i)); n = int(f+st[i])//3; gait = smooth(ramp(f, 236, 263))*1.; q = h+way[i]*gait+a*.16*np.array([hash1(n, i+20)-.5, hash1(n, i+40)-.5]); tilt = a*.045*(hash1(n, i+60)-.5)*(1 if k < 2 else .3); M.append(Matrix.Translation((q[0], q[1], t.z+max(hop, 0))) @ Matrix.Rotation(i*1.3*0+a*.10*(hash1(n, i+80)-.5)+.30*gait*(-1)**i, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X') @ Matrix.Rotation(tilt*.8, 4, 'Y'))
+            a = shake(f); k = (f+st[i]) % 3; hop = a*.52*(1-((k-1.)/1.)**2 if k < 2 else 0)*(.6+.4*hash1(int(f+st[i])//3, i)); n = int(f+st[i])//3; gait = smooth(ramp(f, 236, 263))*1.; q = h+way[i]*gait+a*.26*np.array([hash1(n, i+20)-.5, hash1(n, i+40)-.5]); tilt = a*.075*(hash1(n, i+60)-.5)*(1 if k < 2 else .3); M.append(Matrix.Translation((q[0], q[1], t.z+max(hop, 0))) @ Matrix.Rotation(i*1.3*0+a*.10*(hash1(n, i+80)-.5)+.30*gait*(-1)**i, 4, 'Z') @ Matrix.Rotation(tilt, 4, 'X') @ Matrix.Rotation(tilt*.8, 4, 'Y'))
         bake(e, F, M)
         def tea_(f):
-            r = np.hypot(V[:, 0], V[:, 1]); b = V.copy(); b[:, 2] += .012*shake(f)*np.sin(r*5.2-f*2.4+i)+.010*shake(f)*np.sin(V[:, 0]*3.1+f*2.1+i); return t.ripple(b, .15*math.exp(-(f-RING)/7), (f-RING)*.52, .9, .42) if f >= RING else b
+            r = np.hypot(V[:, 0], V[:, 1]); b = V.copy(); b[:, 2] += .022*shake(f)*np.sin(r*5.2-f*2.4+i)+.019*shake(f)*np.sin(V[:, 0]*3.1+f*2.1+i); return t.ripple(b, .15*math.exp(-(f-RING)/7), (f-RING)*.52, .9, .42) if f >= RING else b
         shape_anim(tea, F, [tea_(f) for f in F])
     motes(260, (-520, -270, -220, 120, 1, 60), (.03, .09), 14, 2.2, (.2, -.12, .08), F); x, y = DOT['P']
     K = [(234, (0, -4, 230, 0, 0, 0, 30)), (239.5, (0, -7, 66, 0, .4, 3, 34)), (246, (6, -47, 21, 0, -5, 4.6, 38)), (258, (4, -41, 17.6, .6, -11, 5.2, 42)), (264, (3, -37.5, 16.8, .8, -13, 5.2, 44))]

@@ -13,7 +13,7 @@ def build(F):
     def pose_(f):
         D, sd, z, le = spline(f, K); x = X(f); p, a = head(x+D); h, b = head(x-3); n = np.array([-math.sin(a), math.cos(a)]); return np.array([p[0]+n[0]*sd, p[1]+n[1]*sd, z]), np.array([h[0], h[1], 2.6]), le
     def cam(f):
-        l, t, le = pose_(min(f, 154.)); D = np.linalg.norm(t-l); wh = in3(ramp(f, 153, 162)); v = t-l; a = -math.radians(150)*wh; v = np.array([v[0]*math.cos(a)-v[1]*math.sin(a), v[0]*math.sin(a)+v[1]*math.cos(a), v[2]*(1-wh)]); l = l+np.array([6*(f-154), -10*(f-154), 0])*(f > 154)*(1-.5*wh); return dict(loc=l, at=l+v, lens=le, roll=float(keys(f, [(126, 0), (134, -14), (146, -12), (155, 6), (162, 0)], smooth)), fstop=.42, focus=D)
+        l, t, le = pose_(min(f, 154.)); D = np.linalg.norm(t-l); wh = in3(ramp(f, 153, 162)); v = t-l; a = -math.radians(150)*wh; v = np.array([v[0]*math.cos(a)-v[1]*math.sin(a), v[0]*math.sin(a)+v[1]*math.cos(a), v[2]*(1-wh)]); l = l+np.array([6*(f-154), -10*(f-154), 0])*(f > 154)*(1-.5*wh); v = v+np.array([0, 0, D*.21*smooth(ramp(f, 128, 133))*(1-smooth(ramp(f, 148, 156)))]); return dict(loc=l, at=l+v, lens=le, roll=float(keys(f, [(126, 0), (134, -14), (146, -12), (155, 6), (162, 0)], smooth)), fstop=.42, focus=D)
     tube_ = w.carpet.core(); M = []
     for f in F: c = cam(f); l, t = Vector(c['loc']), Vector(c['at']); ax = (t-l).normalized(); M.append(Matrix.LocRotScale(l+ax*TUBE(f), ax.to_track_quat('X', 'Z'), Vector((1, 1, 1))))
     bake(tube_, F, M, [f < 131 for f in F]); w.camera(cam, F); return None, grade(w)

@@ -36,8 +36,17 @@ class Hero:
         mats = (M['white'], M['seat'], M['foot']); s.ob = []
         for n, (V, F, mi) in zip('ABS', parts()):
             o = mesh_obj('hero-'+n, V, F, mats); o.data.polygons.foreach_set('material_index', mi); s.ob.append(o)
-        s.word = text('We didn\u2019t', 7.4, M['word'], (0, -1.0, 45.02), align='CENTER', parent=s.ob[2]); bpy.context.view_layer.update(); w = s.word.dimensions.x; s.word.location.x = -1.1; d = lathe('dot', [(0, 45.05), (.92, 45.05), (.92, 44.9)], M['word'], 40, parent=s.ob[2]); d.location = (w/2-1.1+1.75, -1.0-1.95, 0); s.fs = d
+        s.word, s.fs = s.words(M['word'])
         for o in s.ob: o.rotation_mode = 'QUATERNION'
+    def words(s, mat, wide=30.5, turn=150.):
+        """'We didn't.' printed on the seat: the letters follow its dish. turn: which way is up, for a chair that faces -60 degrees."""
+        import bmesh
+        t = text('We didn\u2019t.', 8., mat, (0, 0, 0), align='CENTER'); bpy.context.view_layer.update(); t.data.size *= wide/t.dimensions.x; bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(t.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(t)
+        bm = bmesh.new(); bm.from_mesh(me)
+        for _ in range(6): bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > .9], cuts=1)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+        for v in bm.verts: v.co.z = 44.6+float(np.interp(math.hypot(v.co.x, v.co.y), (0, 8, 14, 18.9, 20.3), (.35, .42, .62, .95, 1.)))+.03; a = math.radians(turn); v.co.x, v.co.y = v.co.x*math.cos(a)-v.co.y*math.sin(a), v.co.x*math.sin(a)+v.co.y*math.cos(a)-1.
+        bm.to_mesh(me); bm.free(); me.materials.clear(); me.materials.append(mat); o = bpy.data.objects.new('word', me); bpy.context.scene.collection.objects.link(o); o.parent = s.ob[2]; o.hide_render = True; return o, None
     def put(s, base, **k):
         for o, m in zip(s.ob, pose(**k)): o.matrix_basis = base @ m
 def base(x, y, face, z=0.): return Matrix.Translation((x, y, z)) @ Matrix.Rotation(face-math.pi/2, 4, 'Z')
