@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>PurpleHat Events. How the logo arrives</title><meta name="viewport" content="width=device-width">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}svg{display:block;width:100vw;height:100vh}</style><svg id="s" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+// Everything falls on a grid of 120 beats a minute. A sixteenth is 0.125 s. Strokes land on 0 2 3 4 6, dots on 8 9 10, the name on 13, the line on 15.
+const PARTS = /*PARTS*/[];
+const q = new URLSearchParams(location.search), NAME = q.get('name') === '1', TONE = q.get('tone') || 'white', FLOOR = q.get('floor') !== '0', T0 = .42, S = .125, LW = 438.99, LH = 159.84;
+const C = { white: { bg: '#FFFFFF', sh: '#E1EDF9', st: '#2A0D6E', dt: '#2563EB', cast: '#A9C8EC' }, blue: { bg: '#2563EB', sh: '#1C52D0', st: '#FFFFFF', dt: '#FFFFFF', cast: '#1746BC', mix: 'normal' }, colour: { st: '#2A0D6E', dt: '#2563EB' }, light: { st: '#FFFFFF', dt: '#4F8BFF' } }[TONE];
+const LENGTH = NAME ? 4.5 : 3, hits = PARTS.filter(p => NAME || p.kind !== 'name').map(p => T0+p.n*S);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+// height above the floor: a fall that speeds up all the way, one small hop, then still
+function height(p, t) { const x = t-(T0+p.n*S), fall = p.kind === 'name' ? .16 : .30; if (x < -fall) return null; if (x < 0) return 1-Math.pow(1+x/fall, 2.2); const hop = p.kind === 'dot' ? .16 : .035, d = p.kind === 'dot' ? .20 : .11; return x < d ? hop*4*(x/d)*(1-x/d) : 0; }
+// what lies on the floor jumps a hair whenever something heavy lands
+function shake(p, t) { let y = 0; for (const h of hits) { const x = t-h; if (x > 0 && x < .1 && h > T0+p.n*S+.01) y += .012*Math.sin(Math.PI*x/.1); } return y; }
+function floor(w, h, t) { let k = 0; hits.forEach((a, i) => { const x = clamp((t-a+.02)/.09); k += x*x*(3-2*x); }); const lean = -.95+1.35*k/hits.length, u = Math.max(w, h), x0 = w*.5-u*.62-lean*u*.05, cw = u*.62, ch = u*.34, g = u*.0065; let d = ''; for (let c = 0; c < 2; c++) for (let r = -1; r < 4; r++) { const X0 = x0+c*cw+g, X1 = x0+(c+1)*cw-g, Y0 = r*ch-u*.06+g, Y1 = (r+1)*ch-u*.06-g, m = h/2; d += `M${X0-lean*(Y0-m)} ${Y0}L${X1-lean*(Y0-m)} ${Y0}L${X1-lean*(Y1-m)} ${Y1}L${X0-lean*(Y1-m)} ${Y1}Z`; } return [`<rect width="${w}" height="${h}" fill="${C.sh}"/><path fill="${C.bg}" d="${d}"/>`, lean]; }
+function render(t) {
+  const w = innerWidth, h = innerHeight, el = document.getElementById('s'); el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const H = NAME ? LH+2.57*51+12 : LH, k = Math.min(w*(w > h ? .42 : .70)/LW, h*.46/H), ox = (w-LW*k)/2, oy = (h-H*k)/2; let out = '', lean = .2; if (C.bg) { if (FLOOR) [out, lean] = floor(w, h, t); else out = `<rect width="${w}" height="${h}" fill="${C.bg}"/>`; }
+  const shape = (p, f) => p.kind === 'dot' ? `<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="${f}"/>` : `<path d="${p.d}" fill="${f}"/>`; let sh = '', top = '';
+  for (const p of PARTS) { if (p.kind === 'name' && !NAME) continue; let z = height(p, t); if (z === null) continue; z += shake(p, t); const s = 1/(1-.42*Math.min(z, 1)), [cx, cy] = p.c, m = (s, dx, dy) => `translate(${ox+k*(cx+dx)} ${oy+k*(cy+dy)}) scale(${k*s}) translate(${-cx} ${-cy})`; if (C.cast && z > .002) sh += `<g transform="${m(1+.10*z, -lean*170*z, 170*z)}" opacity="${1-.55*z}">${shape(p, C.cast)}</g>`; top += `<g transform="${m(s, 0, 0)}" opacity="${clamp((1-z)*9)}">${shape(p, p.kind === 'dot' ? C.dt : C.st)}</g>`; }
+  el.innerHTML = out+`<g style="mix-blend-mode:${C.mix || 'multiply'}">${sh}</g>`+top;
+}
+window.render = render; window.LENGTH = LENGTH; window.REST = Math.max(...hits)+.35; if (q.get('play') !== '0') { const a = performance.now(); (function f(n) { render(((n-a)/1000) % (LENGTH+1)); requestAnimationFrame(f); })(a); }
+</script></html>

@@ -142,8 +142,14 @@ for i in range(16): M.put('drum', P('Snare2-HitSN_v%d_rr%d_Sum' % ((1, 3, 3, 5)[
 M.put('air', swell(CYM, 1.1, .25), 384, -5, 0, -12)
 # the tihai: one figure three times. A ... D ... and the F# does not come.
 TI = ((('D2', 'D2', 'F2', 'G2'), 'A', ('D4', 'D4', 'F4', 'G4')), (('G2', 'G2', 'A2', 'C3'), 'D', ('G4', 'G4', 'A4', 'C5')), (('A1', 'A1', 'A1', 'A1'), None, ('C5', 'C5', 'D5', 'E5')))
+def chime(n, hz, m):
+    """A hand chime tuned to m. The A chime has overtones a quarter tone off D and C sharp; they rub against the next note, so they are taken out."""
+    x, a = pitched(VC+'Hand Chimes/sus_%s_r01_main.wav' % n, hz, m, cut=1.2, fade=.6)
+    if n == 'A4':
+        for q in (572.4, 544.7, 458.4): c, d = signal.iirnotch(q*2**((midi(m)-69)/12), 9 if q > 500 else 24, SR); x = signal.lfilter(c, d, x, axis=0).astype(np.float32)
+    return x, a
 def dot(f, N, g=0., send=-5):
-    for w, m, a in N: M.put('tone', pitched(VC+'Hand Chimes/sus_%s_r01_main.wav' % w[0], w[1], m, cut=1.2, fade=.6) if isinstance(w, tuple) else tone(w, midi(m), .5, .9, .5), f, a+g, 0, send)
+    for w, m, a in N: M.put('tone', chime(w[0], w[1], m) if isinstance(w, tuple) else tone(w, midi(m), .5, .9, .5), f, a+g, 0, send)
 A_ = ((('A4', 880.8), 'A4', 0), (('A4', 880.8), 'A5', -3), ('glock', 'A6', -8), ('marimba', 'A4', -3)); D_ = ((('D5', 1173.), 'D5', 0), (('D5', 1173.), 'D6', -3), ('glock', 'D7', -8), ('marimba', 'D5', -3)); Fs = ((('F#5', 1481.7), 'F#5', 0), (('F#5', 1481.7), 'F#6', -5), ('glock', 'F#7', -10), ('marimba', 'F#5', -3))
 def stroke(f, lo, hi, lv, big=False):
     """Everyone at once: low strings, brass, drums, tabla."""

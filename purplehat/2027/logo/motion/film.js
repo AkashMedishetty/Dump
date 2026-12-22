@@ -1,0 +1,4 @@
+// node film.js <outdir> <width> <height> <name 0|1> <tone> <floor 0|1> [fps] [t1,t2,...]   writes the frames as png (transparent when the tone has no floor)
+const { chromium } = require('playwright'), fs = require('fs');
+(async () => { const [,, out, w, h, name, tone, floor, fps = 60, only] = process.argv; fs.mkdirSync(out, { recursive: true }); const b = await chromium.launch(), p = await b.newPage({ viewport: { width: +w, height: +h } }); await p.goto('file://'+__dirname+`/sting.html?play=0&name=${name}&tone=${tone}&floor=${floor}`); const L = await p.evaluate(() => window.REST); const T = only ? only.split(',').map(Number) : Array.from({ length: Math.round(L*fps) }, (_, i) => i/fps);
+  for (let i = 0; i < T.length; i++) { await p.evaluate(t => window.render(t), T[i]); await p.screenshot({ path: `${out}/${String(i).padStart(4, '0')}.png`, omitBackground: true }); } await b.close(); console.log(T.length); })();
