@@ -24,7 +24,7 @@ def film(E):
     # 210 a loudspeaker full of sand, and the orchestra takes its A
     [play(w, m, 210, 46, g, .55, -5, rel=.2, att=.25) for w, m, g in (('vln.sus', 'A4', -14), ('vla.sus', 'D4', -16), ('vc.sus', 'A3', -16), ('vc.sus', 'D3', -16), ('vln.sus', 'E5', -20))]
     SAND = [K('dieShuffle%d' % i, semis=5+i, cut=.12, fade=.08, hp=1500) for i in (1, 2, 3)]+[V('Cabasa/Cabasa1_Hit_rr%d_Mid' % i, cut=.12, fade=.06) for i in (1, 2)]
-    for i, (f, m) in enumerate(((210, 'D'), (222, 'D'), (234, 'G'), (246, 'A'))): put('drum', (P('BDrumNewhit_v7_rr1_Sum', cut=.55, fade=.2), f, 2, 0, -14), (V('Cajon/Cajon_hit1_fff_rr1', cut=.2), f, 0, 0, -14)); timp(f, m, 1); [play(w, dict(D='D2', G='G1', A='A1')[m] if w[:2] == 'cb' else dict(D='D3', G='G2', A='A2')[m], f, 4, 1, .95, -13) for w in LOW]; riffle([(f+(7+3*u if i == 0 else 4.2+2.2*u), float(r.uniform(-1, 1)), 90.) for u in r.random(38)], -9, 2., 90., 'hat', -13, SAND)
+    for i, (f, m) in enumerate(((210, 'D'), (222, 'D'), (234, 'G'), (246, 'A'))): put('drum', (P('BDrumNewhit_v7_rr1_Sum', cut=.55, fade=.2), f, 2, 0, -14), (V('Cajon/Cajon_hit1_fff_rr1', cut=.2), f, 0, 0, -14)); timp(f, m, 1); [play(w, dict(D='D2', G='G1', A='A1')[m] if w[:2] == 'cb' else dict(D='D3', G='G2', A='A2')[m], f, 4, 1, .95, -13) for w in LOW]; riffle([(f+(7+3*u if i == 0 else 2.7+2.0*u), float(r.uniform(-1, 1)), 90.) for u in r.random(38)], -9, 2., 90., 'hat', -13, SAND)
     tabla(210, -7); tabla(234, -6); hats(216, 258, -12); [tap(f, -1, i) for i, f in enumerate((219, 228, 231, 243, 252, 255))]; ost(234, 258, O1, -13, up=.2)
     # 258 two thousand discs turn over
     X, Z = np.meshgrid(np.arange(39)-19, 32-np.arange(65)); L = np.stack([X.ravel(), Z.ravel()], 1); L = L[r.permutation(len(L))[:420]]; r1, r2 = np.hypot(L[:, 0]+15, L[:, 1]-10), np.hypot(L[:, 0]-3, L[:, 1]-2); CL = [K('ui/switch4', semis=s, cut=.035, fade=.02, hp=250) for s in (-2, 1, 4)]+[K('metalClick', semis=s, cut=.03, fade=.02, hp=250) for s in (-3, 2)]+[K('cardPlace2', semis=s, cut=.03, fade=.02, hp=250) for s in (3, 6)]
@@ -34,7 +34,7 @@ def film(E):
     # 318 the wall wakes up: the drums step back, the strings open
     M.choke(317.6, 318.4, [(0, 0), (318, 0), (326, -20), (336, -60)]); RODS = [K('chipsStack%d' % i, semis=3, cut=.04, fade=.02, hp=300) for i in (2, 5, 6)]+[K('chipLay%d' % i, semis=1, cut=.04, fade=.02, hp=300) for i in (1, 2, 3)]
     riffle([(318+12*u**.7, float(r.uniform(-1, 1)), 90.) for u in r.random(210)], -9, 8., 90., 'cards', -9, RODS); drum(330, 2); slap(330, 0, 1); pad(319, 58, (('cb.sus', 'G1'), ('vc.sus', 'G2'), ('vc.sus', 'D3'), ('vla.sus', 'B3'), ('vla.sus', 'F#4'), ('vln.sus', 'A4'), ('vln.sus', 'D5')), -14, .45)
-    riffle([(342+15*u, float(r.uniform(-1, 1))*(.2+u), 90.) for u in r.random(260)], -10, 10., 90., 'cards', -9, RODS)
+    riffle([(342+9.5*u, float(r.uniform(-1, 1))*(.2+u), 90.) for u in r.random(260)], -10, 10., 90., 'cards', -9, RODS)
     for i, m in enumerate(('G4', 'D5', 'F#5', 'A5', 'D5', 'F#5', 'A5', 'B5', 'F#5', 'A5', 'B5', 'D6', 'A5', 'B5', 'D6', 'F#6')): play('marimba', m, 330+3*i, 4, -8+.25*i, .8, -6, 'tone', .5, pan=.4*math.sin(i)); i % 2 or play('harp.pluck' if False else 'vc.pizz', midi(m)-24, 330+3*i, 3, -8+.2*i, .8, -10)
     drum(342, 0); drum(354, 1); drum(366, 1); clap(366, -2); roll(354, 378, -24, -8); cymb(377.6, -7)
     # 378 satin: the breath, then the sheet goes

@@ -12,6 +12,19 @@ def biscuit():
     for u in np.linspace(-a+1.15, a-1.15, 8):
         for v in (-b+1.05, b-1.05): h -= .30*np.exp(-(((x-u)**2+(y-v)**2)/.0085))
     toast = np.clip(.26+.46*L_+.34*rim+.62*np.clip(1-dist/.42, 0, 1)+.10*n2+.05*n1, 0, 1); return x, y, np.where(dist > 0, h, -.02), toast, dist
+def hall_picture(w_=2048, h_=1024, turn=152., eye_=90.):
+    """What polished silver sees: the blue hall all around, tall windows on two sides, their glow on the walls and their long image in the floor. An equirectangular picture, linear."""
+    U, V = np.meshgrid((np.arange(w_)+.5)/w_, (np.arange(h_)+.5)/h_); az = (.5-U)*2*math.pi+math.radians(turn); el = (.5-V)*math.pi; d = np.stack([np.cos(az)*np.cos(el), np.sin(az)*np.cos(el), np.sin(el)], -1); R_, T_ = 700., 760.
+    def look(d, z0):
+        """Colour along each ray that starts at height z0 and goes to a wall or the ceiling."""
+        q = R_/np.maximum(np.abs(d[..., :2]).max(-1), 1e-6); z = z0+q*d[..., 2]; ax = np.abs(d[..., 0]) > np.abs(d[..., 1]); s_ = np.where(ax, d[..., 1], d[..., 0])*q; up = z > T_; k = (s_+R_) % 466.67-233.33; u, v = k/165., (z-60)/600.; win = (np.abs(u) < 1) & (v > 0) & (v < 1) & ax; bar = (np.abs((np.abs(u)*1.5) % 1-.5) > .465) | (np.abs((v*6) % 1-.5) > .465); W = (win & ~bar & ~up).astype(np.float32); return W, z, up
+    W, z, up = look(d, eye_); fl = z < 0; dm = d*[1, 1, -1]; Wm, zm, um = look(dm, -eye_*.0+eye_); glow = gaussian_filter(W, 60, mode=('nearest', 'wrap'))+.6*gaussian_filter(W, 18, mode=('nearest', 'wrap')); wall = np.array([.004, .035, .42])*(.35+3.2*glow[..., None]); ceil_ = np.array([.003, .012, .16])*(.8+3.*glow[..., None]); C = np.where(up[..., None], ceil_, wall)+W[..., None]*np.array([2.5, 2.55, 2.6]); Wf = gaussian_filter(Wm*(~um), (9, 1.5), mode=('nearest', 'wrap')); floor = np.array([.004, .045, .50])*(.55+1.6*glow[..., None])+Wf[..., None]*np.array([.55, .72, 1.1]); return np.where(fl[..., None], floor, C).astype(np.float32)
+def silver():
+    """Polished silver: three quarters of what it shows is the hall, the rest the things around it on the table."""
+    m, k = fresh('r-silver', '#E9EBEF', metal=1., rough=.03)
+    if not k: return m
+    b, N, K_, M, *_ = k; a = hall_picture(); h_, w_ = a.shape[:2]; im = bpy.data.images.new('hall', w_, h_, alpha=False, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; q = np.ones((h_, w_, 4), np.float32); q[..., :3] = a[::-1]; im.pixels.foreach_set(q.ravel()); im.update()
+    tx = N('ShaderNodeTexEnvironment'); tx.image = im; K_(N('ShaderNodeTexCoord').outputs['Reflection'], tx.inputs[0]); e = N('ShaderNodeEmission'); K_(tx.outputs[0], e.inputs[0]); mx = N('ShaderNodeMixShader'); mx.inputs[0].default_value = .95; out = next(n for n in m.node_tree.nodes if n.type == 'OUTPUT_MATERIAL'); K_(b.outputs[0], mx.inputs[1]); K_(e.outputs[0], mx.inputs[2]); K_(mx.outputs[0], out.inputs[0]); return m
 def build(F):
     FR = list(F); T_ = lambda f: f-A; w = World('white', (), ring=False, lit=(2, 4), at_u=.5, win=(270, 46, 540), pitch=420., bars=(1, 3), fill=.95, power=7.4); k0 = frame((0, 0, 2.2), 90., 60., 33., .485, lens=52)
     tb = turned('table', [(0, 0), (44., 0), (45., -.4), (45.4, -1.6), (44., -3.), (0, -3.)], principled('r-table', '#1247CC', rough=.16, coat=.8, coat_rough=.05, spec=.4), 180, 1); tb.location = (0, 0, 3.1)
@@ -21,9 +34,9 @@ def build(F):
     for i, (e_, tea, V_) in enumerate(TR.cups):
         if i: [setattr(o, 'hide_render', True) for o in e_.children]
         else: e_.parent = None; e_.location = (8.9, 13.6, 3.1); e_.scale = (1.12,)*3; e_.rotation_euler = (0, 0, math.radians(200))
-    dm = chrome('r-silver', '#E9EBEF', .035); do = empty('dome'); do.scale = (.72,)*3; pr = [(13.6, .0), (13.9, .2), (13.9, .55), (13.4, .8)]+[(13.2*math.cos(a), .9+11.2*math.sin(a)) for a in np.linspace(0, math.radians(86), 60)]+[(0, 12.12)]; lathe('dome', pr, dm, 200, parent=do); turned('knob', [(0, 16.4), (1.1, 16.3), (1.75, 15.6), (1.75, 14.9), (1.0, 14.), (.62, 13.3), (.75, 12.7), (1.9, 12.25), (2.4, 11.95)], dm, 80, 2, parent=do); lift = lambda t: 62*in2(ramp(t, 11, 24)) if t >= 11 else 0
+    dm = silver(); do = empty('dome'); do.scale = (.72,)*3; pr = [(13.6, .0), (13.9, .2), (13.9, .55), (13.4, .8)]+[(13.2*math.cos(a), .9+11.2*math.sin(a)) for a in np.linspace(0, math.radians(86), 60)]+[(0, 12.12)]; lathe('dome', pr, dm, 200, parent=do); turned('knob', [(0, 16.4), (1.1, 16.3), (1.75, 15.6), (1.75, 14.9), (1.0, 14.), (.62, 13.3), (.75, 12.7), (1.9, 12.25), (2.4, 11.95)], dm, 80, 2, parent=do); lift = lambda t: 62*in2(ramp(t, 11, 24)) if t >= 11 else 0
     bake(do, FR, [Matrix.Translation((-6*in2(ramp(T_(f), 11, 24)), 5*in2(ramp(T_(f), 11, 24)), 3.75+lift(T_(f)))) @ Matrix.Rotation(math.radians(24*in2(ramp(T_(f), 11, 24))), 4, 'Y') @ Matrix.Scale(.72, 4) for f in FR], [T_(f) < 24 for f in FR])
     Pl = Place((0, 0, 0), 90.); mirror(Pl, (0, 30, 95), (0, 0, 10), 190, 120, .55, '#0B33C0', .22)
     def cam(f):
         t = T_(f); e = smooth(ramp(t, 2, 19)); s = ramp(t, 18, 48); k = frame((0, 0, 2.2+5*(1-e)), 90.-24*(1-e), 60.-32*(1-e), 41.+22*(1-e)-1.6*s, .485, lens=52); return dict(k, roll=6*(1-e), fstop=mix(.8, .30, e), focus=(0, -1., 4.4+4*(1-e)))
-    w.camera(cam, F); return None, grade(w)
+    w.camera(cam, F); return None, grade(w, sky=1.)
