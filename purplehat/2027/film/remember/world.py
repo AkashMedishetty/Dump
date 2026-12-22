@@ -26,12 +26,15 @@ class World:
         sc = bpy.context.scene; c = s.cam; mw = c.matrix_world; d = mw.to_3x3().inverted() @ (-s.H.dir)
         if d.z > -.05: return None
         f = c.data.lens/36.; w, h = sc.render.resolution_x, sc.render.resolution_y; return (.5+f*(d.x/-d.z)*h/w, .5-f*(d.y/-d.z))
+DUST = False                                                                                # at full size the grains read as scratches and snow: the air stays clean
 def motes(n, box, r=(.05, .16), seed=2, strength=1.5, drift_=None, frames=None):
     """Dust in the light: little bright grains that only the lens sees. box = x0, x1, y0, y1, z0, z1."""
+    if not DUST: return
     g = rng_(seed); P = g.uniform((box[0], box[2], box[4]), (box[1], box[3], box[5]), (n, 3)); R = g.uniform(*r, n)*np.where(g.random(n) < .08, 1.8, 1); O = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]); F0 = np.array([(4, 0, 2), (4, 2, 1), (4, 1, 3), (4, 3, 0), (5, 2, 0), (5, 1, 2), (5, 3, 1), (5, 0, 3)]); V = (P[:, None]+R[:, None, None]*O[None]).reshape(-1, 3); F = (F0[None]+6*np.arange(n)[:, None, None]).reshape(-1, 3); o = mesh_obj('motes', V, [tuple(f) for f in F], emission('mote', '#FFF6E6', strength)); o.visible_diffuse = o.visible_glossy = o.visible_shadow = False
     if frames is not None: v = np.array(drift_ or (.10, -.05, .04)); bake(o, frames, [Matrix.Translation(Vector(v*(f-frames[0]))) for f in frames])
     return o
 def grade(w, **k):
     """Standard finish for a shot in the hall: pass extra finish3 options as keywords, haze is the light in the air."""
-    def g(f): q = dict(sun=w.sun_at() if w.colour == 'blue' or k.get('haze') else None); q.update(k); return q
+    base = dict(air=(.70, .87, 1.), fade=.12, contrast=1.16, sat=1.06, desat=.06, sky=1.) if w.colour == 'blue' else {}          # the blue hall: light in the air is blue, and blue keeps its strength up to the highlights
+    def g(f): q = dict(sun=w.sun_at() if w.colour == 'blue' or k.get('haze') else None, **base); q.update(k); return q
     return g

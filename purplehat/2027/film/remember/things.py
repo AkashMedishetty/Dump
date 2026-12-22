@@ -11,10 +11,11 @@ from kill_the_lights.plate import node_kit
 rng_ = np.random.default_rng
 DEEP = '#1B0850'                                                                              # indigo paint, mixed darker so that in full sun it photographs as #2A0D6E
 
+from remember.hall import SUNLIT
 def cast(colour):
     """Materials by role. 'main' is the colour of the strokes, 'on' is what is printed on them."""
     b = colour == 'blue'; w, i = ('#F6F7FA', DEEP); main, on = (w, i) if b else (i, w); n = '-'+colour
-    return dict(colour=colour, main=coat('t-main'+n, main, .42, .06, spec=.5 if b else .25), gloss=coat('t-gloss'+n, main, .30, .05, spec=.5 if b else .3), on=principled('t-on'+n, on, rough=.55, spec=.2), blue=coat('t-blue', BLUE, .34, .06), blueg=coat('t-blueg', BLUE, .36, .05, spec=.35), white=coat('t-white', w, .34, .06), ink=principled('t-ink', DEEP, rough=.6, spec=.15), wpaint=principled('t-wpaint', '#FFFFFF', rough=.5, spec=.3), steel=anodised('t-steel', '#D3D6DE', rough=.24, wear=.10, scale=.5, metal=1., streak=(1, 9, 1), bump=.02), band=coat('t-band'+n, BLUE if b else DEEP, .34, .06, spec=.5 if b else .3), rubber=coat('t-rubber'+n, main, .50, .16, spec=.35 if b else .22, scale=3.), foot=principled('t-foot', '#15161C', rough=.6), brass=principled('t-brass', '#C99A4B', rough=.24, metal=1.), china=principled('t-china', '#FBFBFC', rough=.14, coat=.6, coat_rough=.04, spec=.5), chai=chai_mat(), pile=pile('t-pile'+n, main), weave=weave('t-weave'+n, main), belt=weave('t-belt'+n, main, .16))
+    return dict(colour=colour, main=coat('t-main'+n, main, .42, .06, spec=.5 if b else .25), gloss=coat('t-gloss'+n, main, .30, .05, spec=.5 if b else .3), on=principled('t-on'+n, on, rough=.55, spec=.2), blue=coat('t-blue'+n, BLUE if b else SUNLIT, .34, .06, spec=.5 if b else .08), blueg=coat('t-blueg'+n, BLUE if b else SUNLIT, .36, .05, spec=.35 if b else .06), white=coat('t-white', w, .34, .06), ink=principled('t-ink', DEEP, rough=.6, spec=.15), wpaint=principled('t-wpaint', '#FFFFFF', rough=.5, spec=.3), steel=anodised('t-steel', '#D3D6DE', rough=.24, wear=.10, scale=.5, metal=1., streak=(1, 9, 1), bump=.02), band=coat('t-band'+n, BLUE if b else DEEP, .34, .06, spec=.5 if b else .3), rubber=coat('t-rubber'+n, main, .50, .16, spec=.35 if b else .22, scale=3.), foot=principled('t-foot', '#15161C', rough=.6), brass=principled('t-brass', '#C99A4B', rough=.24, metal=1.), china=principled('t-china', '#FBFBFC', rough=.14, coat=.6, coat_rough=.04, spec=.5), chai=chai_mat(), pile=pile('t-pile'+n, main), weave=weave('t-weave'+n, main), belt=weave('t-belt'+n, main, .16))
 
 def chai_mat(name='t-chai'):
     """Irani chai: boiled milk and tea, opaque and tan, a paler skin on top and a ring of fine froth where it meets the cup."""
@@ -32,6 +33,12 @@ def weave(name, hex_, pitch=.22):
     m = principled(name, hex_, rough=.62, spec=.25, sheen=.2, sheen_tint='#FFFFFF')
     if m.get('done'): return m
     b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeUVMap').outputs[0]; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); k = 2*math.pi/pitch; h = M('MULTIPLY', M('SINE', M('MULTIPLY', M('ADD', sp.outputs[0], sp.outputs[1]), k)), M('SINE', M('MULTIPLY', M('SUBTRACT', sp.outputs[0], sp.outputs[1]), k))); K_(bump(h, .5, .04), b.inputs['Normal']); m['done'] = 1; return m
+
+def turned(name, prof, mat, seg=96, n=3, **k):
+    """A lathe with its corners rounded off (n passes of cutting them), for turned metal and porcelain seen close."""
+    P = np.array(prof, float)
+    for _ in range(n): P = np.vstack([P[:1], np.stack([.75*P[:-1]+.25*P[1:], .25*P[:-1]+.75*P[1:]], 1).reshape(-1, 2)[1:-1], P[-1:]])
+    return lathe(name, [tuple(q) for q in P], mat, seg, **k)
 
 # ------------------------------------------------------------------ meshes that change shape, with true motion blur
 def shape_anim(ob, frames, shapes):
@@ -209,8 +216,8 @@ class Reel:
     def __init__(s, C):
         s.C = C; x, y = DOT['h']; s.root = empty('reel', (x, y, 0)); r = RD; z = 11.; s.z = z; s.spin = empty('spin', parent=s.root); lathe('drum', [(0, z-.9), (r*.30, z-.9), (r*.33, z-.6), (r*.35, z-.05), (r*.37, z), (r-1.1, z), (r-.35, z+.28), (r, z-.05), (r, z-.75), (r-.8, z-1.1), (r*.55, z-1.1), (r*.55, 1.1), (r-.8, 1.1), (r, .8), (r, .1), (r-.3, 0), (0, 0)], C['blue'], 144, parent=s.spin)
         for a in range(6): w = math.radians(60*a+30); lathe('bolt', [(0, .5), (.7, .5), (.85, .35), (.85, 0)], C['steel'], 6 if False else 24, parent=s.spin, loc=(r*.80*math.cos(w), r*.80*math.sin(w), z))
-        s.sw = empty('switch', (0, 0, z-.9), s.root); lathe('base', [(0, 1.9), (2.0, 1.9), (2.4, 1.75), (4.6, 1.35), (5.6, .9), (6.0, .3), (6.0, 0)], C['china'], 120, parent=s.sw); lathe('collar', [(0, 2.35), (1.0, 2.35), (1.55, 2.25), (1.75, 2.0), (1.75, 1.7)], C['brass'], 72, parent=s.sw); s.pivot = empty('pivot', (0, 0, 1.95), s.sw); lathe('lever', [(0, 3.7), (.32, 3.66), (.56, 3.45), (.62, 3.1), (.52, 2.7), (.34, 2.2), (.27, .2), (.27, 0)], C['brass'], 40, parent=s.pivot)
-        for sx in (-1, 1): lathe('screw', [(0, .22), (.42, .2), (.5, .05), (.5, 0)], C['brass'], 28, parent=s.sw, loc=(sx*3.9, 0, 1.42))
+        s.sw = empty('switch', (0, 0, z-.9), s.root); turned('base', [(0, 1.9), (2.0, 1.9), (2.4, 1.75), (4.6, 1.35), (5.6, .9), (6.0, .3), (6.0, 0)], C['china'], 120, parent=s.sw); turned('collar', [(0, 2.35), (1.0, 2.35), (1.55, 2.25), (1.75, 2.0), (1.75, 1.7)], C['brass'], 72, parent=s.sw); s.pivot = empty('pivot', (0, 0, 1.95), s.sw); turned('lever', [(0, 3.7), (.32, 3.66), (.56, 3.45), (.62, 3.1), (.52, 2.7), (.34, 2.2), (.27, .2), (.27, 0)], C['brass'], 40, parent=s.pivot)
+        for sx in (-1, 1): turned('screw', [(0, .22), (.42, .2), (.5, .05), (.5, 0)], C['brass'], 28, parent=s.sw, loc=(sx*3.9, 0, 1.42))
         s.lever(-1)
     def lever(s, a): s.pivot.rotation_euler = (math.radians(27*a), 0, 0)
     def bake(s, frames, fn, spin=None):

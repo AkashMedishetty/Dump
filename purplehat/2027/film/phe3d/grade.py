@@ -9,14 +9,16 @@ def oklab(a): return np.cbrt(np.maximum(a@M1.T, 0))@M2.T
 def rgb(l): return ((l@I2.T)**3)@I1.T
 def sstep(x, a, b): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
 
-def tone(a, start=.60, contrast=1.08, pivot=.18, desat=.10, sat=1.0, lilac=1., deep=7.5, ink=.045, white=1., cream=0.):
+def tone(a, start=.60, contrast=1.08, pivot=.18, desat=.10, sat=1.0, lilac=1., deep=7.5, ink=.045, white=1., cream=0., fade=.42, sky=0.):
     a = np.maximum(a, 0); l = a.max(2, keepdims=True); a = a*(np.maximum(l, 1e-6)/pivot)**(contrast-1); pk = a.max(2, keepdims=True); d = 1-start; new = np.where(pk < start, pk, 1-d*d/(np.maximum(pk, start)+d-start)); c = a*new/np.maximum(pk, 1e-6)
     g = 1-1/(desat*np.maximum(pk-new, 0)*2.2+1); L = oklab(c); w = np.cbrt(new); L = np.concatenate([L[..., :1]*(1-g)+w*g, L[..., 1:]*(1-g)*sat], 2)
     if lilac:
         C = np.hypot(L[..., 1], L[..., 2]); h = np.degrees(np.arctan2(L[..., 2], L[..., 1])) % 360; k = lilac*sstep(L[..., 0], .42, .66)*(1-sstep(C, .105, .165))*sstep(h, 252, 266)*(1-sstep(h, 322, 345))
-        h2 = np.radians(h+(248-h)*.82*k); C2 = C*(1-.42*k); L[..., 1], L[..., 2] = C2*np.cos(h2), C2*np.sin(h2)
+        h2 = np.radians(h+(248-h)*.82*k); C2 = C*(1-fade*k); L[..., 1], L[..., 2] = C2*np.cos(h2), C2*np.sin(h2)
     if deep:                                                                                # saturated blue in the shade leans violet: hold it on the brand's own hue
         C = np.hypot(L[..., 1], L[..., 2]); h = np.degrees(np.arctan2(L[..., 2], L[..., 1])) % 360; k = sstep(C, .06, .12)*sstep(h, 255, 262)*(1-sstep(h, 270, 279))*(1-.2*sstep(L[..., 0], .50, .72)); h2 = np.radians(h-deep*k); L[..., 1], L[..., 2] = C*np.cos(h2), C*np.sin(h2)
+    if sky:                                                                                 # a light tint of the brand blue reads lavender: sunlit blue turns a few degrees towards the sky
+        C = np.hypot(L[..., 1], L[..., 2]); h = np.degrees(np.arctan2(L[..., 2], L[..., 1])) % 360; k = sky*sstep(L[..., 0], .57, .68)*sstep(C, .03, .08)*sstep(h, 250, 256)*(1-sstep(h, 284, 296)); h2 = np.radians(h+(254.5-h)*.85*k); L[..., 1], L[..., 2] = C*np.cos(h2), C*np.sin(h2)
     if cream: k = cream*(1-sstep(np.hypot(L[..., 1], L[..., 2]), .02, .06))*sstep(L[..., 0], .80, .96); L[..., 2] += .010*k; L[..., 1] += .0015*k     # sunlit white keeps a trace of morning
     v = _oetf(np.clip(rgb(L)*white, 0, 1)).astype(np.float32); y = v.max(2, keepdims=True); return np.clip(v+INK*(1-y)**3*(ink/.055), 0, 1)
 
@@ -26,8 +28,8 @@ def shafts(a, vp, amount=.10, thr=1.7, reach=.55, tint=(1., .97, .92)):
     for _ in range(6): z = 1+k; M = np.float32([[z, 0, (1-z)*cx], [0, z, (1-z)*cy]]); m = .5*(m+cv2.warpAffine(m, M, (sw, sh), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)); k *= 2
     return a+cv2.resize(cv2.GaussianBlur(m, (0, 0), 1.6), (w, h), interpolation=cv2.INTER_CUBIC)[..., None]*amount*4*np.array(tint, np.float32)
 
-def finish3(a, frame=0, ev=0., sun=None, haze=.10, bloom=.07, thr=1.15, halo=.015, ca=.35, vig=.14, grain_amt=.012, warm=0., **k):
+def finish3(a, frame=0, ev=0., sun=None, haze=.10, bloom=.07, thr=1.15, halo=.015, ca=.35, vig=.14, grain_amt=.012, warm=0., air=(1., .97, .92), **k):
     a = a*2**ev; h = a.shape[0]/1920.
-    if sun is not None and haze: a = shafts(a, sun, haze)
+    if sun is not None and haze: a = shafts(a, sun, haze, tint=air)
     if warm: a = a*np.array([1+warm, 1, 1-warm], np.float32)
     a = glow(a, bloom, thr); a = glow(a, halo, thr*1.5, (1., .82, .62), (12, 40), (.6, .4)); a = aberration(a, ca*h); a = vignette(a, vig); return grain(tone(a, **k), grain_amt*min(1, h+.25), frame)

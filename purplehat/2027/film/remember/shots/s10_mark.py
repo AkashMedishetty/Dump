@@ -63,6 +63,8 @@ def chair(h, F):
     for f in F:
         x = f-CLACK; q = 1-ramp(f, CLACK-4.2, CLACK)**1.7 if x < 0 else -.018*math.exp(-x/2.2)*math.sin(x*1.9); z = fall(f, CLACK, 7.5, 330, 1.8) if x < 0 else hop(f, CLACK, 1.6, 1.05, 2.4); P = pose(q, 0., z, -.10*(1-ramp(f, CLACK-6, CLACK)))
         for k in range(3): M[k].append(B @ P[k])
+    m = principled('m-rim', '#F4F5F9', rough=.4, spec=.2); nt = m.node_tree; x = nt.nodes.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[6].default_value = (*lin('#F4F5F9'), 1); x.inputs[7].default_value = (*lin(BLUE), 1); nt.links.new(x.outputs[2], nodes(m).inputs['Base Color'])
+    bake_value(nt, x.inputs[0].path_from_id('default_value'), F, [float(f >= 551) for f in F]); h.ob[2].data.materials[3] = m                                    # the seat's white rim turns blue once the seat is a dot like the other two
     c = Vector((*DOT['E'], 0)); k = RD/22.1; flat = Matrix.Translation(c) @ Matrix.Diagonal((k, k, 1, 1)) @ Matrix.Translation(-c-Vector((0, 0, 43.)))   # seen from far above only the seat is left: as large as the other two dots, flat on the floor like them
     for o, m, part_ in zip(h.ob, M, (0, 0, 1)): bake(o, F, [Matrix.Translation((0, 0, lift(f, 'dE'))) @ Matrix.Translation(c) @ Matrix.Diagonal((pop(f, 'dE'),)*2+(1, 1)) @ Matrix.Translation(-c) @ flat @ a if f >= 551 else a for a, f in zip(m, F)], [f >= CLACK-8 and (part_ or f < 551) for f in F])
 def names(w, F):
@@ -140,4 +142,7 @@ def build(F):
     c = Vector((*DOT['E'], 0)); bake(w.ring, F, [Matrix.Translation(c) @ Matrix.Rotation(-math.radians(2.2*max(0, f-450)), 4, 'Z') @ Matrix.Translation(-c) for f in F], [f < 511 for f in F]); x0 = C(0, 0)[0]   # the ring turns while it waits
     for body, size, xx, yy, face, a, b, k in (('You forgot the chair.', 836, x0-2, -304, 'AnekLatin-ExpandedSemiBold', 442, 491, None), ('PurpleHat Events', 836, x0-5, -334, 'AnekLatin-ExpandedSemiBold', 526, 999, 'name'), ('We compose experiences.', 836, x0-4, -452, 'AnekLatin-ExpandedMedium', 526, 999, 'tag')):
         o = text(body, 60, M['ink'], (xx, yy, .06), align='LEFT', face=face); bpy.context.view_layer.update(); o.data.size *= size/o.dimensions.x; m = o.matrix_basis.copy(); bake(o, F, [Matrix.Translation((0, 0, lift(f, k) if k else 0)) @ m for f in F], [a <= f < b for f in F])
-    w.camera(cam, F); return None, grade(w, haze=0., bloom=.03, thr=2.4, halo=0., ev=.04)
+    g = grade(w, haze=0., bloom=.03, thr=2.4, halo=0.)
+    def gr(f):                                                                              # as the lens drops into the last dot the picture opens up to the blue the film starts with: the loop has no seam
+        k = smooth(ramp(f, 612, 622)); return dict(g(f), ev=.04+.95*k, contrast=mix(1.08, 1.16, k), sat=mix(1., 1.06, k), fade=mix(.42, .12, k), desat=mix(.10, .06, k), sky=k)
+    w.camera(cam, F); return None, gr

@@ -24,7 +24,7 @@ def parts():
     A = _merge([(*_tube(up), 0), (*_tube(bar(WA, on(A0, _da, 11)), TR*.8), 0), (bk, F, 0), (*feet(-WA, A0, _da), 2), (*feet(WA, A0, _da), 2)])
     ub = _corner([yz(-WB, B0), yz(-WB, B1), yz(WB, B1), yz(WB, B0)], 6, 12); B = _merge([(*_tube(ub), 0), (*_tube(bar(WB, on(B0, _db, 11)), TR*.8), 0), (*feet(-WB, B0, _db), 2), (*feet(WB, B0, _db), 2)])
     r = 22.1; rim = _disc(1, [(r-2.0, .95), (r-1.6, 1.25), (r-.6, 1.35), (r-.05, 1.0), (r, .1), (r-.2, -1.1), (r-1.0, -1.5), (r-1.9, -1.2), (r-2.0, -.6)]); pan = _disc(1, [(0, .35), (8, .42), (14, .62), (r-3.2, .95), (r-1.8, 1.0), (r-1.7, -.8), (r-3.2, -.75), (14, -.95), (8, -1.15), (0, -1.2)]); br = [(*tube_mesh([(sx*13, -15, -1.9), (sx*13, 13, -1.9)], .75, 16, 4), 0) for sx in (-1, 1)]+[(*tube_mesh([(-19, y, -1.9), (19, y, -1.9)], .75, 16, 4), 0) for y in (-9, 9)]
-    S = _merge([(*rim, 1), (*pan, 1)]+br); V = S[0]+np.array([0, -1.0, 44.6]); return A, B, (V, S[1], S[2])
+    S = _merge([(*rim, 3), (*pan, 1)]+br); V = S[0]+np.array([0, -1.0, 44.6]); return A, B, (V, S[1], S[2])
 
 def _rot(p, a): return Matrix.Translation((0, p[0], p[1])) @ Matrix.Rotation(a, 4, 'X') @ Matrix.Translation((0, -p[0], -p[1]))
 def pose(q, tip=0., hop=0., lean=0.):
@@ -33,7 +33,7 @@ def pose(q, tip=0., hop=0., lean=0.):
 
 class Hero:
     def __init__(s, M):
-        mats = (M['white'], M['seat'], M['foot']); s.ob = []
+        mats = (M['white'], M['seat'], M['foot'], M['white']); s.ob = []
         for n, (V, F, mi) in zip('ABS', parts()):
             o = mesh_obj('hero-'+n, V, F, mats); o.data.polygons.foreach_set('material_index', mi); s.ob.append(o)
         s.word, s.fs = s.words(M['word'])

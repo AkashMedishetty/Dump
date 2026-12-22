@@ -7,9 +7,11 @@ def build(F):
     def ang(f):
         a = b.fall(RUN(f), 74., 5.); d = np.clip((RUN(f)-b.s-3*b.jit[:, 0])/74., 0, 1); a = 90-(90-b.REST)*d**2.1; over = settle(f, 0, 1, 1) if False else 0.
         x = f-82.; a[last] = 90 if x < 0 else 90+(-7*math.sin(min(x, 3.2)*.98)*(x < 3.2)); y = ramp(f, 85.2, 89.4); a[last] = a[last]-(88)*y**2.2; return a
+    for m, k in ((w.C['gloss'], .38), (w.C['band'], .17)):    # thin plastic with the sun behind it: the shaded side glows instead of going grey
+        q = nodes(m); q.inputs['Emission Color'].default_value = (1, .985, .955, 1) if m is w.C['gloss'] else (*lin(BLUE), 1); q.inputs['Emission Strength'].default_value = k
     b.bake(F, ang); motes(300, (-520, -120, -200, 300, 3, 150), (.05, .16), 8, 2.2, (.3, -.2, .1), F)
     o = b.ob[last]; o.data = o.data.copy(); m = coat('t-last', '#F6F7FA', .30, .05); o.data.materials[0] = m; q = nodes(m); q.inputs['Emission Color'].default_value = (1, .985, .955, 1)   # the sun shines through the last card as it comes down on us
-    e_ = q.inputs['Emission Strength']; bake_value(m.node_tree, e_.path_from_id('default_value'), F, [1.35*in2(ramp(f, 85.4, 88.6)) for f in F])
+    e_ = q.inputs['Emission Strength']; bake_value(m.node_tree, e_.path_from_id('default_value'), F, [.38+.97*in2(ramp(f, 85.4, 88.6)) for f in F])
     p, h = at('P', b.s[last], (b.lane[last]-1.5)*LANE); d = np.array([math.cos(h), math.sin(h)]); n = np.array([-d[1], d[0]]); q = p+d*11.5
     first = at('P', b.s[b.lane == 1].min(), -.5*LANE)[0]
     r = 90.

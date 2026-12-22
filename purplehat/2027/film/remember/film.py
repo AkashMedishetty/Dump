@@ -14,7 +14,8 @@ def start(pct, spp):
 def run(name, frames, pct, spp, out):
     todo = [f for f in frames if not os.path.exists(f'{out}/{f:04d}.jpg')]
     if not todo: return
-    sc = start(pct, spp); S = importlib.import_module('remember.shots.'+name); t0 = time.time(); each, gr = S.build(range(min(todo)-2, max(todo)+3)); hall.thrift(); print(name, 'built %.1f s' % (time.time()-t0), flush=True); t0 = time.time()
+    sc = start(pct, spp); c = sc.cycles; c.max_bounces, c.diffuse_bounces, c.use_light_tree = 4, 2, name == 's09_arm'      # a fifth faster, no difference to the eye
+    S = importlib.import_module('remember.shots.'+name); t0 = time.time(); each, gr = S.build(range(min(todo)-2, max(todo)+3)); hall.thrift(); print(name, 'built %.1f s' % (time.time()-t0), flush=True); t0 = time.time()
     for f in todo:
         if os.path.exists(f'{out}/{f:04d}.jpg'): continue
         sc.frame_set(f)
