@@ -3,7 +3,7 @@ python ten/handled/sound.py <out.wav>"""
 import os, sys; sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
 from ten.band import *
 from ten import band
-_m = band.master; band.master = lambda y, sec, loud, tp, *a: _m(y, sec, loud+.1, -3.9, *a)          # short, hard noises grow in AAC: a little more room above them
+_m = band.master; band.master = lambda y, sec, loud, tp, *a: _m(y, sec, loud+.3, -3.2, *a)          # short, hard noises grow in AAC: a little more room above them
 def film():
     band.tempo(2.5); Q = 2.5; r = R.r; F6, BB, GM, C7, AM = ('A3', 'D4', 'F4', 'C5'), ('Bb3', 'D4', 'F4', 'A4'), ('Bb3', 'D4', 'G4', 'A4'), ('Bb3', 'E4', 'G4', 'C5'), ('A3', 'E4', 'G4', 'C5')
     wood = lambda f, st=0, g=-8., p=0.: put('click', (V('Woodblock/wood_click_mp', semis=st, cut=.10), f, g, p, -11))
