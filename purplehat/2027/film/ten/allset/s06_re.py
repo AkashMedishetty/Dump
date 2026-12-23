@@ -18,7 +18,7 @@ def fly(FR, T_, x, y, a, k, t_in=None, t_out=None, z=0., n_in=9., n_out=8., hop=
     return M, vis
 def build(F):
     FR = list(F); T_ = lambda f: f-A; lo, hi = min(FR), max(FR); cam = begin(24); eve = lambda f: smooth(ramp(f, C_+4, C_+50))
-    DK = dict(DUSK, sky=.055, win=.95); H = hall(F, lambda f: blend(GOLD, DK, eve(f)), shafts=hi < C_+30); neutral_floor(H); PX = 100 if hi > D_-3 else 24; global WHERE
+    DK = dict(DUSK, sky=.055, win=.95); H = hall(F, lambda f: blend(GOLD, DK, eve(f)), shafts=lo < C_+54); neutral_floor(H); PX = 100 if hi > D_-3 else 24; global WHERE
     # the picture on the wall
     kd = LOGO['dots'][-1]
     def pic(f, w, h):
@@ -34,12 +34,12 @@ def build(F):
         if t > 48: a = type_pic(a, 'We compose experiences.', int(20.5*s_), cx, cy+154*s_, 'ExpandedMedium', (t-48)*1.6)
         return (BLU_*(1-a[..., None])+WHT_*a[..., None]).astype(np.float32)
     w = Wall(NX, NZ, YW, ZW, FR, pic, px=PX, dots=False); dk = principled('a-ink', '#142A9C', rough=.35, coat=.4, coat_rough=.1); wt = coat('a-deck', '#F4F6FB', .22, .03, spec=.5)
-    near = hi > D_+62                                                                         # from here on the wall fills the picture
+    near = lo > D_+60                                                                         # from here on the wall fills the picture
     if near: [bpy.data.objects.remove(o) for i, j, o in w.tiles if not (3 <= i <= 14)] ; w.tiles = [q for q in w.tiles if 3 <= q[0] <= 14]
     # stage, edge of light, towers
     boxes([(-620, 620, YS_, YW+120, 0, 52)], dk, 'stage'); boxes([(-622, 622, YS_-2, YW+120, 52, 57)], wt, 'top'); ed = nolight(emission('a-edgel', '#FFE2B0', 2.2)); boxes([(-620, 620, YS_-3.4, YS_-2, 45, 48)], ed, 'edge'); [boxes([(-110-6*i, 110+6*i, YS_-26*(3-i), YS_-26*(2-i), 0, 14.*(i+1))], wt, 'step') for i in range(3)]
     if not near:
-        me = truss_mesh(); H_ = Heads(13.); BK, EK, GB = beam_kit('#CFE0FF', 58., .86, 4.6), eye_kit(), beam_kit('#FFB52E', 58., .86, 4.6); BZ = 850.
+        me = truss_mesh(); H_ = Heads(13.); BK, EK, GB = beam_kit('#A9C8FF', 58., .86, 4.6), eye_kit(), beam_kit('#FFB52E', 58., .86, 4.6); BZ = 850.
         for sx in (-1, 1): [put(me, None, Matrix.Translation((sx*535, YW-30, k*TL)) @ Matrix.Rotation(-math.pi/2, 4, 'Y')) for k in range(3)]
         for r, y in enumerate((YW-60, 1330., 760., 200.)):
             for i in range(-3, 3): put(me, None, Matrix.Translation((i*TL, y, BZ+(40 if r == 0 else 60))))
@@ -72,10 +72,10 @@ def build(F):
                 for f in FR: u = clamp((LASTC-f)/30.); e = u**1.0; q = ring(f, LASTC, 1., 1.4, 2.4) if f > LASTC else 0; x_ = 1000*e**1.15; M.append(Matrix.Translation((miss[0]+(x_ if u > 0 else 1.6*q), miss[1]-150*smooth(ramp(u, .06, .4)), 0)) @ Matrix.Rotation(math.radians(62*u*math.cos(u*9)+4*q), 4, 'Z'))
                 bake(o, FR, M, [f > LASTC-31 for f in FR])
     # light that the wall and the rig give
-    a = area('wall', (0, YW-15, ZW+420), (0, 300, 0), 700, 1., '#FFC37A', 600); b = area('wallb', (0, YW-18, ZW+400), (0, 300, 100), 900, 1., '#3F78FF', 800); c = area('top', (0, 700, 820), (0, 700, 0), 1300, 1., '#DDE8FF', 1300, 130); c2 = area('warm', (0, -500, 700), (0, 900, 40), 900, 1., '#FFCB8A', 200)
+    a = area('wall', (0, YW-15, ZW+420), (0, 300, 0), 700, 1., '#FFC37A', 600, 95); b = area('wallb', (0, YW-18, ZW+400), (0, 300, 100), 900, 1., '#3F78FF', 800); c = area('top', (0, 700, 820), (0, 700, 0), 1300, 1., '#DDE8FF', 1300, 130); c2 = area('warm', (0, -500, 700), (0, 900, 40), 900, 1., '#FFCB8A', 200, 80)
     sunk = lambda f: 1-smooth(ramp(f, D_, D_+14))
-    for l, fn in ((a, lambda f: (.35+.65*eve(f))*2.6e7*sunk(f)), (b, lambda f: (.5+.5*eve(f))*1.3e7+1.2e7*(1-sunk(f))), (c, lambda f: 3.2e6*eve(f)), (c2, lambda f: 5.0e6*eve(f)*sunk(f))): l.visible_glossy = False; bake_value(l.data, 'energy', FR, [fn(f)+1. for f in FR])
+    for l, fn in ((a, lambda f: (.35+.65*eve(f))*2.6e7*sunk(f)), (b, lambda f: (.5+.5*eve(f))*1.3e7+1.2e7*(1-sunk(f))), (c, lambda f: 3.2e6*eve(f)), (c2, lambda f: 9.5e6*eve(f)*sunk(f))): l.visible_glossy = False; bake_value(l.data, 'energy', FR, [fn(f)+1. for f in FR])
     ZM = ZW+400+MCZ-34
-    pc = path_cam([(-3, (0, -640, 318), (0, 900, 268), 0., 23, 11.), (12, (0, -628, 322), (0, 900, 266), 0., 23, 11.), (84, (0, -600, 336), (0, 900, 262), 0., 23, 11.), (100, (0, -606, 372), (0, 900, 262), .6, 23, 11.), (130, (0, -540, 520), (0, 900, 236), .4, 23, 11.), (160, (0, -520, 610), (0, 900, 210), 0., 23, 11.), (192, (0, -500, 624), (0, 900, 206), 0., 23, 11.), (206, (0, -330, 612), (0, 1300, 380), 0., 24, 11.), (232, (0, 900, 520), (0, YW, ZM), 0., 26, 11.), (252, (0, YW-590, ZM), (0, YW, ZM), 0., 26, 11.), (326, (0, YW-545, ZM), (0, YW, ZM), 0., 26, 11.)])
+    pc = path_cam([(-3, (0, -640, 318), (0, 900, 268), 0., 23, 11.), (12, (0, -628, 322), (0, 900, 266), 0., 23, 11.), (84, (0, -600, 336), (0, 900, 262), 0., 23, 11.), (93, (0, -330, 215), (0, 900, 262), 1.2, 22, 11.), (102, (0, 190, 118), (0, 1300, 250), -1.5, 21, 11.), (110, (0, 330, 122), (0, 1400, 290), 0., 21, 11.), (124, (0, 40, 330), (0, 1200, 262), 1., 22, 11.), (142, (0, -420, 560), (0, 900, 222), .3, 23, 11.), (160, (0, -520, 610), (0, 900, 210), 0., 23, 11.), (192, (0, -500, 624), (0, 900, 206), 0., 23, 11.), (206, (0, -330, 612), (0, 1300, 380), 0., 24, 11.), (232, (0, 900, 520), (0, YW, ZM), 0., 26, 11.), (252, (0, YW-590, ZM), (0, YW, ZM), 0., 26, 11.), (326, (0, YW-545, ZM), (0, YW, ZM), 0., 26, 11.)])
     Cam(cam, lambda f: pc(T_(f)), FR); fl = lambda f: 1-ramp(T_(f), 0, 9)
     return w.each if (lo > D_-3 or True) else None, lambda f: dict(bloom=.12+.35*fl(f), thr=1.05, vig=.14*(1-ramp(f, D_+24, D_+44)), contrast=1.10, sat=1.05, clean=1., ev=1.6*fl(f)**2)

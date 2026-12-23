@@ -17,9 +17,9 @@ def trolley(loc, yaw):
     suitcase((0, -26, 23), .1, 44, 26, 66, bl, r); suitcase((2, 8, 23), -.08, 42, 24, 58, wh, r); suitcase((-2, 36, 23), .05, 40, 22, 52, bl, r); return r
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(18); world('#BFD6FF', None, .30); wall = paper('y-hwall', '#1F5BEA', '#1A50D6', scale=.12); wh = coat('y-panel', '#F6F7FA', .42, .05, spec=.4); br = brass(); ok_ = oak('y-oak', '#A8743F', '#7A4C26', 1, .30)
-    quad(-W2, W2, -1200, L_, 0, ok_); quad(-78, 78, -1200, L_, 1.1, carpet()); quad(-W2, W2, L_, -1200, H_, principled('y-ceil', '#F3F5FA', rough=.8, emit=.42, emit_hex='#FFF4E2')); [mesh_obj('wall', [(sx*W2, -1200, 0), (sx*W2, L_, 0), (sx*W2, L_, H_), (sx*W2, -1200, H_)], [(0, 1, 2, 3)], wall, False) for sx in (-1, 1)]
+    quad(-W2, W2, -1200, L_, 0, ok_); quad(-78, 78, -1200, L_, 1.1, carpet()); quad(-W2, W2, L_, -1200, H_, principled('y-ceil', '#C9DAFF', rough=.8, emit=.20, emit_hex='#BFD4FF')); [mesh_obj('wall', [(sx*W2, -1200, 0), (sx*W2, L_, 0), (sx*W2, L_, H_), (sx*W2, -1200, H_)], [(0, 1, 2, 3)], wall, False) for sx in (-1, 1)]
     B = [(min(sx*W2, sx*(W2-1.6)), max(sx*W2, sx*(W2-1.6)), -1200, L_, 0, 88) for sx in (-1, 1)]+[(min(sx*W2, sx*(W2-3.4)), max(sx*W2, sx*(W2-3.4)), -1200, L_, z0, z1) for sx in (-1, 1) for z0, z1 in ((0, 15), (86, 91), (H_-9, H_))]; boxes(B, wh, 'rail'); no = 401
-    ys = np.arange(-900, L_-200, PIT); D_, K1, S_ = [], [], []; dm = coat('y-door', '#FAFBFD', .30, .05, spec=.45); sc = emission('y-shade', '#FFD79A', 7.5); num = brass('y-num', '#C98F3A', .3)
+    ys = np.arange(-900, L_-200, PIT); D_, K1, S_ = [], [], []; dm = coat('y-door', '#FAFBFD', .30, .05, spec=.45); sc = emission('y-shade', '#FFD79A', 5.); num = brass('y-num', '#C98F3A', .3)
     lines = []
     for y in ys:                                                                          # panels under the rail, doors, lamps between them
         for sx in (-1, 1):
@@ -28,7 +28,7 @@ def build(F):
             for dy in (-155, 155):
                 yy = y0+dy; S_.append((*X(5, 6), yy-6, yy+6, 150, 178)); K1 += [(*X(1.6, 2.8), yy-62, yy+62, z, z+2.2) for z in (22, 74)]+[(*X(1.6, 2.8), yy+a-1.1, yy+a+1.1, 22, 76) for a in (-62, 62)]
                 q = empty('sc', (sx*(W2-9), yy, 0)); lathe('shade', [(6.6, 152), (8.2, 178), (7.9, 178), (6.3, 152)], sc, 24, q).visible_diffuse = False; tube('arm', [(sx*9, 0, 148), (0, 0, 144), (0, 0, 153)], 1., br, 12, 4, q); lathe('plate', [(0, 0), (4, 0), (4, 1), (0, 1.2)], br, 24, q, (sx*8.6, 0, 148)).rotation_euler = (0, -sx*math.pi/2, 0)
-    boxes(K1, wh, 'frames'); boxes(D_, dm, 'doors'); lt = boxes([(sx*(W2-16)-3, sx*(W2-16)+3, -1200, L_, H_-3, H_-2) for sx in (-1, 1)], emission('y-cove', '#FFF0D4', 5.), 'cove'); lt.visible_diffuse = False
+    sp_ = emission('y-spot', '#FFF6E6', 1.3); [(setattr(o, 'visible_diffuse', False)) for o in [boxes([(-7+0, 7, y-7, y+7, H_-1.6, H_-1) for y in np.arange(-900, L_-100, 310)], sp_, 'spots')]]; boxes([(-13, 13, y-13, y+13, H_-1., H_-.4) for y in np.arange(-900, L_-100, 310)], br, 'spotr'); boxes(K1, wh, 'frames'); boxes(D_, dm, 'doors'); lt = boxes([(sx*(W2-16)-3, sx*(W2-16)+3, -1200, L_, H_-3, H_-2) for sx in (-1, 1)], emission('y-cove', '#FFF0D4', 2.6), 'cove'); lt.visible_diffuse = False
     y_ = Y(T_(FR[len(FR)//2]))
     for y in np.arange(-600, L_, 700):
         if -900 < y-y_ < 5200: a = area('ceil', (0, y, H_-6), (0, y, 0), 200, 4.6e5, '#FFF2E0', 640); a.visible_glossy = False
@@ -43,5 +43,5 @@ def build(F):
     for sx in (-1, 1): g = empty('leaf'); boxes([(min(0, -sx*91), max(0, -sx*91), -2.5, 2.5, 1, 231)], dm, 'leaf', g); boxes([(min(-sx*14, -sx*77), max(-sx*14, -sx*77), -4, 4, z0, z1) for z0, z1 in ((22, 96), (116, 214))], dm, 'leafp', g); tube('bar', [(-sx*82, -8, 86), (-sx*82, -8, 142)], 1.6, br, 16, 4, g); bake(g, FR, [Matrix.Translation((sx*92, L_, 0)) @ Matrix.Rotation(math.radians(-sx*sw(f)), 4, 'Z') for f in FR])
     gap = glow('y-gap', '#FFF3DC', FR, lambda f: 3.+9.*ramp(T_(f), OPEN, OPEN+6)); mesh_obj('day', [(-1500, L_+420, -300), (1500, L_+420, -300), (1500, L_+420, 900), (-1500, L_+420, 900)], [(0, 1, 2, 3)], gap, False).visible_diffuse = False; a = area('sun', (0, L_+160, 190), (0, L_-900, 60), 180, 1., '#FFE9C8', 220); a.visible_glossy = False; bake_value(a.data, 'energy', FR, [1.+4.5e6*ramp(T_(f), OPEN, OPEN+7) for f in FR])
     def fn(f):
-        t = T_(f); y = Y(t); return dict(loc=(3*math.sin(t*.12), y, 128), at=(0, y+1500, 131), roll=360*quint(ramp(t, 2, 55)), lens=float(spline(t, [(-3, 15.), (6, 19.), (56, 20.), (69, 22.)])), fstop=11., focus=700.)
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.12+.3*in2(ramp(T_(f), OPEN, 64)), thr=1.1, vig=.15*(1-ramp(T_(f), 54, 62)), contrast=1.08, sat=1.02, ev=1.8*in3(ramp(T_(f), 55, 65.5)))
+        t = T_(f); y = Y(t); return dict(loc=(3*math.sin(t*.12), y, 128), at=(0, y+1500, 131), roll=360*smooth(ramp(t, 0, 50)), lens=float(spline(t, [(-3, 15.), (6, 19.), (56, 20.), (69, 22.)])), fstop=11., focus=700.)
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.12+.3*in2(ramp(T_(f), OPEN, 64)), thr=1.1, vig=.15*(1-ramp(T_(f), 54, 62)), contrast=1.08, sat=1.02, ev=.12+1.7*in3(ramp(T_(f), 55, 65.5)))
