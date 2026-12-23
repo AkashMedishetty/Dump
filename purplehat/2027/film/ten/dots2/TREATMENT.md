@@ -1,0 +1,8 @@
+# Dot studies 2: Orbit, Monsoon, Cradle, Count-in (loops, 26 Feb, 18 Jun, 6 Aug, 26 Nov 2027)
+
+Four **separate** films, 288 frames each (12 s), seamless loops. Read `../dots1/TREATMENT.md` first: the same balls, rules and pill. Folders: `dot2` (Orbit), `dot4` (Monsoon), `dot5` (Cradle), `dot7` (Count-in).
+
+1. **Orbit** `dot2` (BEAT 12): a spun brass funnel, 1.2 m wide, polished, in hard sun on blue. A blue ball circles its rim, sinks, faster and faster and smaller, the tone rises, and falls through the hole. The lens dives after it through the tube and comes out above the rim, where the next ball starts. Three balls on three heights, a chord that turns.
+2. **Monsoon** `dot4` (BEAT 13, 312 frames): Hyderabad's first rain. A flat roof in blue-grey light, thirty upturned steel bowls, buckets, a tabla, a sheet of tin, a puddle. One blue drop as big as a dot falls: ting. A second. The rhythm thickens to a groove, the light brightens, sun breaks through, steam, and it thins out to one drop again.
+3. **Cradle** `dot5` (BEAT 12): Newton's cradle, as tall as a door, hangs from a chrome truss in a sunlit hall: five balls, the outer two electric blue. Click, on every beat, left, right. The lens swings with them like a sixth ball, once goes right through the middle at the moment of the hit; the shock is seen as a ring in the picture (`fx.wave`).
+4. **Count-in** `dot7` (BEAT 14, 336 frames): three big loudspeaker cones, white, face up. One: the first throws its ball up. Two. Three. On four all is silent and the balls hang at the top, motionless, for a whole beat. Then they fall together. The membranes breathe; macro on the dust cap that dents and springs back.

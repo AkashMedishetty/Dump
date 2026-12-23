@@ -56,13 +56,13 @@ def build(F):
         A_, B_ = arch(r0), arch(r1); V = [(x, y, z) for x, z in A_]+[(x, y, z) for x, z in B_]; n = len(A_); mesh_obj('ring', V, [(i, i+1, n+i+1, n+i) for i in range(n-1)], m, False, g)
     ringed(735, 860, -160, bl); ringed(860, 1100, -120, cn); V = [(x, y, z) for y in (-160, -118) for x, z in arch(860)]; n = 48; mesh_obj('lip', V, [(i, i+1, n+i+1, n+i) for i in range(n-1)], bl, True, g)
     F_ = [(-9000, -3000), (-1090, -3000)]; mesh_obj('hill', [(-14000, -100, -3000), (14000, -100, -3000), (14000, -100, 2600), (-14000, -100, 2600)], [(0, 1, 2, 3)], cn, False, g) if False else None
-    out = [(x*1.0, z) for x, z in arch(1095)]; big = [(-9000, -3000), (-9000, 1900), (-5200, 2300), (0, 2500), (5200, 2300), (9000, 1900), (9000, -3000)]; cut_sheet('face', np.array([(-9000, -3000), (9000, -3000), (9000, 1900), (5200, 2300), (0, 2500), (-5200, 2300), (-9000, 1900)]), [np.array(out)], 60, [cn, cn], 1, g).location = (0, -100, 0)
+    out = [(x*1.0, z) for x, z in arch(1095)]; big = [(-9000, -3000), (-9000, 1900), (-5200, 2300), (0, 2500), (5200, 2300), (9000, 1900), (9000, -3000)]; cut_sheet('face', np.array([(-9000, -3000), (9000, -3000), (9000, 1900), (5200, 2300), (0, 2500), (-5200, 2300), (-9000, 1900)]), [np.array(out)[::-1]], 60, [cn, cn], 1, g).location = (0, -100, 0)
     L_ = 16000; sec = arch(735); V = [on(MOUTH+y-160, x, z) for y in np.arange(0, L_, 200.) for x, z in sec]; k = len(range(0, L_, 200)); mesh_obj('tube', V, [(i*n+j, i*n+j+1, (i+1)*n+j+1, (i+1)*n+j) for i in range(k-1) for j in range(n-1)], tm, True)
     lm = emission('y-tl', '#FFF4E0', 17.); lb = emission('y-tb', '#3F7DFF', 7.); V, Fc = [], []
     for y in np.arange(150, L_-300, 620):
         for x, z in ((-250, 925), (250, 925)): b = len(V); V += [on(MOUTH+y+dy, x+dx, z-abs(dx)*0) for dx, dy in ((-34, 0), (34, 0), (34, 330), (-34, 330))]; Fc.append((b, b+1, b+2, b+3))
     mesh_obj('lights', V, Fc, lm, False); [swept('line', [(sx*716, 150), (sx*714, 172)], lb, MOUTH, MOUTH+L_) for sx in (-1, 1)]
-    gantry(MOUTH, 'Lunch', '1 pm', 180, (wh, bl, wh, bk), False, 700., -190.)
+    gantry(MOUTH, 'Lunch', '1 pm', 180, (wh, bl, wh, bk), False, 700., -262.)
     haze(5000, 70000, '#D3E3FF', .97, .82)
     if T_(min(FR)) < 16:
         for i, (t, x, z, w, c) in enumerate(((-1.5, 0, 0, 5200, 1.2), (-.3, 0, 0, 4600, .95), (.8, -500, 300, 4200, .72), (1.8, 700, -300, 4000, .60), (2.8, -1000, 300, 3600, .54), (4, 1300, 100, 3400, .50), (5.5, -1500, -200, 3200, .48))): k = drive(t); p = Vector(k['loc'])+(Vector(k['at'])-Vector(k['loc'])).normalized()*700; q = (Vector(k['at'])-Vector(k['loc'])).to_track_quat('-Z', 'Y'); o = fog_card((0, 0, 0), w, w, fog_mat('fog%d' % i, i+11, ('#FFFFFF', '#EDF4FF')[i % 2], 1.02, c)); o.matrix_world = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Translation((x, z, 0))
