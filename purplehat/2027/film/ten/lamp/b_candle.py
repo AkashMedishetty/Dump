@@ -28,7 +28,7 @@ def build(F):
         if t > GONE: return None
         d = ramp(t, PUFF+5, GONE); return dict(h=(1+.05*FI.wob(0, t/24., 1, w=(2., 5., 8.)))*(1-.12*ramp(t, PUFF, PUFF+4))*(1-.80*in3(d)), fat=.13+.03*ramp(t, PUFF, PUFF+3), low=.25, lean=lean(t), sway=.04+.10*ramp(t, PUFF, PUFF+3), rough=.10*ramp(t, PUFF, PUFF+4), soot=1-.95*in3(d), power=1-.4*d)
     FL.add('cflame', 5.2, lambda f: cpos(T_(f))+np.array([.13, -.05, -.32]), how, 640, 1., 5200., seed=2.2, r=.4)
-    I = FI.smoke(620, [i/24. for i in range(1, 30)], lambda t: 1.5*smooth(ramp(t, 0, .1))*math.exp(-t/1.2), W=15., H=18., seed=7, rise=8., wide=.16, calm=.8, curl=1.4, dens=1.5, life=1.4, wind=lambda t: 13.+3*math.sin(t*9), src=lambda t: (-4.5, .2), soft=.7); o, sh = film_pane('csmoke', I, 15., 18., 0., .75, SMOKE); bake(o, FR, [upright(cpos(T_(f))+np.array([4.5, -.1, -.1]), fn(f)['loc']) for f in FR])
+    I = FI.smoke(620, [i/24. for i in range(1, 30)], lambda t: 1.5*smooth(ramp(t, 0, .1))*math.exp(-t/1.2), W=15., H=18., seed=7, rise=8., wide=.16, calm=.8, curl=1.4, dens=3., life=1.4, wind=lambda t: 13.+3*math.sin(t*9), src=lambda t: (-4.5, .2), soft=.7); o, sh = film_pane('csmoke', I, 15., 18., 0., 1., SMOKE); bake(o, FR, [upright(cpos(T_(f))+np.array([4.5, -.1, -.1]), fn(f)['loc']) for f in FR])
     Cam(cam, fn, FR); area('low', (-34, -46, 70), (0, -10, 92), 16, 9000., '#CFE0FF'); area('candlekey', (30, -40, 96), (0, -12, 88), 10, 9000., '#FFD8A8')
     area('acf', (-30, -30, 210), tuple(ACAT+np.array([0, -20, 12])), 40, 52000., '#F2F6FF')
     al = area('acl', tuple(ACAT+np.array([0, -16, -6])), tuple(W0), 60, 1., '#8FC0FF', 8); bake_value(al.data, 'energy', FR, [60000.*smooth(ramp(T_(f), OPEN, OPEN+10)) for f in FR])

@@ -4,9 +4,9 @@ BOUNCES = (4, 2); O = np.array([0., -118., 97.]); T1, T2 = 5, 62; RISE = 10     
 BOXAT = (-.4, .55, -2.7)                                                              # middle of the striking side, from O
 def path_(t, t0, seed):
     """Head of the match from O at the frame t: along the strip, off it, up to its place. Returns x, y, z, lean (degrees)."""
-    d = t-t0; bx, by, bz = BOXAT; X0 = bx-4.5
-    if d < 3: u = ramp(d, -7, 3); x = X0+5.6*in2(u)**.9; return x, by-.20-.5*(1-ramp(d, -7, -3)), bz+.25-.10*u, 38.+4*u
-    e = out3(ramp(d, 3, 19)); q = 1-e; p0 = (X0+5.6, by-.20, bz+.15); arc = math.sin(math.pi*e); w = .10*math.sin(t*.23+seed)*e; return p0[0]*q+(-.55+w)*e+1.1*arc*q, p0[1]*q-.35*e-.8*arc, p0[2]*q+.35*e, 42*q-13*e
+    d = t-t0; bx, by, bz = BOXAT; X0 = bx-1.75
+    if d < 3: u = ramp(d, -7, 3); x = X0+3.3*in2(u)**.9; return x, by-.20-.5*(1-ramp(d, -7, -3)), bz+.25-.10*u, 38.+4*u
+    e = out3(ramp(d, 3, 19)); q = 1-e; p0 = (X0+3.3, by-.20, bz+.15); arc = math.sin(math.pi*e); w = .10*math.sin(t*.23+seed)*e; return p0[0]*q+(-.55+w)*e+1.1*arc*q, p0[1]*q-.35*e-.8*arc, p0[2]*q+.35*e, 42*q-13*e
 def build(F):
     FR = list(F); last = FR[len(FR)//2] >= 800; T_ = lambda f: f-840. if f >= 800 else float(f); cam = begin(85); each_ = []
     H_ = 85
@@ -21,9 +21,10 @@ def build(F):
     bake(box, FR, M); eye = lambda f: fn2(f)['loc']; FL = Flames(FR, eye); show = []
     for j, (t0, tdie, tout) in enumerate(((T1, 45., 57), (T2, 70.5, 200))):
         if last and j: continue
-        r, h1, h2, bs = match_stick(); pos = {f: path_(T_(f), t0, j*2) for f in FR}
-        def at_(f, j=j, t0=t0, tout=tout, pos=pos):
-            x, y, z, a = pos[f]; t = T_(f); g = in2(ramp(t, tout-5, tout+4)) if j == 0 else 0; return (O[0]+x-5.5*g, O[1]+y, O[2]+z-9*g), a
+        r, h1, h2, bs = match_stick()
+        def at_t(t, j=j, t0=t0, tout=tout):
+            x, y, z, a = path_(t, t0, j*2); g = in2(ramp(t, tout-5, tout+4)) if j == 0 else 0; return (O[0]+x-5.5*g, O[1]+y, O[2]+z-9*g), a
+        at_ = lambda f, at_t=at_t: at_t(T_(f))
         M, vis = [], []
         for f in FR: p, a = at_(f); t = T_(f); M.append(Matrix.Translation(p) @ Matrix.Rotation(math.radians(-a), 4, 'Y') @ Matrix.Rotation(.5, 4, 'Z')); vis.append(t0-12 < t < tout+5)
         bake(r, FR, M)
@@ -56,7 +57,7 @@ def build(F):
             V = np.array(V).reshape(n, 2, 3); a = (t > B0) & (t < B0+LI); d = V[:, 1]-V[:, 0]; L_ = np.linalg.norm(d, axis=1)[:, None]+1e-6; s = np.cross(d/L_, [0, 1, 0]); s /= np.linalg.norm(s, axis=1)[:, None]+1e-6; w = (.016*(1-np.clip((t-B0)/LI, 0, 1))*a*(L_[:, 0] > .04))[:, None]; return np.stack([V[:, 0], V[:, 1]-s*w, V[:, 1]+d/L_*w, V[:, 1]+s*w], 1).reshape(-1, 3)
         S_ = [spark(f) for f in FR]; so = mesh_obj('sparks', S_[0], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(n)], sp, False); shape_anim(so, FR, S_); so.visible_shadow = so.visible_diffuse = False; bake_vis(so, FR, [t0-5 < T_(f) < t0+13 for f in FR])
         # the thread of smoke
-        N0 = int(tdie)-1; ts = [i/24. for i in range(1, 41)]; I = FI.smoke(620, ts, (lambda t: 1.6*math.exp(-t/.9)*ss_(t)), W=9., H=16., seed=4+j*5, rise=11., wide=.15, calm=1.5, curl=1.25, dens=1.25, life=2.6, src=lambda t, at_=at_, N0=N0, tout=tout: (lambda p: (p[0]-O[0]+.55, max(p[2]-O[2]-.35, -.45)))(at_near(at_, N0+t*24, FR, T_)[0]), soft=.7)
+        N0 = int(tdie)-1; ts = [i/24. for i in range(1, 41)]; I = FI.smoke(620, ts, (lambda t: 1.6*math.exp(-t/.9)*ss_(t)), W=9., H=16., seed=4+j*5, rise=11., wide=.15, calm=1.5, curl=1.25, dens=1.25, life=2.6, src=lambda t, at_t=at_t, N0=N0: (lambda p: (p[0]-O[0]+.55, max(p[2]-O[2]-.35, -.45)))(at_t(N0+t*24)[0]), soft=.7)
         o, sh = film_pane('smoke%d' % j, I, 9., 16., 0., .62, SMOKE); bake(o, FR, [Matrix.Translation((O[0]-.55, O[1]+.1, O[2]+.35)) for f in FR]); each_.append(lambda f, sh=sh, N0=N0: sh(T_(f)-N0-1))
     Cam(cam, fn2, FR); area('kiss', tuple(O+np.array([-14, -10, 9])), tuple(O), 5, 1500., '#BFD6FF'); area('kissw', tuple(O+np.array([13, 6, 3])), tuple(O), 4, 2100., '#FFC98E', 12); area('front', tuple(O+np.array([6, -22, 14])), tuple(O+np.array([0, 0, -2])), 8, 700., '#FFFFFF')
     def each(f): FL.each(f); [e(f) for e in each_]
@@ -65,4 +66,3 @@ def build(F):
     return each, gr
 amp_ = []
 def ss_(t): return smooth(ramp(t, 0, .12))
-def at_near(at_, t, FR, T_): f = min(FR, key=lambda f: abs(T_(f)-t)); return at_(f)

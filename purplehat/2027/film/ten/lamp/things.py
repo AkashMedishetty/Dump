@@ -117,6 +117,13 @@ def foot_garland(M_, r=22.5):
     for j, (rr, z, n) in enumerate(((r, 2.1, 30), (r+3.6, 1.9, 34), (r+1.7, 4.6, 31))):
         for i in range(n): a = 2*math.pi*(i+.37*j)/n; P.append((rr*math.cos(a), rr*math.sin(a), z)); U.append((math.cos(a)*(.9 if j < 2 else .3), math.sin(a)*(.9 if j < 2 else .3), .8))
     return strew(M_, P, seed=8, up=U)
+def only(light, objs, name='only'):
+    """This light reaches these things and nothing else, so it cannot be seen in the floor."""
+    c = bpy.data.collections.new(name)
+    def walk(o):
+        if o.type == 'MESH' and o.name not in c.objects: c.objects.link(o)
+        for k in o.children: walk(k)
+    [walk(o) for o in objs]; light.light_linking.receiver_collection = c; light.visible_glossy = True
 # ------------------------------------------------------------------ small things
 def match_stick(burnt=0.):
     """A match along +z: its head at the origin, 4.6 cm of aspen below."""
@@ -186,6 +193,7 @@ def strings(F=None, wind=None, xs=((-31., 34.), (33., 30.), (-58., 50.), (62., 5
     for k, (x, y) in enumerate(xs):
         N = (n-4*(k > 1))*2; st = (top-low-(8 if k % 2 else 0))/N*2; P0 = np.array([(x, y, top-(i//2)*st) for i in range(N)]); u = np.linspace(0, 1, N); W_ = lambda f: (np.array([wind(f, v) for v in u]) if wind else np.zeros(N))*(1 if k % 2 else .85); T_ = [(g.normal(0, .35), g.normal(0, .35)) for _ in range(N)]
         for i, o in enumerate(strew(M_, P0, seed=20+k, size=(.84, 1.02), up=[(T_[q//2][0], T_[q//2][1], 1) if q % 2 else (-T_[q//2][0], -T_[q//2][1], -1) for q in range(N)])):
+            o.matrix_basis = o.matrix_basis @ Matrix.Diagonal((1, 1, 1.75, 1))
             if wind: B = o.matrix_basis.copy(); bake(o, F, [Matrix.Translation((W_(f)[i], -.35*W_(f)[i], abs(W_(f)[i])*.12)) @ B for f in F])
 def chairs(FR, y0, lean=None, seat=None, rows=15, cols=20, x0=0., gap=54., deep=78., aisle=0., skip=None):
     """Three hundred folding chairs that look towards +y. lean(f, i, j): degrees forward; seat(f, i, j): degrees the seat is lifted."""
@@ -217,6 +225,7 @@ def strings(F=None, wind=None, xs=((-31., 34.), (33., 30.), (-58., 50.), (62., 5
     for k, (x, y) in enumerate(xs):
         N = n-4*(k > 1); st = (top-low-(8 if k % 2 else 0))/N; P0 = np.array([(x, y, top-i*st) for i in range(N)]); u = np.linspace(0, 1, N); W_ = lambda f: (np.array([wind(f, v) for v in u]) if wind else np.zeros(N))*(1 if k % 2 else .85)
         for i, o in enumerate(strew(M_, P0, seed=20+k, size=(.74, .92), up=[(g.normal(0, .3), g.normal(-.15, .3), 1 if (q % 5) else -1) for q in range(N)])):
+            o.matrix_basis = o.matrix_basis @ Matrix.Diagonal((1, 1, 1.75, 1))
             if wind: B = o.matrix_basis.copy(); bake(o, F, [Matrix.Translation((W_(f)[i], -.35*W_(f)[i], abs(W_(f)[i])*.12)) @ B for f in F])
 def stage(silk_y=95., k=1., lamp=True, wide=900., flowers=True, high=420., card=True):
     """Lamp, silk, floor, marigolds, and the light of the evening: blue from above, gold along the edge. k: how bright the evening is."""
