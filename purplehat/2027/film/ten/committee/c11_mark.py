@@ -53,4 +53,4 @@ def build(F):
         if dot: w = principled('c-dot', '#FFFFFF', rough=.42); dd = lathe('dot', [(0, .34), (R_*.86, .34), (R_*.97, .28), (R_, .15), (R_, 0)][::-1], w, 64); bake(dd, FR, [Matrix.Translation((*dot, .0)) @ Matrix.Scale(max(.001, back(ramp(T_(f), t1+6, t1+11), 2.4)), 4) for f in FR], [t1+6 < T_(f) < UP+1 for f in FR])
     a_ = area('strip', (-40, 20, 60), (0, 4, 0), 14, 2.2e4, '#FFFFFF', 60); area('low', (30, -40, 30), (0, 0, 0), 30, 1.1e4, '#9DBCFF')
     def fn(f): t = T_(f); z = cz(t); r = -14*(1-smooth(ramp(t, 0, 46))); return dict(loc=(0, 0, z), at=(0, 0, 0), up=(math.sin(math.radians(r)), math.cos(math.radians(r)), 0), lens=57., fstop=11., focus=(0, 0, .6))
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.09, vig=.12, contrast=1.07, sat=1.02, ev=1.6*in2(ramp(T_(f), UP+4, UP+8)))
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.09, vig=.12, contrast=1.07, ev=1.9*in2(ramp(T_(f), UP+2, UP+8)), sat=1.02-.75*ramp(T_(f), UP+4, UP+8))
