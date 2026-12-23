@@ -89,7 +89,7 @@ def base(level):
         nails.append((k, nv, nf, np.c_[U.ravel(), V.ravel()], l, ey))
         v = np.clip(qz/nl, 0, 1); hh = nw/2*np.where(v < .34, np.sqrt(np.clip(1-np.clip((.34-v)/.34, 0, 1)**2.6, 0, 1)), 1.)*np.where(v > .84, np.sqrt(np.clip(1-np.clip((v-.84)/.23, 0, 1)**2.5, 0, 1)), 1.); ed = np.where(qz < 0, -np.hypot(qx/1.0, qz), 0); ed = np.where(qz >= 0, hh-np.abs(qx), ed); ed = np.where((qz >= 0) & (qz < .34*nl), np.minimum(ed, (hh-np.abs(qx))*.8+0), ed); py = np.interp(np.clip(qz, 0, nl), np.linspace(0, nl, 45), ridge)-(R_-np.sqrt(np.maximum(R_**2-np.clip(qx, -nw/2, nw/2)**2, 1e-4))); ins = st(ed, -.015, .035)*(qy > 0)*st(nl*.97-qz, 0, .10); fold = gs(ed+.075, .085)*(qy > -.1)*st(nl*.93-qz, 0, .25)*st(qz, -.35, -.1)
         idx = np.nonzero(mm)[0]; carve[idx] += (ey*((np.minimum(py-.030-qy, 0)*ins)[:, None]))+ey*(np.clip(py+.030-qy, 0, .07)*np.minimum(fold, 1)*st(nw/2+.16-np.abs(qx), 0, .1)*.9)[:, None]; crease[idx] += .55*gs(ed+.0, .035)*(qy > 0)*st(nl*.95-qz, 0, .1); red[idx] += .5*gs(ed+.09, .10)*(qy > 0)
-    P2, P = P+carve, P0; slim = st(-P[:, 1], 2.6, 6.0)[:, None]*np.array([.04, 0, .04]); P2 = P2-(P2-np.array([.60, 0, 2.90]))*slim; att = dict(crease=np.clip(crease, 0, 1), fp=fp, pad=np.clip(pad, 0, 1), red=np.clip(red, 0, 1), palm=palmar); return P2, W, F, att, nails, JP, JR
+    P2, P = P+carve, P0; slim = st(-P[:, 1], 3.2, 5.4)[:, None]*np.array([.09, 0, .20]); P2 = P2-(P2-np.array([.60, 0, 2.90]))*slim; att = dict(crease=np.clip(crease, 0, 1), fp=fp, pad=np.clip(pad, 0, 1), red=np.clip(red, 0, 1), palm=palmar); return P2, W, F, att, nails, JP, JR
 
 def frames_(p):
     """The movement of every joint for a pose, as 4 x 4 matrices that act on points at rest; and the forearm."""
