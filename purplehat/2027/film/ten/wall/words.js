@@ -1,11 +1,11 @@
 // "Off the wall." Each word does to itself what is done to the wall; "wall" stays.
-const FS = 133, STAY = 'wall', GAP = ' ', NAMEAT = { a02_brick: 18, a03_fire: 22, a04_flower: 24, a05_fourth: 32, a06_wall: 22, a07_off: 22 };
+const FS = 133, STAY = 'wall', GAP = ' ', NAMEAT = { a02_brick: 18, a03_fire: 22, a04_flower: 24, a05_fourth: 50, a06_wall: 22, a07_off: 22 };
 const at = (t, L, d = 3) => L.reduce((a, h) => a + kick(t, h, d), 0);
 const act = {
   a01_off(t) {                // pressed out of the plaster, just as the title has sunk into it
     if (t < 63) return; stay(i => { const u = ramp(t, 63 + i * 1.6, 70 + i * 1.6); return u <= 0 ? null : { sy: Math.max(.02, back(u, 2.2)), sx: 1 } }) },
   a02_brick(t) {              // the letters are bricks: they slide in along the course, and stick out on the beat
-    const K = [15, 30, 45, 60], out = 1 - smooth(ramp(t, 66, 74)); pre('brick', i => { const u = back(ramp(t, 3 + i * 1.8, 12 + i * 1.8), 1.1), r = i % 2 ? 1 : -1, k = K.reduce((a, h, n) => a + ((i + n) % 2 ? kick(t, h, 3.4) : 0), 0); return t < 3 + i * 1.8 ? null : { dx: -700 * (1 - u), dy: r * 46 * k * out } });
+    const K = [15, 30, 45, 60], out = 1 - smooth(ramp(t, 66, 74)); pre('brick', i => { const u = back(ramp(t, 3 + (4 - i) * 1.8, 12 + (4 - i) * 1.8), 1.1), r = i % 2 ? 1 : -1, k = K.reduce((a, h, n) => a + ((i + n) % 2 ? kick(t, h, 3.4) : 0), 0); return t < 3 + (4 - i) * 1.8 ? null : { dx: -700 * (1 - u), dy: r * 46 * k * out } });
     stay(i => { const k = K.reduce((a, h, n) => a + ((i + n) % 3 === 0 ? kick(t, h, 3.4) : 0), 0); return { dy: -(i % 2 ? -1 : 1) * 30 * k * out } }) },
   a03_fire(t) {               // burns up from below, leans in the draught; on the hit it is out
     const H = 64, live = t < H ? 1 : exp(-(t - H) / 1.6); word('fire', LX - wid('fire', X(FS)), Y0, FS, i => { const u = ramp(t, 4 + i * 2.6, 17 + i * 2.6); if (u <= 0) return null; const s = sin(t * .62 + i * 1.7) * .6 + sin(t * 1.07 + i * .9) * .4; return { f: u, sy: 1 + (.16 + .10 * s) * u * live, k: .10 * s * live, sx: 1 - .03 * s * live, dy: 0 } });
