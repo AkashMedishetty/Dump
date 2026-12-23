@@ -9,6 +9,6 @@ function over(f) {
   if (f < 370) { const s = f >= 324 ? '10:01 AM' : clock(f), k = f < 366 ? 1 + .10 * (kick(f, 264, 4) * cos((f - 264) * .9)) : 1 - smooth(ramp(f, 366, 370)); g.font = PF; pill(g.measureText(s).width, k, BLU, (x, y) => g.fillText(s, x, y)) }
   SHOUT.forEach(s => shout(s, f));
   line_('Pivot.', 96, 1440, f, 206, 236);                                                       // quietly, once
-  line_('The keynote became a panel.', 60, 1500, f, 276, 323, WHI);
+  line_('The keynote', 78, 1390, f, 274, 323); line_('is now a panel.', 78, 1482, f, 280, 323);
   line_('Pivot.', 96, 1440, f, 336, 371);
   if (f >= 372) { const t = f - 372, o = 1; say('PurpleHat Events', 'X', 66, 1030, t, 16, 1e6); say('We compose experiences.', 'S', 42, 1096, t, 22, 1e6); cta(t, ['Who turns it', 'around by 10?'], { y: 440, yb: 1330, at: 26, press: 52 }) } }

@@ -13,7 +13,6 @@ def build(F):
         ve, w = velvet('p-velvet', '#1238D8', '#8FB2FF'), principled('p-welt', '#8FB4FF', rough=.6, spec=.2); c = cushion(ve, w); W_ = (L-38.)/3; bake(c, FR, [fallen(f) or jam(f) @ Matrix.Translation((-W_, -9., 38.5)) for f in FR])
     for i, (f0, sd, k) in enumerate(THUDS):
         if min(FR)-26 < f0 <= max(FR) and k > .6: dust(FR, (sd*(HW-1.5), CY-70., 128. if sd > 0 else 40.), f0, 40, 20+i)
-    rbox('scuff', .3, 34, 2.2, .1, principled('p-scuff', '#5C86F0', rough=.8), loc=(HW-.1, CY-88., 131.)).visible_shadow = False
     if s == 's01_below': pc = path_cam([(-3, (-34., -760., 6.), (4., -180., 78.), -1.5, 40, 9.), (20, (-30., -736., 4.), (3., -180., 76.), -1., 40, 9.), (62, (-22., -680., 0.), (0., -180., 76.), 1., 40, 9.)]); A = 0
     elif s == 's02_corner': pc = path_cam([(-3, (6., -452., 196.), (86., -190., 122.), 4., 44, 5.), (14, (8., -446., 192.), (86., -190., 122.), 3., 45, 5.), (38, (16., -430., 184.), (84., -190., 118.), 1., 47, 5.)]); A = 60
     else: pc = path_cam([(-3, (0., -350., 540.), (0., -232., 40.), 0., 40, 11.), (28, (2., -352., 525.), (0., -238., 34.), 1., 41, 11.), (50, (4., -385., 500.), (0., -300., 0.), 2., 41, 11.)]); A = 96

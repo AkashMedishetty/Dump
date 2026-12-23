@@ -8,4 +8,4 @@ TILT, YAW = 34., 10.5                       # how the sofa hangs between the wal
 THUDS = ((4, -1, .5), (20, 1, 1.), (40, -1, .7), (74, 1, 1.), (88, -1, .8), (106, 1, 1.), (116, -1, 1.), (124, 1, 1.2))
 HITS = tuple((f, .55*k) for f, s, k in THUDS)+((256, .7), (342, .6)); CALM = ((372, 480),)
 TURN = (218, 254)                           # the building goes round the sofa
-STILL = ((400, 470),); LOOK = dict(clean=1.); INK = dict(s01_below=1, s02_corner=1, s03_above=1, s04_phone=1, s05_turn=lambda t: float(t < 26), s06_again=1, s07_mark=0)
+STILL = ((400, 470),); LOOK = dict(clean=1.); INK = dict(s01_below=1, s02_corner=1, s03_above=1, s04_phone=1, s05_turn=1, s06_again=1, s07_mark=0)

@@ -10,5 +10,5 @@ def build(F):
     for x in (-1, 1): rbox('jamb', 300, 12, 700, .6, wh, loc=(x*(85.8+150), 5, 0))
     rbox('shaft', 700, 5, 700, .5, principled('p-shaft', '#0F2C96', rough=.8), loc=(0, 130, 0))
     def ang(f): t = T_(f); return 180*(1-quint(ramp(t, -4, 13)))-3.2*math.exp(-(t-13)/4.)*math.sin((t-13)*.75)*(t > 13)
-    bake(r, FR, [Matrix.Translation((0, 5, 0)) @ Matrix.Rotation(math.radians(ang(f)), 4, 'Z') @ Matrix.Translation((0, -5, 0)) for f in FR]); w, l = gobo(sn, (6, 0, 4), dist=170., bars=(2, 3), pitch=(56., 62.), bar=4.2, leaves=54, seed=6, spread=60., frame_=700.); W0 = w.matrix_world.copy(); bake(w, FR, [W0 @ Matrix.Translation((.10*T_(f), -.05*T_(f), 0)) for f in FR])
+    bake(r, FR, [Matrix.Translation((0, 5, 0)) @ Matrix.Rotation(math.radians(ang(f)), 4, 'Z') @ Matrix.Translation((0, -5, 0)) for f in FR]); w, l = gobo(sn, (6, 0, 4), dist=170., bars=(2, 3), pitch=(56., 62.), bar=4.2, leaves=0, frame_=700.); W0 = w.matrix_world.copy(); bake(w, FR, [W0 @ Matrix.Translation((.10*T_(f), -.05*T_(f), 0)) for f in FR])
     Cam(cam, lambda f: dict(loc=(1.2*math.sin(T_(f)/40.), -(D+18*(1-out5(ramp(T_(f), -2, 26)))-.10*T_(f)), 0), at=(0, 0, 0), lens=50., fstop=8., focus=D-4.), FR); return None, lambda f: dict(bloom=.10, vig=.12, contrast=1.08, sat=1.03)
