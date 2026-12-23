@@ -1,6 +1,6 @@
 """0-80: a sheet of thick cotton paper on electric blue, in raking morning sun. The title is pressed into it, blind; the full stop is missing. A drop of ink falls past the lens and is the full stop.
 512-576: the marks of all the shots come back, each in its own material, and lie down in their places: they were one mark all along.
-576-704: the first drop runs over the whole sheet, the marks turn white on blue; they sink into the paper, the blue goes back into the drop, the drop goes back up, and the title stands there again."""
+576-768: the first drop runs over the whole sheet, the marks turn white on blue; a question, and the name is the answer; they sink into the paper, the blue goes back into the drop, the drop goes back up, and the title stands there again."""
 from ten.mark.things import *
 A, B, C_ = START['m01_make'], START['m08_trade'], START['m09_mark']; BOUNCES = (4, 2)
 PX = 1920/26.; Y_ = lambda p: (960-p)/PX; X_ = lambda p: (p-540)/PX; EM = 3.50; TX = X_(122); LINES = [('Make', EM, TX, Y_(575)), ('your', EM, TX, Y_(812)), ('mark', EM, TX, Y_(1049))]
@@ -35,6 +35,9 @@ def graphite(name='m-graphite'):
     m, k = fresh(name, '#23283A', rough=.34, spec=.6, metal=.55)
     if not k: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; t = noise(mapping(P, (9., 1.1, 9.)), 2.2, 5, .7); K_(mix_(rng(t, .35, .65, 0, 1), '#1B2032', '#4A5068'), b.inputs['Base Color']); K_(rng(t, .3, .7, .22, .55), b.inputs['Roughness']); K_(bump(M('ADD', t, M('MULTIPLY', noise(P, 26., 3, .7), .5)), .5, .02), b.inputs['Normal']); return m
+def hold(w):
+    """Time in the last scene: while the question is asked (36 to 122) everything drifts slowly; one bar later it goes on as before."""
+    return w if w <= 36 else mix(36., 58., (w-36)/86.) if w < 122 else w-64.
 def fall(t, t0, h=9., n=4.2, up=.35):
     """Height over the sheet of a thing that lands at t0, and springs once."""
     if t < t0: return h*((t0-t)/n)**2
@@ -56,7 +59,7 @@ def build(F):
         WHERE = dict(stop=(d, (0, 0, .2)))
         pc = path_cam([(-3, (0, -.02, D), (0, 0, 0), 0., 50, 9.), (18, (0, -.02, D), (0, 0, 0), 0., 50, 9.), (30, (.3, -1.6, D-2.), (.3, -.2, 0), -1., 50, 9.), (44, (3.2, -11., 13.5), (3.4, -.2, 0.), -5., 48, 11.), (60, (6.6, -6.8, 3.2), (4.8, -.3, .15), -9., 48, 14.), (72, (6.3, -3.1, 1.5), (5.15, -.62, .2), -7., 48, 16.), (81, (STOP[0]+.10, STOP[1]-.52, .60), (STOP[0], STOP[1], .28), 0., 48, 16.)])
         Cam(cam, lambda f: level(pc(f)), FR); return None, lambda f: dict(ev=.16, bloom=.05, vig=.14, contrast=1.13, sat=1.03)
-    T_ = lambda f: f-B; W_ = lambda f: f-C_; P0 = spot('P', K, AT); far = 24.; R1 = lambda f: far*ramp(W_(f), 0, 17)**1.25 if f < C_+90 else 99.; R2 = lambda f: 99. if W_(f) < 78 else far*(1-smooth(ramp(W_(f), 78, 98)))**1.2-.0-(1. if W_(f) > 97 else 0); R1_ = lambda f: R1(f) if W_(f) >= 0 else -9.; fl = lambda m, w=False: flooded(m, FR, R1_, P0, R2, STOP, w)
+    W_ = lambda f: hold(f-C_); T_ = lambda f: W_(f)+C_-B; P0 = spot('P', K, AT); far = 24.; R1 = lambda f: far*ramp(W_(f), 0, 17)**1.25 if W_(f) < 90 else 99.; R2 = lambda f: 99. if W_(f) < 78 else far*(1-smooth(ramp(W_(f), 78, 98)))**1.2-.0-(1. if W_(f) > 97 else 0); R1_ = lambda f: R1(f) if W_(f) >= 0 else -9.; fl = lambda m, w=False: flooded(m, FR, R1_, P0, R2, STOP, w)
     lines = {i: part(i, K, AT) for i in ('P', 'h-stem', 'h-arch', 'E-top', 'E-bowl')}; r = LR*K; h = .24; dd = np.minimum.reduce([near(P, X, Y)[0]-r for P in lines.values()]+[np.hypot(X-spot(i, K, AT)[0], Y-spot(i, K, AT)[1])-LD*K for i in 'PhE']); ZM = pressed(dd, .15, .075)
     morph(o, X, Y, [(low+ZM, lambda f: smooth(ramp(W_(f), 62, 70))*(1-smooth(ramp(W_(f), 92, 104)))), (low+ZT, lambda f: back(ramp(W_(f), 98, 111), 1.2))], FR); fl(pp)
     down = lambda f: -.34*smooth(ramp(W_(f), 63, 75)); vis = lambda f, t0: T_(f) > t0-5 and W_(f) < 77
