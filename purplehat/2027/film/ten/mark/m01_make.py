@@ -65,7 +65,7 @@ def build(F):
     S = []
     for f in FR: t = T_(f); S.append((tear(f)+[0, 0, 26.*((8-t)/5.4)**1.6] if t < 8 else drop_shape(t-8)*(LD*K/RS, LD*K/RS, .8)))
     d = mesh_obj('dot', S[0], Q, fl(ink_blue('m-ink1', '#1546E6', .06, 1.), True)); shape_anim(d, FR, S) if len(FR) > 1 else None; bake(d, FR, [Matrix.Translation((*P0, dr(f))) for f in FR], [vis(f, 7) for f in FR])
-    P = np.c_[lines['P'], np.zeros(len(lines['P']))]; L_ = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()); ln = Line('P', P, r, d.data.materials[0], FR, lambda f: .02+(L_)*smooth(ramp(T_(f), 9, 25))**.85, tail=lambda f: 0., flat=.62, seg=24, step=.08); ln.o.location = (0, 0, 0); bake(ln.o, FR, [Matrix.Translation((0, 0, dr(f)+.02)) for f in FR], [T_(f) >= 9 and W_(f) < 77 for f in FR])
+    e = lines['P']; q = lambda a_, b_: a_+(a_-b_)/np.linalg.norm(a_-b_)*r; e = np.vstack([q(e[0], e[3]), e, q(e[-1], e[-4])]); P = np.c_[e, np.zeros(len(e))]; L_ = float(np.linalg.norm(np.diff(P, axis=0), axis=1).sum()); ln = Line('P', P, r, d.data.materials[0], FR, lambda f: .02+(L_)*smooth(ramp(T_(f), 9, 25))**.85, tail=lambda f: 0., flat=.62, seg=24, step=.08); ln.o.location = (0, 0, 0); bake(ln.o, FR, [Matrix.Translation((0, 0, dr(f)+.02)) for f in FR], [T_(f) >= 9 and W_(f) < 77 for f in FR])
     # graphite, brass, silk, paper, and the ball from the roof
     def put(o_, c, t0, h0, tilt, n=4.6, spin=0.):
         c = np.asarray(c, float); M = []
