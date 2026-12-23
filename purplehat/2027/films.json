@@ -1,6 +1,86 @@
 {
- "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted.",
+ "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted. The first eight were made before the series: reel is their module in film/reels, words says how their words are laid on (none: they are part of the scene), end is the length when it differs from the plan.",
  "films": [
+  {
+   "no": "Brand 1",
+   "title": "Drop us a line.",
+   "folder": "line",
+   "file": "0-drop-us-a-line",
+   "for": "Everything we do",
+   "reel": "line",
+   "end": 760,
+   "words": "line"
+  },
+  {
+   "no": "Brand 2",
+   "title": "Remember this chair.",
+   "folder": "film",
+   "file": "0-remember-this-chair",
+   "for": "A memory test",
+   "reel": "film",
+   "words": "none",
+   "cover": 30
+  },
+  {
+   "no": "Brand 3",
+   "title": "Give us an empty room.",
+   "folder": "room",
+   "file": "0-give-us-an-empty-room",
+   "for": "All services",
+   "reel": "room",
+   "words": "room",
+   "cover": 34
+  },
+  {
+   "no": "Reel 1",
+   "title": "Remember this name.",
+   "folder": "name",
+   "file": "1-remember-this-name",
+   "for": "Memory game",
+   "reel": "name",
+   "words": "none",
+   "cover": 24
+  },
+  {
+   "no": "Reel 2",
+   "title": "Remember this cup.",
+   "folder": "cup",
+   "file": "2-remember-this-cup",
+   "for": "Memory game",
+   "reel": "cup",
+   "words": "none",
+   "cover": 30
+  },
+  {
+   "no": "Reel 3",
+   "title": "Remember this cable.",
+   "folder": "cable",
+   "file": "3-remember-this-cable",
+   "for": "Memory game",
+   "reel": "cable",
+   "words": "none",
+   "cover": 24
+  },
+  {
+   "no": "Reel 4",
+   "title": "Count the chairs.",
+   "folder": "chairs",
+   "file": "4-count-the-chairs",
+   "for": "Memory game",
+   "reel": "chairs",
+   "words": "none",
+   "cover": 36
+  },
+  {
+   "no": "Reel 5",
+   "title": "Remember this switch.",
+   "folder": "switch",
+   "file": "5-remember-this-switch",
+   "for": "Memory game",
+   "reel": "switch",
+   "words": "none",
+   "cover": 24
+  },
   {
    "no": "Service 01",
    "title": "You're in.",

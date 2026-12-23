@@ -9,4 +9,4 @@ for a, b in R:
         e = min(1., (f-a+1)/6., (b-f)/6.); q = np.exp((s[f-F[0]]-g[f-F[0]])*k*e/2.2); I = rd(f); q = cv2.resize(q.astype(np.float32), (I.shape[1], I.shape[0]), interpolation=cv2.INTER_CUBIC)[..., None]; J = I*q; J = np.where(q > 1, 1-(1-I)*np.clip(1-(q-1)*I/np.maximum(1-I, .05), 0, 1), J); cv2.imwrite('%s/%04d.jpg' % (out, f), np.uint8(np.clip(J, 0, 1)*255+.5), [cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]); done.add(f)
 for f in range(N):
     p = '%s/%04d.jpg' % (out, f)
-    if f not in done and not os.path.exists(p): os.symlink(os.path.abspath('%s/%04d.jpg' % (src, f)), p)
+    if f not in done and not os.path.exists(p): os.link('%s/%04d.jpg' % (src, f), p)                # the same file under a second name, which Windows allows too
