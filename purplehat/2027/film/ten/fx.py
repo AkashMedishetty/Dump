@@ -11,5 +11,5 @@ def bars(A, fn, t, col, P=None):
     m = m[..., None]; return A*m+col*(1-m)
 def wave(A, x, y, r, width, amp, glow=0.):
     """A ring of radius r round x, y (pixels of 1080 x 1920) bends the picture as it passes."""
-    h, w = A.shape[:2]; q = w/1080; X, Y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); dx, dy = X-x*q, Y-y*q; d = np.hypot(dx, dy)+1e-3; e = (d-r*q)/(width*q); s = -amp*q*e*np.exp(.5-e*e*.5*1.6)*1.3; B = cv2.remap(A.astype(np.float32), X+dx/d*s, Y+dy/d*s, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    h, w = A.shape[:2]; q = w/1080; X, Y = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); dx, dy = X-x*q, Y-y*q; d = np.hypot(dx, dy)+1e-3; e = (d-r*q)/(width*q); s = -amp*q*e*np.exp(.5-e*e*.5*1.6)*1.3; B = cv2.remap(A.astype(np.float32), (X+dx/d*s).astype(np.float32), (Y+dy/d*s).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     return np.clip(B*(1+glow*np.exp(-e*e*1.2))[..., None], 0, 255)

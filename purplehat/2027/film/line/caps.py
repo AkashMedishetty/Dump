@@ -23,7 +23,7 @@ def lay(A, T, f, M=None):
     if M is not None: y = np.arange(h, dtype=np.float32)/q; M = (M*sm((y-330)/40)[:, None])[..., None]; g_ = np.maximum(T[..., 1]-T[..., 0], 0); T = T*(1-M); T[..., 1] = np.maximum(T[..., 1], g_)          # the countdown and the name of the service always stay in front
     v = INK[s]; m = float(np.clip(v(t) if callable(v) else v, 0, 1)); ink = WHITE*(1-m)+INDIGO*m; m2 = NAMES.get(s, m); ink2 = WHITE*(1-m2)+INDIGO*m2; n = np.minimum(T[..., 0], T[..., 1]); r, g, b = T[..., 0]-n, T[..., 1]-n, T[..., 2]; to = 255.*m
     if s == 'l01_drop' and 19 < t < 60: u = bright(A); ink = WHITE*(1-u)+INDIGO*u
-    if s == 'l11_dead' and t < 69: u = bright(A); ink2 = WHITE*(1-u)+INDIGO*u
+    if s == 'l11_dead' and t < 69: u = bright(A) if t < 39 else float(t < 60.5); ink2 = WHITE*(1-u)+INDIGO*u          # on the clock always dark, on the bar always white
     if s in FLOOR: y0, y1, k = FLOOR[s]; y = np.arange(h, dtype=np.float32)/q; k = (sm((y-y0)/(y1-y0))*k)[:, None, None]; A = A*(1-k)+to*k
     if s not in ('l01_drop', 'l13_drop'): k = np.minimum(cv2.GaussianBlur(np.maximum(r, g), (0, 0), 26*q)*1.25, 1)[..., None]*(.40 if m < .5 else .34); A = A*(1-k)+to*k                    # and a little more right behind them
     for c, x in ((b, BLUE), (g, ink2), (r, ink), (n, WHITE)): c = c[..., None]; A = A*(1-c)+x*c

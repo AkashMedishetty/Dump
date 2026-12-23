@@ -1,0 +1,22 @@
+"""156-234: roll call. A roll of paper runs down a blue table towards us and leaves a list of names. Every name gets its tick, on the beat."""
+from ten.call.things import *
+A = START['g03_roll']; BOUNCES = (4, 2); W_ = 24.; R0 = 8.; STEP = 6.2; PEOPLE = ('Dr. Meera Rao', 'Kiran Shah', 'Farah Ali', 'Joseph Paul', 'Leela Menon', 'Dr. Arjun Das', 'Nisha Roy', 'Imran Khan', 'Ritu Jain', 'Samuel Roy', 'Dr. Priya Nair', 'Dev Patel', 'Tara Bose', 'Omar Sheikh', 'Divya Reddy', 'Zoya Sen', 'Anil Kumar', 'Sara John', 'Dr. Vikram Seth', 'Neha Gupta', 'Rohan Iyer', 'Asha Pillai', 'Noor Ahmed', 'Maya Kapoor')
+def far(t): return float(spline(t, [(-3, -30.), (10, 10.), (30, 62.), (50, 104.), (66, 126.), (82, 140.)]))                       # how far the roll has run, cm
+def tick_at(i): return 12+3.25*i
+def build(F):
+    FR = list(F); T_ = lambda f: f-A; cam = begin(40); s_ = daylight(az=154, el=36, power=5.2, hex_='#FFF0DA', angle=.5); gobo(s_, (0, -30, 0), 190, (3, 4), (60., 66.), 3.2, 36, 9, 34, (0, 0), 900); mesh_obj('table', [(-700, -700, 0), (700, -700, 0), (700, 700, 0), (-700, 700, 0)], [(0, 1, 2, 3)], paper('l-bluecard', '#1F5BEA', '#1A50D6', scale=.25), False); wp = principled('g-roll', '#FCFCFB', rough=.6, spec=.25); ink = principled('i-print', '#1B0850', rough=.6, spec=.2); bi = principled('g-tick', '#1C55EE', rough=.3, spec=.5)
+    y0 = 40.; P_ = lambda s: y0-s                                                                                                   # paper lies from y0 downwards (towards us)
+    # the strip lies there already as far as the roll has come: a sheet whose end moves with the roll
+    ny = 60; V0 = lambda e: np.array([(x, y0+14-(14+e)*j/ny, .05+(abs(.35*math.sin(j*.5))*math.exp(-j/8.))) for j in range(ny+1) for x in (-W_/2, W_/2)]); o = mesh_obj('strip', V0(far(T_(FR[0]))), [(2*j, 2*j+1, 2*j+3, 2*j+2) for j in range(ny)], wp, True)
+    if len(FR) > 1: shape_anim(o, FR, [V0(far(T_(f))) for f in FR])
+    rl = empty('roll'); rr = lambda t: R0*math.sqrt(max(.12, 1-(far(t)+30)/230.)); c = turned_('paper', [(1.5, -W_/2), (1.0, -W_/2+.01), (1.0, -W_/2), (1.0, W_/2), (1.0, W_/2)], wp, 120, rl, (0, 0, 0), 'x'); sq = empty('size', (0, 0, 0), rl); core = turned_('body', [(1.02/R0, -W_/2+.02), (.995, -W_/2), (1., -W_/2+.05), (1., W_/2-.05), (.995, W_/2), (1.02/R0, W_/2-.02)], wp, 160, sq, (0, 0, 0), 'x'); kn = turned_('core', [(.9, -W_/2-.3), (1.15, -W_/2-.3), (1.15, W_/2+.3), (.9, W_/2+.3)], principled('g-core', '#1C55EE', rough=.4, coat=.4), 60, rl, (0, 0, 0), 'x')
+    M, K_ = [], []
+    for f in FR: t = T_(f); r = rr(t); M.append(Matrix.Translation((0, P_(far(t))-r*.12, r+.05)) @ Matrix.Rotation(-far(t)/r*-1., 4, 'X')); K_.append(Matrix.Diagonal((1, r, r, 1)))
+    bake(rl, FR, M); bake(sq, FR, K_)
+    for i, n in enumerate(PEOPLE):
+        s = 8+STEP*i; y = P_(s); a = text(n, 2.9/TYPE_K, ink, (-W_/2+1.3, y-1.0, .062), (0, 0, 0), 'AnekLatin-ExpandedSemiBold', 0., 'LEFT'); a.data.align_y = 'TOP_BASELINE'; a.scale = (.86, 1, 1); vis = [far(T_(f)) > s+1.4 for f in FR]; bake_vis(a, FR, vis); l = mesh_obj('rule', [(-W_/2+1, y-2.75, .058), (W_/2-1, y-2.75, .058), (W_/2-1, y-2.68, .058), (-W_/2+1, y-2.68, .058)], [(0, 1, 2, 3)], ink, False); bake_vis(l, FR, vis)
+        tk = tube('tick', [(-1.3, .05, 0), (-.4, -.95, 0), (1.5, 1.3, 0)], .33, bi, 12, 6); q = empty('t', (W_/2-2.8, y+.0, .16)); tk.parent = q; ta = max(tick_at(i), 0); bake(q, FR, [Matrix.Translation((W_/2-2.8, y, .2+4.*(1-ramp(T_(f), ta-2, ta+1)))) @ Matrix.Scale(max(.001, back(ramp(T_(f), ta-2, ta+3), 2.6)), 4) for f in FR]); bake_vis(tk, FR, [T_(f) > ta-2 and far(T_(f)) > s+1.4 for f in FR])
+    area('strip', (-60, 20, 60), (0, -30, 0), 14, 16000., '#FFFFFF', 160); area('gold', (60, -90, 40), (0, -50, 0), 24, 14000., '#FFC27A')
+    Y = lambda t: P_(far(t)); pc = path_cam([(-3, (-22, Y(-3)-60, 12.), (0, Y(-3), 9.), 14., 34, 6.3), (10, (-20, Y(10)-52, 18.), (0, Y(10)+4, 5.), 8., 34, 6.3), (26, (-14, Y(26)-36, 38.), (0, Y(26)+10, 0.), -4., 33, 6.3), (42, (-3, Y(42)-14, 70.), (0, Y(42)+8.5, 0.), -8., 34, 6.3), (58, (2, Y(58)+2, 80.), (0, Y(58)+8.5, 0.), -3., 36, 6.3), (81, (3, Y(81)+18, 60.), (0, Y(81)+22, 0.), 8., 36, 6.3)])
+    def fn(f): t = T_(f); k = pc(t); e = smooth(ramp(t, 14, 40)); d = (Vector(k['at'])-Vector(k['loc'])).normalized(); u = Vector((0, 0, 1)).lerp(Vector((0, 1, 0)), e); k['up'] = tuple((u-d*u.dot(d)).normalized()); return k
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.08, sat=1.02)
