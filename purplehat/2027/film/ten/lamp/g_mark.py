@@ -35,9 +35,9 @@ def flame_sheet():
     os.makedirs(os.path.dirname(f), exist_ok=True); np.save(f, S); return S
 SW, SH, SN = 96, 208, 40
 def smoke_sheet():
-    f = '/opt/phe/work/ten/lamp/fire/smokes5.npy'
+    f = '/opt/phe/work/ten/lamp/fire/smokes6.npy'
     if os.path.exists(f): return np.load(f)
-    R = [FI.smoke(SW, [i/24. for i in range(1, SN+1)], lambda t: 1.6*math.exp(-t/.7), W=13., H=13.*SH/SW, seed=60+k, rise=15., wide=.55, calm=1.2+.12*k, curl=1.25+.05*k, dens=2.6, life=1.7, wind=lambda t: 7.*math.exp(-t/.5), src=lambda t: (-3., .3), soft=5.) for k in range(12)]; S = np.concatenate(R); np.save(f, S); return S
+    R = [FI.smoke(SW, [i/24. for i in range(1, SN+1)], lambda t: 1.6*math.exp(-t/.7), W=13., H=13.*SH/SW, seed=60+k, rise=19., wide=.55, calm=1.2+.12*k, curl=.62+.03*k, dens=2.6, life=1.7, wind=lambda t: 7.*math.exp(-t/.5), src=lambda t: (-3., .3), soft=5.) for k in range(12)]; S = np.concatenate(R); np.save(f, S); return S
 def tiles(name, S, nx):
     n, h, w = S.shape[:3]; ny = -(-n//nx); I = np.zeros((ny*h, nx*w, 4), np.float32)
     for i in range(n): r, c = i//nx, i % nx; I[r*h:(r+1)*h, c*w:(c+1)*w] = S[i] if S.ndim == 4 else np.dstack([S[i]*q for q in (*SMOKE, .5)])
@@ -99,7 +99,7 @@ def build(F):
         lv = np.array(br)*np.array([1.+.9*math.exp(-max(T_(f)-T[i], 0)/3.)-.7*smooth(ramp(T_(f)-G_[i], 0, 10)) for f in FR]); level[:, i] = lv; con(o, 1, lv)
         if max(br) > 0: o2 = link(bpy.data.objects.new('fl', FMe)); o2.visible_shadow = o2.visible_diffuse = False; bake(o2, FR, [upright(tuple(w), eye[f]) @ Matrix.Scale(sc*(.90+.22*hash1(i, 9))*(1+.75*smooth(ramp(T_(f), 80, 126))), 4) for f in FR]); con(o2, 0, np.array(ti)/1000.); con(o2, 1, br); bake_vis(o2, FR, [v > 0 for v in br])
         if late and T_(FR[-1]) > G_[i]+7 and i % 6 == 0:
-            o3 = link(bpy.data.objects.new('sm', SMe)); o3.visible_shadow = o3.visible_diffuse = o3.visible_glossy = False; j = [int(T_(f)-G_[i]-8) for f in FR]; bake(o3, FR, [upright(tuple(w), eye[f]) @ Matrix.Scale(3.1+1.2*hash1(i, 13), 4) @ Matrix.Diagonal((1 if hash1(i, 14) < .5 else -1, 1, 1, 1)) for f in FR]); con(o3, 0, np.array([((i//6*5) % 12)*SN+clamp(k, 0, SN-1) for k in j])/1000.); con(o3, 1, [.62*(.45+.55*hash1(i, 11)) if 0 <= k < SN else 0. for k in j]); bake_vis(o3, FR, [0 <= k < SN for k in j])
+            o3 = link(bpy.data.objects.new('sm', SMe)); o3.visible_shadow = o3.visible_diffuse = o3.visible_glossy = False; j = [int(T_(f)-G_[i]-8) for f in FR]; bake(o3, FR, [upright(tuple(w), eye[f]) @ Matrix.Scale(3.1+1.2*hash1(i, 13), 4) @ Matrix.Diagonal((1 if hash1(i, 14) < .5 else -1, 1, 1, 1)) for f in FR]); con(o3, 0, np.array([((i//6*5) % 12)*SN+clamp(k, 0, SN-1) for k in j])/1000.); con(o3, 1, [.46*(.45+.55*hash1(i, 11)) if 0 <= k < SN else 0. for k in j]); bake_vis(o3, FR, [0 <= k < SN for k in j])
     # the brass lamp behind, and the flame that leaves it
     FL = Flames(FR, lambda f: fn(f)['loc'])
     for i in range(5): FL.add('w%d' % i, 7.4, tuple(LAMPAT+np.array(wick_at(i))+np.array([0, 0, -.35])), lambda f, i=i: (lambda g: None if g > 13 else dict(h=(1+.06*FI.wob(0, f/24., i, w=(2., 5., 8.)))*(1-.75*in2(ramp(g, 5, 13))), fat=.135, low=.3, sway=.05, lean=1.0*out3(ramp(g, 0, 5)), soot=1-.9*ramp(g, 8, 13)))(T_(f)-OUT-15), 256, 1., 16000., seed=i*1.7)
