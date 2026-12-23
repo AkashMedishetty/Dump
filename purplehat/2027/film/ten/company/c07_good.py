@@ -3,7 +3,7 @@
 from ten.company.things import *
 from phe3d.stage import nolight
 from phe3d.core import LOGO
-A, B = START['c07_good'], START['c08_mark']; BOUNCES = (4, 2); K = 100./12.; HW = 100.; SP = 62.; HT = 75.; P2 = lambda x, y: np.array([(x-LOGO['width']/2)*K, -(y-LOGO['height']/2)*K]); END_ = P2(426.24, 147.09)
+A, B = START['c07_good'], START['c08_mark']; BOUNCES = (4, 2); K = 100./12.; HW = 100.; SP = 61.; HT = 75.; P2 = lambda x, y: np.array([(x-LOGO['width']/2)*K, -(y-LOGO['height']/2)*K]); END_ = P2(426.24, 147.09)
 def table(P, name, mat, g, z0=0.):
     """A long table under its cloth along a path (closed = a round one): flat top at z = 0, folds down to the floor."""
     if len(P) == 1: a = np.linspace(0, 2*math.pi, 220, endpoint=False); O = P[0]+106.*np.stack([np.cos(a), np.sin(a)], 1)
@@ -23,14 +23,14 @@ def far_glass():
 def glow_disc(col, k, n=64):
     a = np.linspace(0, 2*math.pi, 25)[:-1]; m = bpy.data.materials.new('c-pool'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, L_ = nt.nodes.new, nt.links.new; tc, gr, mp, e, tr, ad, o, pw = (N('ShaderNode'+q) for q in ('TexCoord', 'TexGradient', 'Mapping', 'Emission', 'BsdfTransparent', 'AddShader', 'OutputMaterial', 'Math')); gr.gradient_type = 'SPHERICAL'; pw.operation = 'MULTIPLY'; L_(tc.outputs['Object'], gr.inputs[0]); L_(gr.outputs[1], pw.inputs[0]); L_(gr.outputs[1], pw.inputs[1]); ml = N('ShaderNodeMath'); ml.operation = 'MULTIPLY'; ml.inputs[1].default_value = k; L_(pw.outputs[0], ml.inputs[0]); e.inputs[0].default_value = (*lin(col), 1); L_(ml.outputs[0], e.inputs[1]); L_(e.outputs[0], ad.inputs[0]); L_(tr.outputs[0], ad.inputs[1]); L_(ad.outputs[0], o.inputs[0]); q = mesh_obj('pool', [(math.cos(t), math.sin(t), 0) for t in a], [tuple(range(24))], nolight(m), False); me = q.data; bpy.data.objects.remove(q); return me
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(34); deep_rays(8, 8); world('#3A67F0', '#1A3FC4', .42); g = np.random.default_rng(6); s = daylight(az=118, el=52, power=4.7, hex_='#FFE2B8', sky_hex='#4F7DF5', sky=.40, angle=1.2)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(34); deep_rays(8, 8); world('#3A67F0', '#1A3FC4', .42); g = np.random.default_rng(6); s = daylight(az=118, el=52, power=5.4, hex_='#FFEFD8', sky_hex='#4F7DF5', sky=.40, angle=1.2)
     fl, k = fresh('c-carpet', '#1F5BEA', rough=.85, spec=.1, sheen=.3, sheen_tint='#6E9BFF')
     if k: b, N, K_, M_, rng, noise, mix_, mapping, attr, bump, flakes = k; P_ = N('ShaderNodeNewGeometry').outputs['Position']; K_(mix_(rng(noise(P_, .0016, 3, .55), .35, .7, 0, 1, True), '#1C55E6', '#2260EE'), b.inputs['Base Color'])
     mesh_obj('floor', [(-9000, -14000, -HT), (9000, -14000, -HT), (9000, 9000, -HT), (-9000, 9000, -HT)], [(0, 1, 2, 3)], fl, False)
     YW = 2500.; mesh_obj('far', [(-9000, YW, -HT), (9000, YW, -HT), (9000, YW, 3600), (-9000, YW, 3600)], [(0, 1, 2, 3)], coat('c-wall7', '#123CC8', .7, .05, spec=.2), False).visible_shadow = False
     from ten.company import c06_gold as G6                                                   # the gold of the awards goes on, as tall fans of light on the far wall
     w0 = G6.WALL; G6.WALL = YW-1.
-    for j in range(9): q = G6.thrown(G6.fan(40+j, wide=.42), (j-4)*520., FR, lambda f: 1.0, 1500., -HT)
+    for j in range(9): G6.thrown(G6.fan(40+j, wide=.34), (j-4)*760., FR, lambda f: .50, 1350., -HT)
     G6.WALL = w0
     ln = linen('c-linen7', crease=0, wrinkle=.0, weave_=.0); SEATS = []; CAND = []; LINES = {st['id']: along(np.array([P2(*p) for p in st['pts']]), 9.)[0] for st in LOGO['strokes']}
     def away(p, own, r):                                                                     # not inside another table
@@ -46,7 +46,7 @@ def build(F):
         c = P2(d_['x'], d_['y']); table([c], 'round', ln, g); last = np.hypot(*(c-END_)) < 5
         for i in range(8 if not last else 0): a = 2*math.pi*i/8; e = np.array([math.cos(a), math.sin(a)]); SEATS.append((c+106*e, e, np.array([-e[1], e[0]]), i))
         if not last: CAND.append(c)
-    global COUNT; COUNT = len(SEATS); print('glasses', COUNT)
+    global COUNT; COUNT = len(SEATS); print('glasses', COUNT+2)
     me = far_glass(); ch = chair((0, 0, -9000), 0, wood=principled('c-frame', '#16258C', rough=.4, coat=.4)); kids = list(ch.children); spark = emission('c-spark', '#EAF2FF', 26.); nolight(spark); sp_ = mesh_obj('sp', *ball_part((0, 0, 0), 1., (1, 1, 1), 6, 8), spark); sme = sp_.data; bpy.data.objects.remove(sp_)
     c0 = P2(219.5, 100); WAVE = lambda p: 40+np.hypot(*(p-HOME))/46.
     for c_, e, t_, i in SEATS:
@@ -71,4 +71,4 @@ def build(F):
         t = T_(f); v = [float(spline(t, [(k[0], k[i]) for k in KEY])) for i in (1, 2, 3)]; D = math.exp(float(spline(t, [(k[0], math.log(k[4])) for k in KEY]))); p, y = (math.radians(float(spline(t, [(k[0], k[i]) for k in KEY]))) for i in (5, 6)); at_ = Vector(v); R = Matrix.Rotation(y, 3, 'Z'); d = R @ Vector((0, math.cos(p), -math.sin(p))); return dict(loc=tuple(at_-d*D), at=tuple(at_), up=tuple(R @ Vector((0, math.sin(p), math.cos(p)))), roll=0., lens=float(spline(t, [(k[0], k[7]) for k in KEY])), fstop=8., focus=D if t < 6 or t > 225 else D)
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.13, thr=1.05, vig=.14, contrast=1.10, sat=1.05)
 HOME = P2(155., 158.)+np.array([0, 40.])                                                      # where the lens leaves: near the foot of the h (set below from the mark itself)
-_h = np.array(next(q for q in LOGO['strokes'] if q['id'] == 'h-stem')['pts']); HOME = P2(*_h[np.argmax(_h[:, 1])])+np.array([0., -46.])
+_h = np.array(next(q for q in LOGO['strokes'] if q['id'] == 'h-stem')['pts']); HOME = P2(*_h[np.argmax(_h[:, 1])])+np.array([0., 60.])
