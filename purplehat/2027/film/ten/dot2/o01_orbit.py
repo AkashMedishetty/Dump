@@ -17,7 +17,14 @@ def _keys():
     return K
 def _d(a): return np.array([math.cos(math.radians(a)), math.sin(math.radians(a)), 0])
 _K = np.array(_keys(), float); _P = np.vstack([_K+np.r_[TC*n, 0, 0, -H*n, 0, 0, -H*n, 0, 0, 0, 0, 0] for n in (-1, 0, 1)]); _S = CubicSpline(_P[:, 0], _P[:, 1:])
-def eye_(f): v = _S(f); return dict(loc=tuple(v[:3]), at=tuple(v[3:6]), up=tuple(v[6:9]), roll=0., lens=float(v[9]), fstop=float(v[10]))
+CLEAR = np.array([[0.15, -0.42, -1.34], [-0.38, 1.81, 0.53], [-0.25, 2.3, -6.7]])          # what keeps the lens on the axis of the pipe where it leaves it (else it cuts through the brass at 283)
+_K2 = _K.copy()
+for _t, _o in zip((274, 278.5, 283), CLEAR): _K2[int(np.argmin(abs(_K[:, 0]-_t))), 1:4] += _o
+_S2 = CubicSpline(np.concatenate([_K2[:, 0]+TC*n for n in (-1, 0, 1)]), np.vstack([_K2[:, 1:]+np.r_[0, 0, -H*n, 0, 0, -H*n, 0, 0, 0, 0, 0] for n in (-1, 0, 1)]))
+def eye_(f):
+    v = _S(f)
+    for n in (-1, 0, 1): t = f-TC*n; w = smooth(ramp(t, 267.5, 273))*(1-smooth(ramp(t, 285, 290))); v = v+w*(_S2(f)-_S(f)) if w > 0 else v
+    return dict(loc=tuple(v[:3]), at=tuple(v[3:6]), up=tuple(v[6:9]), roll=0., lens=float(v[9]), fstop=float(v[10]))
 def well(n0, n1):
     """A square light well: three blue walls of plaster panels, the fourth all window. One storey is built, the rest repeats it."""
     w = paper('o-wall', '#1F5BEA', '#1A50D6', scale=.12, rough=.82); fr = principled('o-frame', '#F6F7FA', rough=.4, spec=.4); O = []; g, b = .5, .35
