@@ -6,8 +6,8 @@ def hills():
     """Ridge behind ridge, each a little bluer and paler than the one before."""
     R = ((900, -260, 90, '#2E58C8', .0), (2600, -330, 190, '#3868DA', .0), (5200, -330, 420, '#4F80EA', 0), (9500, -260, 760, '#7AA3F4', 0), (16000, -100, 1300, '#A9C5FA', 0), (26000, 250, 2000, '#D3E0FB', 0))
     for i, (y, z0, h, c, _) in enumerate(R):
-        n = 260; w = y*2.6+2500; V = []; F = []
-        for a in range(n+1): x = (a/n-.5)*w; z = z0+h*(.5+.85*mn.fractal(Vector((x/(y*.42+500)+i*9.1, i*3.7, 0)), 1., 2.1, 6)); V += [(x, y, -9000 if i > 1 else -1500), (x, y, z)]
+        n = 900; V = []; f_ = y/(y*.42+500)                                                   # all the way round: the lens looks everywhere
+        for a in range(n+1): u = 2*math.pi*a/n; q = mn.fractal(Vector((math.sin(u)*f_+i*9.1, math.cos(u)*f_+i*3.7, 0)), 1., 2.1, 6); z = z0+h*(.5+.85*q); V += [(y*math.sin(u), y*math.cos(u), -9000 if i > 1 else -1500), (y*math.sin(u), y*math.cos(u), z)]
         F = [(2*a, 2*a+2, 2*a+3, 2*a+1) for a in range(n)]; m = emission('c-hill%d' % i, c, 1.0 if i else .9); o = mesh_obj('hill', V, F, m, False); o.visible_shadow = o.visible_diffuse = False
 def grass(seed=4, n=26000):
     g = np.random.default_rng(seed); x, y = g.uniform(-420, 420, n), g.uniform(-160, 420, n); ok = (np.abs(x) > 62) | (y > Y1+16); x, y = x[ok], y[ok]; n = len(x); h = g.uniform(9, 24, n)*(1+.7*(g.random(n) < .05)); a = g.uniform(0, 6.28, n); l = g.uniform(.15, .55, n)*h; w = .28; z = -76-np.maximum(0, y-140)**1.25*.28; q = np.stack([np.cos(a)*w, np.sin(a)*w], 1); d = np.stack([l*.9+0*a, np.sin(a)*l*.4], 1); V = np.empty((n*5, 3)); V[0::5] = np.c_[x-q[:, 0], y-q[:, 1], z]; V[1::5] = np.c_[x+q[:, 0], y+q[:, 1], z]; V[2::5] = np.c_[x+q[:, 0]*.7+d[:, 0]*.35, y+q[:, 1]*.7+d[:, 1]*.35, z+h*.6]; V[3::5] = np.c_[x-q[:, 0]*.7+d[:, 0]*.35, y-q[:, 1]*.7+d[:, 1]*.35, z+h*.6]; V[4::5] = np.c_[x+d[:, 0], y+d[:, 1], z+h]; i = np.arange(n)*5; F = np.vstack([np.c_[i, i+1, i+2, i+3]]).tolist()+np.c_[i+3, i+2, i+4].tolist(); m = principled('c-grass', '#C79A45', rough=.6, spec=.2); return mesh_obj('grass', V, F, m, False)
