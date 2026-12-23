@@ -19,7 +19,7 @@ def build(F):
     from ten.wall.a01_off import sweep_
     q = Vector(sweep_(75))+Vector((120, -260, 380)); p = spot('projector', q, (0, 0, 640), 1., '#FFF0DC', 95, 3.5, .3); vary(p.data, 'energy', FR, lambda f: 6.e7*(1-dark(T_(f)))**2)
     H, G = FL.fire(); lum = H.astype(float).mean((2, 3)); lum = lum/lum[:, 30:60].mean(1)[:, None]; at_ = lambda l, t: float(np.interp(t, np.arange(FL.FR), np.convolve(np.pad(lum[l], 1, 'edge'), [.25, .5, .25], 'valid')))*(1. if t < OUT else math.exp(-(t-OUT)/1.0))
-    for nme, loc, to, sz, e, hx, l in (('in', (0, 60, 190), (0, 100, 420), 130, 1.3e6, '#2F74FF', 0), ('gold', (0, 40, 330), (0, 140, 480), 90, 4.5e5, '#FFB43C', 0), ('front', (0, -190, 360), (0, 0, 420), 260, 1.4e6, '#2F74FF', 1), ('corn', (0, -150, 850), (0, 0, 740), 420, .9e6, '#3D7DFF', 1), ('amber', (-190, -120, 520), (-150, 0, 560), 70, 4.0e5, '#FFB43C', 1), ('amber2', (190, -120, 480), (150, 0, 560), 70, 4.0e5, '#FFB43C', 1)):
+    for nme, loc, to, sz, e, hx, l in (('in', (0, 60, 190), (0, 100, 420), 130, 1.3e6, '#2F74FF', 0), ('gold', (0, 40, 330), (0, 140, 480), 90, 4.5e5, '#FFC050', 0), ('front', (0, -190, 360), (0, 0, 420), 260, 1.4e6, '#2F74FF', 1), ('corn', (0, -150, 850), (0, 0, 740), 420, .9e6, '#3D7DFF', 1), ('amber', (-190, -120, 520), (-150, 0, 560), 70, 2.2e5, '#FFC050', 1), ('amber2', (190, -120, 480), (150, 0, 560), 70, 2.2e5, '#FFC050', 1)):
         a = area(nme, loc, to, sz, 1., hx); a.visible_glossy = False; a.visible_camera = False; j = sum(map(ord, nme)); vary(a.data, 'energy', FR, lambda f: e*.42*at_(l, T_(f))*(1+.10*math.sin(f*1.3+j)+.07*math.sin(f*2.3+2*j)))
     I = [layer('fire-in', 26., 1.0), layer('fire-in2', 95., .8), layer('fire-front', -30., 1.0), layer('fire-front2', -66., .8)]
     def each(f):

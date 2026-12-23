@@ -21,9 +21,9 @@ def mark_blocks():
         z += H
     return S, C
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); M = plasters(); s = day(214, 41, 7.0, sky=1.05); G_ = gobo(s, (40, BACK, 640), 1700, (2, 3), (360., 380.), 22, 0, 5, 300, (30, 60), 4200)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(35); M = plasters(); s = day(214, 41, 6.4, sky=1.05); vary(s.data, 'energy', FR, lambda f: 6.4+2.6*ramp(f, B8, B8+2)); G_ = gobo(s, (40, BACK, 640), 1700, (2, 3), (560., 470.), 22, 46, 5, 420, (190, 40), 4200)
     for o in G_:
-        if o: bake_vis(o, FR, [f >= B8-30 for f in FR])
+        if o: bake_vis(o, FR, [f >= B8 for f in FR])
     blue = plaster_('w-behind', '#1F5BEA', '#1A50D6', 0, .7, spec=.08); mesh_obj('behind', [(-2600, BACK, -60), (2600, BACK, -60), (2600, BACK, 2600), (-2600, BACK, 2600)], [(0, 1, 2, 3)], blue, False); ground()
     if FR[0] < B8+12:
         C, top = blocks(); S = solids(); Q = cut(S, C, 'blocks4'); g = np.random.default_rng(8)
@@ -31,7 +31,7 @@ def build(F):
         for rank, i in enumerate(order):
             if not Q[i]: continue
             o = piece('block', Q[i], M); c = np.mean(C[i], 0); pv = Vector((c[0], 14, c[1])); t0 = 5+48*(rank/len(order))**.9; ax = Vector((g.normal(0, .5), g.normal(0, .35), g.normal(0, 1))).normalized(); w = g.uniform(.5, 1.25)*(1 if g.random() < .5 else -1); r = Vector((c[0]/300., 0, (c[1]-620)/420.)); r = r.normalized()*max(r.length, .35); v = Vector((r.x*g.uniform(3.2, 6.2), -g.uniform(4.6, 9.5), r.z*g.uniform(2.6, 5.4)+.5)); K = []
-            for f in FR: d = max(T_(f)-t0, 0); e = d*d/(d+9.); boost = .034*max(T_(f)-70, 0)**2*(T_(f) > 70); K.append(Matrix.Translation(pv+v*(e+boost)+Vector((0, -6*out3(ramp(d, 0, 5)), 0))) @ Matrix.Rotation(math.radians(w*e*1.5), 4, ax) @ Matrix.Translation(-pv))
+            for f in FR: d = max(T_(f)-t0, 0); e = d*d/(d+9.); boost = .034*max(T_(f)-80, 0)**2*(T_(f) > 80); K.append(Matrix.Translation(pv+v*(e+boost)+Vector((0, -6*out3(ramp(d, 0, 5)), 0))) @ Matrix.Rotation(math.radians(w*e*1.5), 4, ax) @ Matrix.Translation(-pv))
             bake(o, FR, K, [T_(f) < 116 for f in FR])
         for j, i, o, x, z, w in title(M[0]):
             n = i+3*j; t0 = 3+n*1.4; v = Vector(((x+w/2)/62.+hash1(n, 1)*1.4-.7, -5.2-3.4*hash1(n, 2), (z-845)/40.+1.1*hash1(n, 3))); ax = Vector((hash1(n, 4)-.5, hash1(n, 5)-.5, hash1(n, 6)-.5)).normalized(); K = []
@@ -40,15 +40,15 @@ def build(F):
         big = piece('big', Q[order[7]] if Q[order[7]] else Q[order[8]], M); V = np.array([v.co[:] for v in big.data.vertices]); c = Vector(V.mean(0)); K = []                    # the one that passes the lens
         for f in FR: u = ramp(T_(f), 48, 84); K.append(Matrix.Translation((mix(-330, 420, u), mix(-560, -800, u), mix(1010, 420, u))) @ Matrix.Rotation(math.radians(-40+95*u), 4, Vector((.3, .5, .8)).normalized()) @ Matrix.Scale(1.25, 4) @ Matrix.Translation(-c))
         bake(big, FR, K, [48 < T_(f) < 84 for f in FR])
-    if FR[-1] > B8-24:
+    if FR[-1] > B8-29:
         S, C = mark_blocks(); Q = cut(S, C, 'mark4'); g = np.random.default_rng(2); y0 = BACK-24.
         for c, q in zip(C, Q):
             if not q: continue
             o = piece('stone', q, M); p = Vector((float(q[0][:, 0].mean()), 0, float(q[0][:, 2].mean()))); d = Vector((p.x/200.+g.normal(0, .5), -g.uniform(1.6, 3.4), (p.z-MZ)/90.+g.normal(0, .5))); ax = Vector(g.normal(0, 1, 3)).normalized(); w = g.uniform(60, 210); late = g.uniform(0, 4.); K = []
             for f in FR:
-                t = f-B8; u = 1-clamp((t+22+late*0)/(22.-late))  # 1 far away .. 0 at home
+                t = f-B8; u = 1-clamp((t+27)/(27.-late))  # 1 far away .. 0 at home
                 u = clamp(u); e = u**1.55; kn = 5.*math.exp(-t/2.6)*math.cos(t*1.5) if t >= 0 else 0; K.append(Matrix.Translation(p+d*330*e+Vector((0, y0-kn*.6, 0))) @ Matrix.Rotation(math.radians(w*e), 4, ax) @ Matrix.Diagonal((.984, 1, .975, 1)) @ Matrix.Translation(-p))
-            bake(o, FR, K, [f > B8-22 for f in FR])
+            bake(o, FR, K, [f > B8-27 for f in FR])
         wh = principled('w-name', '#FFFFFF', rough=.6, spec=.2)
         for s_, sz, z, face, t0 in (('PurpleHat Events', 44., MZ-172, 'AnekLatin-ExpandedSemiBold', 20), ('We compose experiences.', 32.5, MZ-232, 'AnekLatin-ExpandedMedium', 32)):
             W_ = advance(s_, sz, face); n = len(s_.replace(' ', '')); k = 0
