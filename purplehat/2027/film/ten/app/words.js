@@ -1,7 +1,7 @@
 // "There's an app in applause." Here "app" stands left, at a fixed place, and the word goes on to the right.
 const FS = 138, STAY = 'app', GAP = '', AX = 190, NAMEAT = { p02_apply: 20, p03_approve: 18, p04_appear: 26, p05_appetite: 12, p06_approach: 14, p07_happy: 12, p08_applause: 40 };
 const px_ = s => AX + wid('app' + s, X(FS)) , post = (s, fn) => { for (let i = 0; i < s.length; i++) { const p = fn(i); if (p) letter(s[i], px_(s.slice(0, i)), Y0, FS, p) } }, app = fn => word('app', AX, Y0, FS, fn || (() => ({})));
-function small(s, t, t0, t1, y = 1462) { if (s === 'Registration sites' || s === 'Abstract portals') return; label(s, t, t0, t1, y, GRN) }
+function small(s, t, t0, t1, y = 1462) { if (s === 'Registration sites' || s === 'Abstract portals') return; label(s, t, t0, s === 'Websites & apps' ? 96 : t1, y, GRN) }
 function label(s, t, t0, t1, y, col) { const n = Math.floor(clamp((t - t0) * 1.6, 0, s.length)), out = smooth(ramp(t, t1 - 4, t1)); if (n <= 0 || out >= 1) return; g.save(); g.font = '46px S'; g.fillStyle = col; g.globalAlpha = 1 - out; g.fillText(s.slice(0, n), AX + 4, y); g.restore() }
 const claps = [18, 27, 36, 45, 54, 63, 72, 81, 90, 99];
 const act = {

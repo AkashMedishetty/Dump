@@ -31,7 +31,7 @@ def build(F):
         if 'm' not in me: o = slab_('blank', sq(5.2, 7.4, 1.15, 8)+[0, 3.7], 0, TH_, white_(), .26, None, 5); me['m'] = o.data; return o
         return link(bpy.data.objects.new('blank', me['m']))
     nA = len(A_)
-    for i, (x, y, yaw) in enumerate(A_): o = blank(); t0 = HIT-1.5-(nA-1-i)*.62; t1 = -30+(nA-1-i)*.45+13; bake(o, FR, [stand_(x, y, rise(Tt(f)-t1, 64.) if late else fall(Tt(f)-t0, 64., 4.5), yaw) for f in FR])
+    for i, (x, y, yaw) in enumerate(A_): o = blank(); t0 = HIT-1.5-(nA-1-i)*.62; t1 = -30+(nA-1-i)*.45+7; bake(o, FR, [stand_(x, y, rise(Tt(f)-t1, 64.) if late else fall(Tt(f)-t0, 64., 4.5), yaw) for f in FR])
     for i, (x, y, yaw) in enumerate(B_): o = blank(); t0 = HIT+11+i*.62; t1 = -30+3+i*.25; bake(o, FR, [stand_(x, y, rise(Tt(f)-t1, 64.) if late else fall(Tt(f)-t0, 64., 4.5), yaw) for f in FR])
     blue = []
     for s, x, y, r in layout():

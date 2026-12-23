@@ -11,7 +11,7 @@ def sheet():
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=236, el=40, power=5.2, hex_='#FFECD2', angle=.5); gobo(s_, (0, 0, 10), 330, (2, 3), (92., 92.), 4.6, 40, 5, 70, (10, 0), 0); W_, H_ = NX*P_, NY*P_
     mesh_obj('wall', [(-600, 4.5, -600), (600, 4.5, -600), (600, 4.5, 600), (-600, 4.5, 600)], [(0, 1, 2, 3)], floor_blue('a-under', '#1B4FD6', .6), False)
-    m = blue_('a-pic', MB, .24); nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = sheet(); t.interpolation = 'Cubic'; nt.links.new(t.outputs[0], nodes(m).inputs['Base Color']); q = sq(15.02, r=1.5, n=6); body = mesh_obj('b', *slab_part(q, -.9, .9, .16, 3), blue_('a-body', MB, .2), True).data; bodyw = body.copy(); bodyw.materials.clear(); bodyw.materials.append(white_()); bpy.data.objects.remove(bpy.data.objects['b']); fq = inset(q, .13); g = np.random.default_rng(6)
+    m = blue_('a-pic', MB, .24); nt = m.node_tree; t = nt.nodes.new('ShaderNodeTexImage'); t.image = sheet(); t.interpolation = 'Cubic'; nt.links.new(t.outputs[0], nodes(m).inputs['Base Color']); q = sq(15.05, r=.55, n=5); body = mesh_obj('b', *slab_part(q, -.9, .9, .16, 3), blue_('a-body', MB, .2), True).data; bodyw = body.copy(); bodyw.materials.clear(); bodyw.materials.append(white_()); bpy.data.objects.remove(bpy.data.objects['b']); fq = inset(q, .13); g = np.random.default_rng(6)
     up = Matrix.Rotation(math.pi/2, 4, 'X')
     for i in range(-3, NX+3):
         for j in range(-2, NY+2):
