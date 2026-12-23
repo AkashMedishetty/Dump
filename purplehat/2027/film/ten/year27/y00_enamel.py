@@ -28,7 +28,7 @@ def build(F):
     for f in FR:
         t = T_(f)
         if t < 0:                                                                              # the end of the film: the 7 stands from -12, tips over at -7 and is gone; the 6 swings up from below and is home at 0
-            d = t+12; a = 6.*math.exp(-d/2.4)*math.sin(d*1.3); u = max(0, t+8); M7.append(Matrix.Translation(h7+Vector((0, -1.1*u, -1.15*u*u))) @ Matrix.Rotation(math.radians(a+9*u), 4, 'Y')); V7.append(True); v = 1-out3(ramp(t, -6, 0)); M6.append(Matrix.Translation(h6+Vector((58*v, 0, 0))) @ Matrix.Rotation(math.radians(-190*v), 4, 'Y')); V6.append(t > -6)
+            d = t+12; a = 6.*math.exp(-d/2.4)*math.sin(d*1.3); u = max(0, t+9); M7.append(Matrix.Translation(h7+Vector((0, -1.1*u, -2.6*u*u))) @ Matrix.Rotation(math.radians(a+9*u), 4, 'Y')); V7.append(True); v = 1-out3(ramp(t, -6, 0)); M6.append(Matrix.Translation(h6+Vector((58*v, 0, 0))) @ Matrix.Rotation(math.radians(-190*v), 4, 'Y')); V6.append(t > -6)
         else:
             a, z, y = fall6(t); M6.append(Matrix.Translation(h6+Vector((0, -y*1.5, z))) @ Matrix.Rotation(math.radians(a), 4, 'Y')); V6.append(z > -130); q = in7(t); V7.append(q is not None); a, x, _ = q or (0, 0, 0); M7.append(Matrix.Translation(h7+Vector((x, -5.5*(1-smooth(ramp(t, 31, 36))), 0))) @ Matrix.Rotation(math.radians(a), 4, 'Y'))
     bake(s6, FR, M6, V6); bake(s7, FR, M7, V7)

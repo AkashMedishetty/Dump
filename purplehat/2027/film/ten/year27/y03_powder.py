@@ -7,7 +7,7 @@ def card_(name, F):
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=238, el=44, power=5.4, hex_='#FFF0D8', sky_hex='#5E93FF', sky=.65, angle=.5); d = Vector(s_['dir']); backdrop(900, '#EAF1FF', '#FFFFFF', 900, -300, 200, .0, 1.02)
     w_ = principled('y-clean', '#FDFDFB', rough=.24, spec=.5, coat=.4, coat_rough=.05); [smooth_by_angle(solid_digit('d%d' % i, L_, K_, 6., .55, w_)) for i, (c, L_) in enumerate(outlines())]
-    L = Lens(K_, 50, fstop=16., size=1.15); L.go(cam, FR); sc = bpy.context.scene; W, H = (sc.render.resolution_x*sc.render.resolution_percentage//100, sc.render.resolution_y*sc.render.resolution_percentage//100); q = min(1., 620/W); w, h = int(W*q), int(H*q); lay = [card_('back', FR), card_('front', FR)]; u = 100*K_; cl = PW.Cloud(np.clip(_soft(), 0, 1), (-600, 750), .5, d[:])
+    L = Lens(K_, 50, fstop=16., size=1.15); L.go(cam, FR); sc = bpy.context.scene; W, H = (sc.render.resolution_x*sc.render.resolution_percentage//100, sc.render.resolution_y*sc.render.resolution_percentage//100); q = min(1., 700/W); w, h = int(W*q), int(H*q); lay = [card_('back', FR), card_('front', FR)]; u = 100*K_; cl = PW.Cloud(np.clip(_soft(), 0, 1), (-600, 750), .5, d[:])
     dep = {0: L.D+36., 1: L.D-26.}
     for i, (o, t, ho) in enumerate(lay):
         M = []
@@ -16,6 +16,7 @@ def build(F):
     cb, cw = LIN('#1546F0')*1.15, LIN('#8DB6FF')*1.0; sun_, sky_ = np.array([1.12, 1.03, .92]), np.array([.13, .20, .40])
     def each(f):
         Mc = np.array(cam.matrix_world); E = Mc[:3, 3]/u; O = cl.draw(T_(f), E, Mc[:3, :3], h*50/36., w, h, cam.data.shift_y*36./50, ((.34, 4.4), (-2.6, -.34)), (cb, cw, sun_, sky_))
+        from scipy.ndimage import gaussian_filter; O = [gaussian_filter(a, (.9, .9, 0)) for a in O]
         for (o, t, ho), a in zip(lay, O):
             for n, v in ((t, a[..., :3]), (ho, 1-a[..., 3:4].repeat(3, 2))):
                 if n.image is None: n.image = bpy.data.images.new('pw', w, h, alpha=False, float_buffer=True, is_data=True)

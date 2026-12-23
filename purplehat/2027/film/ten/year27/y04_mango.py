@@ -35,6 +35,9 @@ def build(F):
         for _ in range(2):
             th, L__ = g.uniform(0, 6.3), g.uniform(90, 175); q = p+g.normal(0, 14, 2); e = q+np.outer(np.linspace(0, 1, 6), [math.cos(th), math.sin(th)])*L__
             if (dist(e) < -10).all(): add(q, th, L__)
+    for p in field(15., (60, 340), (90, 380), True, .3, 8):                                      # the eye of the 0 is filled with small leaves, so no figure appears in it
+        th, L__ = g.uniform(0, 6.3), g.uniform(40, 80); e = p+np.outer(np.linspace(0, 1, 6), [math.cos(th), math.sin(th)])*L__
+        if (dist(e) < -8).all(): add(p, th, L__)
     C, TH, SZ, PH = map(np.array, (C, TH, SZ, PH)); nL = len(C); nv = len(LV); Fs = [tuple(int(i)+nv*k for i in q) for k in range(nL) for q in LF]
     def leaves(t):
         gu = .5+1.1*math.exp(-((t-2)/7.)**2)+.7*math.exp(-((t-30)/6.)**2); th = TH+.035*gu*np.sin(t*.55+PH)+.02*np.sin(t*1.3+PH*2); c_, s_1 = np.cos(th), np.sin(th); X = LV[None, :, 0]*SZ[:, None]; Y = LV[None, :, 1]*SZ[:, None]*1.15; Q = np.stack([C[:, 0:1]+X*c_[:, None]-Y*s_1[:, None]+1.5*gu*np.sin(t*.3), C[:, 1:2]+X*s_1[:, None]+Y*c_[:, None]], -1).reshape(-1, 2); return at_(Q, Y0_-3)

@@ -6,5 +6,5 @@ SET = dict(y14_again='y00_enamel')
 MONTH = dict(y01_kites='January', y02_badges='February', y03_powder='March', y04_mango='April', y05_tent='May', y06_rain='June', y07_chairs='July', y08_silk='August', y09_flowers='September', y10_lamps='October', y11_mics='November', y12_gala='December')
 NAME = dict(y01_kites='Kites up', y02_badges='Conference season', y03_powder='Holi, 22 March', y04_mango='Product launches', y05_tent='Offsites', y06_rain='Rain. Plan B is ready.', y07_chairs='Annual days', y08_silk='Reveals', y09_flowers='Ganesh Chaturthi, 4 September', y10_lamps='Diwali, 29 October', y11_mics='Conferences, again', y12_gala='Gala night')
 STILL = ((684, 728),)
-HITS = ((24, .35), (36, .8), (156, .5), (360, .5), (662, .45), (732, .7)); CALM = ()
+HITS = ((24, .35), (36, .8), (156, .5), (360, .5), (662, .45), (732, .7)); CALM = ((0, 1), (743, 744))
 INK = {k: 0 for k, _, _ in CUTS}; INK['y03_powder'] = 'auto'; INK['y08_silk'] = 'auto'

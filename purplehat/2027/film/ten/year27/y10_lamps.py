@@ -16,7 +16,7 @@ def build(F):
     for p in E_:
         if all((p[0]-q[0])**2+(p[1]-q[1])**2 > 28.**2 for q in keep): keep.append(p)
     from scipy.spatial import cKDTree; E_ = np.array(keep); C = np.vstack([E_, C[cKDTree(E_).query(C)[0] > 28.]]); W = L.ground(C, 2.5); print('lamps', len(C))
-    B = field(43., (-660, 660), (-1240, 860), True, .02, 5); B = B[dist(B) < -24]; no = len(C); C = np.vstack([C, B]); W = np.vstack([W, L.ground(B, 2.5)])          # the rest of the floor is laid with lamps that wait
+    B = field(43., (-900, 900), (-1560, 1300), True, .02, 5); B = B[dist(B) < -24]; no = len(C); C = np.vstack([C, B]); W = np.vstack([W, L.ground(B, 2.5)])          # the rest of the floor is laid with lamps that wait
     for i, (p, q) in enumerate(zip(C, W)):
         r = empty('l', (q[0], q[1], .05)); rz = g.normal(0, .35); r.rotation_euler = (0, 0, rz); link(bpy.data.objects.new('lamp', lamp), r); 
         if i >= no: continue

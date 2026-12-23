@@ -56,4 +56,4 @@ def film():
 import glob
 CAB = [os.path.basename(p)[:-4] for p in sorted(glob.glob('/opt/phe/samples/vcsl/Idiophones/Struck Idiophones/Cabasa/*.wav'))[:4]]
 RIDE = ((0, -1), (24, -1), (36, 0), (59, 0), (60, -2), (204, -1.5), (348, -.5), (492, .5), (588, 1.5), (640, 1.5), (654, -1), (661, -1), (662, 2), (690, 1), (720, 0), (744, -1))          # frame, dB
-if __name__ == '__main__': from ten.year27.edit import END; write(film, END, RIDE, loud=-14.3)
+if __name__ == '__main__': from ten.year27.edit import END; write(film, END, RIDE, loud=-14.4, gains=dict(click=-4, drum=1, chair=0))

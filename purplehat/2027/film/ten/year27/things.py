@@ -43,8 +43,9 @@ _D = {}
 def dist(P, last='7'):
     """Signed distance (px) of layout points to the edge of the digits: positive inside."""
     from scipy.ndimage import distance_transform_edt as edt
-    if last not in _D: m = raster(.5, 2160, 2880, last) if False else _big(last); _D[last] = (edt(m)-edt(~m))*2.
-    D = _D[last]; P = np.atleast_2d(P); i = np.clip(((1500-P[:, 1])/2).astype(int), 0, D.shape[0]-1); j = np.clip(((P[:, 0]+1200)/2).astype(int), 0, D.shape[1]-1); return D[i, j]
+    if last not in _D: from scipy.ndimage import gaussian_filter; m = _big(last); _D[last] = gaussian_filter((edt(m)-edt(~m))*2., .7)
+    from scipy.ndimage import map_coordinates
+    P = np.atleast_2d(P); return map_coordinates(_D[last].astype(np.float32), [(1500-P[:, 1])/2-.5, (P[:, 0]+1200)/2-.5], order=1, mode='nearest')
 def _big(last):
     im = Image.new('L', (1200, 1500), 0); d = ImageDraw.Draw(im)
     for ch, L_ in outlines(last):
@@ -75,6 +76,7 @@ def turn(f):
     u = (f-60)/48.; n = math.floor(u); q = u-n; e = q-.62*math.sin(2*math.pi*q)*-1/(2*math.pi)*1.; return math.pi*(16/15.5)*(n+e)
 def lens_at(f, amp=(25., 14.), size=1.):
     """(azimuth, elevation, roll in degrees, distance factor) at frame f: wide at the cuts, calmer in the middle of the month."""
+    if f >= 732: f -= 744                                                                      # after the last cut the lens is already on its way into frame 0
     u = ((f-60)/48.) % 1.; k = .5+.5*math.cos(2*math.pi*u); a = (.52+.48*k)*size; th = turn(f)+.9; return amp[0]*a*math.cos(th), amp[1]*a*math.sin(th), 3.2*a*math.sin(th+.6), 1.-.06*(1-k)
 class Lens:
     """k: centimetres of the set to one px of the layout. lens: mm. The plane of the digits faces the direction n (towards the camera), up is up. O is the origin unless at is given."""
