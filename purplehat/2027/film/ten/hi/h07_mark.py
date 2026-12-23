@@ -1,11 +1,11 @@
-"""520-676: all the paper folds itself together in one rush: the mark, standing in its own card, white strokes and blue dots, with the sun through it. Then it lies down, slides into the phone, and the shadow of a finger comes back: the first frame."""
+"""520-728: all the paper folds itself together in one rush: the mark, standing in its own card, white strokes and blue dots, with the sun through it. Then it lies down, slides into the phone, and the shadow of a finger comes back: the first frame."""
 from ten.hi.things import *
 from ten.hi import h01_hi, h06_calm
-A = START['h07_mark']; BOUNCES = (4, 2); MY, MW, HIT = 32., 18.6, 13; DOWN, IN_ = 126, 134
-def spk(f): t = f-A; return out3(ramp(t, 4, 13))*(1-smooth(ramp(t, 129, 142)))          # the rush pushes the spectacles aside
+A = START['h07_mark']; BOUNCES = (4, 2); MY, MW, HIT = 32., 18.6, 13; DOWN, IN_ = 178, 186
+def spk(f): t = f-A; return out3(ramp(t, 4, 13))*(1-smooth(ramp(t, 181, 194)))          # the rush pushes the spectacles aside
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(33); h01_hi.light(); cloth(); phone_(FR, (('s3', -99), ('s0', A+143)), h01_hi.press); early = FR[0]-A < 20
-    chai_(FR, flag=(lambda f: Matrix() if T_(f) < 3 else None) if early else None); sp = spectacles(); put_(sp, FR, lambda f: Matrix.Translation((mix(SPEC[0], 27., spk(f)), mix(SPEC[1], 50., spk(f)), 1.2*math.sin(math.pi*spk(f)))) @ Matrix.Rotation(math.radians(8+24*spk(f)), 4, 'Z')); bs = biscuits(); put_(bs, FR, lambda f: Matrix.Translation((mix(BISC[0], -21., spk(f)), mix(BISC[1], 24., spk(f)), 0))); marigold(); finger(FR, h01_hi.tip) if FR[-1]-A > 128 else None
+    FR = list(F); T_ = lambda f: f-A; cam = begin(33); h01_hi.light(); cloth(); phone_(FR, (('s3', -99), ('s0', A+195)), h01_hi.press); early = FR[0]-A < 20
+    chai_(FR, flag=(lambda f: Matrix() if T_(f) < 3 else None) if early else None); sp = spectacles(); put_(sp, FR, lambda f: Matrix.Translation((mix(SPEC[0], 27., spk(f)), mix(SPEC[1], 50., spk(f)), 1.2*math.sin(math.pi*spk(f)))) @ Matrix.Rotation(math.radians(8+24*spk(f)), 4, 'Z')); bs = biscuits(); put_(bs, FR, lambda f: Matrix.Translation((mix(BISC[0], -21., spk(f)), mix(BISC[1], 24., spk(f)), 0))); marigold(); finger(FR, h01_hi.tip) if FR[-1]-A > 180 else None
     if early:
         O = everything(FR); g = np.random.default_rng(7); O = [o for o in O if o.parent is None]
         for i, o in enumerate(O):
@@ -25,7 +25,7 @@ def build(F):
     def go(f): t = T_(f); u = in2(ramp(t, DOWN+2, IN_+7)); s = 1. if t > 60 else max(.05, smooth(ramp(t, 5, 12))); return None if t < 6 or u >= 1 else Matrix.Translation((0, MY-u*(MY+1.5), .0+.0*u)) @ Matrix.Scale(s*mix(1, .30, smooth(ramp(t, DOWN-1, IN_+3))), 4)
     put_(root, FR, go)
     HID.append((root, FR, [go(f) is not None for f in FR]))
-    fr = area('front', (6, -14, 26), (0, MY, 3), 18, 1., '#FFF4E2'); fr.visible_glossy = False; bake_value(fr.data, 'energy', FR, [15000.*smooth(ramp(T_(f), 6, 16))*(1-smooth(ramp(T_(f), 122, 140))) for f in FR]); area('sky', (-20, -30, 60), (0, 0, 0), 50, 9000., '#EAF0FF')
+    fr = area('front', (6, -14, 26), (0, MY, 3), 18, 1., '#FFF4E2'); fr.visible_glossy = False; bake_value(fr.data, 'energy', FR, [15000.*smooth(ramp(T_(f), 6, 16))*(1-smooth(ramp(T_(f), 174, 192))) for f in FR]); area('sky', (-20, -30, 60), (0, 0, 0), 50, 9000., '#EAF0FF')
     a = h01_hi.pose(0); b_ = h01_hi.pose(-3); c6 = h06_calm.pose(78); K = lambda k, t: (t, k['loc'], k['at'], k['roll'], k['lens'], k['fstop'], k['focus'])
-    pc = path_cam([(-3, *K(h06_calm.pose(75), 0)[1:]), K(c6, 0), (6, (3., -22., 40.), (.4, 25., 3.), 0., 33, 10., (0, 22, 3)), (15, (-4.6, -5.4, 14.), (.7, 26.8, 3.6), -3., 34, 6., (0, MY, 3)), (30, (-4.2, -3.2, 11.4), (.8, 26.8, 3.1), -1.5, 34, 6., (0, MY, 3)), (76, (.8, -3.4, 12.0), (.8, 26.8, 3.0), 0., 34, 6., (0, MY, 3)), (122, (5.4, -3., 11.6), (1., 26.8, 3.0), 1.5, 34, 6., (0, MY, 3)), (137, (3.4, -13., 13.), (.3, 4., .9), 2., 36, 11., (.3, 6, 1.)), (150, *K(a, 0)[1:]), (159, *K(a, 0)[1:])])
+    pc = path_cam([(-3, *K(h06_calm.pose(75), 0)[1:]), K(c6, 0), (6, (3., -22., 40.), (.4, 25., 3.), 0., 33, 10., (0, 22, 3)), (15, (-4.6, -5.4, 14.), (-.3, 26.8, 3.6), -3., 32, 6., (0, MY, 3)), (30, (-4.2, -3.2, 11.4), (-.3, 26.8, 3.1), -1.5, 32, 6., (0, MY, 3)), (76, (.8, -3.4, 12.0), (.3, 26.8, 3.0), 0., 32, 6., (0, MY, 3)), (174, (5.4, -3., 11.6), (.7, 26.8, 3.0), 1.5, 32, 6., (0, MY, 3)), (189, (3.4, -13., 13.), (.3, 4., .9), 2., 36, 11., (.3, 6, 1.)), (202, *K(a, 0)[1:]), (211, *K(a, 0)[1:])])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.07, vig=.14, contrast=1.08, sat=1.03)

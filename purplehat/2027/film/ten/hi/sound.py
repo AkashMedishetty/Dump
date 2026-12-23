@@ -63,9 +63,12 @@ def film():
     for f, m in ((542, 'E4'), (547, 'A4'), (550, 'G#4'), (553, 'A4')): play('vln.pizz', m, f, 4, -6, .75, -9)
     for a, L in ((559, ('A4', None, 'C#5', 'E5', None, 'F#5', 'E5', None)), (585, ('D5', None, 'F#5', 'A5', None, 'B5', 'A5', None)), (611, ('C#5', None, 'E5', 'A5', None, 'G#5', 'E5', None))): [mar(a+Q*i, m, -8) for i, m in enumerate(L) if m]
     bass(559, ((0, 'F#1', 6), (8, 'D2', 6), (16, 'A1', 6), (24, 'E2', 4)), -3); [snap(f, -9, i) for i, f in enumerate((565.5, 578.5, 591.5, 604.5, 617.5, 630.5))]; chord(594, 48, ('D2', 'D3', 'A3', 'F#4', 'A4', 'C#5', 'E5'), -15, .5, .5); [chime(f, m, -8, p, 1.6) for f, m, p in ((594, 'D5', -.2), (600.5, 'F#5', .1), (608, 'A5', .3))]
-    # 639 it lies down and goes home; the finger comes back
-    flap(646, 0, -3); slide(648, 13, -4, 0, 0, 5); put('click', (K('ui/switch7', semis=-4, cut=.08), 661, -4, 0, -9)); [mar(f, m, -8) for f, m in ((650, 'E5'), (653.25, 'C#5'), (656.5, 'B4'), (661, 'A4'))]; play('cb.pizz', 'E2', 650, 5, -5, .8, -12); harp(669.5, 'C#5', -13, .1); [snap(f, -13, 0) for f in (663,)]
-RIDE = ((0, -1), (12, 0), (52, 1), (78, 1), (155, 1), (182, 2), (258, 1), (260, 1), (362, 1), (390, 1), (440, -2), (445, -5), (518, -4), (520, 2), (533, 2.5), (560, 0), (640, -2), (676, -1))
+    # 620 who answers when they say hi? 650: the button is pressed, two notes go out
+    chord(642, 54, ('A1', 'A2', 'E3', 'C#4', 'F#4', 'A4', 'C#5'), -15, .5, .8); [harp(620+d, m, -8, p) for d, m, p in ((0, 'E5', -.3), (3, 'A5', -.1), (8, 'F#5', .1), (11, 'C#5', .3))]; pop(638, 7, -6); mar(638, 'A5', -8); put('click', (K('ui/switch7', cut=.08), 650, -2, 0, -10), (K('metalClick', semis=7, cut=.06), 650, -12, .1, -10)); chime(652, 'E6', -7, -.15, .9); chime(655, 'A6', -5, .15, 1.2)
+    [mar(663+Q*i, m, -10) for i, m in enumerate(('A4', None, 'C#5', 'E5', None, 'F#5', 'E5', None)) if m]; play('cb.pizz', 'D2', 663, 6, -5, .8, -12); play('cb.pizz', 'E2', 676, 6, -5, .8, -12); snap(669.5, -11, 1); snap(682.5, -11, 2)
+    # 691 it lies down and goes home; the finger comes back
+    S_ = 52; flap(646+S_, 0, -3); slide(648+S_, 13, -4, 0, 0, 5); put('click', (K('ui/switch7', semis=-4, cut=.08), 661+S_, -4, 0, -9)); [mar(f+S_, m, -8) for f, m in ((650, 'E5'), (653.25, 'C#5'), (656.5, 'B4'), (661, 'A4'))]; play('cb.pizz', 'E2', 650+S_, 5, -5, .8, -12); harp(669.5+S_, 'C#5', -13, .1); snap(663+S_, -13, 0)
+RIDE = ((0, -1), (12, 0), (52, 1), (78, 1), (155, 1), (182, 2), (258, 1), (260, 1), (362, 1), (390, 1), (440, -2), (445, -5), (518, -4), (520, 2), (533, 2.5), (560, 0), (692, -2), (728, -1))
 if __name__ == '__main__':
     from ten.hi.edit import END; write(film, END, RIDE, gains=dict(cards=2, rattle=2, slurp=3))
     import subprocess; o = sys.argv[1]          # a last soft ceiling, so that the encoded film also stays below -1 dB
