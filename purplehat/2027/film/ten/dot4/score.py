@@ -14,11 +14,11 @@ def _apart(V):
     return [(v[0], v[1], v[2], round(v[3], 1), round(v[4], 1)) for v in V]
 VESSELS = _apart(VESSELS)
 NOTE = {0: 'A4', 1: 'E4', 2: 'E5', 3: 'C5', 4: 'A5', 9: 'G5', 10: 'C6', 11: 'E6', 12: 'D6', 13: 'D5', 14: 'G4', 15: 'G6', 16: 'A5', 18: 'D6', 19: 'C4', 20: 'A4', 21: 'E6', 22: 'A6', 23: 'C5', 24: 'G6', 25: 'E5', 26: 'C6', 27: 'D4', 28: 'D5', 29: 'G4'}
-S = 3.25
+STEP = 3.25
 def hits():
     """(frame, vessel, radius of the drop)"""
     L = []; big = {0: 4.1, 1: 4.2, 3: 4., 5: 4.5, 17: 4.5, 7: 4., 6: 3.4, 8: 4.2, 13: 3.6, 19: 4.2, 20: 4.2, 23: 3.6, 29: 3.8, 14: 3.4}
-    def h(bar, step, *v): L.extend((round(OFF+52*bar+S*step, 2) % END, i, big.get(i, 2.5)) for i in v)
+    def h(bar, step, *v): L.extend((round(OFF+52*bar+STEP*step, 2) % END, i, big.get(i, 2.5)) for i in v)
     h(0, 0, 0); h(0, 8, 1); h(0, 14, 2)
     h(1, 0, 3); h(1, 4, 0); h(1, 6, 4); h(1, 8, 13); h(1, 10, 10); h(1, 12, 1); h(1, 14, 11); h(1, 15, 2)
     for b in (2, 3, 4):

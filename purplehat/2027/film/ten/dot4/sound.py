@@ -18,13 +18,13 @@ def drop(f, v, a, k):
     elif kind == 'bayan': mput('tabla', T(('ghe4', 'ghe8', 'ghe2')[k % 3], cut=.5, fade=.2), f, -5, pan, -10)
     elif kind == 'tin': put('drum', (K('metalPot3', semis=-2, cut=.16, fade=.08), f, -5, .5, -8), (S('drum_snare_soft', cut=.18, fade=.08), f, -9, .4, -10), (V('Brake Drum/BrakeDrum1_YarnM_v2_rr1_Mid', semis=3, cut=.2, fade=.1), f, -13, .5, -8))
 def film():
-    band.tempo(S)
+    band.tempo(STEP)
     for k, (f, v, a) in enumerate(HIT): drop(f, v, a, k)
     r = R.r                                                                                           # the small rain: hundreds of tiny taps, more and fewer
     for i in range(620):
         f = float(r.uniform(60, 285)); p = np.interp(f, (60, 84, 118, 226, 262, 285), (.03, .1, 1, 1, .12, 0))
         if r.random() < p: mput('hat', (V('Shaker, Small/%s' % 'x') if False else K('chipLay%d' % (1+i % 3), semis=float(r.uniform(6, 14)), cut=.025, fade=.015, hp=2600)), f, -24+rnd(3), rnd(.8), -14)
-    [mput('hat', pick(SHAKE)(), 105+S*i, -18+(4 if i % 4 == 2 else 0)+rnd(.6), -.3, -18) for i in range(46)]
+    [mput('hat', pick(SHAKE)(), 105+STEP*i, -18+(4 if i % 4 == 2 else 0)+rnd(.6), -.3, -18) for i in range(46)]
     play('cb.sus', 'A1', 78, 26, -22, .4, -6, rel=.5, att=.8); put('drum', (S('drum_bass_soft', semis=-7, cut=1.2, fade=.8), 86, -16, -.3, -3), (S('drum_bass_soft', semis=-9, cut=1.2, fade=.8), 92, -18, .2, -3))          # far thunder
     whoosh(103, .5, -11, 0, 0, tail=.2)
     for b, L in ((2, ((0, 'A1', 5), (6, 'A1', 2), (10, 'E2', 3), (14, 'G2', 2))), (3, ((0, 'F1', 5), (6, 'F1', 2), (10, 'C2', 3), (14, 'E2', 2))), (4, ((0, 'C2', 5), (6, 'C2', 2), (10, 'G1', 4), (14, 'G1', 2)))): bass(1+52*b, L, 0)
