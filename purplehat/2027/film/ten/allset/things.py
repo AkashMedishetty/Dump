@@ -129,7 +129,7 @@ from phe3d.stage import Lamp, kit_mats, inst as inst_
 TL = 290.
 def truss_mesh(L_=TL, ends=True):
     """One length of truss from x = 0 to L_, its middle on the axis. An object that is only a pattern for instances."""
-    al = alu('a-truss', '#DDE2EA', .24, 0, .5); st = principled('a-cast', '#B9C1D0', rough=.30, metal=1.); P = [(v, f, 0) for v, f, m in chords((5, 0, 0), (L_-5, 0, 0), 30., 2.5, 1.0, 35.)]
+    al = alu('a-truss', '#DDE2EA', .24, 0, .5); st = principled('a-cast', '#B9C1D0', rough=.30, metal=1.); P = [(v, f, 0) for v, f, m in chords((5, 0, 0), (L_-5, 0, 0), 25., 2.5, 1.0, 35.)]
     for y in (-12.5, 12.5):
         for z in (-12.5, 12.5):
             for x0, x1 in ((0, 9), (L_-9, L_)): P.append((*tube_part((x0+.15, y, z), (x1-.15, y, z), 3.0, 24), 1)); P.append((*tube_part((x0+.15 if x0 == 0 else x1-.15, y, z), (x0+.16 if x0 == 0 else x1-.16, y, z), 3.0, 24, .1), 1))
@@ -153,7 +153,7 @@ def hoist(parent, loc):
     bl = ink_blue('a-hoist', '#1C55EE', .3, .6); h = empty('hoist', loc, parent); rbox('body', 46, 24, 26, 5., bl, 6, (4, 0, 0), h); rbox('cap', 14, 22, 24, 4., principled('a-ink', '#1A2FA0', rough=.4), 5, (30, 0, 0), h); rbox('band', 7, 24.5, 26.5, 5., principled('a-whiteband', '#F4F6FB', rough=.4), 6, (12, 0, 0), h); tube('hook', [(0, 0, -12), (0, 0, -21), (3, 0, -25), (0, 0, -29), (-4, 0, -26)], 1.3, chrome(), 14, 4, h); tube('sling', [(-15, 0, -47), (0, 0, -25), (15, 0, -47)], 1.0, principled('a-ink', '#1A2FA0', rough=.4), 12, 3, h); return h
 class Heads:
     """Moving heads: one pattern, many instances. Head radius r cm. Each gets a root (clamp point), and pan and tilt per frame."""
-    def __init__(s, r=13.): s.r = r; s.M = kit_mats(); s.L = []
+    def __init__(s, r=13.): s.r = r; anodised('k-black', '#0D1640', .36, .12, scale=1.4, streak=(1, 1, 6)); s.M = kit_mats(); s.L = []
     def add(s, parent=None, loc=(0, 0, 0)): l = Lamp(s.M, parent, loc, s.r); s.L.append(l); return l
 def pose_lamp(l, FR, pan, tilt):
     """pan(f), tilt(f) in radians; tilt 0 hangs straight down."""

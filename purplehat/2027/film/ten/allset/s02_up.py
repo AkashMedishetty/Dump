@@ -7,11 +7,11 @@ def build(F):
     seg = []                                                                                 # (start, direction) in the square's own plan
     for i in range(3): seg += [((-h+i*TL, -h+15), 0.), ((-h+i*TL, h-15), 0.), ((-h+15, -h+30+i*(SQ-60)/3), 90.), ((h-15, -h+30+i*(SQ-60)/3), 90.)]
     for k, ((x, y), a) in enumerate(seg):
-        home = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ (Matrix.Diagonal(((SQ-60)/3/TL, 1, 1, 1)) if a else Matrix.Identity(4)); t0 = 12.+(0, 1.4, 1., 2.)[k % 4]+.9*(k//4) if not (k in (4, 8)) else (11.+(k == 8)*1.0); M = []; r = lambda q: hash1(k, q)-.5; hero = k == 8
+        home = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ (Matrix.Diagonal(((SQ-60)/3/TL, 1, 1, 1)) if a else Matrix.Identity(4)); t0 = 10.+(0, 1.4, 1., 2.)[k % 4]+.9*(k//4) if not (k in (4, 8)) else (9.+(k == 8)*1.0); M = []; r = lambda q: hash1(k, q)-.5; hero = k == 8
         for f in FR:
             t = T_(f); u = clamp((t0-t)/12.); e = u*u*.35+u*.65; q = ring(t, t0, 1., 1.4, 2.2) if t > t0 else 0
             if hero: d = (TL*.0+26.*clamp((P1-5-t)/9.)**1.5+520*u**2, -260*u, 0)
-            else: d = (r(1)*300*e+(3*q if not a else 0), -1500*e+(3*q if a else 0), 34*math.sin(math.pi*min(u*2, 1))*(.4+r(2)))
+            else: d = (r(1)*300*e+(3*q if not a else 0), -1050*e+(3*q if a else 0), 34*math.sin(math.pi*min(u*2, 1))*(.4+r(2)))
             M.append(Matrix.Translation(d) @ home @ Matrix.Rotation(math.radians(r(3)*34*u), 4, 'Z') @ Matrix.Rotation(math.radians(r(4)*90*u*u), 4, 'X'))
         bake(put(me, root), FR, M)
     # the joint that we see: a coupler, two holes, two pins
