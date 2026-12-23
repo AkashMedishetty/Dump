@@ -1,7 +1,7 @@
-"""768-890: from above, on electric blue. Four goosenecks come in from the edges, stretch out and bend themselves into the mark; their rings of light hop off and are its dots. Then they spring up at the lens: white."""
+"""768-938: from above, on electric blue. Four goosenecks come in from the edges, stretch out and bend themselves into the mark; their rings of light hop off and are its dots. Then they spring up at the lens: white."""
 from ten.committee.things import *
 import json
-A = START['c11_mark']; BOUNCES = (4, 2); MK = json.load(open(os.path.dirname(os.path.abspath(__file__))+'/../type/mark.json')); CM = 22./439; MY = 3.4; R_ = 12.75*CM; LOCK = 46; UP = 113          # cm to a unit of the mark; how far above the middle it lies; half a stroke; when it is one; when they leave
+A = START['c11_mark']; BOUNCES = (4, 2); MK = json.load(open(os.path.dirname(os.path.abspath(__file__))+'/../type/mark.json')); CM = 22./439; MY = 3.4; R_ = 12.75*CM; LOCK = 46; UP = 161          # cm to a unit of the mark; how far above the middle it lies; half a stroke; when it is one; when they leave
 def xy(p): return ((p[0]-219.5)*CM, MY-(p[1]-79.92)*CM)
 def way_in():
     """For each neck: the whole way of its head, and from where on it is the stroke; the dot its ring becomes."""
@@ -11,7 +11,7 @@ def way_in():
     p = G['E-bowl']; e = bez((26, 1.), (19, .2), (p[0][0]+3., p[0][1]), tuple(p[0]), n=40); out.append((z(e), z(p), D['dot-E'], 13, 37)); p = G['E-top'][::-1]; e = bez((27, 12.), (19, 9.5), (p[0][0]+3., p[0][1]+.1), tuple(p[0]), n=40); out.append((z(e), z(p), None, 24, 42)); return out
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=226, el=40, power=4.6, hex_='#FFF1E0', sky_hex='#7FA2FF', sky=.55, angle=.5); gobo(s_, (1., 4., 0.), 95, (2, 3), (21., 23.), 1.3, 26, 5, 15, (4, 3), 320); m = mats()
-    mesh_obj('top', [(-200, -200, 0), (200, -200, 0), (200, 200, 0), (-200, 200, 0)], [(0, 1, 2, 3)], coat('c-bluetop', '#1F5BEA', .42, .03, spec=.35), False); D = 100.; cz = lambda t: mix(D*.80, D, smooth(ramp(t, -2, 46)))-2.4*ramp(t, 46, 122)
+    mesh_obj('top', [(-200, -200, 0), (200, -200, 0), (200, 200, 0), (-200, 200, 0)], [(0, 1, 2, 3)], coat('c-bluetop', '#1F5BEA', .42, .03, spec=.35), False); D = 100.; cz = lambda t: mix(D*.80, D, smooth(ramp(t, -2, 46)))-2.4*max(0., t-46)/76.
     for i, (E_, S__, dot, t0, t1) in enumerate(way_in()):
         P = np.vstack([E_[:-1], S__]); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; s0 = s[len(E_)-1]; Ls = s[-1]-s0; k0 = 26.; pos = lambda u: np.array([np.interp(u, s, P[:, j]) for j in range(3)])
         def ends(t):

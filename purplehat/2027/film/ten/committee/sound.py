@@ -42,7 +42,7 @@ def film():
     thunder(163, 3, 2.0, -.3); put('cards', (K('cardPlace2', semis=-4, cut=.12), 171, 2, -.3, -9), (K('bookPlace2', semis=5, cut=.12), 171, -2, -.3, -9)); stab(171, ('A2', 'C#3', 'E3', 'A3', 'C#4'), -7); trem(156, 216, ('Bb1', 'Bb2', 'F3', 'D4', 'Bb4'), -16, .4); [timp(f, 'A', g) for f, g in ((192, -5), (198, -8), (204, -5), (210, -9))]
     # ------------------------------------------------ 216 Dr. Menon: my mother was veg
     [harp(216+i*2.2, m, -8, .3-.1*i) for i, m in enumerate(('A5', 'F5', 'D5', 'A4', 'F4', 'D4'))]; pad(222, 88, (('cb.sus', 'D2'), ('vc.sus', 'D3'), ('vla.sus', 'A3'), ('vla.sus', 'F4')), -17, .9, .6)
-    say('violin', ((232, 'A4', 7), (240, 'D5', 7), (247, 'C5', 6), (254, 'Bb4', 7), (262, 'A4', 20, 1), (283, 'G4', 5, -3), (288, 'F4', 20, -2)), -1, -.1, .5, -5); coilup(238, -17, -4); squeak(256, 262, -21, -8)
+    say('violin', ((232, 'A4', 6), (238, 'D5', 5), (242.5, 'C5', 3.5), (246, 'Bb4', 6), (252, 'A4', 26, 1), (283, 'G4', 5, -3), (288, 'F4', 20, -2)), -1, -.1, .5, -5); coilup(238, -17, -4); squeak(256, 262, -21, -8)
     [chime(f, m, g, -.2, .9) for f, m, g in ((266, 'D6', -15), (286, 'A5', -13))]; put('drip', (K('ui/switch3', semis=10, cut=.04), 300, -9, .3, -4), (V('Woodblock/wood_click_mp', semis=12, cut=.05), 300, -10, .3, -3)); [play('vc.pizz', m, f, 6, -11, .6, -8) for f, m in ((240, 'D3'), (264, 'A2'), (288, 'F2'))]
     # ------------------------------------------------ 312 Dr. Kulkarni turns round
     timp(312, 'D', -1); thunder(313, -7, 1.6); trem(312, 398, ('D2', 'D3', 'Ab3', 'Cb4', 'F4'), -16, 1.2); squeak(326, 338, -19, -10); lamp(330, -5, -3)
@@ -73,12 +73,14 @@ def film():
     [(lamp(f, -7, -i, .4*(-1)**i), put('cloth', (K('cloth%d' % (1+i), semis=3, cut=.2, fade=.12), f, -12, .4*(-1)**i, -9))) for i, f in enumerate((745, 750, 755, 760))]; whoosh(767, .5, -8, 1, 0, tail=.3)
     # ------------------------------------------------ 768 the mark, on blue. D major at last
     bass(768, ((0, 'D2', 4), (4, 'A2', 3), (8, 'D3', 3), (12, 'F#2', 3)), 0); groove(780, 9, -5, (0, 3, 6), (4,), tab=False, back=snap); arp(768, ('D5', 'A4', 'F#5', 'A4', 'E5', 'A4'), 14, -11, 'vla.spic'); [coilup(f, -8, s, p) for f, s, p in ((770, 0, -.5), (776, 3, 0), (780, 5, .5), (786, 7, .4))]; run(770, 3, ('A4', 'D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6'), -8, mar)
-    [dot(f, k, 1) for f, k in ((802, 'D'), (804, 'A'), (812, 'F'))]; whoosh(811, .4, -8, 3, 0, tail=.2); hitall(812, 'D2', 'D5', 1, True); timp(812, 'D', 2); crash(812, 0); chord(812, 72, ('D2', 'D3', 'A3', 'F#4', 'A4', 'D5', 'F#5'), -10, .05, .8); [brass(a, d, m, -10) for a, d, m in ((812, 12, 'A4'), (824, 24, 'D5'))]; keys(812, ('D2', 'A2', 'F#3', 'A3', 'D4'), 40, -6, .6, -7)
+    [dot(f, k, 1) for f, k in ((802, 'D'), (804, 'A'), (812, 'F'))]; whoosh(811, .4, -8, 3, 0, tail=.2); hitall(812, 'D2', 'D5', 1, True); timp(812, 'D', 2); crash(812, 0); chord(812, 116, ('D2', 'D3', 'A3', 'F#4', 'A4', 'D5', 'F#5'), -10, .05, .8); [brass(a, d, m, -10) for a, d, m in ((812, 12, 'A4'), (824, 24, 'D5'))]; keys(812, ('D2', 'A2', 'F#3', 'A3', 'D4'), 40, -6, .6, -7)
     for i, m in enumerate(('A4', 'D5', 'F#5', 'A5', 'D6')): harp(836+6*i, m, -9, -.3+.15*i)
-    bass(848, ((0, 'G2', 5), (4, 'A2', 5)), -4); [snap(f, -11, i) for i, f in enumerate((848, 872))]
-    # ------------------------------------------------ 881 up they snap. The marker squeaks, and it all begins again
-    [coilup(881+i*.5, -4, 5+i, .4*(-1)**i) for i in range(3)]; whoosh(889, .35, -4, 5, 0, tail=.1); squeak(895, 904, -3, 0); trem(890, 912, ('D2', 'D3', 'A3', 'D4', 'F4'), -15, .7); put('click', (K('chipLay2', semis=2, cut=.08), 911, -2, .2, -11), (K('dieThrow1', semis=5, cut=.1), 911, -4, .2, -11)); roll(900, 911, -22, -10, 1.); whoosh(911, .3, -9, 2, 0, tail=.1)
+    bass(848, ((0, 'G2', 5), (4, 'A2', 5)), -4); [snap(f, -11, i) for i, f in enumerate((852, 900))]
+        # the question, the button, the press: like a message that is sent
+    marh(840, 'F#5', -8); harp(843, 'A5', -10); pop(856, 6, -5); put('click', (K('ui/switch7', cut=.06), 876, -1, 0, -10), (K('ui/click3', cut=.05), 876, -3, 0, -10)); chime(877, 'A5', -8, -.1, .5); chime(880, 'D6', -7, .1, .8); harp(894, 'A4', -13); harp(906, 'D5', -14)
+    # ------------------------------------------------ 929 up they snap. The marker squeaks, and it all begins again
+    [coilup(929+i*.5, -4, 5+i, .4*(-1)**i) for i in range(3)]; whoosh(937, .35, -4, 5, 0, tail=.1); squeak(943, 952, -3, 0); trem(938, 960, ('D2', 'D3', 'A3', 'D4', 'F4'), -15, .7); put('click', (K('chipLay2', semis=2, cut=.08), 959, -2, .2, -11), (K('dieThrow1', semis=5, cut=.1), 959, -4, .2, -11)); roll(948, 959, -22, -10, 1.); whoosh(959, .3, -9, 2, 0, tail=.1)
 
 FCY = [os.path.basename(p)[:-4] for p in sorted(glob.glob(VC+'Finger Cymbals/*.wav'))]
-RIDE = ((0, 1), (40, 0), (71, 0), (90, 1), (143, 0), (163, 1), (215, -1), (220, -3), (300, -3), (312, -1), (395, 0), (408, 2.5), (504, 3), (508, 2), (520, -2), (552, -1), (650, -1), (720, -1), (768, 0), (811, 1), (812, 2), (850, 0), (885, 0), (912, 1))          # frame, dB
+RIDE = ((0, 1), (40, 0), (71, 0), (90, 1), (143, 0), (163, 1), (215, -1), (220, -3), (300, -3), (312, -1), (395, 0), (408, 2.5), (504, 3), (508, 2), (520, -2), (552, -1), (650, -1), (720, -1), (768, 0), (811, 1), (812, 2), (850, 0), (932, 0), (960, 1))          # frame, dB
 if __name__ == '__main__': from ten.committee.edit import END; write(film, END, RIDE, gains=dict(solo=5.5, str=-5, thunder=3., drip=-1, squeak=-3, slide=0, cloth=0))
