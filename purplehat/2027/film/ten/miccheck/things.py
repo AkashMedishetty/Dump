@@ -8,8 +8,8 @@ _area = area
 def area(*a, **k): o = _area(*a, **k); o.visible_camera = False; return o
 HW, YB, YF, HZ = 1050., 1300., -1800., 950.                                                # the hall: half its width, back wall, wall with the door, ceiling
 PAL = dict(blue=dict(wall='#1344DC', low='#0A2CA6', floor='#0A2C9C', glow='#2C6AFF', wash='#3F7BFF', gold='#FF9A2A', k=1.),
-           white=dict(wall='#F1F4FB', low='#C9D3EA', floor='#E4E9F4', glow='#F4F8FF', wash='#FFFFFF', gold='#FFC878', k=.62),
-           gold=dict(wall='#E8B056', low='#B67A24', floor='#8A5A1E', glow='#FFC765', wash='#FFD58E', gold='#FFF1D6', k=.8),
+           white=dict(wall='#F1F4FB', low='#C9D3EA', floor='#E4EAF6', glow='#EEF4FF', wash='#F4F8FF', gold='#5C93FF', k=1., beam='#2C6AFF'),
+           gold=dict(wall='#F6D08A', low='#E9A848', floor='#D9A95E', glow='#FFDC96', wash='#FFF3DC', gold='#FFF1D6', k=1.1),
            indigo=dict(wall='#17148A', low='#100C66', floor='#0D0B56', glow='#3B4CFF', wash='#6D8DFF', gold='#FF9A2A', k=.9))
 def mathy(m):
     """Small helpers for a node tree."""
@@ -80,7 +80,7 @@ class Hall:
         p = PAL[pal]; s.p = p; s.F = list(F); s.n = n = n or pal; s.root = R = empty('hall', (x, 0, 0)); W = lambda nm, g=0., k=1.: wall_mat('mh-%s-%s' % (nm, n), p, g, k, s.F, wash)
         quad('floor', [(-HW, YF-20, 0), (HW, YF-20, 0), (HW, YB+20, 0), (-HW, YB+20, 0)], floor_mat('mh-floor-'+n, p['floor'], .13 if pal != 'white' else .2), R)
         a_ = np.linspace(0, 2*math.pi, 160, endpoint=False); mesh_obj('disc', [(150*math.cos(e), 150*math.sin(e), .06) for e in a_], [tuple(range(160))], coat('mh-disc-'+n, dict(blue='#EEF2FB', white='#1B57F0', gold='#FFF6E4', indigo='#DDE4FA')[pal], .30, .03, spec=.4), False, R)
-        cl = principled('mh-ceil-'+n, dict(blue='#041478', white='#B9C4DE', gold='#6B4412', indigo='#0B0848')[pal], rough=.8, spec=.1); quad('ceil', [(-HW, YF-20, HZ), (-HW, YB+20, HZ), (HW, YB+20, HZ), (HW, YF-20, HZ)], cl, R)
+        cl = principled('mh-ceil-'+n, dict(blue='#041478', white='#D5DFF3', gold='#E9B863', indigo='#0B0848')[pal], rough=.8, spec=.1); quad('ceil', [(-HW, YF-20, HZ), (-HW, YB+20, HZ), (HW, YB+20, HZ), (HW, YF-20, HZ)], cl, R)
         if back: flutes('back', (HW, YB), (-HW, YB), HZ, W('back', gold*.9), R)
         if 1 in sides: flutes('right', (HW, YF), (HW, YB), HZ, W('side', gold, .62), R)
         if -1 in sides: flutes('left', (-HW, YB), (-HW, YF), HZ, W('side', gold, .62), R)
@@ -108,7 +108,7 @@ def truss_lights(H, FR, aim_, on, rows=((-420, 10), (120, 10), (640, 10), (1080,
             for f in FR: p, t = aim_(f, c, n, y); M.append(Matrix.Translation((x, y, z-10)) @ Matrix.Rotation(math.radians(p), 4, 'Z') @ Matrix.Rotation(math.pi-math.radians(t), 4, 'X'))
             bake(h, FR, M); e = lathe('lens', [(11.4, 16), (0, 16.6)], L0[g], 24, parent=h); e.visible_diffuse = False; i += 1
             if not k: continue
-            bm = beam_mat('mh-beam%d-%s' % (g, H.n), '#FFCB80' if g in gold else H.p['wash'], FR, lambda f, g=g: k*on(f, g)); v = mesh_obj('beam', CV, CF, bm, True, h); uvs(v, CU); v.visible_shadow = v.visible_diffuse = v.visible_glossy = False
+            bm = beam_mat('mh-beam%d-%s' % (g, H.n), '#FFCB80' if g in gold else H.p.get('beam', H.p['wash']), FR, lambda f, g=g: k*on(f, g)); v = mesh_obj('beam', CV, CF, bm, True, h); uvs(v, CU); v.visible_shadow = v.visible_diffuse = v.visible_glossy = False
 def asleep(H, FR, rows=((120, 8), (640, 8))):
     """The same lights, hanging there, dark."""
     truss_lights(H, FR, lambda f, i, n, y: ((i*67) % 90-45, 8+(i*31) % 17), lambda f, g: 0., rows=rows, k=0.)
@@ -275,7 +275,7 @@ def curtain(H, FR, open_, y=300., w=640., h=800., x0=0., zb=2.):
         F = [tuple(f) for f in grid(nu, nv)]; o = mesh_obj('curtain', shape(FR[0]), F if q < 0 else [f[::-1] for f in F], v, True, H.root); shape_anim(o, FR, [shape(f) for f in FR])
     tube('rail', [(x0-w/2-40, y, h+6), (x0+w/2+40, y, h+6)], 3.4, principled('mc-gold', '#E9B04E', metal=1., rough=.18), 20, 4, H.root)
 # ------------------------------------------------------------------ the mirror ball
-def mirror_ball(H, FR, place, turn, R=46., lit=lambda f: 1.):
+def mirror_ball(H, FR, place, turn, R=46., lit=lambda f: 1., hw=HW, yb=YB, yf=YF, n=1000):
     """place(f) -> (x, y, z), turn(f) -> degrees. Its flecks of light run over the walls and the floor."""
     nb = 34; V, F, b = [], [], 0
     for i in range(nb):
@@ -283,11 +283,11 @@ def mirror_ball(H, FR, place, turn, R=46., lit=lambda f: 1.):
         for j in range(m): a0, a1 = 2*math.pi*(j+.04)/m, 2*math.pi*(j+.96)/m; V += [(R*math.sin(t)*math.cos(a), R*math.sin(t)*math.sin(a), R*math.cos(t)) for t, a in ((t0, a0), (t1, a0), (t1, a1), (t0, a1))]; F.append((b, b+1, b+2, b+3)); b += 4
     e = empty('mball', (0, 0, 0), H.root); mesh_obj('tiles', V, F, principled('mm-tile', '#EDF1F8', metal=1., rough=.03), False, e); ball('coreb', R*.985, principled('mm-core', '#07103F', rough=.4), seg=48, parent=e); gd = principled('mc-gold', '#E9B04E', metal=1., rough=.18); lathe('cap', [(0, R+5), (3, R+5), (3.4, R+1), (12, R-1.4), (13, R-2.6)], gd, 40, e); c = empty('chain', (0, 0, 0), H.root); tube('wire', [(0, 0, R+4), (0, 0, 900)], .8, principled('mc-chrome', '#DDE2EC', metal=1., rough=.11), 12, 2, c)
     bake(e, FR, [Matrix.Translation(place(f)) @ Matrix.Rotation(math.radians(turn(f)), 4, 'Z') for f in FR]); bake(c, FR, [Matrix.Translation(place(f)) for f in FR])
-    g = np.random.default_rng(8); n = 1000; th = np.arccos(g.uniform(-.95, .75, n)); a0 = g.uniform(0, 6.28, n); sz = g.uniform(6., 12., n)
+    g = np.random.default_rng(8); th = np.arccos(g.uniform(-.95, .75, n)); a0 = g.uniform(0, 6.28, n); sz = g.uniform(6., 12., n)
     def dots(f):
         p = np.array(place(f)); a = a0+math.radians(turn(f)); d = np.stack([np.sin(th)*np.cos(a), np.sin(th)*np.sin(a), np.cos(th)], 1); T = np.full(n, 1e9); ax = np.zeros(n, int)
-        for k, lo, hi in ((0, -HW+18, HW-18), (1, YF+20, YB-18), (2, .8, 1e6)): q = np.where(d[:, k] > 0, (hi-p[k])/np.maximum(d[:, k], 1e-6), (lo-p[k])/np.minimum(d[:, k], -1e-6)); ax = np.where(q < T, k, ax); T = np.minimum(T, q)
-        c = p+d*T[:, None]; E = np.eye(3); u = E[(ax+1) % 3]; w = E[(ax+2) % 3]; u1 = u-d*(u*d).sum(1)[:, None]*0; s_ = sz*(T/900.)**.5; st = np.minimum(1/np.maximum(np.abs(d[np.arange(n), ax]), .3), 2.2); return np.stack([c-u1*s_[:, None]*st[:, None], c-w*s_[:, None], c+u1*s_[:, None]*st[:, None], c+w*s_[:, None]], 1).reshape(-1, 3)
+        for k, lo, hi in ((0, -hw+18, hw-18), (1, yf+20, yb-18), (2, .8, 1e6)): q = np.where(d[:, k] > 0, (hi-p[k])/np.maximum(d[:, k], 1e-6), (lo-p[k])/np.minimum(d[:, k], -1e-6)); ax = np.where(q < T, k, ax); T = np.minimum(T, q)
+        c = p+d*T[:, None]; E = np.eye(3); u = E[(ax+1) % 3]; w = E[(ax+2) % 3]; u1 = u-d*(u*d).sum(1)[:, None]*0; s_ = sz*(T/900.)**.5*(c[:, 1] > (150 if hw < HW else -1e9)); st = np.minimum(1/np.maximum(np.abs(d[np.arange(n), ax]), .3), 2.2); return np.stack([c-u1*s_[:, None]*st[:, None], c-w*s_[:, None], c+u1*s_[:, None]*st[:, None], c+w*s_[:, None]], 1).reshape(-1, 3)
     o = mesh_fast('flecks', dots(FR[0]), np.arange(4*n).reshape(-1, 4), [glow('mm-fleck', '#EAF2FF', FR, lambda f: 5.*lit(f))], H.root); shape_anim(o, FR, [dots(f) for f in FR]); o.visible_shadow = o.visible_diffuse = False
 # ------------------------------------------------------------------ two hundred chairs
 def chairs(H, FR, q, rows=10, half=10, y0=-300., dy=92., dx=54., aisle=110., gold=False, tip=None):
@@ -314,7 +314,7 @@ def carpet(H, FR, laid, y0=-1690., y1=-17., W_=150., T=.9, core=7.):
     n = len(sg)*9; F = grid(len(sg), 9); e = lambda i, j: i*9+j; rim = [(e(i, 0), e(i, 0)+n, e(i+1, 0)+n, e(i+1, 0)) for i in range(len(sg)-1)]+[(e(i, 8), e(i+1, 8), e(i+1, 8)+n, e(i, 8)+n) for i in range(len(sg)-1)]+[(e(len(sg)-1, j), e(len(sg)-1, j)+n, e(len(sg)-1, j+1)+n, e(len(sg)-1, j+1)) for j in range(8)]; o = mesh_obj('carpet', verts(laid(FR[0])), [tuple(f)[::-1] for f in F]+[tuple(f+n) for f in F]+rim, m, True, H.root); uv = np.stack([np.repeat(w[None]*W_/2, len(sg), 0), np.repeat(sg[:, None], 9, 1)], -1).reshape(-1, 2); uvs(o, np.vstack([uv, uv])); shape_anim(o, FR, [verts(laid(f)) for f in FR]); return L_
 def laid_end(y0=-1690., y1=-17.): return y1-y0
 # ------------------------------------------------------------------ fountains of golden sparks
-def sparks(H, FR, time, xs=(-150., 150.), y=60., n=1100, seed=5, high=430., len_=1.):
+def sparks(H, FR, time, xs=(-150., 150.), y=60., n=1100, seed=5, high=430., len_=1., lamp=1.):
     """time(f): frames since they were lit; more than 40 is steady. Each spark is a thin streak along its own path."""
     g = np.random.default_rng(seed); N = n*len(xs); life = g.uniform(17, 34, N); born = g.uniform(0, 1, N)*life; sx = np.repeat(np.array(xs), n); v = g.normal(0, 1, (N, 3))*[1.35, 1.35, 0]; vz = g.uniform(.55, 1., N)*math.sqrt(2*1.0*high); G = 1.0; wd = g.uniform(.22, .62, N)
     def pos(a): a = a[:, None]; return np.concatenate([sx[:, None]+v[:, :1]*a, y+v[:, 1:2]*a, 8+vz[:, None]*a-.5*G*a*a], 1)
@@ -322,7 +322,7 @@ def sparks(H, FR, time, xs=(-150., 150.), y=60., n=1100, seed=5, high=430., len_
     def shape(f):
         t = time(f); ag = np.mod(t+born, life); alive = (ag <= t); ag = np.where(alive, ag, 0); P, Q = pos(ag), pos(np.maximum(ag-.95*len_, 0)); P[:, 2] = np.maximum(P[:, 2], .5); Q[:, 2] = np.maximum(Q[:, 2], .5); D = P-Q; D /= np.linalg.norm(D, axis=1)[:, None]+1e-6; U = np.cross(D, [0, 1., 0]); U /= np.linalg.norm(U, axis=1)[:, None]+1e-6; W = np.cross(D, U); r = (wd*np.clip((life-ag)/7., 0, 1)*alive)[:, None]; R = [P]+[Q*.35+P*.65+r*(math.cos(e)*U+math.sin(e)*W) for e in a_]+[Q]; return np.stack(R, 1).reshape(-1, 3)
     f0 = np.array([(0, 1, 2), (0, 2, 3), (0, 3, 1), (4, 2, 1), (4, 3, 2), (4, 1, 3)]); on = lambda f: 1. if time(f) > 0 else 0.; o = mesh_fast('sparks', shape(FR[0]), (f0[None]+5*np.arange(N)[:, None, None]).reshape(-1, 3), [glow('ms-spark', '#FFC163', FR, lambda f: 26*on(f))], H.root); shape_anim(o, FR, [shape(f) for f in FR]); o.visible_shadow = o.visible_diffuse = False; bd = principled('ms-pot', '#0A1550', rough=.35)
-    for x in xs: lathe('pot', [(0, 9), (5, 9), (7, 8), (8, 0)], bd, 32, H.root, (x, y, 0)); l = area('spk', (x, y-6, 150), (x*.2, y-80, 60), 60, 1., '#FFA63A', 260); l.parent = H.root; l.visible_glossy = False; bake_value(l.data, 'energy', FR, [max(1., 9e5*on(f)*(1+.12*math.sin(f*2.1+x))) for f in FR])
+    for x in xs: lathe('pot', [(0, 9), (5, 9), (7, 8), (8, 0)], bd, 32, H.root, (x, y, 0)); l = area('spk', (x, y-6, 150), (x*.2, y-80, 60), 60, 1., '#FFA63A', 260); l.parent = H.root; l.visible_glossy = False; bake_value(l.data, 'energy', FR, [max(1., 9e5*lamp*on(f)*(1+.12*math.sin(f*2.1+x))) for f in FR])
 # ------------------------------------------------------------------ the banner
 def banner(H, FR, down, y=330., w=460., h=620., zt=790., x0=0., flip=False):
     """down(f): 0 rolled up .. 1 hanging; the end swings out and snaps."""
@@ -333,10 +333,10 @@ def banner(H, FR, down, y=330., w=460., h=620., zt=790., x0=0., flip=False):
     bake(p, FR, M)
 
 # ------------------------------------------------------------------ everything at once, held still
-def chaos(H, FR, time, mic_turn, seed=0, dh=None, pipes_=True, seats=8):
+def chaos(H, FR, time, mic_turn, seed=0, dh=None, seats=8, side=1):
     """All of the show round the microphone, seen from the stage towards the door. time(f): 0 while everything hangs in the air. mic_turn(f): degrees; 180 looks at the lens, 0 at the door."""
     m = Mic(parent=H.root); R_ = [Matrix.Rotation(math.radians(mic_turn(f)), 4, 'Z') for f in FR]; bake(m.neck, FR, R_); gd = garland(H, [FR[0]], lambda f: (0, 0, .03, 0)); bake(gd, FR, R_); carpet(H, [FR[0]], lambda f: laid_end()); strewn(H, n=11000, FR=FR); chairs(H, [FR[0]], lambda f, d, k: (0, 0, 0), rows=seats, half=7)
-    in_air(H, FR, lambda f: time(f), 3800, box=(-520, 520, -1100, 110, 20, 640), keep=lambda B: (np.hypot(B[:, 0], B[:, 1]) > 26)); bubbles(H, FR, lambda f: 30+time(f), [(-60, 40, 176, 9), (58, -40, 205, 13), (-86, -60, 222, 12), (22, -120, 232, 11), (84, 24, 130, 10), (-30, -160, 150, 12), (120, -140, 160, 13)], 26, box=(-260, 260, -700, -120, 90, 420)); sparks(H, FR, lambda f: 60+time(f), xs=(-215., 215.), y=-210., len_=1.)
-    dq = empty('dq', (118, -150, 262), H.root); dq.rotation_euler = (0, 0, math.radians(150)); d = dhol(H); d.parent = dq; web = weave('md-web', '#1B52EA', .5)
+    in_air(H, FR, lambda f: time(f), 3800, box=(-520, 520, -1100, 110, 20, 640), keep=lambda B: (np.hypot(B[:, 0], B[:, 1]) > 26)); bubbles(H, FR, lambda f: 30+time(f), [(-60, 40, 176, 9), (58, -40, 205, 13), (-86, -60, 222, 12), (22, -120, 232, 11), (84, 24, 130, 10), (-30, -160, 150, 12), (120, -140, 160, 13)], 26, box=(-260, 260, -700, -120, 90, 420)); sparks(H, FR, lambda f: 60+time(f), xs=(-215., 215.), y=-210., len_=1., lamp=.16)
+    dq = empty('dq', (side*112, -150, 270), H.root); dq.rotation_euler = (0, 0, math.radians(150 if side > 0 else 30)); d = dhol(H); d.parent = dq; web = weave('md-web', '#1B52EA', .5)
     for q in (-1, 1): st = strap(H, [(q*36*(1-u)**.9, 0, 34+470*u) for u in np.linspace(0, 1, 30)], 7., web); st.parent = d
     M = empty('stickp', (0, 0, 0), d); u = np.linspace(0, 1, 40); tube('stick', np.stack([4.-9*np.sin(u*math.pi)*.6-5.5*u**6, 0*u, 38-41*u], 1), 1.05, principled('md-stick', '#D9A15A', rough=.35, coat=.4), 20, 5, M); dh = dh or (lambda f: (0., 38.)); bake(d, FR, [Matrix.Rotation(math.radians(dh(f)[0]), 4, 'Y') for f in FR]); bake(M, FR, [Matrix.Translation((44.6, 0, 38)) @ Matrix.Rotation(math.radians(-dh(f)[1]), 4, 'Y') @ Matrix.Translation((0, 0, -38)) for f in FR]); return m

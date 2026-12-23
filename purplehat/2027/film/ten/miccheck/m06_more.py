@@ -12,16 +12,16 @@ def build(F):
         truss_lights(H, FR, al, lit, rows=rows, k=.5); pipes(H, FR, lambda *a: 1., lambda f: -200); cards(H); bubbles(H, FR, lambda f: T_(f)*1.5+20, [(-46, -62, 128, 12.5), (-78, -20, 176, 14), (34, -72, 176, 9.), (-22, 30, 205, 12), (52, 10, 118, 11), (-64, 40, 236, 13), (20, 60, 236, 11), (76, 60, 204, 13)], 34)
         K = [(-3, (-24, -172, 142), (-14, 0, 162), -3., 25, 4.5, (0, -20, 150)), (22, (6, -158, 150), (0, 0, 168), 3., 25, 4.5, (0, -20, 150))]
     if w == 'curtain':
-        truss_lights(H, FR, lambda *a: (0, 6), lit, rows=((900, 10),), k=.6); pipes(H, FR, lambda *a: 1., lambda f: -100+T_(f)*36); cards(H); curtain(H, FR, lambda f: ramp(T_(f), 2, 15)); l = area('gold', (0, 520, 40), (0, 640, 420), 500, 2.2e6, '#FFA63A', 60); l.visible_glossy = False
+        truss_lights(H, FR, lambda *a: (0, 6), lit, rows=((130, 10), (900, 10)), k=.5); pipes(H, FR, lambda *a: 1., lambda f: -100+T_(f)*36); cards(H); curtain(H, FR, lambda f: ramp(T_(f), 2, 15)); l = area('gold', (0, 520, 40), (0, 640, 420), 500, 2.2e6, '#FFA63A', 60); l.visible_glossy = False
         K = [(-3, (-20, -210, 96), (-10, 0, 196), 0., 21, 5.6, (0, 0, 150)), (22, (-12, -160, 104), (-6, 0, 204), 0., 21, 5.6, (0, 0, 150))]
     if w == 'ball':
-        pipes(H, FR, lambda *a: 1., lambda f: -200); cards(H); pl = lambda f: (-52., 60., 236+420*(1-back(ramp(T_(f), 0, 9), 1.1))); mirror_ball(H, FR, pl, lambda f: 40+T_(f)*3.2, lit=lambda f: ramp(T_(f), 2, 9)); [setattr(area('bspot', (x, -300, 560), (-52, 60, 236), 40, 2.4e6, hx), 'visible_glossy', True) for x, hx in ((-380, '#FFFFFF'), (330, '#FFB452'))]
+        pipes(H, FR, lambda *a: 1., lambda f: -200); cards(H); truss_lights(H, FR, al, lit, rows=((560, 10),), k=.35); pl = lambda f: (-52., 60., 236+420*(1-back(ramp(T_(f), 0, 9), 1.1))); mirror_ball(H, FR, pl, lambda f: 40+T_(f)*3.2, lit=lambda f: ramp(T_(f), 2, 9)); [setattr(area('bspot', (x, -300, 560), (-52, 60, 236), 40, 2.4e6, hx), 'visible_glossy', True) for x, hx in ((-380, '#FFFFFF'), (330, '#FFB452'))]
         K = [(-3, (30, -190, 108), (-14, 0, 196), -4., 23, 5.6, (-10, 0, 170)), (22, (10, -176, 100), (-20, 0, 192), 2., 23, 5.6, (-10, 0, 170))]
     if w == 'chairs':
         chairs(H, FR, lambda f, d, k: tuple(snap(T_(f), d, k)[n] for n in ('q', 'tip', 'hop'))); truss_lights(H, FR, al, lit, rows=((-420, 10), (-1100, 10)), k=.4)
         K = [(-3, (-40, 128, 226), (6, -200, 132), 3., 22, 5.6, (0, -200, 100)), (22, (-10, 140, 250), (0, -200, 126), -1., 22, 5.6, (0, -200, 100))]
     if w == 'carpet':
-        pipes(H, FR, lambda *a: 1., lambda f: -200); cards(H); chairs(H, [FR[0]], lambda f, d, k: (0, 0, 0), rows=10, half=4); L_ = laid_end(); x = lambda f: L_*(.35+.65*(1-(1-ramp(T_(f), 0, 18))**1.5)); carpet(H, FR, x)
+        pipes(H, FR, lambda *a: 1., lambda f: -200); cards(H); truss_lights(H, FR, al, lit, rows=((-420, 10), (560, 10)), k=.35); chairs(H, [FR[0]], lambda f, d, k: (0, 0, 0), rows=10, half=4); L_ = laid_end(); x = lambda f: L_*(.35+.65*(1-(1-ramp(T_(f), 0, 18))**1.5)); carpet(H, FR, x)
         K = [(-3, (-40, -1300, 74), (0, -700, 66), -6., 22, 8., (0, -1050, 20)), (6, (-36, -790, 62), (0, -260, 72), -4., 22, 8., (0, -560, 30)), (14, (-32, -320, 50), (0, 0, 104), -2., 22, 8., (0, -90, 40)), (22, (-28, -225, 44), (0, 0, 112), 0., 22, 8., (0, -20, 80))]
     if w == 'sparks':
         pipes(H, FR, lambda *a: 1., lambda f: -200); cards(H); carpet(H, [FR[0]], lambda f: laid_end()); sparks(H, FR, lambda f: (T_(f)+1.)*1.35, xs=(-112., 112.), y=20.); truss_lights(H, FR, al, lit, rows=((640, 10),), k=.4)

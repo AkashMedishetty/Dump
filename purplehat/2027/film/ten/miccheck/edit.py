@@ -6,6 +6,6 @@ CUTS = (('m01_tap', 0, 60), ('m02_one', 60, 120), ('m03_two', 120, 180), ('m04_d
         ('m07_hush', 440, 500), ('m08_turn', 500, 560), ('m09_other', 560, 600), ('m10_through', 600, 744), ('m11_loop', 744, 760))
 SET = dict(m05b_garland='m05_haze', m06a_bubbles='m06_more', m06b_curtain='m06_more', m06c_ball='m06_more', m06d_chairs='m06_more', m06e_carpet='m06_more', m06f_sparks='m06_more', m06g_banner='m06_more', m08_turn='m07_hush', m09_other='m07_hush', m11_loop='m01_tap')
 WORD, NAME = {}, {}
-STILL = ((104, 118), (512, 540), (690, 738))                                               # here the final may compute more frames
-HITS = ((40, .5), (90, 1.3), (140, .5), (200, 1.1), (220, .8), (278, .5), (380, .3), (398, .8), (440, .0), (570, 1.2)); CALM = ((0, 8), (440, 560), (680, 760))
+STILL = ((104, 118), (512, 540), (666, 726))                                               # here the final may compute more frames
+HITS = ((40, .5), (90, 1.3), (140, .5), (200, 1.1), (220, .8), (278, .5), (380, .3), (398, .8), (440, .0), (570, 1.2)); CALM = ((0, 8), (440, 560), (664, 726), (750, 760))
 INK = dict(m09_other=0)

@@ -1,9 +1,9 @@
 """180-240: "Check." A big dhol swings in on its strap. The stick hits, the skin throws a ring through the confetti, everything jumps, and the microphone stands there as before."""
 from ten.miccheck.things import *
-A = START['m04_dhol']; BOUNCES = (4, 2); H1, H2 = 20, 40; TOP = np.array([-58., 40., 760.]); D0 = np.array([-58., 40., 222.])
+A = START['m04_dhol']; BOUNCES = (4, 2); H1, H2 = 20, 40; TOP = np.array([-50., 40., 760.]); D0 = np.array([-50., 40., 222.])
 def swing(t):
     """How far the drum hangs out of its place, in degrees: it comes in from the left and settles; each stroke pushes it."""
-    a = -64*(1-ramp(t, 1, 14))**1.7 if t < 14 else 9*math.sin((t-14)*.26)*math.exp(-(t-14)/22.); return a-sum(3.2*math.exp(-(t-h)/8.)*math.sin((t-h)*.5) for h in (H1, H2) if t > h)
+    a = -64*(1-ramp(t, 1, 14))**1.7 if t < 14 else 4*math.sin((t-14)*.26)*math.exp(-(t-14)/22.); return a-sum(3.2*math.exp(-(t-h)/8.)*math.sin((t-h)*.5) for h in (H1, H2) if t > h)
 def stick_a(t):
     a = 0.
     for h in (H1, H2):
