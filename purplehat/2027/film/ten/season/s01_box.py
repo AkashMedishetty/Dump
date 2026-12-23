@@ -4,7 +4,7 @@ from ten.season import s02_climb as NEXT
 BOUNCES = (4, 2)
 def lid(t):
     """How far the lid is open, degrees. The same at 0 and at 520."""
-    if t < 0: return mix(5, 25, smooth(ramp(t, -25, -16)))-18*smooth(ramp(t, -8, 0))-2*0
+    if t < 0: return mix(5, 25, smooth(ramp(t, -30, -23)))-18*smooth(ramp(t, -8, 0))-2*0
     a = 7+3.5*math.sin(t*1.1)*ramp(t, 0, 3)*(1-ramp(t, 9, 10)) if t < 10 else 0.
     if t >= 10: d = t-10; a = 7*(1-in2(ramp(t, 10, 13)))+1.6*math.exp(-max(0, t-13)/2.)*abs(math.sin(max(0, t-13)*1.0)); a += 22*back(ramp(t, 17, 25), 1.4)+.9*math.sin(t*.7)*ramp(t, 26, 28); a -= 19*in2(ramp(t, 44, 48))
     return a
@@ -23,5 +23,6 @@ def build(F):
         d = Vector((math.sin(math.radians(look))*.9, -1.0, -.10+.25*math.sin(t*.35))).normalized(); zc = d; xc = Vector((0, 0, 1)).cross(zc).normalized()*-1; yc = zc.cross(xc); R_ = Matrix((xc, yc, zc)).transposed().to_4x4(); MC.append(Matrix.Translation(Vector(P[-1])) @ R_)
     o = ribbons_mesh('looker', Q[0], [0, 0], ribbon_mat(), 2.3, b); shape_anim(o, FR, [q.reshape(-1, 3) for q in Q]); s = o.modifiers.new('t', 'SOLIDIFY'); s.thickness = .12; bake(cm, FR, MC)
     area('fill', (260, -480, 330), (0, 0, 130), 260, 300000., '#A9C4FF').visible_glossy = False; area('rim', (330, 210, 300), (0, -150, 20), 120, 420000., '#FFD9A6').visible_glossy = False
+    if min(FR) >= 300: q_ = area('in', (0, BOXAT[1]-14, 34), (0, BOXAT[1]+16, 18), 50, 5200., '#FFF1DC', 8); q_.visible_camera = q_.visible_glossy = False          # the light that falls in under the lid
     y = BOXAT[1]; P0 = (20, y-232, 40); K = path_cam([(-28, (0, y+6, 28.6), (0, y+40, 23), 0., 22, 11., (0, y+20, 22)), (-19, (0, y-2, 29.6), (0, y+34, 24), 0., 22, 11., (0, y+16, 22)), (-13, (1, y-24, 38), (0, y+14, 24), 2., 24, 11., (0, y, 24)), (-7, (10, y-112, 50), (0, y-6, 20), 3., 36, 11., (0, y-20, 22)), (0, P0, (0, y-20, 4), 0., 50, 11., (0, y-21, 22)), (3, (19, y-230, 39.6), (0, y-20, 4.2), 0., 50, 11., (0, y-21, 22)), (20, (17, y-214, 39), (1, y-20, 6), -.4, 50, 11., (4, y-24, 28)), (32, (20, y-122, 45), (9, y-22, 27), .6, 50, 11., (11, y-30, 39)), (42, (15, y-116, 44), (9, y-22, 27), -.4, 50, 11., (11, y-30, 39)), (50, (3, -356, 34), (0, -222, 15), 0., 35, 8., (0, -240, 15)), (TIP+1, (0, -370, 15), (0, -236, 12), -2., 32, 8., (0, -255, 10))])
     Cam(cam, lambda f: K(T_(f)), FR); return None, lambda f: dict(ev=-.08, bloom=.08, vig=.13, contrast=1.07, sat=1.03)

@@ -3,7 +3,9 @@
 BEAT, BAR, END = 13, 52, 520
 CUTS = (('s01_box', 0, 52), ('s02_climb', 52, 182), ('s03_tree', 182, 286), ('s04_top', 286, 364), ('s05_mark', 364, 494), ('s06_inside', 494, 520))
 SET = dict(s03_tree='s02_climb', s04_top='s02_climb', s05_mark='s02_climb', s06_inside='s01_box')
-NAME = {}
+import os
+YEAR = int(os.environ.get('YEAR', '2027'))                                                 # YEAR=2026: the version for 24 December 2026
+NAME = dict(year=str(YEAR), next=str(YEAR+1))                                                  # no scenes: words.js reads the two years here
 STILL = ((380, 478),)
 HITS = ((58, .7), (66, .4), (351, .35)); CALM = ((0, 1), (519, 520))
 INK = {k: 0 for k, _, _ in CUTS}

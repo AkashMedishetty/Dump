@@ -1,7 +1,7 @@
 """The world of "Lanyards on holiday.": a white room with a blue floor in low winter sun, the box, the badges, and the lanyards. 1 unit = 1 cm.
 Every lanyard has a way of its own: out of the box, over the floor, round the tree, up its side, and at the end a place where it hangs as a bough. run() says where all of them are at a frame."""
 from ten.kit import *
-from ten.season.edit import TIP, ON, GO, HOPS, END
+from ten.season.edit import TIP, ON, GO, HOPS, END, YEAR
 HT, RB, BACK, BOXAT = 296., 92., 330., (0., -222.)                                             # the tree: height, radius at the foot; the wall behind it; the middle of the box
 def link_out(o): me = o.data; bpy.data.objects.remove(o); return me
 def env(z): return RB*np.maximum(1-np.asarray(z, float)/HT, 0)**.93                           # radius of the tree at a height
@@ -123,7 +123,7 @@ def box():
     c = paper('s-board', '#FCFBF8', '#F1EFE9', scale=.5, rough=.8); inn = principled('s-boardin', '#D9DEEA', rough=.9); root = empty('box'); t = .5
     for sx, sy, lx, ly in ((BX, t, 0, -BY/2+t/2), (BX, t, 0, BY/2-t/2), (t, BY-2*t, -BX/2+t/2, 0), (t, BY-2*t, BX/2-t/2, 0)): rbox('side', sx, sy, BZ, .12, c, 2, loc=(lx, ly, BZ/2), parent=root)
     rbox('foot', BX-.4, BY-.4, t, .1, c, 2, loc=(0, 0, t/2), parent=root); lb = principled('s-label', '#1C55EE', rough=.5); wh = principled('s-pw', '#FFFFFF', rough=.5); mesh_obj('label', [(x, -BY/2-.03, z) for x, z in rounded(38, 13, 1.2, 8)], [tuple(range(len(rounded(38, 13, 1.2, 8))))], lb, False, root).location = (0, 0, 8.5)
-    v, f = flat_text('Lanyards 2027', 4.6, wide=33.); v = np.asarray(v, float); mesh_obj('lt', np.stack([v[:, 0], np.full(len(v), -BY/2-.06), v[:, 1]+16.2], 1), f, wh, False, root); v, f = flat_text('PurpleHat Events', 2.0); v = np.asarray(v, float); mesh_obj('lt2', np.stack([v[:, 0], np.full(len(v), -BY/2-.06), v[:, 1]+11.6], 1), f, wh, False, root)
+    v, f = flat_text('Lanyards %d' % YEAR, 4.6, wide=33.); v = np.asarray(v, float); mesh_obj('lt', np.stack([v[:, 0], np.full(len(v), -BY/2-.06), v[:, 1]+16.2], 1), f, wh, False, root); v, f = flat_text('PurpleHat Events', 2.0); v = np.asarray(v, float); mesh_obj('lt2', np.stack([v[:, 0], np.full(len(v), -BY/2-.06), v[:, 1]+11.6], 1), f, wh, False, root)
     hinge = empty('lid', (0, BY/2+.5, BZ+.6), root); L_ = BX+1.6; D = BY+1.6; H_ = 6.5; rbox('top', L_, D, t, .15, c, 2, loc=(0, -D/2+.3, 0), parent=hinge)
     for sx, sy, lx, ly in ((L_, t, 0, -D+.3+t/2), (L_, t, 0, .3-t/2), (t, D, -L_/2+t/2, -D/2+.3), (t, D, L_/2-t/2, -D/2+.3)): rbox('rim', sx, sy, H_, .12, c, 2, loc=(lx, ly, -H_/2), parent=hinge)
     return root, hinge
