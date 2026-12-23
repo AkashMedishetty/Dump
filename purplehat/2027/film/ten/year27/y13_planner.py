@@ -1,7 +1,7 @@
 """636-732. A planner on the wall: 52 round white discs, one for each week. They turn over, one after the other, very fast: booked. One stays white. A fingertip presses it; everything jumps off the wall and closes up to the mark, the last disc is its last dot."""
 from ten.year27.things import *
 from remember.floor import path, W as SW, RD, DOT
-A = START['y13_planner']; K_ = .075; COL, ROW, PIT, LINE = 8, 7, 107., 116.; OPEN = 29; HIT = 26; GO = 28.; R_ = 41*K_; TH = .9; MW = 720.; HX, HY = 90+30, math.pi
+A = START['y13_planner']; K_ = .075; COL, ROW, PIT, LINE = 8, 7, 107., 116.; OPEN = 29; HIT = 26; GO = 28.; R_ = 41*K_; TH = .9; MW = 720.
 def spot(i): return np.array([(i % COL-3.5)*PIT, 372-(i//COL)*LINE])
 def pointing():
     """The hand of the kit with only the index finger out: the other three roll in, the thumb lies on them."""
@@ -36,12 +36,12 @@ def build(F):
     wm = coat('y-mark', '#FFFFFF', .30, .03, spec=.5); parts = [(np.stack([np.asarray(v)[:, 0]*K_, np.full(len(v), -TH*.5-.03), (np.asarray(v)[:, 1]+MY)*K_], 1), f, 0) for v, f, _ in flat_mark(MW)]; mk = merged('mark', parts, [wm], False); m = mk.modifiers.new('t', 'SOLIDIFY'); m.thickness = TH*.8; m.offset = -1; m = mk.modifiers.new('b', 'BEVEL'); m.width = .06; m.segments = 2; m.limit_method = 'ANGLE'; bake_vis(mk, FR, [not v for v in vis_d])
     # the hand
     if T_(FR[0]) < 46:
-        V, Q_ = pointing(); sk = principled('y-skin', '#8E5B3F', rough=.48, sss=.35, sss_radius=(1., .35, .2), spec=.4); root = empty('hand'); tilt = empty('h2', (0, 0, 0), root); hd = mesh_obj('hand', V, Q_, sk, True, tilt); m = hd.modifiers.new('s', 'SUBSURF'); m.render_levels = m.levels = 1
+        V, Q_ = pointing(); sk = principled('y-skin', '#8E5B3F', rough=.48, sss=.35, sss_radius=(1., .35, .2), spec=.4); global WHERE; root = empty('hand'); WHERE = dict(tip=(root, (0, 0, 0))); tilt = empty('h2', (0, 0, 0), root); hd = mesh_obj('hand', V, Q_, sk, True, tilt); m = hd.modifiers.new('s', 'SUBSURF'); m.render_levels = m.levels = 1
         tip = V[(V[:, 0] < 0) & (V[:, 0] > -2.6)]; tip = tip[tip[:, 1].argmax()]; hd.location = tuple(-tip-np.array([0, 0, .55])*1); nl = principled('y-nail', '#D8A58C', rough=.22, spec=.6); a = np.linspace(-1, 1, 7); Nv = [(x*.52*(1-.10*v*v), v*.62, -.16*(1-x*x)-.02) for v in np.linspace(-1, 1, 6) for x in a]; nail = mesh_obj('nail', Nv, [(i*7+j, i*7+j+1, i*7+j+8, i*7+j+7) for i in range(5) for j in range(6)], nl, True, tilt); nail.location = tuple(np.array(hd.location)+tip+[0.02, -1.05, -.62]); nail.rotation_euler = (.12, 0, -.06)
         cu, ja = principled('y-cuff', '#FFFFFF', rough=.8), pile_cloth('y-sleeve', '#160A52'); bx, by = V[V[:, 1] < -7][:, 0].mean(), -7.; ce = np.array([bx, 0, V[V[:, 1] < -6.6][:, 2].mean()])+np.array(hd.location)
         for nm, y0, y1, r0, r1, mt in (('cuff', -5.4, -9., 3.45, 3.6, cu), ('sleeve', -6.6, -60., 4.2, 6.2, ja)): z = np.linspace(y0, y1, 24); o = lathe(nm, [(r0-.35, 0)]+[(r0, .0)]+[(mix(r0, r1, q)+(.18*math.sin(q*40) if nm == 'sleeve' else 0), abs(v-y0)) for q, v in zip(np.linspace(0, 1, 24), z)], mt, 48, tilt); o.rotation_euler = (math.pi/2, 0, 0); o.location = (ce[0], y0+hd.location.y, ce[2])
         # palm to the wall, finger down on the disc, arm from the lower right
-        tilt.matrix_basis = Matrix.Rotation(math.radians(-38), 4, 'Y') @ Matrix.Rotation(math.radians(HX), 4, 'X') @ Matrix.Rotation(HY, 4, 'Y'); M = []; p = spot(OPEN)*K_
-        for f in FR: t = T_(f); c = smooth(ramp(t, 8, 19)); dn = smooth(ramp(t, HIT-4, HIT)); up_ = smooth(ramp(t, HIT+1, HIT+10)); M.append(Matrix.Translation((p[0]+34*(1-c)+46*up_**1.4, -TH/2-3.2*(1-dn)+.36*dn-9*(1-c)-14*up_, p[1]-3.-40*(1-c)-34*up_+3.*c)))
+        fd = Vector((-.50, .52, .69)).normalized(); pn = (Vector((0, 1, 0))-fd*fd.y).normalized(); xn = fd.cross(pn); tilt.matrix_basis = Matrix((xn, fd, pn)).transposed().to_4x4(); M = []; p = spot(OPEN)*K_
+        for f in FR: t = T_(f); c = smooth(ramp(t, 8, 19)); dn = smooth(ramp(t, HIT-4, HIT)); up_ = smooth(ramp(t, HIT+1, HIT+10)); M.append(Matrix.Translation((p[0]+34*(1-c)+46*up_**1.4, -TH/2-3.2*(1-dn)+.36*dn-9*(1-c)-14*up_, p[1]-40*(1-c)-34*up_)))
         bake(root, FR, M)
     area('low', (20, -110, -90), (0, 0, 0), 90, 15000., '#8FB2FF'); Lens(K_, 50, fstop=11., size=.9).go(cam, FR); return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.08, sat=1.02)

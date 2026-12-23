@@ -67,7 +67,7 @@ def look(D, B, T, lo, h, eye, M, foc, w, hh, sy, y0, y1, k, cb, cw, sun, sky, ou
             out[r, c, 0], out[r, c, 1], out[r, c, 2], out[r, c, 3] = R0, G0, B0, 1-A
 def puffs(t):
     """The burst: throws in all directions out of one point low behind the digits, quick at first, then hanging in the air."""
-    g = np.random.default_rng(21); C, R, W, S = [], [], [], []; e = 1-np.exp(-max(t+3.5, .05)/5.5)
+    g = np.random.default_rng(21); C, R, W, S = [], [], [], []; e = 1-np.exp(-max(t+7.5, .05)/5.5)
     for k in range(92):
         a = g.uniform(-.15, 1.15)*math.pi if k < 62 else g.uniform(1.05, 1.95)*math.pi; far = g.uniform(1.0, 7.4)*(1. if k < 62 else .85); dep = g.uniform(-1.4, 3.2); blue = 1. if g.uniform() < .74 or dep > 1.6 else g.uniform(0, .5); r1 = g.uniform(.75, 2.1); s = far*(e+.010*t); C.append([math.cos(a)*s*.80, .5+dep*e, -2.+math.sin(a)*s*(1. if math.sin(a) > 0 else 1.15)-.0009*t*t]); R.append(r1*(.22+.85*e+.006*t)); W.append((.35+1.0*math.exp(-max(t, 0)/20.))*g.uniform(.55, 1.2)); S.append([k+1., blue, math.cos(a), math.sin(a)])
     return tuple(np.array(v, np.float64) for v in (C, R, W, S))

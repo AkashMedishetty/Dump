@@ -4,7 +4,7 @@ A = START['y04_mango']; K_ = .13
 def leaf_(n=9):
     a = np.linspace(0, 1, n); w = .115*np.sin(math.pi*a**.85)**.8+.004; V = [(x, s*q, -.10*x*x*2+.05*abs(s)) for x, q in zip(a, w) for s in (-1, 0, 1)]; return np.array(V), [(i*3+j, (i+1)*3+j, (i+1)*3+j+1, i*3+j+1) for i in range(n-1) for j in range(2)]
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=229, el=41, power=5.4, hex_='#FFF0D4', sky_hex='#2F6BFF', sky=.80, angle=.42); d = Vector(s_['dir']); g = np.random.default_rng(6)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=229, el=41, power=6.8, hex_='#FFF0D4', sky_hex='#2F6BFF', sky=.80, angle=.42); d = Vector(s_['dir']); g = np.random.default_rng(6)
     pl, k = fresh('y-plaster', '#FAFAF7', rough=.8, spec=.2); b, N, K__, M_, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; K__(bump(M_('ADD', M_('MULTIPLY', noise(P, .22, 6, .62), .8), M_('MULTIPLY', noise(P, 2.2, 5, .7), .25)), .30, .35), b.inputs['Normal']); wall(0, pl, 900)
     # between sun and wall: a dense crown with a hole in it, and leaves along the edge of the hole
     Y0_ = -30.; off = -d*(Y0_/d.y)*-1; blk = principled('gobo', '#000000'); lo, hi = np.array([-1150., -1450.]), np.array([1150., 1150.]); rings = [np.array([(lo[0], lo[1]), (hi[0], lo[1]), hi, (lo[0], hi[1])])]

@@ -16,11 +16,11 @@ def build(F):
     for p in E_:
         if all((p[0]-q[0])**2+(p[1]-q[1])**2 > 28.**2 for q in keep): keep.append(p)
     from scipy.spatial import cKDTree; E_ = np.array(keep); C = np.vstack([E_, C[cKDTree(E_).query(C)[0] > 28.]]); W = L.ground(C, 2.5); print('lamps', len(C))
-    B = field(33., (-660, 660), (-1240, 860), True, .02, 5); B = B[dist(B) < -24]; no = len(C); C = np.vstack([C, B]); W = np.vstack([W, L.ground(B, 2.5)])          # the rest of the floor is laid with lamps that wait
+    B = field(43., (-660, 660), (-1240, 860), True, .02, 5); B = B[dist(B) < -24]; no = len(C); C = np.vstack([C, B]); W = np.vstack([W, L.ground(B, 2.5)])          # the rest of the floor is laid with lamps that wait
     for i, (p, q) in enumerate(zip(C, W)):
         r = empty('l', (q[0], q[1], .05)); rz = g.normal(0, .35); r.rotation_euler = (0, 0, rz); link(bpy.data.objects.new('lamp', lamp), r); 
         if i >= no: continue
-        fo = link(bpy.data.objects.new('fl', flame), r); t0 = -5+17*((p[0]+430)*.5+(430-p[1])*.5)/860+g.uniform(-1., 1.); ph = g.uniform(0, 6); M, vis = [], []
+        fo = link(bpy.data.objects.new('fl', flame), r); t0 = -13+17*((p[0]+430)*.5+(430-p[1])*.5)/860+g.uniform(-1., 1.); ph = g.uniform(0, 6); M, vis = [], []
         for f in FR: t = T_(f); u = ramp(t, t0, t0+3); s = max(.02, back(u, 3.))*(1+.10*math.sin(t*1.3+ph)+.06*math.sin(t*2.9+ph*2)); M.append(Matrix.Translation((0, -3.55, 2.45)) @ Matrix.Rotation(-rz, 4, 'Z') @ Matrix.Rotation(.10*math.sin(t*.5+p[0]*.01)+.05*math.sin(t*1.7+ph), 4, 'Y') @ Matrix.Diagonal((1.15*min(s, 1.1), 1.15*min(s, 1.1), s, 1))); vis.append(u > 0)
         bake(fo, FR, M, None if all(vis) else vis)
-    o = area('moon', (-220, 160, 260), (0, 0, 0), 120, 1500000., '#3F74FF'); o.visible_glossy = False; area('front', (60, -260, 200), (0, 0, 0), 120, 60000., '#5B8CFF'); L.go(cam, FR); return None, lambda f: dict(bloom=.16, vig=.14, contrast=1.06, sat=1.04)
+    o = area('moon', (-220, 160, 260), (0, 0, 0), 120, 1500000., '#3F74FF'); o.visible_glossy = False; area('front', (60, -260, 200), (0, 0, 0), 120, 320000., '#3F7BFF'); L.go(cam, FR); return None, lambda f: dict(bloom=.16, vig=.14, contrast=1.06, sat=1.04)

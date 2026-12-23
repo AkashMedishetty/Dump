@@ -1,6 +1,6 @@
 """108-156 February. A wall of delegate badges, each on its own blue lanyard. A wave runs over it from the upper left, they turn over: the white faces are the digits."""
 from ten.year27.things import *
-A = START['y02_badges']; K_ = .30; BW, BH = 8.9, 11.9; PX_, PZ = 33., 51.
+A = START['y02_badges']; K_ = .30; BW, BH = 8.7, 11.0; PX_, PZ = 32., 43.
 NAMES_ = ('Asha', 'Rahul', 'Meera', 'Kiran', 'Zoya', 'Arjun', 'Divya', 'Farah', 'Joseph', 'Leela', 'Imran', 'Neha')
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=226, el=40, power=5.3, hex_='#FFEFD8', angle=.5); gobo(s_, (0, 2, 0), 420, (2, 3), (230., 230.), 8., 34, 5, 100, (60, 90), 1500.)
@@ -16,7 +16,7 @@ def build(F):
     C = field(1., (0, 1), (0, 1)); xs = np.arange(-660, 660, PX_); zs = np.arange(-1290, 900, PZ); X_, Z_ = np.meshgrid(xs, zs); X_[1::2] += PX_/2; C = np.stack([X_, Z_], -1).reshape(-1, 2); inn = dist(C) > -4; n = len(C); g = np.random.default_rng(3); jr = g.normal(0, 1, n)
     front = ((C[:, 0]+660)*.55+(900-C[:, 1])*.45)/1400                                          # 0 at the upper left, about 1.2 at the lower right
     for i in range(n):
-        o = link(bpy.data.objects.new('b', ms[int(g.integers(12))])); M = []; loc = Vector((C[i, 0]*K_, -.12*(i//len(xs) % 2), C[i, 1]*K_)); t0 = -7+17*front[i]
+        o = link(bpy.data.objects.new('b', ms[int(g.integers(12))])); M = []; loc = Vector((C[i, 0]*K_, -.12*(i//len(xs) % 2), C[i, 1]*K_)); t0 = -15+15*front[i]
         for f in FR:
             t = T_(f); u = ramp(t, t0, t0+7); e = back(u, 1.4); a = (180*(1-e) if inn[i] else 180+(360*e)); d = max(0, t-t0-7); sw = 1.5*jr[i]*(1-u)+3.*math.exp(-d/9)*math.sin(d*.6+jr[i])*(u >= 1)+1.1*math.sin(t*.12+C[i, 0]*.012+C[i, 1]*.007); M.append(Matrix.Translation(loc+Vector((0, -5.*math.sin(math.pi*u), 0))) @ Matrix.Translation((0, 0, BH/2+1)) @ Matrix.Rotation(math.radians(sw), 4, 'Y') @ Matrix.Translation((0, 0, -BH/2-1)) @ Matrix.Rotation(math.radians(a+jr[i]*2.5), 4, 'Z'))
         bake(o, FR, M)

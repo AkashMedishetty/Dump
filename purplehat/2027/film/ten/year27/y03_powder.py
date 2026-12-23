@@ -23,7 +23,7 @@ def build(F):
     # single grains that fly ahead of the cloud and glitter
     g = np.random.default_rng(6); gm = [principled('y-gr0', '#1C55EE', rough=.8), principled('y-gr1', '#FFFFFF', rough=.8)]; bm = [link_out(ball('g', 1., m, seg=8)) for m in gm]
     for i in range(520):
-        a = g.uniform(-.2, 1.2)*math.pi; far = g.uniform(300, 1150); y = g.uniform(-26, 30); r = g.uniform(.10, .34); o = link(bpy.data.objects.new('g', bm[int(g.uniform() < .45)])); M = []; ex = lambda t: 1-math.exp(-max(t+3.5, .05)/5.)
+        a = g.uniform(-.2, 1.2)*math.pi; far = g.uniform(300, 1150); y = g.uniform(-26, 30); r = g.uniform(.10, .34); o = link(bpy.data.objects.new('g', bm[int(g.uniform() < .45)])); M = []; ex = lambda t: 1-math.exp(-max(t+7.5, .05)/5.)
         for f in FR: t = T_(f); s = far*ex(t)*(1+.004*t); M.append(Matrix.Translation((math.cos(a)*s*.8*K_, y*ex(t), (-200+math.sin(a)*s-.10*max(t, 0)**2)*K_)) @ Matrix.Scale(r, 4))
         P0 = (math.cos(a)*far*.8, -200+math.sin(a)*far)
         if y < 0 and dist(P0)[0] > -20: bpy.data.objects.remove(o); continue

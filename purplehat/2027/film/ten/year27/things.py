@@ -73,12 +73,12 @@ def cloth(rings, step, keep):
 def turn(f):
     """Phase of the circle (radians) at a global frame. Months begin at 60 + 48 n; the film closes after 744 frames = 15.5 months, so the whole runs 8 full circles."""
     u = (f-60)/48.; n = math.floor(u); q = u-n; e = q-.62*math.sin(2*math.pi*q)*-1/(2*math.pi)*1.; return math.pi*(16/15.5)*(n+e)
-def lens_at(f, amp=(17., 9.), size=1.):
+def lens_at(f, amp=(25., 14.), size=1.):
     """(azimuth, elevation, roll in degrees, distance factor) at frame f: wide at the cuts, calmer in the middle of the month."""
-    u = ((f-60)/48.) % 1.; k = .5+.5*math.cos(2*math.pi*u); a = (.52+.48*k)*size; th = turn(f)+.9; return amp[0]*a*math.cos(th), amp[1]*a*math.sin(th), 2.2*a*math.sin(th+.6), 1.-.055*(1-k)
+    u = ((f-60)/48.) % 1.; k = .5+.5*math.cos(2*math.pi*u); a = (.52+.48*k)*size; th = turn(f)+.9; return amp[0]*a*math.cos(th), amp[1]*a*math.sin(th), 3.2*a*math.sin(th+.6), 1.-.06*(1-k)
 class Lens:
     """k: centimetres of the set to one px of the layout. lens: mm. The plane of the digits faces the direction n (towards the camera), up is up. O is the origin unless at is given."""
-    def __init__(s, k, lens=50, n=(0, -1, 0), up=(0, 0, 1), at=(0, 0, 0), fstop=8., size=1., amp=(17., 9.), focus=None):
+    def __init__(s, k, lens=50, n=(0, -1, 0), up=(0, 0, 1), at=(0, 0, 0), fstop=8., size=1., amp=(25., 14.), focus=None):
         s.k, s.lens, s.at, s.fstop, s.size, s.amp, s.fo = k, lens, Vector(at), fstop, size, amp, focus; s.D = 1920*k*lens/36.; s.n = Vector(n).normalized(); s.r = Vector(up).cross(s.n).normalized(); s.u = s.n.cross(s.r)
     def pose(s, f):
         a, e, r, d = lens_at(f, s.amp, s.size); a, e = math.radians(a), math.radians(e); q = s.n*math.cos(a)*math.cos(e)+s.r*math.sin(a)*math.cos(e)+s.u*math.sin(e); return dict(loc=tuple(s.at+q*s.D*d), at=tuple(s.at), up=tuple(s.u), roll=r, lens=s.lens, fstop=s.fstop, focus=tuple(s.fo) if s.fo is not None else tuple(s.at))

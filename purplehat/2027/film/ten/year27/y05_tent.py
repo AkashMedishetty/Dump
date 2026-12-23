@@ -10,7 +10,7 @@ def sky_():
         e = y0-am*fbm(u[0]*f_, 20+i, 7)*.8; m = np.clip((v-e[None])*h/2, 0, 1); fog = np.clip((v-e[None])/.07, 0, 1); c_ = LIN(c)*(1-.45*fog[..., None])+LIN('#FFDDA6')*.45*fog[..., None]; a = a*(1-m[..., None])+c_*m[..., None]
     return a
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(50); world('#6F9BFF', None, .55); az, el = 90-9.5, 7.; a_, e_ = math.radians(az), math.radians(el); d = Vector((-math.cos(a_)*math.cos(e_), -math.sin(a_)*math.cos(e_), -math.sin(e_))); sun('key', d, 7.5, '#FFC98A', 1.); sun('side', (.86, .42, -.20), 3.4, '#FFD6A0', 2.); Y_ = 60000.; painted('eve', sky_(), 9000., 5600., -4800., 4000., 1.)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(50); world('#6F9BFF', None, .55); az, el = 90-9.5, 7.; a_, e_ = math.radians(az), math.radians(el); d = Vector((-math.cos(a_)*math.cos(e_), -math.sin(a_)*math.cos(e_), -math.sin(e_))); sun('key', d, 9., '#FFC98A', 1.); sun('side', (.86, .42, -.20), 3.4, '#FFD6A0', 2.); Y_ = 60000.; painted('eve', sky_(), 9000., 5600., -4800., 4000., 1.)
     cl = through('y-tent', '#1546DC', '#1F62FF', .50, .70, .15); rings = [np.array([(-780., -600.), (780., -600.), (780., 900.), (-780., 900.)])]+[P for ch, L_ in outlines() for P, h in L_]; V, T = cloth(rings, 17., lambda Q: (dist(Q) < 0) & (Q[:, 0] > -781) & (Q[:, 0] < 781) & (Q[:, 1] > -601)); edge = np.clip(-dist(V)/70, 0, 1)
     def S(P, t, z=0.):
         x, y = P[:, 0]/100, P[:, 1]/100; gu = 1+.7*math.exp(-((t-3)/6.)**2)+.6*math.exp(-((t-27)/6.)**2); low = np.clip((-P[:, 1]+500)/1100, 0, 1); q = 2.3*gu*(3.6*np.sin(x*1.5+y*.7-t*.42)+2.4*np.sin(x*2.9-y*.9-t*.63+1)+1.1*np.sin(x*5.3+y*2.2-t*.95+2))*(.45+.9*low); return np.stack([P[:, 0]*K_+.10*q, q+z, P[:, 1]*K_+.06*q], 1)
@@ -24,7 +24,7 @@ def build(F):
         e = empty('eye'); tube('ring', [(1.7*math.cos(a), 0, 1.7*math.sin(a)) for a in np.linspace(0, 2*math.pi, 25)], .5, br, 10, 2, e); p = np.array([[x, -586.]]); bake(e, FR, [Matrix.Translation(S(p, T_(f), -.9)[0]) for f in FR]); q0 = np.array([S(p, T_(f), -.9)[0] for f in FR]); pg = np.array([x*K_*1.06, -46., -ZG+4]); v0, f0 = tube_part(q0[0], pg, .42, 8); h = mesh_obj('rope', v0, f0, rp, True); shape_anim(h, FR, [tube_part(q, pg, .42, 8)[0] for q in q0]); mesh_obj('peg', *tube_part(pg+[0, -2, 7], pg+[0, 5, -9], .9, 10), principled('y-peg', '#C98F4E', rough=.6), True)
     # the crest of the hill: a dark slope with tall grass, the sun in its tips
     g = np.random.default_rng(4); so = principled('y-soil', '#2B4A1E', rough=1.); gx, gy = np.meshgrid(np.linspace(-700, 700, 60), np.r_[np.linspace(-900, 100, 40), np.linspace(140, 900, 12)]); gz = -ZG-6*np.sin(gx*.011+1)*np.cos(gy*.009)-np.clip(gy-60, 0, None)*.45; mesh_obj('hill', np.stack([gx, gy, gz], -1).reshape(-1, 3), grid(*gx.shape).tolist(), so, True)
-    gm = [through('y-gr%d' % i, a, b, .5, .6, .2) for i, (a, b) in enumerate((('#5E8C2E', '#D8E05A'), ('#7E9C34', '#FFE070'), ('#4C7A2C', '#B9D04A')))]
+    gm = [through('y-gr%d' % i, a, b, .5, .6, .2) for i, (a, b) in enumerate((('#7C9C34', '#F2E25C'), ('#97A63C', '#FFDE66'), ('#5C8A30', '#D6E04E')))]
     def tuft(seed, m):
         r = np.random.default_rng(seed); V, F_ = [], []
         for i in range(60):
@@ -35,7 +35,7 @@ def build(F):
     TF = [tuft(i, gm[i % 3]) for i in range(6)]
     for i in range(1500):
         y = -820+900*g.uniform()**.8; x = g.uniform(-.36, .36)*(1200+y)*1.05; z = -ZG-6*math.sin(x*.011+1)*math.cos(y*.009)-max(0, y-60)*.45; o = link(bpy.data.objects.new('g', TF[int(g.integers(6))])); r = g.uniform(-.5, .5); sc = g.uniform(.7, 1.3); o.matrix_basis = Matrix.Translation((x, y, z-1)) @ Matrix.Rotation(r, 4, 'Z') @ Matrix.Scale(sc, 4)
-    area('fill', (-300, -900, 200), (0, 0, -60), 500, 2.6e6, '#C9D8FF'); area('gold', (500, -500, 60), (0, -300, -ZG), 200, 9e5, '#FFC06A')
+    area('fill', (-300, -900, 200), (0, 0, -60), 500, 2.6e6, '#C9D8FF'); area('gold', (500, -500, 60), (0, -300, -ZG), 200, 1.8e6, '#FFC06A')
     L = Lens(K_, 50, fstop=8., size=.8); L.go(cam, FR); sc = bpy.context.scene; P0 = Vector(((.60-.5)*11200., 9000., 4000.-.445*8800.))
     def gr(f):
         from bpy_extras.object_utils import world_to_camera_view as Wv

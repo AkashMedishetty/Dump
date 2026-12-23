@@ -5,8 +5,8 @@ def garden():
     h, w = 1400, 1100; y, x = np.mgrid[0:h, 0:w].astype(np.float32); u, v = x/w, y/h; g = np.random.default_rng(7); a = LIN('#1C4FDC')*(1-v)[..., None]+LIN('#0A1F86')*v[..., None]
     from scipy.ndimage import gaussian_filter as gf
     q = gf(g.normal(0, 1, (h, w)).astype(np.float32), (70, 50)); q /= np.abs(q).max(); a *= (1+.9*q)[..., None]
-    for i in range(70):
-        cx, cy, r = g.uniform(0, w), h*(.10+.75*g.uniform()**1.0), g.uniform(9, 26); d = np.hypot(x-cx, y-cy); m = np.clip((r-d)/2.5, 0, 1)*(.72+.28*np.clip(d/r, 0, 1)**3); c = LIN(('#FFB648', '#FFD991', '#FFFFFF', '#7FB0FF')[int(g.choice(4, p=(.55, .27, .03, .15)))]); a += c*m[..., None]*g.uniform(.25, 1.1)
+    for i in range(120):
+        cx, cy, r = g.uniform(0, w), h*(.10+.75*g.uniform()**1.0), g.uniform(6, 17); d = np.hypot(x-cx, y-cy); m = np.clip((r-d)/2.5, 0, 1)*(.72+.28*np.clip(d/r, 0, 1)**3); c = LIN(('#FFA52E', '#FFC25E', '#FFE3A8', '#5E9BFF')[int(g.choice(4, p=(.55, .27, .03, .15)))]); a += c*m[..., None]*g.uniform(.4, 1.5)
     return a
 class Glass:
     """What is wiped and what is steam, for every frame: a picture of the pane, 1 = clear."""
@@ -34,7 +34,7 @@ class Glass:
         return np.clip(m-s.streak*(m > .5), 0, 1)
 def pane(im):
     m = bpy.data.materials.new('y-pane'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; t = N('ShaderNodeTexImage'); t.image = im; t.interpolation = 'Linear'; t.extension = 'EXTEND'; tr, rf, df, gl, fog, mx, m2, o = [N('ShaderNode'+q) for q in ('BsdfTransparent', 'BsdfRefraction', 'BsdfTranslucent', 'BsdfGlossy', 'MixShader', 'MixShader', 'MixShader', 'OutputMaterial')]
-    rf.inputs['Roughness'].default_value = .42; rf.inputs['IOR'].default_value = 1.12; rf.inputs['Color'].default_value = (.9, .95, 1, 1); df.inputs[0].default_value = (*lin('#D6E5FF'), 1); fog.inputs[0].default_value = .84; K(rf.outputs[0], fog.inputs[1]); K(df.outputs[0], fog.inputs[2]); K(t.outputs[0], mx.inputs[0]); K(fog.outputs[0], mx.inputs[1]); K(tr.outputs[0], mx.inputs[2]); gl.inputs['Roughness'].default_value = .05; m2.inputs[0].default_value = .035; K(mx.outputs[0], m2.inputs[1]); K(gl.outputs[0], m2.inputs[2]); K(m2.outputs[0], o.inputs[0]); return m
+    rf.inputs['Roughness'].default_value = .42; rf.inputs['IOR'].default_value = 1.12; rf.inputs['Color'].default_value = (.9, .95, 1, 1); df.inputs[0].default_value = (*lin('#CBDFFF'), 1); fog.inputs[0].default_value = .84; K(rf.outputs[0], fog.inputs[1]); K(df.outputs[0], fog.inputs[2]); K(t.outputs[0], mx.inputs[0]); K(fog.outputs[0], mx.inputs[1]); K(tr.outputs[0], mx.inputs[2]); gl.inputs['Roughness'].default_value = .05; m2.inputs[0].default_value = .035; K(mx.outputs[0], m2.inputs[1]); K(gl.outputs[0], m2.inputs[2]); K(m2.outputs[0], o.inputs[0]); return m
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(50); world('#7FAAFF', '#2A5BE0', .35); painted('garden', garden(), 260., 260., -330., 330., 1.25); G_ = Glass(); im = bpy.data.images.new('steam', G_.w, G_.h, alpha=False, float_buffer=True, is_data=True); buf = np.ones((G_.h, G_.w, 4), np.float32)
     p = mesh_obj('pane', [(-X_*K_, 0, Z0*K_), (X_*K_, 0, Z0*K_), (X_*K_, 0, Z1*K_), (-X_*K_, 0, Z1*K_)], [(0, 1, 2, 3)], pane(im), False); u = p.data.uv_layers.new(name='uv'); u.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1]); p.visible_shadow = False
