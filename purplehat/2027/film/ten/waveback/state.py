@@ -1,7 +1,7 @@
 """What every disc does, worked out once for the whole film (numpy only; sound.py counts the same clicks).
 The wall is unrolled: u runs along it (0 in the middle of our view, the corner begins at UA), z upwards, in cm. The wish of the wall is a picture for every frame; a disc turns when its wish changes, each a little late and at a speed of its own, hits its stop and rings."""
 import os, math, json, numpy as np, cv2
-H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback10.npz'
+H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback11.npz'
 clamp = lambda x, a=0., b=1.: max(a, min(b, x)); ramp = lambda t, a, b: clamp((t-a)/(b-a)); sm = lambda u: (lambda q: q*q*(3-2*q))(clamp(u)); out3 = lambda u: 1-(1-clamp(u))**3; in2 = lambda u: clamp(u)**2
 def back(u, s=1.7): u = clamp(u)-1; return u*u*((s+1)*u+s)+1
 def places():
@@ -51,14 +51,23 @@ def blue(f):
     return None
 MW, MZ = 398., 470.                                                                       # width of the mark and height of its middle
 def mark_xy(x, y): k = MW/439.; return (x-219.5)*k, MZ-(y-80.)*k
-def mark_mask(P):
-    """Which discs belong to the mark (type/mark.json, never redrawn)."""
+T_MARK = 325                                                                               # from here on a disc that touches the mark carries a piece of it on its back
+MX0, MZ0, MPX, MNX, MNZ = -230., 370., 6, 460, 200                                         # the picture of the mark: lower left corner (cm), pixels to a cm, size (cm)
+def mark_picture():
+    """The real mark (type/mark.json, never redrawn), exactly, as two layers 0..1: strokes and dots; row 0 is the lowest."""
     import re
-    im = np.zeros((1600, 3200), np.uint8)
+    k = 4; S = [np.zeros((MNZ*MPX*k, MNX*MPX*k), np.uint8) for _ in range(2)]; q_ = lambda x, z: ((np.asarray(x)-MX0)*MPX*k, (np.asarray(z)-MZ0)*MPX*k)
     for p in json.load(open(H+'/../type/mark.json'))['parts']:
-        if p['kind'] == 'dot': x, z = mark_xy(p['x'], p['y']); cv2.circle(im, (int((x+400)*4), int(z*4-1200)), int(p['r']*MW/439*4*1.12), 255, -1); continue
-        q = np.array([mark_xy(float(a), float(b)) for a, b in re.findall(r'([-\d.]+) ([-\d.]+)', p['d'])]); cv2.fillPoly(im, [np.round((q+[400., -300.])*4).astype(np.int32)], 255)
-    im = cv2.GaussianBlur(im.astype(np.float32)/255, (0, 0), 7.); i, j = (P[:, 1]*4-1200).astype(int), ((P[:, 0]+400)*4).astype(int); ok = (i >= 0) & (i < 1600) & (j >= 0) & (j < 3200); M = np.zeros(len(P), bool); M[ok] = im[i[ok], j[ok]] > .42; return M
+        if p['kind'] == 'dot': a = np.linspace(0, 2*math.pi, 181)[:-1]; x, y = p['x']+p['r']*np.cos(a), p['y']+p['r']*np.sin(a); l = 1
+        else: x, y = np.array([(float(a), float(b)) for a, b in re.findall(r'([-\d.]+) ([-\d.]+)', p['d'])]).T; l = 0
+        u, v = q_(*mark_xy(x, y)); cv2.fillPoly(S[l], [np.round(np.c_[u, v]).astype(np.int32)], 255)
+    return [cv2.resize(m, (MNX*MPX, MNZ*MPX), interpolation=cv2.INTER_AREA).astype(np.float32)/255 for m in S]
+def mark_mask(P):
+    """Every disc that has a piece of the mark on it."""
+    a, b = mark_picture(); m = cv2.dilate(np.maximum(a, b), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*int(3.5*MPX)+1,)*2)); j, i = ((P[:, 0]-MX0)*MPX).astype(int), ((P[:, 1]-MZ0)*MPX).astype(int); ok = (i >= 0) & (i < m.shape[0]) & (j >= 0) & (j < m.shape[1]); M = np.zeros(len(P), bool); M[ok] = m[i[ok], j[ok]] > .5; return M
+def old_mask(P):
+    """The same without painted discs: which ones would be blue. Only the choice of a middle disc still uses it."""
+    a, b = mark_picture(); m = cv2.GaussianBlur(np.maximum(a, b), (0, 0), 7*MPX/4); j, i = ((P[:, 0]-MX0)*MPX).astype(int), ((P[:, 1]-MZ0)*MPX).astype(int); ok = (i >= 0) & (i < m.shape[0]) & (j >= 0) & (j < m.shape[1]); M = np.zeros(len(P), bool); M[ok] = m[i[ok], j[ok]] > .42; return M
 def wish(f, P, M, C0):
     """Which side every disc wants to show at frame f: True is blue."""
     u, z = P[:, 0], P[:, 1]; B = np.zeros(len(P), bool)
@@ -84,11 +93,12 @@ def simulate():
     """-> dict: P places, C0 the first disc, ev events (disc, start, duration, side it shows then), sorted by start."""
     global LATE
     if os.path.exists(CACHE): return dict(np.load(CACHE))
-    P = places(); n = len(P); g = np.random.default_rng(4); M = mark_mask(P); x, z = mark_xy(130., 62.); d = np.hypot(P[:, 0]-x, P[:, 1]-z)+(~M)*99; C0 = int(d.argmin()); LATE = g.uniform(0, 1, n)**.8; jit = g.uniform(0, 1.3, n); dur = g.uniform(2.3, 3.7, n); jit[C0] = 0; dur[C0] = 4.
-    want0 = np.zeros(n, bool); want0[C0] = True; side = want0.copy(); free = np.zeros(n); ev = []
+    P = places(); n = len(P); g = np.random.default_rng(4); M = mark_mask(P); x, z = mark_xy(130., 62.); A = int((np.hypot(P[:, 0]-x, P[:, 1]-z)+(~old_mask(P))*99).argmin()); x, z = mark_xy(276.24, 147.09); C0 = int(np.hypot(P[:, 0]-x, P[:, 1]-z).argmin())          # the first and last disc lies in the blue dot of the h
+    LATE = g.uniform(0, 1, n)**.8; jit = g.uniform(0, 1.3, n); dur = g.uniform(2.3, 3.7, n); jit[A] = 0; dur[A] = 4.; want0 = np.zeros(n, bool); want0[A] = True; side = want0.copy(); free = np.zeros(n); ev = []
     for f in range(END):
-        w = wish(f, P, M, C0); k = np.nonzero((w != side) & (free <= f))[0]; j = jit[k]+(g.uniform(0, 1.2, len(k)) if f > 60 else 0); j *= .55; j[k == C0] = 0; D = dur[k]*g.uniform(.94, 1.06, len(k)); ev += [(a, f+b, c, w[a]) for a, b, c in zip(k, j, D)]; side[k] = w[k]; free[k] = f+j+D+.2
-    assert (side == want0).all(), 'the wall does not end as it began: %d' % (side != want0).sum()
+        if f == T_MARK: jit[C0] = 0; dur[C0] = 4.
+        c = A if f < T_MARK else C0; w = wish(f, P, M, c); k = np.nonzero((w != side) & (free <= f))[0]; j = jit[k]+(g.uniform(0, 1.2, len(k)) if f > 60 else 0); j *= .55; j[k == c] = 0; D = dur[k]*g.uniform(.94, 1.06, len(k)); ev += [(C0 if f < 40 else a, f+b, d, w[a]) for a, b, d in zip(k, j, D)]; side[k] = w[k]; free[k] = f+j+D+.2
+    want0[A] = False; want0[C0] = True; assert (side == want0).all(), 'the wall does not end as it began: %d' % (side != want0).sum()
     ev = np.array(ev); ev = ev[np.argsort(ev[:, 1])]; q = CACHE+'%d.npz' % os.getpid(); np.savez(q, P=P, C0=C0, ev=ev, M=M); os.replace(q, CACHE); return dict(P=P, C0=C0, ev=ev, M=M)
 def angle(E, side0, t):
     """Turn of one disc in degrees at time t. E: its events (start, duration, side)."""
