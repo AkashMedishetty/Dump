@@ -18,7 +18,7 @@ const act = {
     if (t < 6) { pre('caught', i => ({ dx: -30 * t, dy: 20 * t * t, r: -6 * t })); stay(i => ({ dx: 16 * t, dy: 20 * t * t - 12 * t, r: 5 * t })) }
     if (t >= 6) { g.save(); g.font = '76px S'; g.fillStyle = RED; g.globalAlpha = 1; g.textAlign = 'right'; g.fillText('Kaatey.', X1, 1392); g.restore() } },
   u6_down(t, n) {            // "everyone" rises letter by letter like the hands; "looks" turns its face upwards
-    const lx = LX, YU = 545, y1 = YU - FS * .92, hop = i => -16 * Math.abs(sin(t * .16 + i * .8)) * ramp(t, 50, 62) * (1 - ramp(t, 92, 104)), out = fade(t, n, 7);
+    const lx = LX, YU = 596, y1 = YU - FS * .92, hop = i => -16 * Math.abs(sin(t * .16 + i * .8)) * ramp(t, 50, 62) * (1 - ramp(t, 92, 104)), out = fade(t, n, 7);
     word('everyone', X1 - wid('everyone', X(FS)), y1, FS, i => { const u = back(ramp(t, 30 + i * 2.2, 40 + i * 2.2), 2); return u <= 0 ? null : { sy: Math.max(.02, u), a: out, dy: hop(i) - 40 * (1 - out) } });
     word('looks', LX - wid('looks ', X(FS)), YU, FS, i => { const u = back(ramp(t, 52 + i * 1.6, 60 + i * 1.6), 1.6); return u <= 0 ? null : { r: 78 * (1 - u), a: Math.min(out, ramp(t, 52 + i * 1.6, 55 + i * 1.6)), dy: hop(i + 3) - 40 * (1 - out) } });
     word('up', LX, YU, FS, i => { const u = back(ramp(t, 62 + i * 2, 70 + i * 2), 2.6); return u <= 0 ? null : { dy: 90 * (1 - u) + hop(i + 8) - 40 * (1 - out), a: Math.min(out, ramp(t, 62, 65)) } }) },
