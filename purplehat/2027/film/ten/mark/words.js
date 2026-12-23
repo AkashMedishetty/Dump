@@ -24,8 +24,9 @@ const act = {
 // The pill: the name of the file. It is typed over again with every shot, and at the end somebody says yes.
 const FILES = [[84, 'logo_v1'], [148, 'logo_v2_final'], [228, 'logo_final_final'], [292, 'logo_final_USE_THIS'], [356, 'logo_v1_again'], [436, 'logo_v1_again (2)'], [518, 'logo_v1'], [590, 'Approved']];
 function over(f, s, t) {
-  if (f < 82 || f > 652) return; let i = 0; while (i < FILES.length - 1 && f >= FILES[i + 1][0]) i++; const [a, now] = FILES[i], was = i ? FILES[i - 1][1] : '', last = i === FILES.length - 1; let c = 0; while (c < was.length && c < now.length && was[c] === now[c]) c++;
-  const del = Math.max(0, was.length - Math.floor((f - a) * 2.2)), d0 = (was.length - c) / 2.2, add = Math.floor(clamp((f - a - d0) * 1.5, 0, now.length - c)), str = f < a ? '' : del > c ? was.slice(0, del) : now.slice(0, c + add), busy = str !== now, k = back(ramp(f, 82, 89), 1.6) * (1 - smooth(ramp(f, 640, 648))) * (1 + .12 * kick(f, 604, 3.4) * cos((f - 604) * .8));
+  cta(f - 624, ['Who designs', 'your event?'], { press: 48, out: 72 });           // the name below the mark is the answer
+  if (f < 82 || f > 716) return; let i = 0; while (i < FILES.length - 1 && f >= FILES[i + 1][0]) i++; const [a, now] = FILES[i], was = i ? FILES[i - 1][1] : '', last = i === FILES.length - 1; let c = 0; while (c < was.length && c < now.length && was[c] === now[c]) c++;
+  const del = Math.max(0, was.length - Math.floor((f - a) * 2.2)), d0 = (was.length - c) / 2.2, add = Math.floor(clamp((f - a - d0) * 1.5, 0, now.length - c)), str = f < a ? '' : del > c ? was.slice(0, del) : now.slice(0, c + add), busy = str !== now, k = back(ramp(f, 82, 89), 1.6) * (1 - smooth(ramp(f, 700, 708))) * (1 + .12 * kick(f, 604, 3.4) * cos((f - 604) * .8));
   g.font = PF; const w = Math.max(60, g.measureText(str).width), tick = last ? back(ramp(f, 602, 608), 2.2) : 0;
   pill(w + 50 * clamp(tick), k, f >= 288 && f < 352 ? BLU : f >= 576 ? IND : BLU, (x, y) => { g.fillText(str, x, y); if (busy || (!last && Math.floor(f / 8) % 2)) g.fillRect(x + g.measureText(str).width + 3, y - 32, 4, 40); if (tick > 0) { g.strokeStyle = WHI; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([60 * tick, 200]); g.beginPath(); g.moveTo(x + w + 18, y - 14); g.lineTo(x + w + 29, y - 3); g.lineTo(x + w + 50, y - 28); g.stroke(); g.setLineDash([]) } });
 }

@@ -8,7 +8,7 @@ def body(i, c, t):
     """Place and turn of a piece at film time t."""
     g = np.random.default_rng(40+i); ax, w = spin(g, 13.); c = Vector(c)
     if t < HIT: u = HIT-t; return Matrix.Translation(C0+c+Vector((-.10*u, -.05*u, .9*u+.115*u*u))) @ Matrix.Rotation(-.022*u, 4, 'Y')
-    s = tau(t, TAU); v = V0+Vector((c.x*17+g.normal(0, 7), c.y*15+g.normal(0, 7), c.z*13+g.normal(0, 12))); p = C0+c+v*s-Vector((0, 0, G_*s*s)); return Matrix.Translation(p) @ rot(ax, w*s*(.35+.65*min(1, s/.3)))
+    s = tau(t, TAU); v = V0+Vector((c.x*17+g.normal(0, 7), c.y*15+g.normal(0, 7), c.z*13+g.normal(0, 12))); v.y = max(v.y, 21.); p = C0+c+v*s-Vector((0, 0, G_*s*s)); return Matrix.Translation(p) @ rot(ax, w*s*(.35+.65*min(1, s/.3)))
 def sink(m, c=.35):
     """Under the surface a piece slows down and bobs."""
     z = m.translation.z
@@ -40,7 +40,7 @@ def build(F):
     if late: hf = lambda X, Y, t: .16*math.exp(-(t+176)/11.)*np.sin(np.hypot(X, Y)*1.9-(t+176)*.55)+.010*np.sin(X*.8+t*.10)*np.cos(Y*.6-t*.07)
     else: hf = lambda X, Y, t: rings(X, Y, t, land)+.012*np.sin(X*.9+t*.2)*np.cos(Y*.7+t*.13)
     Pool(liq, FR, hf, T_)
-    if late: cream(FR, T_, lambda t: (max(0., 1-out3(ramp(t, -176, -150)))*1.0+.012*math.sin(t*.1), 2.2*(1-out3(ramp(t, -176, -148)))), height=hf, width=12.8, y0=.55, there=lambda t: 1-smooth(ramp(t, -33, -17))); garnish(FR, lambda X, Y, f: hf(X, Y, T_(f)))
+    if late: cream(FR, T_, lambda t: (1-smooth(ramp(t, -177, -149))+.012*math.sin(t*.1), 2.2*(1-smooth(ramp(t, -179, -149)))), height=hf, width=12.8, y0=.55, there=lambda t: 1-smooth(ramp(t, -33, -17))); garnish(FR, lambda X, Y, f: hf(X, Y, T_(f)))
     # honey between the two largest pieces
     if not late:
         big = sorted(range(len(P)), key=lambda i: -len(P[i][0]))[:4]; hm = wet('u-honey', '#FFD27A', 1.47, 0., 1.1, '#F08A10', '#FFD9A0')
@@ -57,7 +57,7 @@ def build(F):
     pc = path_cam(K); Cam(cam, lambda f: pc(T_(f)), FR); toran(cam, FR, lambda f: pc(T_(f)), T_, late); return None, lambda f: dict(bloom=.08, vig=.13, contrast=1.09, sat=1.03)
 def toran(cam, FR, pose, T_, late):
     """The garland over the door hangs before the lens at the top of the picture."""
-    root = garland(FR, lambda f: f, 0, 0, -26., 26., 5.2, 9.5, 2.0); D = 30.; M = []
+    root = garland(FR, lambda f: f, 0, 0, -26., 26., 5.2, 6.3, 2.0); D = 30.; M = []
     for f in FR:
         k = pose(f); h = D*18/k['lens']; t = T_(f); d = 9.*(1-back(ramp(t, -160, -146), 1.4)) if t < -60 else 0.; up_ = 11.*smooth(ramp(t, 10, 26)) if -60 < t else 0.; M.append(cam_matrix(k) @ Matrix.Translation((0, h+.55+d+up_, -D)))
     bake(root, FR, M)

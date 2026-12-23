@@ -2,7 +2,9 @@
 
 Finished: `ready-to-post/mark-make-your-mark.mp4` and its cover. Branch `claude/film-mark-make-your-mark`. Sheets: `look/final.jpg` (the finished film), `look/draft.jpg`, `look/sets1.jpg`.
 
-**Measured:** 704 frames, 24 fps, 29.33 s, 1080 x 1920, 42.2 MB · -14.3 LUFS, peak -1.9 dB · at most 3.0 flashes a second (limit 3.0, from frame 535) · last frame to first: no shift (0.04 pixel). 620 frames rendered, 84 computed in calm holds.
+**Measured:** 768 frames, 24 fps, 32.0 s, 1080 x 1920, 21.4 MB (crf 23) · -14.3 LUFS, peak -2.3 dB · at most 2.5 flashes a second (limit 3.0). `look/draft.mp4` is the finished film, small.
+
+**The ending (ten/CTA.md):** 624 "Who designs your event?", 640 button "DM us your date", pressed on 672, gone by 696. The last scene drifts slowly from 612 to 698 and goes on one bar later than before.
 
 **Which shot makes which part of the logo** (true middle lines from `logo.json`): ink drop = dot of the P · ink stroke = P (the question mark is the P mirrored) · pencil line = upright of the h · silk ribbon = bar of the E · struck brass = arch and dot of the h · watermark = bowl of the E · roof ball = dot of the E.
 
@@ -15,3 +17,5 @@ Finished: `ready-to-post/mark-make-your-mark.mp4` and its cover. Branch `claude/
 **Invented:** the sign "here.", the building, the file names in the pill.
 
 **Open:** is the mirrored P clear enough as a question mark?
+
+The closing mark was laid over `brand/logo.json`: every stroke and dot matches. `plan.json` is the plan of the final render.

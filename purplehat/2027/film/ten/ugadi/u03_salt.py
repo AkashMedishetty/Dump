@@ -17,7 +17,7 @@ def build(F):
     P = []; k = 0
     while len(P) < 62 and k < 60000:
         k += 1; x, y = g.normal(0, 5.2), g.normal(1.6, 7.2); s = 1.45*g.uniform(.62, 1.4)
-        if abs(x) < 10 and abs(y) < 15 and all((x-p[0])**2+(y-p[1])**2 > (.60*(s+p[2]))**2 for p in P): P.append((x, y, s))
+        if abs(x) < 10 and abs(y) < 15 and not (abs(x) < 4.4+s and -4.5-s*.4 < y < -1.25+s*.4) and all((x-p[0])**2+(y-p[1])**2 > (.60*(s+p[2]))**2 for p in P): P.append((x, y, s))
     for i, (x, y, s) in enumerate(P):
         near = math.hypot(x, y-2)/12; land = 2.+30*g.uniform(0, 1)**1.1*(.45+.55*near)+(0 if i % 5 else -9); ax, w = spin(g, .32); q = g.uniform(0, 6.3); face = Matrix.Rotation(q, 4, 'Z') @ [Matrix.Identity(4), Matrix.Rotation(math.pi/2, 4, 'X'), Matrix.Rotation(math.pi/2, 4, 'Y'), Matrix.Rotation(math.pi, 4, 'X')][i % 4]; G = (x, y, s, land, g.uniform(.5, 1.1), ax, w); o = inst_of('salt', me[i % 9]); M_ = []
         for f in FR: X, Y, Z, an = fly(i, T_(f), G); M_.append(Matrix.Translation((X, Y, Z+s*.47)) @ rot(ax, an) @ face @ Matrix.Scale(s, 4))
