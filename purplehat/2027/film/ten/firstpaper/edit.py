@@ -5,6 +5,6 @@ CUTS = (('p01_drive', 0, 96), ('p02_row', 96, 192), ('p03_wall', 192, 240), ('p0
 SET = dict(p05_snap='p03_wall', p10_thanks='p08_flight', p12_wave='p14_mark', p15_again='p01_drive')          # these go on in the set before (or come back to it)
 WORD, NAME = {}, {}
 STILL = ((636, 700), (1004, 1056))          # reels/quick.py: here the final may compute more frames
-HITS = ((272, .35), (736, .25), (768, .35)); CALM = ((0, 6), (1076, 1088))
+HITS = ((272, .35), (736, .25), (768, .35)); CALM = ((0, 6), (1000, 1052), (1076, 1088))
 INK = dict(p01_drive=0)          # ten/caps.py: white words everywhere
 LOOK = dict(clean=.85)          # skin keeps its red

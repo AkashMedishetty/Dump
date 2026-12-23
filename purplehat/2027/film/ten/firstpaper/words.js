@@ -17,4 +17,4 @@ function over(f, s, t) {
   const T = 992, o = 1 - smooth(ramp(f, 1050, 1058)); if (f >= T && o > 0) { g.save(); g.globalAlpha = o;          // the seats have become the mark: the clean one comes through them
     const a = smooth(ramp(f, T, T + 12)); g.globalAlpha = o * a; mark(99, MX_, MY_, MK_); g.fillStyle = RED;
     [['PurpleHat Events', 'S', 62, MY_ + 262, 1004], ['We compose experiences.', 'M', 44, MY_ + 336, 1012]].forEach(([s, F, px, y, t0]) => { g.font = px + 'px ' + F; const w = g.measureText(s).width, u = out3(ramp(f, t0, t0 + 10)); g.globalAlpha = o * u; g.fillText(s, 540 - w / 2, y + 14 * (1 - u)) }); g.restore() } }
-const MX_ = 540, MY_ = 700, MK_ = 2.0;          // where the seats stand: ten/where.py p14_mark 1010
+const MX_ = 540, MY_ = 800, MK_ = 1.88;          // the same numbers as in p14_mark.py

@@ -75,12 +75,12 @@ def flesh(name, back, palm, dark, age=0., nail=False):
     if age: ridge = M('SUBTRACT', 1., M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', noise(mapping(R, (1.2, .30, 1.2)), .8, 2, .4, .6), .5)), 9.)); h = M('ADD', h, M('MULTIPLY', M('MULTIPLY', rng(ridge, 0, 1, 0, 1, True), rng(al, -.25, -.05, 1, 0, True)), M('MULTIPLY', ds, 2.6*age)))
     K_(bump(h, .55, .018), b.inputs['Normal'])
     red = M('MULTIPLY', rng(al, 2.15, 2.9, 0, 1, True), .42); c = mix_(rng(pal, -.35, .45, 0, 1, True), back, palm); c = mix_(M('MULTIPLY', rng(noise(R, .55, 5, .62), .38, .68, 0, 1, True), .55), c, dark); c = mix_(red, c, '#C4694A'); c = mix_(M('MINIMUM', M('ADD', M('MULTIPLY', fold, .42), M('MULTIPLY', wr, .26)), .6), c, dark); K_(c, b.inputs['Base Color']); K_(rng(noise(R, 3.1, 6, .65), .3, .72, .38, .56), b.inputs['Roughness']); return m
-def nailmat(name, hex_='#C98F70', coat_=.35): return principled(name, hex_, rough=.28, coat=.6, coat_rough=.10, spec=.5)
+def nailmat(name, hex_='#C98F70', coat_=.35): return principled(name, hex_, rough=.24, coat=1., coat_rough=.06, spec=.5)
 YOUNG = ('#A26E4C', '#D09A7A', '#7C4C32'); OLD = ('#946244', '#C48D6E', '#6A3F2A')
 class Hand:
     """hand = Hand('young', F, pose(f), matrix(f)); side -1: a left hand."""
     NAILS = dict(thumb=(.68, .60, .92), index=(.52, .46, .78), middle=(.54, .48, .80), ring=(.52, .46, .76), pinky=(.42, .38, .62))          # half width, way behind the last joint, way before it
-    def __init__(s, name, FR, pose, mat=None, side=1, look=YOUNG, age=0., nail='#BF8360', long=.05, size=1., only=None):
+    def __init__(s, name, FR, pose, mat=None, side=1, look=YOUNG, age=0., nail='#B07C54', long=.05, size=1., only=None):
         s.root = empty(name); s.side = side; sk = flesh('f-skin-'+name, *look, age=age); FR = list(FR); P = [pose(f) for f in FR]; mir = np.array([side, 1, 1.])*size; T = J0; S = [skin_(p)*mir for p in P]; F = F0 if side > 0 else [f[::-1] for f in F0]; o = s.o = mesh_obj('skin', S[0], F, sk, True, s.root); me = o.data
         for n, a in (('rest', V0), ('dig', s.digits()), ('tip', s.tips())): at_ = me.attributes.new(n, 'FLOAT_VECTOR', 'POINT'); at_.data.foreach_set('vector', a.astype(np.float32).ravel())
         md = o.modifiers.new('s', 'SUBSURF'); md.render_levels = 3; md.levels = 1; moving = len(S) > 1 and max(np.abs(x-S[0]).max() for x in S) > 1e-5
