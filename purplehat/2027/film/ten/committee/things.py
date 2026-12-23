@@ -84,6 +84,7 @@ def rings(P, n=56, seg=18, k=1., prof=RING):
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; m = len(prof); u = np.linspace(0, s[-1], n*m+1); Q = np.stack([np.interp(u, s, P[:, j]) for j in range(3)], 1); _, N, B = frame_(Q); r = np.r_[np.tile(prof, n), prof[0]]*k; a = 2*math.pi*np.arange(seg)/seg
     return (Q[:, None]+r[:, None, None]*(np.cos(a)[None, :, None]*N[:, None]+np.sin(a)[None, :, None]*B[:, None])).reshape(-1, 3)
 def quads(n, seg): return [(i*seg+j, i*seg+(j+1) % seg, (i+1)*seg+(j+1) % seg, (i+1)*seg+j) for i in range(n-1) for j in range(seg)]
+FOAM = [(1.0, 3.7), (1.45, 3.74)]+[(1.98*math.cos(t)**.72, 6.3+(3.5 if t > 0 else 2.5)*math.sin(t)) for t in np.linspace(-1.28, math.pi/2-1e-4, 34)]          # the windscreen in profile
 def mats():
     fo, k = fresh('c-foam', '#F2F5FC', rough=.95, spec=.12, sheen=.3, sheen_tint='#BFD2FF')
     if k: b, N, K, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; q = noise(P, 5.5, 3, .7); K(bump(q, .8, .10), b.inputs['Normal']); K(mix_(rng(q, .35, .65, 0, 1, True), '#E6ECF8', '#FFFFFF'), b.inputs['Base Color'])
@@ -98,13 +99,13 @@ def microphone(i, FR, lit, where=None, base=None, vis=None):
     hd = empty('head'); M = []
     for p in P: t, nn, bb = frame_(p); T, N_, B_ = t[-1], nn[-1], bb[-1]; M.append(Matrix(((N_[0], B_[0], T[0], p[-1][0]), (N_[1], B_[1], T[1], p[-1][1]), (N_[2], B_[2], T[2], p[-1][2]), (0, 0, 0, 1))))
     bake(hd, FR, M); lathe('stem', [(.5, -.5), (.8, -.3), (.95, .3), (1.0, 2.4), (.9, 2.5)], m['steel'], 48, hd); r = lathe('ring', [(1.0, 2.45), (1.75, 2.5), (2.02, 2.72), (2.02, 3.18), (1.75, 3.4), (1.0, 3.45)], e, 56, hd); r.visible_diffuse = False
-    lathe('cap', [(1.0, 3.4), (1.5, 3.42), (1.62, 3.6), (1.5, 3.8), (1.0, 3.8)], m['steel'], 48, hd); lathe('foam', [(1.0, 3.7), (1.55, 3.85), (1.86, 4.6), (1.98, 6.2), (1.86, 7.8), (1.45, 9.0), (.8, 9.65), (0, 9.8)], m['foam'], 56, hd); return dict(root=g, head=hd, tips=M)
+    lathe('cap', [(1.0, 3.4), (1.5, 3.42), (1.62, 3.6), (1.5, 3.8), (1.0, 3.8)], m['steel'], 48, hd); lathe('foam', FOAM, m['foam'], 56, hd); return dict(root=g, head=hd, tips=M)
 # ------------------------------------------------------------------ on the table
 def card_(name, loc, turn, FR=None, fall=None, h=7.6, w=17.):
     """A tent card with a name. fall(f): 0 standing .. 1 flat on its back."""
     g = empty('tent'); p = paper('c-card', '#FFFFFF', '#F3F4F8', rough=.7); ink = principled('c-ink', '#1B0850', rough=.6, spec=.2); a = math.radians(19); t = .09; y1, z1 = h*math.sin(a), h*math.cos(a)
     f_ = mesh_obj('card', [(-w/2, 0, 0), (w/2, 0, 0), (w/2, y1, z1), (-w/2, y1, z1), (w/2, 2*y1, 0), (-w/2, 2*y1, 0)], [(0, 1, 2, 3), (3, 2, 4, 5)], p, False, g); s = f_.modifiers.new('s', 'SOLIDIFY'); s.thickness = t; s.offset = -1
-    text(name, 3.4/TYPE_K, ink, (0, y1*.44-.03, z1*.44), (math.pi/2-a, 0, 0), 'AnekLatin-ExpandedSemiBold', parent=g); B = Matrix.Translation(loc) @ Matrix.Rotation(turn, 4, 'Z'); piv = Matrix.Translation((0, 2*y1, 0))
+    sz = min(3.4/TYPE_K, 14.2/advance(name, 1., 'AnekLatin-ExpandedSemiBold')); text(name, sz, ink, (0, y1*.44-.03, z1*.44), (math.pi/2-a, 0, 0), 'AnekLatin-ExpandedSemiBold', parent=g); B = Matrix.Translation(loc) @ Matrix.Rotation(turn, 4, 'Z'); piv = Matrix.Translation((0, 2*y1, 0))
     if fall and FR: bake(g, FR, [B @ piv @ Matrix.Rotation(-math.radians(90-19+.0)*fall(f), 4, 'X') @ piv.inverted() for f in FR])
     else: g.matrix_basis = B
     return g
@@ -171,14 +172,14 @@ def room(FR, blinds=-14., sun_=7., lamps=1., board=True, door=None, sky=1., warm
     panes([(WX-3, WX, y, y+1.2, FLOOR, 56. if -116 < y < 96 else CEIL) for y in np.arange(WY0+60, WY1, 122.)]+[(WX-4, WX, WY0, WY1, FLOOR, FLOOR+14), (WX-3, WX, WY0, WY1, 8., 10.5)]+[(x, x+1.2, WY0, WY0+3, FLOOR, CEIL) for x in (-117, 0, 117)], trim, 'battens'); panes([(-150, 150, WY0, WY0+6, -30, 170)], wv, 'panel')
     for sd in (-1, 1): em = glow('c-sconce%d' % sd, '#FFC27A', FR, lambda f: 7.*wm(f)); q = panes([(sd*185-3, sd*185+3, WY0+8, WY0+14, 60, 118)], em, 'sconce'); q.visible_diffuse = False
     # the window side: piers, sill, frames, sky, blinds
-    b = [(-WX-14, -WX, WY0, WIN[0][0], FLOOR, CEIL)]+[(-WX-14, -WX, WIN[i][1], WIN[i+1][0] if i+1 < len(WIN) else WY1, FLOOR, CEIL) for i in range(len(WIN))]+[(-WX-14, -WX, WY0, WY1, FLOOR, WZ[0]), (-WX-14, -WX, WY0, WY1, WZ[1], CEIL)]; panes(b, wall, 'piers'); fr = coat('c-frame', '#F2F5FB', .35, .04); panes([q for y0, y1 in WIN for q in ((-WX-10, -WX-6, y0, y0+3, *WZ), (-WX-10, -WX-6, y1-3, y1, *WZ), (-WX-10, -WX-6, (y0+y1)/2-1.5, (y0+y1)/2+1.5, *WZ), (-WX-10, -WX-6, y0, y1, 118, 121))]+[(-WX-14, -WX+7, WY0, WY1, WZ[0]-3, WZ[0])], fr, 'frames')
+    b = [(-WX-14, -WX, WY0, WIN[0][0], *WZ)]+[(-WX-14, -WX, WIN[i][1], WIN[i+1][0] if i+1 < len(WIN) else WY1, *WZ) for i in range(len(WIN))]+[(-WX-14, -WX, WY0, WY1, FLOOR, WZ[0]), (-WX-14, -WX, WY0, WY1, WZ[1], CEIL)]; panes(b, wall, 'piers'); fr = coat('c-frame', '#F2F5FB', .35, .04); panes([q for y0, y1 in WIN for q in ((-WX-10, -WX-6, y0, y0+3, *WZ), (-WX-10, -WX-6, y1-3, y1, *WZ), (-WX-10, -WX-6, (y0+y1)/2-1.5, (y0+y1)/2+1.5, *WZ), (-WX-10, -WX-6, y0, y1, 118, 121))]+[(-WX-14, -WX+7, WY0, WY1, WZ[0]-3, WZ[0])], fr, 'frames')
     s = pl('sky', [(-WX-420, -1600, -500), (-WX-420, 1600, -500), (-WX-420, 1600, 900), (-WX-420, -1600, 900)], sky_mat(FR, sky)); s.visible_shadow = False
     V, F_ = [], []; tl = math.radians(blinds)
     for y0, y1 in WIN:
         for z in np.arange(WZ[0]+3, WZ[1]-2, 5.4): c, sn = 2.55*math.cos(tl), 2.55*math.sin(tl); q = len(V); V += [(-WX+2.6-c, y0-2, z+sn), (-WX+2.6-c, y1+2, z+sn), (-WX+2.6, y1+2, z+.35), (-WX+2.6, y0-2, z+.35), (-WX+2.6+c, y1+2, z-sn), (-WX+2.6+c, y0-2, z-sn)]; F_ += [(q, q+1, q+2, q+3), (q+3, q+2, q+4, q+5)]
     bl = principled('c-slat', '#EEF3FF', rough=.45, spec=.4); mesh_obj('blinds', V, F_, bl, True); panes([(-WX, -WX+6, y0-3, y1+3, WZ[1]-5, WZ[1]+1) for y0, y1 in WIN], fr, 'rail')
     # the end with the double door
-    dm = coat('c-door', '#1A4FE0', .34, .05, spec=.4); DW, DH = 78., 215.+FLOOR; op = door or (lambda f: 0.); pl('jambl', [(-WX, WY1, FLOOR), (-WX, WY1, CEIL), (-DW, WY1, CEIL), (-DW, WY1, FLOOR)], wall); pl('jambr', [(DW, WY1, FLOOR), (DW, WY1, CEIL), (WX, WY1, CEIL), (WX, WY1, FLOOR)], wall); pl('lintel', [(-DW, WY1, DH), (-DW, WY1, CEIL), (DW, WY1, CEIL), (DW, WY1, DH)], wall); panes([(-DW-5, -DW, WY1-3, WY1+8, FLOOR, DH+5), (DW, DW+5, WY1-3, WY1+8, FLOOR, DH+5), (-DW-5, DW+5, WY1-3, WY1+8, DH, DH+5)], fr, 'case')
+    dm = coat('c-door', '#1A4FE0', .34, .05, spec=.4); DW, DH = 78., 215.+FLOOR; op = door or (lambda f: 0.); pl('jambl', [(-WX, WY1, FLOOR), (-WX, WY1, CEIL), (-DW, WY1, CEIL), (-DW, WY1, FLOOR)], wall); pl('jambr', [(DW, WY1, FLOOR), (DW, WY1, CEIL), (WX, WY1, CEIL), (WX, WY1, FLOOR)], wall); pl('lintel', [(-DW, WY1, DH), (-DW, WY1, CEIL), (DW, WY1, CEIL), (DW, WY1, DH)], wall); panes([(-DW-5, -DW, WY1-3, WY1+8, FLOOR, DH), (DW, DW+5, WY1-3, WY1+8, FLOOR, DH), (-DW-5, DW+5, WY1-3, WY1+8, DH, DH+5)], fr, 'case')
     for sd in (-1, 1): g = empty('leaf'); zc = (FLOOR+DH)/2; rbox('door', DW-.6, 5, DH-FLOOR-1, .8, dm, loc=(-sd*(DW/2), 0, zc), parent=g); [rbox('panel', DW-24, 1.6, h, .7, dm, loc=(-sd*DW/2, -2.8, z), parent=g) for h, z in ((72, FLOOR+50), (92, DH-62))]; tube('bar', [(-sd*(DW-9), -7, 8), (-sd*(DW-9), -7, 42)], 1.2, brass(), 20, 6, g); bake(g, FR, [Matrix.Translation((sd*DW, WY1, 0)) @ Matrix.Rotation(math.radians(sd*100*op(f)), 4, 'Z') for f in FR])
     # table, chairs, lamps
     tp = np.array(rounded(TX*2, TY*2, 34., 16)); tp[:, 1] -= TY; slab(tp, -4.2, 0., .45, wn, 'table'); panes([(-22, 22, y-34, y+34, FLOOR, -4.2) for y in (-140, 140)], trim, 'legs')
@@ -189,7 +190,7 @@ def room(FR, blinds=-14., sun_=7., lamps=1., board=True, door=None, sky=1., warm
     if lamps:
         sh = coat('c-shade', '#F4F6FB', .3, .05); go = brass('c-brass', '#E3B25C', .2); LZ = 104.
         for j, y in enumerate((-150, -50, 50, 150)):
-            g = empty('lamp', (0, y, LZ)); turned_('shade', [(3, 13), (6, 12.4), (15, 8), (20, 0), (19.6, 0), (14.6, 7.6), (5.8, 11.8)], sh, 72, g); turned_('inner', [(5.6, 11.6), (14.4, 7.5), (19.5, .05)], go, 72, g); em = glow('c-bulb%d' % j, '#FFC98A', FR, lambda f: 16.*wm(f)); o = ball('bulb', 4.2, em, (0, 0, 4.6), 32, g); o.visible_diffuse = False; tube('flex', [(0, 0, 13), (0, 0, CEIL-LZ)], .35, principled('c-dark', '#0B0F33', rough=.4), 10, 2, g)
+            g = empty('lamp', (0, y, LZ)); turned_('shade', [(2.6, 13.2), (3.4, 13.2)]+[(20*math.sin(t)**.92, 13*math.cos(t)**.85) for t in np.linspace(.22, math.pi/2, 22)]+[(19.6, 0)]+[(19.5*math.sin(t)**.92, 12.5*math.cos(t)**.85) for t in np.linspace(math.pi/2, .22, 22)[1:]], sh, 96, g); turned_('inner', [(19.3*math.sin(t)**.92, 12.3*math.cos(t)**.85) for t in np.linspace(.2, math.pi/2-.01, 22)], go, 96, g); em = glow('c-bulb%d' % j, '#FFC98A', FR, lambda f: 16.*wm(f)); o = ball('bulb', 4.2, em, (0, 0, 4.6), 32, g); o.visible_diffuse = False; tube('flex', [(0, 0, 13), (0, 0, CEIL-LZ)], .35, principled('c-dark', '#0B0F33', rough=.4), 10, 2, g)
             a = area('warm', (0, y, LZ-1.), (0, y, 0), 30, 1., '#FFC890', None, 130); a.visible_glossy = False; bake_value(a.data, 'energy', FR, [lamps*5.2e4*wm(f) for f in FR])
     # storm light
     d = Vector((1., .34, -.52)).normalized(); s = sun('storm', d, sun_, '#BAD2FF', .35); s['dir'] = tuple(d); bake_value(s.data, 'energy', FR, [sun_+4.*flash(f) for f in FR]); bo = sun('bolt', (1., .16, -.015), 1., '#D9E6FF', .25); bake_value(bo.data, 'energy', FR, [1.1+6.*flash(f) for f in FR])

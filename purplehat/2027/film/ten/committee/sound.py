@@ -73,7 +73,7 @@ def film():
     [(lamp(f, -7, -i, .4*(-1)**i), put('cloth', (K('cloth%d' % (1+i), semis=3, cut=.2, fade=.12), f, -12, .4*(-1)**i, -9))) for i, f in enumerate((745, 750, 755, 760))]; whoosh(767, .5, -8, 1, 0, tail=.3)
     # ------------------------------------------------ 768 the mark, on blue. D major at last
     bass(768, ((0, 'D2', 4), (4, 'A2', 3), (8, 'D3', 3), (12, 'F#2', 3)), 0); groove(780, 9, -5, (0, 3, 6), (4,), tab=False, back=snap); arp(768, ('D5', 'A4', 'F#5', 'A4', 'E5', 'A4'), 14, -11, 'vla.spic'); [coilup(f, -8, s, p) for f, s, p in ((770, 0, -.5), (776, 3, 0), (780, 5, .5), (786, 7, .4))]; run(770, 3, ('A4', 'D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6'), -8, mar)
-    [dot(f, k, 1) for f, k in ((802, 'D'), (809, 'A'), (810.5, 'F'))]; whoosh(811, .4, -8, 3, 0, tail=.2); hitall(812, 'D2', 'D5', 1, True); timp(812, 'D', 2); crash(812, 0); chord(812, 72, ('D2', 'D3', 'A3', 'F#4', 'A4', 'D5', 'F#5'), -10, .05, .8); [brass(a, d, m, -10) for a, d, m in ((812, 12, 'A4'), (824, 24, 'D5'))]; keys(812, ('D2', 'A2', 'F#3', 'A3', 'D4'), 40, -6, .6, -7)
+    [dot(f, k, 1) for f, k in ((802, 'D'), (804, 'A'), (812, 'F'))]; whoosh(811, .4, -8, 3, 0, tail=.2); hitall(812, 'D2', 'D5', 1, True); timp(812, 'D', 2); crash(812, 0); chord(812, 72, ('D2', 'D3', 'A3', 'F#4', 'A4', 'D5', 'F#5'), -10, .05, .8); [brass(a, d, m, -10) for a, d, m in ((812, 12, 'A4'), (824, 24, 'D5'))]; keys(812, ('D2', 'A2', 'F#3', 'A3', 'D4'), 40, -6, .6, -7)
     for i, m in enumerate(('A4', 'D5', 'F#5', 'A5', 'D6')): harp(836+6*i, m, -9, -.3+.15*i)
     bass(848, ((0, 'G2', 5), (4, 'A2', 5)), -4); [snap(f, -11, i) for i, f in enumerate((848, 872))]
     # ------------------------------------------------ 881 up they snap. The marker squeaks, and it all begins again
