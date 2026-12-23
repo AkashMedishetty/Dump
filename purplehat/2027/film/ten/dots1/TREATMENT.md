@@ -1,4 +1,4 @@
-# Dot studies 1: Staircase, Up, Seven (loops, 29 Jan, 30 Apr, 8 Oct 2027)
+# Dot studies 1: Staircase, Up, Seven (loops, 29 Jan, 30 Apr, 12 Oct 2027)
 
 Three **separate** films, 288 frames each (12 s), BEAT 12, 120 bpm, perfectly seamless loops: nobody should find the join. No story, only pleasure: heavy balls, honest materials, hard sun, and every contact is a note. Make three folders from this one: `dot1` (Staircase), `dot3` (Up), `dot6` (Seven).
 **The balls:** the three dots of the mark. Solid steel, 9 cm, electric-blue lacquer, one of them chrome. They have weight: correct fall (980 cm/s²), squash zero, a tiny spin, a sharp click plus a note at each contact, a contact shadow that closes. Pill: "Dot study 1 · Staircase" and so on; no other words but the end mark as a small white PhE at y 1440.

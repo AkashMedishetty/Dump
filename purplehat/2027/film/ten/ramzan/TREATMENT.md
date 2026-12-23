@@ -1,4 +1,4 @@
-# The first sip. (Ramzan, for Wed 10 Feb or Fri 5 Mar 2027)
+# The first sip. (Ramzan, for Fri 5 March 2027)
 
 BEAT 16 · BAR 64 · END 448 (18.7 s) · 90 bpm · D minor turning to D major: oud-like plucked harp, low strings, frame drum. Very calm, very warm. **Respectful: no mosque, no call to prayer, no religious text, no people but a hand or shapes against the light.**
 One long table and one minute. Everything is ready, and nobody takes a sip. The film is about waiting together. Pill: "Sunset in 60 seconds", counting down in the time of the film, then "Now".

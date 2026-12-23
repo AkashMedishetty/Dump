@@ -54,10 +54,16 @@ python tools/master.py check
 ## 3. Measure
 
 ```bash
-python tools/master.py speed inn 300 420
+python tools/master.py speed call 60 300
 ```
 
 It renders two frames in 4K and prints the seconds. Look at the pictures it names. Tell the person the measured time, and what follows for a film (400 to 730 frames have to be rendered).
+
+Then one finished piece of two seconds, with words and sound, through every step a whole film goes through. Show it to the person before the long render:
+
+```bash
+python tools/master.py piece call 286 334
+```
 
 ## 4. Render
 

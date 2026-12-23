@@ -71,9 +71,9 @@ How to work on one of them: `HELPER.md`. From the 52-week calendar. Each has its
 
 | Folder | Film | For |
 |---|---|---|
-| `ramzan` | The first sip. | 10 February or 5 March |
+| `ramzan` | The first sip. | 5 March |
 | `floor` | The floor that answers. | 5 February |
-| `dots1` | Dot studies Staircase, Up, Seven (three loops) | 29 January, 30 April, 8 October |
+| `dots1` | Dot studies Staircase, Up, Seven (three loops) | 29 January, 30 April, 12 October |
 | `dots2` | Dot studies Orbit, Monsoon, Cradle, Count-in (four loops) | 26 February, 18 June, 6 August, 26 November |
 | `holi` | In our colours. | 19 March |
 | `ugadi` | Six tastes, one year. | 2 April |
