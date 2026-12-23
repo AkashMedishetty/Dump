@@ -6,4 +6,5 @@ SET = dict(w01_disc='wall', w02_wave='wall', w03_own='wall', w04_five='wall', w0
 NAME = {}
 STILL = ((380, 462),)
 HITS = ((12, .35), (24, .3), (300, .9), (342, .3)); CALM = ((0, 9), (494, 504))
+SOFT = ((284, 328, .55),)          # the high five: the light of large areas is evened out a little, below three flashes a second
 INK = {s: 1 for s in ('w01_disc', 'w02_wave', 'w03_own', 'w04_five', 'w05_mark')}
