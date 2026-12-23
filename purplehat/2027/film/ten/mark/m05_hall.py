@@ -1,0 +1,45 @@
+"""288-352: two beats of dark, then one blow. A steel punch on brass; the plate rings, filings jump, the punch goes up and the light comes in: a small bright arch with its dot stands in the metal. The h."""
+from ten.mark.things import *
+from ten.mark.m03_pencil import gauge
+A = START['m05_hall']; BOUNCES = (4, 2); HIT = 32; K = .0170; HS = 1.26; SH = 1.44                                            # half the side of the struck field
+def plate_mat(name='m-plate', struck=False):
+    """Rolled brass, brushed one way, scratched the other, finger marks, a bloom of oil."""
+    m, k = fresh(name, '#EDB95F', rough=.26, metal=1.)
+    if not k: return m
+    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(P, (1.0, 55., 1.)), 1.3, 5, .75); s = noise(mapping(P, (26., .35, 1.)), .9, 2, .6); s2 = noise(mapping(P, (9., 14., 1.)), .35, 6, .8, 2.2); st = noise(P, .55, 6, .60, .4); K_(rng(M('ADD', M('MULTIPLY', a, .65), M('MULTIPLY', st, .35)), .36, .66, .20, .36), b.inputs['Roughness']); scr = M('ADD', M('MULTIPLY', rng(s, .70, .74, 0, 1), -.9), M('MULTIPLY', rng(s2, .69, .72, 0, 1), -.7)); K_(bump(M('ADD', a, scr), .30, .006), b.inputs['Normal']); c = mix_(rng(st, .5, .8, 0, .4, True), '#F0BD63', '#CB9548'); K_(c, b.inputs['Base Color'])
+    if struck:                                                                           # the sunk ground is blackened, the letter is polished
+        v = N('ShaderNodeValue'); v.name = 'STRUCK'; e, t = M('MULTIPLY', attr('deep'), v.outputs[0]), M('MULTIPLY', attr('top'), v.outputs[0]); K_(mix_(t, mix_(e, c, '#4A2A10'), '#FFD27A'), b.inputs['Base Color']); r = b.inputs['Roughness'].links[0].from_socket; r2 = M('ADD', M('MULTIPLY', r, M('SUBTRACT', 1., M('MAXIMUM', e, t))), M('ADD', M('MULTIPLY', e, .58), M('MULTIPLY', t, .15))); K_(r2, b.inputs['Roughness'])
+    return m
+def build(F):
+    FR = list(F); T_ = lambda f: f-A; cam = begin(50); t_ = np.array([T_(f) for f in FR]); s_ = daylight(az=147, el=24, power=6., hex_='#FFDFAF', sky_hex='#4F86FF', sky=.3, angle=.5); bake_value(s_.data, 'energy', FR, [3.4*float(np.interp(t, (HIT, HIT+2, HIT+14), (0., .8, 1.))) for t in t_]); gobo(s_, (0, .3, 0), 70, (2, 2), (9., 6.6), .7, 14, 6, 7, (.6, .3), 260)
+    bg = next(q for q in bpy.context.scene.world.node_tree.nodes if q.type == 'BACKGROUND'); bake_value(bpy.context.scene.world.node_tree, bg.inputs[1].path_from_id('default_value'), FR, [float(np.interp(t, (HIT, HIT+3), (.05, .42))) for t in t_])
+    ox, oy = 231.7, 114.; P = part('h-arch', K, (0, 0), False, (ox, oy)); c = spot('h', K, (0, 0), False, (ox, oy)); r = LR*K; n = 1100; box = (-3.2, 3.2, -3.2, 3.2); X, Y = mesh_xy(box, n); d = np.minimum(near(P, X, Y)[0]-r, np.hypot(X-c[0], Y-c[1])-LD*K); q = np.maximum(np.abs(X)-HS+.35, 0); w = np.maximum(np.abs(Y)-HS+.35, 0); fd = np.hypot(q, w)+np.minimum(np.maximum(np.abs(X), np.abs(Y))-HS+.35, 0)-.35
+    dep = .15; g = np.random.default_rng(4); gr = gaussian_filter(g.normal(0, 1, X.shape), 2.2); gr /= gr.std(); st_ = lambda e, s: (lambda u: u*u*(3-2*u))(np.clip(e/s+.5, 0, 1)); floor_ = -dep+gr*.0035; arch = -.012-.05*np.clip(1+d/r, 0, 1)**2.2; Z1 = np.where(d < .035, mix(arch, floor_, st_(d-.018, .035)), floor_); Z1 = mix(Z1, .030*np.exp(-np.maximum(fd, 0)/.20), st_(fd, .05)); mt = plate_mat(); mt2 = plate_mat('m-struck', True)
+    pl = empty('plate'); o = field('metal', X, Y, 0*X, mt2, pl); at_ = o.data.attributes.new('deep', 'FLOAT', 'POINT'); at_.data.foreach_set('value', np.clip(np.minimum((d-.01)/.03, -(fd+.01)/.03), 0, 1).astype(np.float32).ravel()); at_ = o.data.attributes.new('top', 'FLOAT', 'POINT'); at_.data.foreach_set('value', np.clip(-d/.02, 0, 1).astype(np.float32).ravel()); sv = mt2.node_tree.nodes['STRUCK'].outputs[0]; bake_value(mt2.node_tree, sv.path_from_id('default_value'), FR, [1. if t >= HIT else 0. for t in t_]); morph(o, X, Y, [(Z1, lambda f: 1. if T_(f) >= HIT else 0.)], FR)
+    V, Fc = [], []
+    for a, b in (((-13, 13), (3.2, 13)), ((-13, 13), (-13, -3.2)), ((-13, -3.2), (-3.2, 3.2)), ((3.2, 13), (-3.2, 3.2))): i = len(V); V += [(a[0], b[0], 0), (a[1], b[0], 0), (a[1], b[1], 0), (a[0], b[1], 0)]; Fc.append((i, i+1, i+2, i+3))
+    mesh_obj('rest', V, Fc, mt, False, pl); rbox('body', 26, 26, .5, .06, mt, loc=(0, 0, -.55), parent=pl); rm = room_(30., -.85).data.materials[0]; bake_value(rm.node_tree, nodes(rm).inputs['Emission Strength'].path_from_id('default_value'), FR, [float(np.interp(t, (HIT-1, HIT+3), (.05, .30))) for t in t_])
+    for f_ in (0,): bake(pl, FR, [Matrix.Translation((0, 0, .16*settle(t, HIT, 2.3, 3.2, 1.)*(t >= HIT))) @ Matrix.Rotation(math.radians(.55*settle(t, HIT, 2.0, 4.)*(t >= HIT)), 4, 'Y') for t in t_])
+    # the punch: square tool steel, chamfered, a turned head that was hit before
+    stl, k = fresh('m-steel', '#BFC6D6', rough=.24, metal=1.); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; Pn = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(Pn, (4., 4., 40.)), 1.4, 5, .75); w_ = noise(Pn, 1.1, 6, .7); K_(rng(w_, .35, .7, .14, .42), b.inputs['Roughness']); K_(mix_(rng(w_, .52, .7, 0, .7, True), '#C6CDDB', '#59627A'), b.inputs['Base Color']); K_(bump(M('ADD', a, M('MULTIPLY', rng(noise(Pn, 5., 4, .7), .6, .7, 0, 1), -.8)), .30, .010), b.inputs['Normal'])
+    pu = empty('punch'); secs = [(HS-.05, -.02), (HS, .05), (HS+.01, .5), (SH-.01, 1.0), (SH, 1.1), (SH, 10.6), (SH-.04, 10.9), (SH-.50, 11.35)]; V, Fc = [], []; m = None
+    for hs, z in secs: R = [(x, y-hs) for x, y in rounded(2*hs, 2*hs, .16, 8)]; m = len(R); V += [(x, y, z) for x, y in R]
+    for i in range(len(secs)-1): Fc += [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for j in range(m)]
+    Fc += [tuple(range(m))[::-1], tuple(range((len(secs)-1)*m, len(secs)*m))]; ob = mesh_obj('tool', V, Fc, stl, True, pu); md = ob.modifiers.new('b', 'BEVEL'); md.width = .05; md.segments = 3; md.limit_method = 'ANGLE'
+    lab = principled('m-stamped', '#141B30', rough=.6); text('PhE', .62, lab, (0, -HS-.022, 2.2), (math.pi/2, 0, 0), 'AnekLatin-ExpandedSemiBold', 0., parent=pu) if False else None
+    zp = lambda t: 0. if t < HIT-1 else -.10+.0*t if t < HIT+4 else -.10+13*in2(ramp(t, HIT+4, HIT+13)); bake(pu, FR, [Matrix.Translation((.9*in2(ramp(t, HIT+5, HIT+14)), 0, zp(t)+.03)) @ Matrix.Rotation(math.radians(2.5*in2(ramp(t, HIT+4, HIT+12))), 4, 'Y') for t in t_], [t < HIT+16 for t in t_])
+    # the hammer
+    hm = empty('hammer'); hs_ = principled('m-hammer', '#AEB7CB', rough=.2, metal=1.); hm.scale = (1, 1, 1); turned_('hd', [(0, 0), (1.55, 0), (1.75, .18), (1.75, 2.0), (1.35, 2.5), (1.35, 5.2), (1.7, 5.7), (1.7, 7.4), (1.5, 7.6), (0, 7.6)], hs_, 64, hm); tube('stick', [(0, 1., 3.8), (0, 16, 3.9), (0, 34, 4.4)], .85, principled('m-ash', '#D8A974', rough=.45, coat=.4), 24, 6, hm)
+    zh = lambda t: 11.35-.1*(t >= HIT)+(15.*((HIT-t)/7.)**1.8 if HIT-8 < t < HIT else 60. if t <= HIT-8 else 1.4*(t-HIT)**1.35); bake(hm, FR, [Matrix.Translation((0, 0, zh(t))) @ Matrix.Rotation(math.radians(min(40, max(0, zh(t)-11.35)*2.2)), 4, 'X') for t in t_], [HIT-9 < t < HIT+13 for t in t_])
+    # filings on the plate: they jump
+    fm = principled('m-filing', '#F6CC78', rough=.25, metal=1.); parts = []
+    for i in range(120):
+        a = g.uniform(0, 6.28); R = g.uniform(HS*1.25, 6.5)**1.; x, y = R*math.cos(a), R*math.sin(a); s = g.uniform(.012, .045); v = g.uniform(.2, .75)*math.exp(-R/7.); V = [(-s, -s*.4, 0), (s*1.2, -s*.2, .3*s), (.3*s, s*.6, 0), (0, 0, s*.8)]; e = mesh_obj('filing', V, [(0, 1, 3), (1, 2, 3), (2, 0, 3), (0, 2, 1)], fm, False); G = .085; T = 2*v/G
+        def pose(t, x=x, y=y, a=a, v=v, T=T, i=i): d = clamp(t-HIT, 0, T); z = v*d-G*d*d/2; return Matrix.Translation((x+.06*d*math.cos(a), y+.06*d*math.sin(a), max(z, 0)+.006)) @ Matrix.Rotation(i+.5*d, 4, Vector((math.cos(i), math.sin(i), .3)))
+        bake(e, FR, [pose(t) for t in t_])
+    k1 = area('rim', (-9, 13, 9), (0, 0, 3), 5, 1., '#BFD3FF', 14); bake_value(k1.data, 'energy', FR, [float(np.interp(t, (-3, 8, HIT, HIT+3), (200, 2600, 3000, 2600))) for t in t_]); k2 = area('warm', (11, 3, 5), (0, 0, 1.5), 3, 1., '#FFC27A', 9); bake_value(k2.data, 'energy', FR, [float(np.interp(t, (-3, 14, HIT, HIT+3), (0, 1300, 1700, 900))) for t in t_])
+    ov = area('over', (-1, 10, 22), (0, 0, 0), 26, 1., '#FFF6E8', 5); bake_value(ov.data, 'energy', FR, [float(np.interp(t, (HIT, HIT+12), (60, 2300))) for t in t_])
+    global WHERE; WHERE = dict(field=(o, (0, 0, 0)))
+    pc = path_cam([(-3, (-7.5, -9., .5), (-.5, 0, 1.4), -9., 40, 11.), (14, (-5.8, -13., .5), (-.2, 0, 3.4), -6., 38, 10.), (29, (-4.2, -18.6, .6), (0, 0, 5.4), -2., 38, 9.), (35, (-3.8, -17., .9), (0, 0, 4.2), -1., 38, 9.), (42, (1.2, -9.2, 5.6), (0, -.3, 0.), 4., 44, 11.), (50, (.5, -6.0, 8.0), (0, -.85, 0.), 1.5, 46, 12.), (67, (-.3, -5.2, 8.2), (0, -.85, 0.), -1.5, 47, 12.)])
+    def fn(f): t = T_(f); k = pc(t); k['fstop'] *= 1.7; k['focus'] = (0, -HS*(1-smooth(ramp(t, 32, 42))), .5*(1-smooth(ramp(t, 32, 42)))); return k
+    Cam(cam, fn, FR); return None, lambda f: dict(ev=.08, bloom=.09, vig=.18, contrast=1.14, sat=1.03)
