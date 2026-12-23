@@ -11,8 +11,8 @@ function code(x,y,s,n=21,col=B){let h=7;const q=s/n,r=()=>{h=(h*16807)%214748364
 const P={
  // the phone's screen; k: what has been typed
  screen(k){size(1080,2340,'#fff');t('8:04',90,106,46,'A',I,'left');rr(415,36,250,72,40,'#05060C');rr(930,68,70,36,10,I);g.fillStyle=B;g.beginPath();g.arc(152,322,68,0,7);g.fill();mark(152,322,92,'#fff','#fff');t('PurpleHat Events',256,336,54,'A',I,'left');g.fillStyle='#E3E6F0';g.fillRect(0,440,1080,3);
-  if(k==='sent'){rr(642,1150,348,230,60,B);t('hi',816,1308,150,'X','#fff')}
-  g.strokeStyle='#C9CFE2';g.lineWidth=4;g.beginPath();g.roundRect(60,1500,800,180,90);g.stroke();const s={'0':'',h:'h',hi:'hi',sent:''}[k];if(s)t(s,130,1636,150,'X',I,'left');const w=s?g.measureText(s).width:0;g.fillStyle=B;g.fillRect(136+w,1530,9,120);
+  if(k==='sent'){rr(560,1040,430,310,70,B);t('hi',775,1262,220,'X','#fff')}
+  g.strokeStyle='#C9CFE2';g.lineWidth=4;g.beginPath();g.roundRect(60,1440,810,250,70);g.stroke();const s={'0':'',h:'h',hi:'hi',sent:''}[k];if(s)t(s,120,1642,230,'X',I,'left');const w=s?g.measureText(s).width:0;g.fillStyle=B;g.fillRect(132+w,1470,11,190);
   g.fillStyle='#CFD8F2';g.fillRect(0,1716,1080,624)},
  badge(){size(1280,2000,'#fff');g.fillStyle=B;g.fillRect(0,0,1280,430);mark(640,330,0,'#fff','#fff');mark(640,300,300,'#fff','#fff');t('Ammamma',640,850,178,'A',I);t('Delegate',640,1030,104,'M',B);code(455,1190,370);t('12.03.27  Hyderabad',640,1740,66,'M',I)},
  cert(){size(2400,1640,'#fff');g.strokeStyle=B;g.lineWidth=16;g.strokeRect(80,80,2240,1480);g.lineWidth=5;g.strokeRect(120,120,2160,1400);mark(1200,330,330,B,B);t('Certificate',1200,740,270,'X',B);t('This is to say that',1200,890,76,'M',I);t('Ammamma',1200,1100,200,'A',I);t('was here from the first hi to the last chai.',1200,1240,70,'M',I);t('12.03.27',430,1450,60,'M',I);t('Hyderabad',1970,1450,60,'M',I)},

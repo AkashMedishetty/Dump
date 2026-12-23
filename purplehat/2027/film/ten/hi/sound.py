@@ -21,10 +21,10 @@ def pz(a, N_, g=-4., st=Q): [play('vla.pizz' if midi(m) < 67 else 'vln.pizz', m,
 def film():
     band.tempo(Q); r = R.r
     # 0 the table in the morning: two keys, a pause, send
-    harp(0, 'E5', -11, -.2); harp(6.5, 'A5', -13, .2); put('rattle', (K('cloth1', semis=5, cut=.3, fade=.2, hp=900), 5, -20, .2, -12))
-    press_(13, 0); ring_(13, 'A6'); press_(26, 0); ring_(26, 'C#7'); [play('cb.pizz', 'A1', f, 6, -3, .9, -14) for f in (13, 26)]
-    [marh(f, m, -6) for f, m in ((28, 'A4'), (30.5, 'C#5'), (33, 'B4'), (36, 'E5'), (42, 'A5'))]; [snap(f, -12, i) for i, f in enumerate((39, 45.5))]; hat(48.7, -14)
-    press_(52, 3); ring_(52, 'E7', -9); play('cb.pizz', 'A1', 52, 8, 0, 1., -12); put('air', (S('perc_swoosh', semis=6), 53, -8, .3, -12)); run(54, 1.6, ('A4', 'C#5', 'E5', 'A5', 'C#6', 'E6'), -8, harp, .5); whoosh(75, .5, -9, 4, .2, tail=.3); fill(71.5, 2, -16, 2)
+    harp(0, 'E5', -11, -.2); put('rattle', (K('cloth1', semis=5, cut=.3, fade=.2, hp=900), 5, -20, .2, -12))
+    press_(6, 0); ring_(6, 'A6'); press_(13, 0); ring_(13, 'C#7'); [play('cb.pizz', 'A1', f, 6, -3, .9, -14) for f in (6, 13)]
+    [marh(f, m, -6) for f, m in ((18, 'A4'), (20.5, 'C#5'), (23, 'B4'), (26, 'E5'), (31, 'A5'))]; [snap(f, -12, i) for i, f in enumerate((26, 32.5))]; hat(35.7, -14)
+    press_(39, 3); ring_(39, 'E7', -9); play('cb.pizz', 'A1', 39, 8, 0, 1., -12); put('air', (S('perc_swoosh', semis=6), 40, -8, .3, -12)); run(41, 1.6, ('A4', 'C#5', 'E5', 'A5', 'C#6', 'E6'), -8, harp, .5); bass(52, ((0, 'F#1', 3), (4, 'E1', 3)), -4); pz(58.5, ('A4', None, 'C#5', 'E5'), -8); snap(65, -10, 1); whoosh(75, .5, -9, 4, .2, tail=.3); fill(71.5, 2, -16, 2)
     # 78 the badge: brrt, brrt, brrt
     for k, f in enumerate((78, 91, 104)):
         [put('rattle', (V('Guiro/Guiro_Fast_rr1_Mid', semis=3+2*k, off=.05*(i % 4), cut=.03, fade=.02, hp=700), f+.42*i, -4-.15*abs(i-6), .1*(-1)**i, -14), (K('cardFan2', semis=2+2*k, off=.3+.05*(i % 5), cut=.025, fade=.02, hp=900), f+.42*i+.2, -7, 0, -14)) for i in range(13)]; put('click', (K('ui/switch7', semis=-2+k, cut=.08), f+5.6, -3, 0, -9)); play('cb.pizz', ('A1', 'C#2', 'E2')[k], f, 3, -2, .9, -14); mar(f+5.6, ('E5', 'A5', 'C#6')[k], -4); snap(f+6.5, -7, k)

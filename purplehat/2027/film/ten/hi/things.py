@@ -94,7 +94,7 @@ def tumbler():
     m = glass_('h-tumbler'); nt = m.node_tree; next(n for n in nt.nodes if n.type == 'BSDF_TRANSPARENT').inputs[0].default_value = (.90, .95, .97, 1); return m
 def chai_(FR, ring=None, lift=None, level=0., steam=True, flag=None):
     """Chai with steam. ring(f): how strongly the tea rings (0..1) and since when; lift(f): height; flag(f): 0..1, a paper flag stands up at the rim."""
-    root = chai((0, 0, 0)); root.location = (*CHAI, 0); g_ = next(o for o in root.children if o.name.startswith('glass')); g_.data.materials[0] = tumbler(); te = next(o for o in root.children if o.name.startswith('tea')); te.data.materials[0] = principled('h-tea', '#93502A', rough=.2, sss=.3, sss_radius=(1., .45, .2), spec=.5, emit=.07, emit_hex='#C8651E')
+    root = chai((0, 0, 0)); root.location = (*CHAI, 0); g_ = next(o for o in root.children if o.name.startswith('glass')); g_.data.materials[0] = tumbler(); te = next(o for o in root.children if o.name.startswith('tea')); te.data.materials[0] = principled('h-tea', '#A2592A', rough=.16, sss=.3, sss_radius=(1., .45, .2), spec=.5, emit=.20, emit_hex='#D9742A')
     if lift: put_(root, FR, lambda f: Matrix.Translation((*CHAI, 0)) @ lift(f))
     if ring:
         n, m = 40, 72; r = np.linspace(0, 2.80, n); a = np.linspace(0, 2*math.pi, m, endpoint=False); R, A_ = np.meshgrid(r, a, indexing='ij'); q = [((i)*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m) for i in range(n-1) for j in range(m)]
@@ -327,6 +327,6 @@ def cert_(FR, pose, bend, fold=lambda f: 0.):
     S = [shp(f) for f in FR]; o = mesh_obj('cert', S[0], [tuple(t) for t in grid(n+1, m)], sheetm('h-cert', '#FFFFFF', .46, .55, 'cert.png')); u = o.data.uv_layers.new(name='uv'); co = np.stack([X/CW2+.5, Y/CH2+.5], -1).reshape(-1, 2).astype(np.float32); u.data.foreach_set('uv', co[[l.vertex_index for l in o.data.loops]].ravel()); md = o.modifiers.new('t', 'SOLIDIFY'); md.thickness = .07; md.offset = 0; md.use_rim_only = True; max(np.abs(v-S[0]).max() for v in S) > 1e-5 and shape_anim(o, FR, S); put_(o, FR, pose); return o
 CERT_AT = Matrix.Translation((11.2, 39.6, 2.9)) @ Matrix.Rotation(math.radians(9), 4, 'Z') @ Matrix.Rotation(math.radians(17), 4, 'X') @ Matrix.Rotation(math.radians(-3), 4, 'Y')          # where it lies: on the spectacles
 one = lambda *a: 1.
-def everything(FR, leave=None, lift=None):
+def everything(FR, curt=one):
     """The table as it stands when all has come out of the phone. Returns the paper."""
-    O = []; b, _ = badge_(FR, lambda f: BL); O.append(b); O += stage_(FR, one, one, one); O += chairs_(FR, one); O += map_(FR, one, one); O.append(cert_(FR, lambda f: CERT_AT, lambda f: 9.)); return O
+    O = []; b, _ = badge_(FR, lambda f: BL); O.append(b); O += stage_(FR, one, curt, one); O += chairs_(FR, one); O += map_(FR, one, one); O.append(cert_(FR, lambda f: CERT_AT, lambda f: 9.)); return O
