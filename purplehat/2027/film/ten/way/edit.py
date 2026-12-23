@@ -7,5 +7,5 @@ WORD = dict(w02_run='run', w03_high='high', w04_hall='hall', w05_water='water', 
 NAME = dict(w02_run='Flights', w03_high='Transfers', w04_hall='Stay', w05_water='Incentives', w06_walk='Exhibitions', w08_all='MICE')
 STILL = ((0, 20), (590, 632), (694, 703))
 HITS = ((22, .5), (33, .8), (154, .25), (165, .25), (176, .3), (253, .5), (325, .5), (396, 1.1), (440, .8), (484, .5), (495, .6), (506, .9)); CALM = ((0, 16), (560, 640), (690, 704))
-INK = dict(w01_sign=0, w02_run=lambda t: float(min(1, max(0, (t-57.5)/2.5))), w03_high=lambda t: float(min(1, max(0, (3.5-t)/2))), w04_hall=0, w05_water=lambda t: float(min(1, max(0, (t-50)/4))*(t < 62)), w06_walk=lambda t: float(min(1, max(0, (t-3)/3))), w07_half=0, w08_all=lambda t: float(min(1, max(0, (t-41)/3))), w09_mark=1, w10_back=1)          # ten/caps.py
-FLOOR = dict(w06_walk=(1120, 1420, .20))
+INK = dict(w01_sign=0, w02_run=lambda t: float(min(1, max(0, (t-57.5)/2.5))), w03_high=lambda t: float(min(1, max(0, (3.5-t)/2))), w04_hall=0, w05_water=lambda t: float(min(1, max(0, (t-50)/4))), w06_walk=1, w07_half=0, w08_all=lambda t: float(min(1, max(0, (t-41)/3))), w09_mark=1, w10_back=1)          # ten/caps.py
+FLOOR = dict(w06_walk=(1120, 1420, .12))
