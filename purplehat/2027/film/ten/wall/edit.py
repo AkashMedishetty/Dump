@@ -7,4 +7,4 @@ WORD = dict(a02_brick='brick', a03_fire='fire', a04_flower='flower', a05_fourth=
 NAME = dict(a02_brick='3D mapping', a03_fire='Light & effects', a04_flower='Façades', a05_fourth='Stage mapping', a06_wall='Immersive rooms', a07_off='Projection mapping')
 STILL = ((0, 28), (600, 673), (690, 719))
 HITS = ((30, .5), (75, .5), (150, .4), (214, .9), (300, .45), (315, .7), (330, 1.3), (390, .5), (465, .35), (570, 1.0), (675, .35)); CALM = ((0, 18), (700, 720))
-INK = dict(a01_off=1, a02_brick='auto', a03_fire=0, a04_flower=1, a05_fourth='auto', a06_wall=0, a07_off='auto', a08_dark=0, a09_same=1)
+INK = {}          # white words everywhere: ten/wall/fx.py lays a soft blue shade behind them

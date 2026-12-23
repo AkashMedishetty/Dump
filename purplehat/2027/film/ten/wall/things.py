@@ -176,5 +176,5 @@ def day(az=205, el=38, power=6.6, **k): return daylight(az=az, el=el, power=powe
 def vary(o, path, F, fn, idx=0): bake_value(o, path, list(F), [float(fn(f)) for f in F], idx)
 def sky_level(F, fn): bg = bpy.context.scene.world.node_tree.nodes['Background']; nt = bpy.context.scene.world.node_tree; bake_value(nt, bg.inputs[1].path_from_id('default_value'), list(F), [float(fn(f)) for f in F])
 # where the lens is at the cuts of the film: every shot begins where the last one ended (loc, at, roll, lens)
-P75 = ((-300., -330., 640.), (70., 0., 560.), -6., 27.); P150 = ((40., -850., 300.), (0., 0., 400.), 0., 35.); P225 = ((-30., -640., 380.), (0., 0., 400.), 1.5, 35.); P300 = ((0., -900., 420.), (0., 0., 420.), 0., 35.)
+P75 = ((-300., -330., 640.), (70., 0., 560.), -6., 27.); P150 = ((40., -850., 250.), (0., 0., 322.), 0., 35.); P225 = ((-30., -690., 290.), (0., 0., 330.), 1.5, 35.); P300 = ((0., -900., 330.), (0., 0., 340.), 0., 35.)
 def pose(t, p, fs=11.): return (t, p[0], p[1], p[2], p[3], fs)

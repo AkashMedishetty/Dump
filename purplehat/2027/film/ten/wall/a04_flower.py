@@ -64,5 +64,5 @@ def build(F):
                 for f in FR: d = T_(f)-tb; k = back(ramp(d, 0, 5.5), 2.6); bud = smooth(ramp(d, -9, -1))*.42; sx = max(.001, bud*.42+(1-bud*.42)*k if d > 0 else bud*.42); sz = max(.001, bud*1.35*(1-ramp(d, 0, 4))+k*ramp(d, 0, 4)); K.append(Matrix.Translation(base) @ Matrix.Rotation(tilt*(1-out3(ramp(d, 0, 16)))+.05*math.sin(T_(f)*.13+p[0]), 4, 'Y') @ q @ Matrix.Rotation(1.2*(1-out3(ramp(d, 0, 12))), 4, 'Z') @ Matrix.Diagonal((s0*sx, s0*sx, s0*sz, 1)))
                 bake(o, FR, K, [T_(f) > tb-9 for f in FR])
     print('blossoms', n_)
-    pc = path_cam([(-3, (-31., -646., 378.), (0, 0, 400.), 1.4, 35, 9.), pose(0, P225, 9.), (17, (60., -400., 330.), (150., 0., 440.), 4., 32, 8.), (36, (185., -330., 560.), (150., 0., 650.), 7., 30, 8.), (54, (70., -620., 520.), (20., 0., 500.), 1., 33, 9.), pose(75, P300), (79, (0, -905., 420.), (0, 0, 420.), 0., 35, 11.)])
+    pc = path_cam([(-3, (-31., -696., 289.), (0, 0, 330.), 1.4, 35, 9.), pose(0, P225, 9.), (17, (60., -400., 330.), (150., 0., 440.), 4., 32, 8.), (36, (185., -330., 560.), (150., 0., 650.), 7., 30, 8.), (54, (70., -660., 440.), (20., 0., 430.), 1., 33, 9.), pose(75, P300), (79, (0, -905., 330.), (0, 0, 340.), 0., 35, 11.)])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.07, vig=.14, contrast=1.10, clean=.5)
