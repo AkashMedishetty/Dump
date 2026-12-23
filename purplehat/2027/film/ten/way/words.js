@@ -23,7 +23,8 @@ const act = {
     if (t < 44) { const e = in3(ramp(t, 1, 9)); if (t < 10) pre('half', i => ({ dx: -900 * in3(ramp(t, 1 + (i) * .5, 9)), k: -.4 * e })); stay(i => ({ dy: -hop(t, 1, 30) })); return }
     const S = [44, 55, 66], sh = S.reduce((a, h) => a + kick(t, h, 2.2), 0), slam = (s, h, i, al) => { const d = t - h; if (d < -3) return; const k = d < 0 ? mix(2.6, 1, in2((d + 3) / 3)) : 1 + .10 * exp(-d / 2) * cos(d * 1.3); g.save(); const x = LX - wid(al, X(FS)), w = wid(s, X(FS)), cx = x + w / 2; g.translate(cx, Y0 - 56); g.scale(k, k); g.translate(-cx, -Y0 + 56); word(s, x, Y0, FS, () => ({ a: ramp(d, -3, -.5) })); g.restore() };
     g.save(); g.translate(0, 13 * sh * cos(t * 2.3)); slam('all', S[0], 0, 'all the '); slam('the', S[1], 1, 'the '); if (t < 63) stay(() => ({})); else slam('way', S[2], 2, ''); g.restore() },
-  w09_mark(t) { if (t < 7) { const u = ramp(t, 0, 7); word('all the ', LX - wid('all the ', X(FS)), Y0, FS, i => ({ dy: 700 * in2(u), a: 1 - u })); stay(() => ({ dy: 700 * in2(u), a: 1 - u })) } },
+  w09_mark(t) { if (t < 7) { const u = ramp(t, 0, 7); word('all the ', LX - wid('all the ', X(FS)), Y0, FS, i => ({ dy: 700 * in2(u), a: 1 - u })); stay(() => ({ dy: 700 * in2(u), a: 1 - u })) }
+    cta(t - 80, ['Who gets', 'everyone there?'], { y: 478, px: 88, yb: 1290, at: 16, press: 41, out: 66, bf: IND, bt: WHI }) },          // the mark below is the answer
 };
 // The navigator: a pill with an arrow that turns, and what it says.
 const NAV = [[60, 'Straight on for 1,400 km', 0], [138, 'Keep left', -45], [204, 'Your room is on the right', 90], [272, 'Stay on this course for 2 days', 0], [338, 'Your stand is on the left', -90], [400, 'Recalculating', 0], [446, 'Arriving in 3', 0], [495, 'Arriving in 3, 2', 0], [501, 'Arriving in 3, 2, 1', 0], [508, 'You have arrived', 0]], OUT = 556;

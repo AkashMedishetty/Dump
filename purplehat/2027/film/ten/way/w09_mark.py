@@ -1,9 +1,14 @@
-"""528-650: seen from high above, the path we came along is a line of the mark. The others unroll, three round stages come up, the name stands up out of the floor. Then the lens lets go and falls on to the last dot."""
+"""528-694: seen from high above, the path we came along is a line of the mark. The others unroll, three round stages come up, the name stands up out of the floor. A question comes in over it, and the lens all but stands still. Then it lets go and falls on to the last dot."""
 from ten.way.things import *
 A = START['w09_mark']; BOUNCES = (4, 2); from remember.floor import path, W, RD, DOT
 MW = 1830.; K_M = MW/840.; MY = 250.; E_T = {'h-stem': (-30, -1), 'P': (5, 27), 'h-arch': (12, 26), 'E-top': (18, 30), 'E-bowl': (20, 38)}; D_T = {'P': 33, 'h': 38.5, 'E': 44}
+def clock(t):
+    """The scene's own time: from 80 to 144 it nearly stands (20 frames of drift in 64) while question and button are read."""
+    if t <= 80: return t
+    if t >= 144: return t-44
+    u = (t-80)/64.; m = 57.; return (2*u**3-3*u*u+1)*80+(u**3-2*u*u+u)*m+(3*u*u-2*u**3)*100+(u**3-u*u)*m
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s_ = daylight(az=141, el=41, power=4.7, hex_='#FFEBD2', sky_hex='#7FA6FF', angle=.5, sky=.50); g = gobo(s_, (0, 0, 0), 5200, (3, 3), (150., 160.), 4., 70, 9, 90, (0, 0), 0)
+    FR = list(F); T_ = lambda f: clock(f-A); cam = begin(35); s_ = daylight(az=141, el=41, power=4.7, hex_='#FFEBD2', sky_hex='#7FA6FF', angle=.5, sky=.50); g = gobo(s_, (0, 0, 0), 5200, (3, 3), (150., 160.), 4., 70, 9, 90, (0, 0), 0)
     for o in g: o.matrix_world = o.matrix_world @ Matrix.Scale(17., 4)
     m, k = fresh('y-white9', '#F5F6FA', rough=.55, spec=.35)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeNewGeometry').outputs['Position']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); fr = lambda v: M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('DIVIDE', v, 244.)), .5)); jt = M('MAXIMUM', M('GREATER_THAN', fr(sp.outputs[0]), .4975), M('GREATER_THAN', fr(sp.outputs[1]), .4975)); c = mix_(rng(noise(P, .006, 5, .6), .35, .7, 0, 1, True), '#F8F9FC', '#ECEFF6'); K_(mix_(M('MULTIPLY', jt, .5), c, '#A9B8D8'), b.inputs['Base Color']); K_(rng(noise(P, .03, 5, .6), .3, .7, .4, .66), b.inputs['Roughness'])

@@ -1,5 +1,5 @@
 """0-66: "Right this way." A heavy enamel arrow on a blue wall in low sun. One of its two bolts lets go; the arrow swings round the other one and points straight down the wall. The lens believes it.
-650-704: the last dot of the mark is the cap of that bolt. Back out: the first frame."""
+694-748: the last dot of the mark is the cap of that bolt. Back out: the first frame."""
 from ten.way.things import *
 A, B = START['w01_sign'], START['w10_back']; BOUNCES = (4, 2); WALL = 5.; X_, Y_ = -51., 0.; X2 = 46.; TH = 2.2; GO = 22                       # the bolt that holds; the one that lets go
 D0, Z0 = 348., 8.
