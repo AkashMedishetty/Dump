@@ -110,3 +110,23 @@ def before_lens(o, F, cam, way):
     M = []
     for f in F: k = cam(f); x, y, z, t = way(f); h = z*18/k['lens']; M.append(cam_matrix(k) @ Matrix.Translation((x*h*9/16, y*h, -z)) @ Matrix.Rotation(math.radians(t), 4, 'Z'))
     bake(o, F, M)
+
+# ---- the lens is held by a hand, and it feels every hit
+import remember.rig as _rig
+HITS = ((108, .75), (162, .22), (254, .95), (312, .65), (320, .8), (330, .9), (335, .8), (340, 1.25), (434, .8), (480, .22), (490, .28), (500, .36), (510, 1.15), (520, .5), (561, .45), (572, .30))          # global frame, degrees
+def shake(f):
+    """Right, up and roll in degrees: a slow breath, and a knock that dies in half a beat. Nothing while the message is typed."""
+    q = smooth(ramp(f, 22, 34)); n = lambda s, *w: sum(a*math.sin(2*math.pi*h*f/24.+s*7.1+i*2.3) for i, (a, h) in enumerate(w)); x, y, r = n(1, (.13, .43), (.07, 1.07), (.03, 2.9)), n(2, (.12, .37), (.07, 1.21), (.035, 3.3)), n(3, (.16, .29), (.07, .83)); x, y, r = x*q, y*q, r*q
+    for i, (h, a) in enumerate(HITS):
+        d = f-h
+        if 0 <= d < 14: k = 2.*a*math.exp(-d/2.6); y += k*math.cos(d*2.35); x += .45*k*math.sin(d*2.0+.6)*(1 if i % 2 else -1); r += .55*k*math.cos(d*1.8+.4)*(-1 if i % 2 else 1)
+    return x, y, r
+def Cam(cam, fn, frames):
+    def g(f):
+        k = dict(fn(f)); x, y, r = shake(f); L, A = Vector(k['loc']), Vector(k['at']); d = A-L
+        if 'up' in k: u0 = Vector(k['up'])
+        else: u0 = Vector((0, 0, 1))
+        s_ = d.cross(u0)
+        if s_.length < 1e-3*d.length: s_ = Vector((1, 0, 0))
+        s_.normalize(); u = s_.cross(d).normalized(); ro = math.radians(k.get('roll', 0)); c, n = math.cos(ro), math.sin(ro); rt, up_ = s_*c+u*n, u*c-s_*n; k.setdefault('focus', k['at']); k['at'] = tuple(A+(rt*math.tan(math.radians(x))+up_*math.tan(math.radians(y)))*d.length); k['roll'] = k.get('roll', 0)+r; return k
+    return _rig.Cam(cam, g, frames)

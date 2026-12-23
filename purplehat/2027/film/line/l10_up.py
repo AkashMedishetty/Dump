@@ -27,6 +27,6 @@ def build(F):
             if hash1(j, 7) > .25: gr = empty('water', (sd*(8.6+1.2*hash1(j, 2)), y+9, 0)); gr.scale = (.86,)*3; lathe('glass', [(0, 0), (2.7, 0), (2.9, .2), (3.35, 11.), (3.2, 11.05), (2.75, .9), (0, .8)], gl, 64, gr); lathe('still', [(0, .82), (2.72, .92), (3.06, 7.6), (0, 7.6)], wt, 64, gr)
     for i in range(64): b = ball('lamp', g.uniform(2.2, 4.6), emission('l-lamp%d' % (i % 3), ('#FFB458', '#FFB458', '#5C8CFF')[i % 3], 9.), (g.uniform(-330, 330), g.uniform(560, 760), g.uniform(-60, 420)), 16); b.visible_diffuse = b.visible_shadow = False
     mesh_obj('back', [(-1500, 900, -400), (1500, 900, -400), (1500, 900, 900), (-1500, 900, 900)], [(0, 1, 2, 3)], principled('l-wall3', '#1B4BE0', rough=.9), False); area('wash', (0, 700, -120), (0, 900, 160), 900, 4.2e6, '#6E97FF', 120)
-    for sd, c, p in ((-1, '#9DBDFF', 2.0e5), (1, '#FFBE74', 3.4e5)): area('side', (sd*150, 200, 92), (0, 170, 8), 60, p, c, 420)
-    area('front', (-70, -190, 120), (0, 60, 20), 90, 3.2e5, '#F4F7FF', 90); area('top', (0, 170, 210), (0, 170, 0), 60, 1.5e5, '#FFF1DC', 420)
+    for sd, c, p in ((-1, '#9DBDFF', 2.0e5), (1, '#FFBE74', 3.4e5)): area('side', (sd*150, 200, 92), (0, 170, 8), 60, p, c, 420).visible_glossy = False
+    area('front', (-70, -190, 120), (0, 60, 20), 90, 3.2e5, '#F4F7FF', 90); area('top', (0, 170, 210), (0, 170, 0), 60, 1.5e5, '#FFF1DC', 420).visible_glossy = False
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.14, thr=1.3, halo=.02, vig=.18, contrast=1.10, ink=.03)

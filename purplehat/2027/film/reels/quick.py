@@ -7,7 +7,7 @@ python quick.py check <reel> <preview folder> <out folder>        every computed
 KEEP=<folder> names a render whose frames (jpg and exr, any size) are used as they are."""
 import sys, os, json, time, math, shutil; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H), H]
 import numpy as np, cv2
-PCT = int(os.environ.get('PCT', 75)); SPP = {1: 6, 2: 8, 3: 9, 4: 11, 5: 12, 6: 14}; HOLD = 14; KEEP = os.environ.get('KEEP', '')                       # samples, by the longest gap next to a frame
+PCT = int(os.environ.get('PCT', 75)); SPP = {k: round(v*float(os.environ.get('SPPX', 1))) for k, v in {1: 6, 2: 8, 3: 9, 4: 11, 5: 12, 6: 14}.items()}; HOLD = 14; KEEP = os.environ.get('KEEP', '')                       # samples, by the longest gap next to a frame
 kept = lambda f, kind='jpg': '%s/%s/%04d.%s' % (KEEP, kind, f, kind) if KEEP and all(os.path.exists('%s/%s/%04d.%s' % (KEEP, k, f, k)) for k in ('jpg', 'exr')) else None
 def flow(a, b):
     """Motion from picture a to picture b, both 8 bit grey."""

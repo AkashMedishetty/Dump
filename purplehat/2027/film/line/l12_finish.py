@@ -1,6 +1,5 @@
 """520-620. finish line. The gap between two doors is a line of light. It bursts open: the hall, the people, the stage. We run down the aisle on the line, over their heads, up to the wall that says what the poster promised."""
 from line.kit import *
-from phe3d.stage import person
 from room.night import shaft, chords
 A = START['l12_finish']; BOUNCES = (3, 1); YSTG, YLED, WL, HL, ZL = 1380., 1700., 760., 1180., 80.
 BLUE_, WHITE_ = np.array([.0546, .097, .9623], np.float32), np.array([1.5, 1.5, 1.5], np.float32)
@@ -27,20 +26,20 @@ def build(F):
     # the line down the aisle, up the stage
     em = emission('l-way', '#2F6BFF', 9.); mesh_obj('way', [(-3.2, -400, .3), (3.2, -400, .3), (3.2, YSTG-2, .3), (-3.2, YSTG-2, .3)], [(0, 1, 2, 3)], em, False); mesh_obj('way2', [(-3.2, YSTG-2.2, 0), (3.2, YSTG-2.2, 0), (3.2, YSTG-2.2, 62), (-3.2, YSTG-2.2, 62)], [(0, 1, 2, 3)], em, False); mesh_obj('way3', [(-3.2, YSTG, 62.4), (3.2, YSTG, 62.4), (3.2, YLED, 62.4), (-3.2, YLED, 62.4)], [(0, 1, 2, 3)], em, False)
     # people
-    cl = [principled('l-cloth%d' % i, c, rough=.8, sheen=.6, sheen_tint='#8FB2FF') for i, c in enumerate(('#0D1240', '#16226E', '#0A0C28', '#24357E'))]; kinds = [person(s, p, cl[i % 4], .016) for i, (s, p) in enumerate(((1, 'rest'), (2, 'clap'), (3, 'rest'), (4, 'clap'), (5, 'rest'), (6, 'clap'), (7, 'rest'), (8, 'rest')))]; me = [link_out(k) for k in kinds]; n = 0
+    from line.crowd import bodies; me = bodies(((1, 'rest'), (2, 'clap'), (3, 'rest'), (4, 'clap'), (5, 'rest'), (6, 'clap'), (7, 'rest'), (8, 'rest'), (11, 'rest'), (12, 'phone')), ('#0B0E30', '#131C5E', '#07091E', '#1D2C74', '#0E1238', '#2A2A3A')); n = 0
     for r in range(17):
         y = 300+r*62.
         for c in range(-6, 6):
             x = (c+.5)*58+(18 if r % 2 else -10); x += 26 if x > 0 else -26
             if abs(x) < 62: continue
-            o = link(bpy.data.objects.new('p', me[int(g.integers(8))])); o.location = (x+g.normal(0, 6), y+g.normal(0, 9), 0); o.scale = (100*g.uniform(.95, 1.04),)*3; o.rotation_euler = (0, 0, -math.atan2(x, 1900-y)*.6+g.normal(0, .12)); n += 1
+            o = link(bpy.data.objects.new('p', me[int(g.integers(len(me)))])); o.location = (x+g.normal(0, 6), y+g.normal(0, 9), 0); o.scale = (100*g.uniform(.95, 1.04),)*3; o.rotation_euler = (0, 0, -math.atan2(x, 1900-y)*.6+g.normal(0, .12)); n += 1
     # stage, wall of light, truss, beams
     dk = principled('l-deck', '#0A1670', rough=.10, coat=.8, coat_rough=.03); rbox('deck', 1500, YLED-YSTG+80, 60, 1., dk, loc=(0, (YSTG+YLED+80)/2, 31)); m = bpy.data.materials.new('l-led'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K_ = nt.nodes.new, nt.links.new; im = bpy.data.images.new('led', 720, 1118, alpha=False, float_buffer=True, is_data=True); tx = N('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Linear'; e = N('ShaderNodeEmission'); K_(tx.outputs[0], e.inputs[0]); o_ = N('ShaderNodeOutputMaterial'); K_(e.outputs[0], o_.inputs[0])
     led = mesh_obj('led', [(-WL/2, YLED, ZL), (WL/2, YLED, ZL), (WL/2, YLED, ZL+HL), (-WL/2, YLED, ZL+HL)], [(0, 1, 2, 3)], m, False); uvs(led, np.array([(0, 0), (1, 0), (1, 1), (0, 1)], float)); led.visible_diffuse = False; rbox('frame', WL+16, 10, HL+16, 1., principled('l-ledf', '#05060F', rough=.5), loc=(0, YLED+6, ZL+HL/2)); al = alu('l-truss', '#C9CFDC', .28, 2, .5); tr = []
     for sx in (-1, 1): tr += chords((sx*440, YLED-60, 62), (sx*440, YLED-60, 1330), 34, 2.6, 1.2, 36)
     tr += chords((-900, YLED-60, 1320), (900, YLED-60, 1320), 34, 2.6, 1.2, 36); tr += chords((-900, 900, 1120), (900, 900, 1120), 34, 2.6, 1.2, 36); merged('truss', tr, [al]); ks = []
     for i, (x, y, z, tx_, ty) in enumerate(((-560, YLED-70, 1240, -300, 500), (560, YLED-70, 1240, 300, 500), (-700, YLED-70, 1240, -760, 700), (700, YLED-70, 1240, 760, 700), (-430, 900, 1090, -90, 420), (430, 900, 1090, 90, 420), (-250, 900, 1090, -420, 260), (250, 900, 1090, 420, 260))): ks.append(shaft((x, y, z), (tx_, ty, 0), 9, 74, 'l-shaft%d' % (i // 2), ('#CFE0FF', '#7FA6FF', '#FFD9A0', '#CFE0FF')[i // 2])); q = lathe('lens', [(0, 0), (11, 0)], emission('l-lens%d' % i, '#FFFFFF', 14.), 32); q.location = (x, y-3, z-3); d_ = Vector((tx_-x, ty-y, -z)); q.rotation_mode = 'QUATERNION'; q.rotation_quaternion = d_.to_track_quat('-Z', 'Y')
-    on = lambda t: ramp(t, 14, 30); wall_l = area('wall', (0, YLED-20, ZL+HL/2), (0, 0, 60), WL, 1., '#4F86FF', HL); wall_l.visible_glossy = False; bake_value(wall_l.data, 'energy', FR, [2.6e6+2.2e6*on(T_(f)) for f in FR]); warm = area('warm', (0, 860, 1080), (0, 500, 0), 700, 1., '#FFBE7A', 160); warm.visible_glossy = False; bake_value(warm.data, 'energy', FR, [4.2e6*on(T_(f)) for f in FR]); side = [area('sd', (sx*820, 700, 420), (0, 700, 100), 200, 4.2e6, '#7FA6FF', 260) for sx in (-1, 1)]
+    on = lambda t: ramp(t, 14, 30); wall_l = area('wall', (0, YLED-20, ZL+HL/2), (0, 0, 60), WL, 1., '#4F86FF', HL); wall_l.visible_glossy = False; bake_value(wall_l.data, 'energy', FR, [2.6e6+2.2e6*on(T_(f)) for f in FR]); warm = area('warm', (0, 860, 1080), (0, 500, 0), 700, 1., '#FFBE7A', 160); warm.visible_glossy = False; bake_value(warm.data, 'energy', FR, [7.5e6*ramp(T_(f), 7, 24) for f in FR]); side = [area('sd', (sx*820, 700, 420), (0, 700, 100), 200, 1.9e6, '#7FA6FF', 260) for sx in (-1, 1)]
     if max(T_(f) for f in FR) > 40: streamers(FR, T_, [principled('l-str%d' % i, c, rough=.42, spec=.4, coat=.3, emit=e_, emit_hex=c) for i, (c, e_) in enumerate((('#FFFFFF', .30), ('#1C55EE', .55), ('#FFFFFF', .30), ('#E9B65E', .22)))])
     def each(f):
         t = T_(f); a = wall_pic(t)[::-1, :, None]; grid_ = .90+.10*np.minimum(1, np.abs(np.sin(np.arange(1118)*math.pi/2.)))[:, None, None]; q = np.ones((1118, 720, 4), np.float32); q[..., :3] = (BLUE_*(1-a)+WHITE_*a)*grid_; im.pixels.foreach_set(q.ravel()); im.update()

@@ -87,6 +87,7 @@ def film(D):
     M, R.M = D, D
     glass_ = lambda m, f, d, g: M.put('tone', pitched(GL+'glass4_D5_Slow_2_Main.wav', 1177.9, m, cut=d/24, fade=1.), f, g, 0, -3)
     glass_('A5', 447, 44, -18); play('vln.sus', 'E6', 450, 52, -25, .3, -2, rel=.3, att=1.); play('cb.trem', 'A1', 455, 54, -19, .35, -8, rel=.05, att=1.4)
+    [put('drum', (K('doorClose_3', semis=-8, cut=.20, fade=.08), f, -9+2.5*i, 0, -5)) for i, f in enumerate((480, 490, 500))]; put('chair', (K('bookClose', semis=-5, cut=.25), 340, -1, 0, -8)); by(232, -13, -6, 0)          # the frame shuts a step; the press; the frame narrows
     for i, f in enumerate((480, 490, 500)): put('chair', (V('Woodblock/wood_click_f_rr2', semis=-3-(i % 2), cut=.10), f, 0+i, 0, -3), (V('Claves/Claves1_Hit_v2_rr1_Mid', semis=-7, cut=.08), f, -8+i, 0, -3), (K('ui/switch%d' % (12+i), cut=.05), f, -4+i, .1, -6)); put('drum', (P('BDrumNewhit_v2_rr1_Sum', cut=.4), f, -7+2.*i, 0, -6))
     swl = swell(VC+'Suspended Cymbal 1/susCymb1_cresc_1.5s.wav', .38, .01); M.put('air', swl, 509.6, -7, 0, -10); M.choke(509, 509.8, [(0, 0), (509.4, 0), (511, -20), (516, -60)])
     # 510 everything lands, in order
@@ -97,6 +98,9 @@ def film(D):
     for (a, lo, st, ch), n in zip(CH, (16, 8, 8, 8)): groove(a, n, 1.5, (0, 3, 6, 10)); kick(a+20, 1) if n == 16 else None; bass(a, ((0, lo, 4), (3, lo, 2), (6, midi(lo)+7, 3))+(((8, lo, 3), (10, midi(lo)+7, 3), (12, midi(lo)+12, 2), (14, midi(lo)+7, 2)) if n == 16 else ()), 1); stabs(a, st, (3, 6, 10, 14)[:n//4], -8); pad(a, n*Q-1, ch, -11, .05, .15); arp(a, [midi(m)+12 for m in st], n, -9, 'vln.spic'); timp(a, dict(D='D', B='D', G='G', A='A')[lo[0]], 1)
     for a, d, m in ((520, 9, 'F#4'), (530, 4, 'E4'), (535, 4, 'F#4'), (540, 9, 'A4'), (550, 9, 'D5'), (560, 9, 'F#5'), (570, 4, 'E5'), (575, 4, 'D5'), (580, 14, 'B4'), (595, 4, 'D5'), (600, 9, 'E5'), (610, 9, 'C#5')): [play(w, midi(m)+o, a, d-.4, g, .85, -7, 'brass', .1, .03) for w, o, g in (('tpt.sus', 0, -8), ('hn.sus', -12, -8), ('tbn.sus', -12, -10))]; mar(a, midi(m)+12, -6, 5, 1)
     CLAPS = [V('Claps/Clap_rr%d' % k, semis=s, cut=.10, fade=.05, lp=6500) for k in range(1, 7) for s in (-3, 0, 3)]
+    for f0, g0 in ((561, 0), (575, -4)):                                                    # the streamers: two shots from the sides, then paper in the air
+        [pop(f0+d, -7+i, 1+g0, p_) for i, (d, p_) in enumerate(((0, -.65), (.7, .65)))]; put('drum', (K('cloth4', semis=-7, cut=.25), f0, 1+g0, 0, -8), (V('Slapstick/slapstick_quiet_rr1', semis=-10, cut=.14, fade=.06), f0, -5+g0, -.5, -8), (V('Slapstick/slapstick_quiet_rr1', semis=-12, cut=.14, fade=.06), f0+.7, -6+g0, .5, -8)); whoosh(f0+2.5, .12, -8+g0, 8, 0, tail=.5)
+    riffle([(566+54*u**.8, rnd(.9), 30.) for u in r.random(70)], -13, 2., 24.)
     riffle([(523+88*u, rnd(1.), 20.) for u in r.random(620)], -16, 3., 20., 'crowd', -5, CLAPS); whoosh(566, .3, -6, 7, .7, tail=.2); [key(560+2.2*i, -7, i) for i in range(6)]; [put('click', (K('ui/switch%d' % (20+i), cut=.05), 534+2*i, -9, rnd(.7), -10)) for i in range(8)]; [snare(610+Q*i, -7+2.2*i, i) for i in range(4)]; roll(600, 619, -20, -7, 1.25); cymb(619.5, -6, .9)
     # ------------------------------------------------ 620 the picture folds into a line, the line writes the mark
     M.choke(620.8, 622, [(0, 0), (621, 0), (628, -14), (640, -30), (652, -70)]); hitall(620, 'D2', 'F#4', 1); timp(620, 'D', 2); M.put('air', hit(PI+'perc_swoosh.flac', semis=7, back=True), 625, -6, 0, -10); put('chair', (K('knifeSlice', semis=8, cut=.2), 624.5, -8, 0, -10))
