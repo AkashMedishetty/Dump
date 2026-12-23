@@ -4,7 +4,7 @@ const CF = px => `${px}px S`, LH = 88, CPX = 78, BASE = 1396;
 // from, to, who, lines, frame at which each word comes
 const TALK = [
   [81, 104, 'Dr. Rao', ['Veg.'], [81]], [106, 146, 'Dr. Rao', ['Only veg.'], [106, 114]],
-  [155, 214, 'Dr. Fatima', ['Then I resign.'], [155, 161, 165]],
+  [155, 197, 'Dr. Fatima', ['Then I resign.'], [155, 161, 165]],
   [232, 309, 'Dr. Menon', ['My mother', 'was veg...'], [232, 240, 254, 262]],
   [323, 363, 'Dr. Kulkarni', ['And the Jain', 'delegates?'], [323, 328, 332, 340]], [366, 407, 'Dr. Kulkarni', ['Did anyone', 'think of them?'], [366, 370, 378, 384, 387]],
   [574, 601, '', ['Both. And Jain.'], [574, 582, 585]], [602, 626, '', ['And diabetic.'], [602, 606]], [627, 660, '', ['Already counted', 'from registrations.'], [627, 632, 639, 642]],
@@ -15,7 +15,7 @@ function talk(f) {
   for (const [a, b, s, L, W] of TALK) { if (f < a || f >= b) continue; const out = 1 - smooth(ramp(f, b - 3, b)); let n = 0; g.font = CF(CPX); const top = BASE - (L.length - 1) * LH; who(s, top - 112, back(ramp(f, a - 1, a + 5), 1.4), out);
     L.forEach((l, j) => { let x = 90; for (const w of l.split(' ')) { const u = ramp(f, W[n] - 1, W[n] + 3); g.font = CF(CPX); if (u > 0) { g.save(); g.globalAlpha = out * clamp(u * 1.6); g.fillStyle = RED; g.fillText(w, x, top + j * LH + 26 * Math.pow(1 - u, 2)); g.restore() } x += g.measureText(w + ' ').width; n++ } }) } }
 // the quarrel: frame, line, size, x, y, tilt, blue pill?
-const Q = [[408, 'Veg.', 150, 90, 520, -4], [412, 'Non-veg.', 118, 380, 1010, 3], [418, 'Buffet.', 84, 610, 380, 0], [422, 'Plated.', 84, 90, 830, -2], [427, 'I resign.', 118, 210, 1330, 5], [432, 'Only veg.', 150, 90, 690, -3], [437, 'No onion.', 60, 640, 1130, 0], [441, 'No garlic.', 60, 690, 1200, 0], [445, 'With paneer.', 84, 300, 1470, -4], [450, 'My mother...', 84, 420, 870, 4], [455, 'And Jain?', 150, 90, 1180, 3], [460, 'Extra spicy.', 60, 90, 440, -2], [464, 'Not spicy.', 60, 610, 590, 2], [468, 'I resign.', 150, 130, 1010, -6], [474, 'Again.', 118, 520, 760, 4], [480, 'VEG.', 230, 250, 1330, -3], [486, 'Dessert?', 118, 330, 480, 5]];
+const Q = [[408, 'Veg.', 150, 90, 520, -4], [412, 'Non-veg.', 118, 380, 1010, 3], [418, 'Buffet.', 84, 610, 380, 0], [422, 'Plated.', 84, 90, 830, -2], [427, 'I resign.', 118, 210, 1330, 5], [432, 'Only veg.', 150, 90, 690, -3], [437, 'No onion.', 60, 640, 1130, 0], [441, 'No garlic.', 60, 690, 1200, 0], [445, 'With paneer.', 84, 300, 1470, -4], [450, 'My mother...', 84, 372, 870, 4], [455, 'And Jain?', 150, 90, 1180, 3], [460, 'Extra spicy.', 60, 90, 440, -2], [464, 'Not spicy.', 60, 610, 590, 2], [468, 'I resign.', 150, 130, 1010, -6], [474, 'Again.', 118, 520, 760, 4], [480, 'VEG.', 230, 250, 1330, -3], [486, 'Dessert?', 118, 330, 480, 5]];
 function quarrel(f) {
   if (f < 408 || f > 512) return; const cut = f < 504 ? 1 : 0; if (!cut) return;
   for (const [a, s, px, x, y, r] of Q) { if (f < a) continue; const u = ramp(f, a, a + 4), k = mix(1.7, 1, out3(u)), j = 5 * exp(-(f - a) / 5) + (f > 480 ? 4 : 1.5), age = f - a, dim = age > 40 ? 1 - .75 * smooth((age - 40) / 14) : 1; g.save(); g.font = CF(px); const w = g.measureText(s).width; g.translate(x + w / 2 + j * sin(f * 2.3 + a), y - px * .33 + j * cos(f * 1.9 + a)); g.rotate((r + 1.2 * sin(f * .35 + a)) * PI / 180); g.scale(k, k); g.globalAlpha = clamp(u * 2) * dim; g.fillStyle = RED; g.fillText(s, -w / 2, px * .33); g.restore() } }
