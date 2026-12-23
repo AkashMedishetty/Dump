@@ -16,7 +16,7 @@ def pose(f):
     """The lens on a ball round the tower: el 90 is straight above. The top view turns slowly and climbs with the rings."""
     if f > 300: f = f-480
     az = float(spline(f, [(-20, -96.), (0, -90.), (48, -78.), (138, -40.), (170, 40.), (182, 74.), (192, 80.)])); el = float(spline(f, [(0, 89.9), (134, 89.9), (147, 62.), (160, 17.), (172, 6.), (192, 3.)]))
-    D = float(spline(f, [(-20, 352), (0, 350.), (48, 330.), (134, 246.), (160, 200.), (175, 90.), (188, 22.), (192, 18.5)])); lens = float(spline(f, [(0, 100), (134, 100), (160, 62), (192, 50)])); T = np.array(spline(f, [(0, (0, 0, 1.)), (48, (0, 0, 3.)), (134, (0, 0, 20.)), (160, (0, 0, 15.)), (174, (0, 0, 20.)), (192, (0, 0, 19.6))]), float); y = float(spline(f, [(0, .60), (134, .60), (160, .57), (178, .53), (192, .52)]))
+    D = float(spline(f, [(-20, 352), (0, 350.), (48, 330.), (134, 268.), (160, 200.), (175, 90.), (188, 22.), (192, 18.5)])); lens = float(spline(f, [(0, 100), (134, 100), (160, 62), (192, 50)])); T = np.array(spline(f, [(0, (0, 0, 1.)), (48, (0, 0, 3.)), (134, (0, 0, 20.)), (160, (0, 0, 15.)), (174, (0, 0, 20.)), (192, (0, 0, 19.6))]), float); y = float(spline(f, [(0, .60), (48, .605), (134, .645), (160, .57), (178, .53), (192, .52)]))
     a, e = math.radians(az), math.radians(el); o = Vector((math.cos(a)*math.cos(e), math.sin(a)*math.cos(e), math.sin(e))); up = Vector((-math.cos(a)*math.sin(e), -math.sin(a)*math.sin(e), math.cos(e))); T = Vector(T); R0 = 16.5*smooth(ramp(f, 160, 182)); T = T+Vector((math.cos(a), math.sin(a), 0))*R0; sh = -(y-.5)*2*D*18/lens*up
     return dict(loc=tuple(T+o*D+sh), at=tuple(T+sh), up=tuple(up), lens=lens, fstop=float(spline(f, [(0, 9), (150, 9), (172, 9), (192, 11)])), focus=float(max(8., D-2.)))
 def build(F):

@@ -6,5 +6,5 @@ SET = dict(b02_rings='b01_plate', b06_open='b01_plate')
 NAME = {}
 HITS = ((48, .25), (144, .5), (192, .5)); CALM = ((0, 132), (384, 480))
 INK = dict(b01_plate=0, b02_rings=0, b03_circle=0, b04_water=0, b05_mark=0, b06_open=0)
-STILL = ((402, 450),)
+STILL = ((406, 444),)
 LOOK = dict(clean=1.)

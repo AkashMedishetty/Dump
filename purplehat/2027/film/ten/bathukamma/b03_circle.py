@@ -4,7 +4,7 @@ A = START['b03_circle']; BOUNCES = (4, 2)
 def muggu():
     """The pattern on the ground: rings of petals round every circle, drawn with rice flour."""
     m = paper('b-flour', '#FFFFFF', '#F2F3F8', scale=.8); a = np.linspace(0, 2*np.pi, 721)
-    for R, k, d, w in ((68, 0, 0, 2.2), (132, 24, 9, 2.0), (132, 24, -9, 2.0), (205, 0, 0, 2.6), (214, 0, 0, 1.4), (246, 36, 11, 2.2), (246, 36, -11, 2.2)): r = R+d*np.sin(k/2*a); ribbon('flour', np.stack([r*np.cos(a), r*np.sin(a)], 1), w, m, .06+.01*abs(d))
+    for R, k, d, w in ((68, 0, 0, 2.2), (132, 24, 9, 2.0), (132, 24, -9, 2.0), (205, 0, 0, 2.6), (214, 0, 0, 1.4), (246, 36, 11, 2.2), (246, 36, -11, 2.2)): r = R+d*np.sin(k/2*a); ribbon('flour', np.stack([r*np.cos(a), r*np.sin(a)], 1), w, m, .06+.01*abs(d)+(.03 if d < 0 else 0))
     V, F = [], []
     for R, n, s in ((100, 36, 1.7), (132, 24, 2.8), (228, 72, 1.8), (246, 36, 2.8)):
         for i in range(n): c = 2*np.pi*i/n; b = len(V); V += [(R*math.cos(c)+s*math.cos(q), R*math.sin(c)+s*math.sin(q), .11) for q in np.linspace(0, 2*np.pi, 15)[:-1]]; F.append(tuple(range(b, b+14)))
@@ -35,5 +35,5 @@ def build(F):
         for i in range(38): u = i/38; a = .30*(j+u); z = 268-52*(1-(2*u-1)**2); put_(K['gold' if (i//5) % 2 else 'orange'][n % 4], stance(((WR-6)*math.cos(a), (WR-6)*math.sin(a), z), (-math.cos(a), -math.sin(a), .5*hash1(n)-.2), n*1.3, 1.05)); n += 1
         for i in range(17): a = .30*j; put_(K['white' if i in (15, 16) else 'gold'][n % 4], stance(((WR-6)*math.cos(a), (WR-6)*math.sin(a), 266-4.6*i), (-math.cos(a), -math.sin(a), 0), n*1.3, 1.05)); n += 1
     def pose(f):
-        t = f-A; sw = math.sin(2*math.pi*(t-3)/48.); az = float(spline(t, [(-3, 199.), (0, 200.), (48, 222.), (96, 252.), (99, 254.)])); R = float(spline(t, [(-3, 176), (0, 180), (40, 192), (96, 206), (99, 207)])); z = 27+9*sw+.05*t; a = math.radians(az); return dict(loc=(R*math.cos(a), R*math.sin(a), z), at=(-14*math.cos(a+1.57), -14*math.sin(a+1.57), 9.+3*sw), roll=3.4*math.sin(2*math.pi*t/48.), lens=31., fstop=6.3, focus=(60*math.cos(a), 60*math.sin(a), 26.))
+        t = f-A; sw = math.sin(2*math.pi*(t-3)/48.); az = float(spline(t, [(-3, 199.), (0, 200.), (48, 222.), (96, 252.), (99, 254.)])); R = float(spline(t, [(-3, 176), (0, 180), (40, 192), (96, 206), (99, 207)])); z = 27+9*sw+.05*t; a = math.radians(az); return dict(loc=(R*math.cos(a), R*math.sin(a), z), at=(-14*math.cos(a+1.57), -14*math.sin(a+1.57), 4.+3*sw), roll=3.4*math.sin(2*math.pi*t/48.), lens=31., fstop=6.3, focus=(60*math.cos(a), 60*math.sin(a), 26.))
     Cam(cam, pose, FR); return None, lambda f: dict(bloom=.10, vig=.12, contrast=1.04, sat=1.05, ev=.0)

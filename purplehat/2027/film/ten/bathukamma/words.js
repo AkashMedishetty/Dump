@@ -6,12 +6,12 @@ const set = (t, h, i, k = 1) => { const u = ramp(t, h - 4, h), d = t - h; if (u 
 const go = (p, u, dy = 0) => p && u > 0 ? { ...p, a: (p.a ?? 1) * (1 - u), dy: (p.dy || 0) + dy * u } : p;
 const act = {
   b01_plate(t) { const s = 'Flower by flower.'; line(s, i => { const k = s.slice(0, i + 1).replace(/ /g, '').length - 1; return go(set(t, 4 + k * 1.5, i), smooth(ramp(t, 44, 48)), 30) }) },
-  b02_rings(t) { const s = 'Ring by ring.', out = smooth(ramp(t, 112, 119)); line(s, i => { const p = set(t, 6 + i * 1.5, i); if (!p) return p; for (let b = 24; b < 100; b += 12) { const d = t - b - i * .45; if (d > 0 && d < 7) p.dy -= 16 * sin(PI * d / 7) } return go(p, out, 26) }) },
+  b02_rings(t) { const s = 'Ring by ring.', out = smooth(ramp(t, 90, 97)); line(s, i => { const p = set(t, 6 + i * 1.5, i); if (!p) return p; for (let b = 24; b < 88; b += 12) { const d = t - b - i * .45; if (d > 0 && d < 7) p.dy -= 16 * sin(PI * d / 7) } return go(p, out, 26) }) },
   b03_circle(t) { const s = 'Everybody round it.', out = smooth(ramp(t, 89, 95)); line(s, i => { const c = 540 - mid(s, 78), x = mid(s, 78) + wid(s.slice(0, i), X(78)) - 540, p = set(t, 7 + i * .9, i); if (!p) return p; const th = 2 * PI * (t / 48) + i * .33; p.dy += 9 * sin(th); p.r += 2.2 * cos(th); return go(p, out, -26) }, 78) },
   b04_water(t) { const s = 'Then let it go.', out = t => smooth(ramp(t, 80, 94)); line(s, i => { const u = smooth(ramp(t, 8 + i * 1.3, 20 + i * 1.3)); if (u <= 0) return null; const w = out(t - i * .35); return { a: u * (1 - w), dy: 26 * (1 - u) + 6 * sin(t * .10 + i * .42) - 110 * w, dx: 26 * w * sin(i * 1.7), r: 1.6 * cos(t * .10 + i * .42) + 10 * w * sin(i * 2.3) } }) },
   b05_mark(t) {
-    const out = smooth(ramp(t, 61, 67)); for (const [s, y, a] of [['Bathukamma', 1090, 16], ['Subhakankshalu.', 1176, 23]]) line(s, i => go(set(t, a + i * .8, i, .5), out), 72, y);
-    const fade = (s, f, y, a, col) => { g.save(); g.font = f; const w = g.measureText(s).width; g.fillStyle = col; for (let i = 0; i < s.length; i++) { const u = ramp(t, a + i * .4, a + 7 + i * .4); if (u <= 0) continue; g.globalAlpha = u * (1 - out); g.fillText(s[i], 540 - w / 2 + g.measureText(s.slice(0, i)).width, y + 18 * (1 - out3(u))) } g.restore() }; fade('PurpleHat Events', '56px X', 1366, 25, RED); fade('We compose experiences.', '40px S', 1424, 28, RED) },
+    const out = smooth(ramp(t, 63, 69)); for (const [s, y, a] of [['Bathukamma', 1090, 14], ['Subhakankshalu.', 1176, 20]]) line(s, i => go(set(t, a + i * .8, i, .5), out), 72, y);
+    const fade = (s, f, y, a, col) => { g.save(); g.font = f; const w = g.measureText(s).width; g.fillStyle = col; for (let i = 0; i < s.length; i++) { const u = ramp(t, a + i * .4, a + 7 + i * .4); if (u <= 0) continue; g.globalAlpha = u * (1 - out); g.fillText(s[i], 540 - w / 2 + g.measureText(s.slice(0, i)).width, y + 18 * (1 - out3(u))) } g.restore() }; fade('PurpleHat Events', '56px X', 1366, 21, RED); fade('We compose experiences.', '40px S', 1424, 24, RED) },
   b06_open() { },
 };
 // the pill counts the rings; then the days
