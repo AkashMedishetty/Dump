@@ -9,7 +9,7 @@ const act = {};
 const CLOCK = [[14, '10:00'], [64, '10:01'], [98, '10:02'], [168, '10:03'], [252, '10:04'], [300, '10:05'], [396, '10:06'], [440, '10:07']];
 function over(f, s, t) {
   cap(['Match 1.'], f, 24, 56); cap(['Match 2.'], f, 59, 84); cap(['The candle.'], f, 92, 134);
-  cap(['300 guests.'], f, 162, 206); cap(['5 cold wicks.'], f, 254, 293);
+  cap(['300 guests.'], f, 162, 206); cap(['5 cold', 'wicks.'], f, 254, 293);
   cap(['Nobody saw that.'], f, 440, 472, 4); cap(["That's the job."], f, 480, 517, 4);
   if (f >= 652 && f < 772) { const o = 1 - smooth(ramp(f, 756, 770)), u = out3(ramp(f, 652, 664)); g.save(); g.fillStyle = RED; g.globalAlpha = u * o; g.font = '74px S'; g.textAlign = 'center'; g.fillText('PurpleHat Events', 540, 1262 + 18 * (1 - u)); const v = out3(ramp(f, 664, 676)); g.globalAlpha = v * o; g.fillStyle = GRN; g.font = '50px M'; g.fillText('We compose experiences.', 540, 1346 + 14 * (1 - v)); g.restore() }
   if (f >= 10 && f < 536) { const k = back(ramp(f, 10, 18), 1.5) * (1 - smooth(ramp(f, 524, 532))); let i = 0; while (i < CLOCK.length - 1 && f >= CLOCK[i + 1][0]) i++; const u = i ? out3(ramp(f, CLOCK[i][0], CLOCK[i][0] + 5)) : 1, H = PH * .85; g.font = PF; const a = 'The opening, ', wa = g.measureText(a).width, w = wa + g.measureText('10:00').width; pill(w, k, BLU, (x, y) => { g.fillText(a + '10:0', x, y); const x2 = x + wa + g.measureText('10:0').width; g.fillText(CLOCK[i][1].slice(-1), x2, y + H * (1 - u)); if (u < 1) g.fillText(CLOCK[i - 1][1].slice(-1), x2, y - H * u) }) }

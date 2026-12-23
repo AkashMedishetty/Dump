@@ -1,12 +1,12 @@
 """0-84: a match strikes along its box: sparks, a flare, a proud flame, and it dies. A thread of smoke. The second one dies at once. Behind them, soft, the lamp that waits. 826-840: the same box in the dark, the match is on its way."""
 from ten.lamp.things import *
-BOUNCES = (4, 2); O = np.array([0., -118., 97.]); T1, T2 = 5, 62; RISE = 10          # O: where the matches burn; T1, T2: the heads catch
+BOUNCES = (4, 2); O = np.array([0., -118., 97.]); T1, T2 = 4, 62; RISE = 10          # O: where the matches burn; T1, T2: the heads catch
 BOXAT = (-.4, .55, -2.7)                                                              # middle of the striking side, from O
 def path_(t, t0, seed):
     """Head of the match from O at the frame t: along the strip, off it, up to its place. Returns x, y, z, lean (degrees)."""
     d = t-t0; bx, by, bz = BOXAT; X0 = bx-1.75
     if d < 3: u = ramp(d, -7, 3); x = X0+3.3*in2(u)**.9; return x, by-.20-.5*(1-ramp(d, -7, -3)), bz+.25-.10*u, 38.+4*u
-    e = out3(ramp(d, 3, 19)); q = 1-e; p0 = (X0+3.3, by-.20, bz+.15); arc = math.sin(math.pi*e); w = .10*math.sin(t*.23+seed)*e; return p0[0]*q+(-.55+w)*e+1.1*arc*q, p0[1]*q-.35*e-.8*arc, p0[2]*q+.35*e, 42*q-13*e
+    e = out3(ramp(d, 3, 19)); q = 1-e; p0 = (X0+3.3, by-.20, bz+.15); arc = math.sin(math.pi*e); w = .10*math.sin(t*.23+seed)*e; return p0[0]*q+(-.15+w)*e+1.1*arc*q, p0[1]*q-.35*e-.8*arc, p0[2]*q+.35*e, 42*q+13*e
 def build(F):
     FR = list(F); last = FR[len(FR)//2] >= 800; T_ = lambda f: f-840. if f >= 800 else float(f); cam = begin(85); each_ = []
     H_ = 85
@@ -47,7 +47,7 @@ def build(F):
         l = bpy.data.lights.new('burst', 'POINT'); l.color = lin('#FFC58A'); l.shadow_soft_size = .3; q = link(bpy.data.objects.new('burst', l)); q.visible_camera = q.visible_glossy = False; bake(q, FR, [Matrix.Translation(Vector(at_(f)[0])+Vector((0, -.5, .7))) for f in FR]); bake_value(l, 'energy', FR, [7000.*math.exp(-(T_(f)-t0-1)/3.2)*(T_(f) >= t0) for f in FR])
         # sparks fly off the strip
         g = np.random.default_rng(5+j); sp = emission('spark%d' % j, '#FFC070', 60.); n = 46; seg = 4
-        V0 = g.normal(0, 1, (n, 3))*np.array([2.2, 1.1, 2.0])+np.array([4.2, -1.4, 2.6]); V0 *= g.uniform(.4, 1.6, (n, 1)); B0 = g.uniform(-3.5, 2.5, n); LI = g.uniform(3, 9, n)
+        V0 = g.normal(0, 1, (n, 3))*np.array([2.2, 1.1, 2.0])+np.array([4.2, -1.4, 2.6]); V0 *= g.uniform(.4, 1.6, (n, 1)); B0 = g.uniform(-4.5, 2.5, n); LI = g.uniform(3, 9, n)
         def spark(f):
             t = T_(f)-t0; V = []
             for i in range(n):
@@ -55,9 +55,9 @@ def build(F):
                 for e in (t-.55, t):
                     d = clamp(e-B0[i], 0, LI[i])/10.; p = O+np.array([x0, y0, z0])+V0[i]*(1-math.exp(-2.2*d))/1.5+np.array([0, 0, -2.6*d*d]); V.append(p)
             V = np.array(V).reshape(n, 2, 3); a = (t > B0) & (t < B0+LI); d = V[:, 1]-V[:, 0]; L_ = np.linalg.norm(d, axis=1)[:, None]+1e-6; s = np.cross(d/L_, [0, 1, 0]); s /= np.linalg.norm(s, axis=1)[:, None]+1e-6; w = (.016*(1-np.clip((t-B0)/LI, 0, 1))*a*(L_[:, 0] > .04))[:, None]; return np.stack([V[:, 0], V[:, 1]-s*w, V[:, 1]+d/L_*w, V[:, 1]+s*w], 1).reshape(-1, 3)
-        S_ = [spark(f) for f in FR]; so = mesh_obj('sparks', S_[0], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(n)], sp, False); shape_anim(so, FR, S_); so.visible_shadow = so.visible_diffuse = False; bake_vis(so, FR, [t0-5 < T_(f) < t0+13 for f in FR])
+        S_ = [spark(f) for f in FR]; so = mesh_obj('sparks', S_[0], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(n)], sp, False); shape_anim(so, FR, S_); so.visible_shadow = so.visible_diffuse = False; bake_vis(so, FR, [t0-6 < T_(f) < t0+13 for f in FR])
         # the thread of smoke
-        N0 = int(tdie)-1; ts = [i/24. for i in range(1, 41)]; I = FI.smoke(620, ts, (lambda t: 1.6*math.exp(-t/.9)*ss_(t)), W=9., H=16., seed=4+j*5, rise=11., wide=.15, calm=1.5, curl=1.25, dens=1.25, life=2.6, src=lambda t, at_t=at_t, N0=N0: (lambda p: (p[0]-O[0]+.55, max(p[2]-O[2]-.35, -.45)))(at_t(N0+t*24)[0]), soft=.7)
+        N0 = int(tdie)-1; ts = [i/24. for i in range(1, 41)]; I = FI.smoke(620, ts, (lambda t: 1.6*math.exp(-t/.9)*ss_(t)), W=9., H=16., seed=4+j*5, rise=11., wide=.085, calm=1.5, curl=1.25, dens=1.25, life=2.6, src=lambda t, at_t=at_t, N0=N0: (lambda p: (p[0]-O[0]+.55, max(p[2]-O[2]-.35, -.45)))(at_t(N0+t*24)[0]), soft=.7)
         o, sh = film_pane('smoke%d' % j, I, 9., 16., 0., .62, SMOKE); bake(o, FR, [Matrix.Translation((O[0]-.55, O[1]+.1, O[2]+.35)) for f in FR]); each_.append(lambda f, sh=sh, N0=N0: sh(T_(f)-N0-1))
     Cam(cam, fn2, FR); area('kiss', tuple(O+np.array([-14, -10, 9])), tuple(O), 5, 1500., '#BFD6FF'); area('kissw', tuple(O+np.array([13, 6, 3])), tuple(O), 4, 2100., '#FFC98E', 12); area('front', tuple(O+np.array([6, -22, 14])), tuple(O+np.array([0, 0, -2])), 8, 700., '#FFFFFF')
     def each(f): FL.each(f); [e(f) for e in each_]
