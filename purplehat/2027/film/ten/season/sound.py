@@ -37,14 +37,17 @@ def film():
     # ------------------------------------------------ 286 a dot
     stop(287, 289, [(0, 0), (288, 0), (292, -22), (300, -50)]); [put('rattle', (K('cardSlide3', semis=-9, cut=.4, fade=.2, lp=900), 286+7*i, -9-2*i, .6-.25*i, -10)) for i in range(4)]; [play('cb.pizz', m, f, 3, -5-i, .7, -10) for i, (f, m) in enumerate(((286, 'F2'), (292.5, 'E2'), (299, 'D2'), (305.5, 'C2')))]; pop(312, -9, -8); [play('vln.pizz', m, f, 2, -10, .5, -8) for f, m in ((315, 'A4'), (320, 'G4'))]
     H_ = ('F4', 'A4', 'C5', 'E5', 'G5', 'A5'); [(marh(GO+13/3*i, m, -4+.4*i), pop(GO+13/3*i, -4+2*i, -5), play('vc.pizz', midi(m)-12, GO+13/3*i, 2, -6, .8, -10), clink(GO+13/3*i+.4, -8, .2*(-1)**i, i)) for i, m in enumerate(H_)]
-    hitall(351, 'F1', 'C6', -1, True); chime(351, 'A4', -4, 0, 1.6); marh(351, 'F6', -2); crash(351, -4); pop(351, 9, -3); bells(351, 372, 40, -12); chord(351, 78, ('F2', 'F3', 'C4', 'F4', 'A4', 'C5', 'F5'), -12, .1, 1.); brass(351, 13, 'C5', -11)
+    hitall(351, 'F1', 'C6', -1, True); chime(351, 'A4', -4, 0, 1.6); marh(351, 'F6', -2); crash(351, -4); pop(351, 9, -3); bells(351, 372, 40, -12); chord(351, 128, ('F2', 'F3', 'C4', 'F4', 'A4', 'C5', 'F5'), -12, .1, 1.); brass(351, 13, 'C5', -11)
     # ------------------------------------------------ 364 the mark, in light
     whoosh(370, .4, -11, 2, 0, tail=.3); [play('glock', m, 368+1.5*i, 5, -9, .7, -5, 'tone', .5, pan=-.6+.12*i) for i, m in enumerate(('C5', 'F5', 'A5', 'C6', 'D6', 'F6', 'G6', 'A6', 'C7', 'F7'))]; [dot_(f, m) for f, m in ((384, 'C5'), (387, 'F5'), (390, 'A5'))]; bar(377, F_, 'F1', 2, ((2, 'A5'), (4, 'G5'), (6, 'F5'), (10, 'C5'), (12, 'D5'), (14, 'F5')), -7); bass(390, ((8, 'A#1', 3), (12, 'C2', 3)), -4)
-    # 430 into the dark, and out of the box again
-    whoosh(441, .5, -6, -4, 0, tail=.15); bells(428, 442, 26, -12); stop(442, 444, [(0, 0), (443, 0), (446, -20), (452, -44)]); put('chair', (K('creak2', semis=2, cut=.5, fade=.25), 446, -5, 0, -9)); whoosh(456, .3, -9, 3, 0, tail=.25); [mar(454+3.25*i, m, -9) for i, m in enumerate(('C5', 'A#4', 'G4', 'E4'))]
+    # 416 the question, and one thing to do
+    chord(426, 54, ('A#1', 'A#2', 'F3', 'D4', 'F4', 'A4', 'C5'), -14, .8, .8); keys(429, ('A#2', 'F3', 'D4', 'A4'), 30, -12, .6, -7); [harp(416+3.25*i, m, -8, -.3+.2*i) for i, m in enumerate(('C5', 'F5', 'A5'))]; pop(429, 7, -6); marh(429, 'C6', -8)
+    put('click', (K('ui/switch7', cut=.08), 442, -3, 0, -10), (K('metalClick', semis=7, cut=.06), 442, -12, .1, -10)); marh(444, 'C6', -6); marh(447.3, 'F6', -5); [harp(f, m, -10) for f, m in ((455, 'D6'), (461.5, 'C6'), (468, 'A5'), (474.5, 'G5'))]
+    # 480 into the dark, and out of the box again
+    whoosh(493, .5, -6, -4, 0, tail=.15); bells(480, 494, 26, -12); stop(494, 496, [(0, 0), (495, 0), (498, -20), (504, -44)]); put('chair', (K('creak2', semis=2, cut=.5, fade=.25), 498, -5, 0, -9)); whoosh(508, .3, -9, 3, 0, tail=.25); [mar(506+3.25*i, m, -9) for i, m in enumerate(('C5', 'A#4', 'G4', 'E4'))]
 def dot_(f, m): play('marimba', m, f, 5, -4, .85, -6, 'tone', .5); play('glock', midi(m)+12, f, 6, -9, .8, -5, 'tone', .5)
 import glob
 from ten.season.edit import TIP, ON, GO
 FC = [os.path.basename(p)[:-4] for p in sorted(glob.glob('/opt/phe/samples/vcsl/Idiophones/Struck Idiophones/Finger Cymbals/*.wav'))[:5]]
-RIDE = ((0, 1), (50, 1), (58, 1), (182, 0), (232, 0), (236, 2), (286, 0), (300, 3), (324, 3), (326, 1), (351, 1), (400, -.5), (440, 0), (468, 1))          # frame, dB
+RIDE = ((0, 1), (50, 1), (58, 1), (182, 0), (232, 0), (236, 2), (286, 0), (300, 3), (324, 3), (326, 1), (351, 1), (400, -.5), (416, 0), (492, 0), (520, 1))          # frame, dB
 if __name__ == '__main__': from ten.season.edit import END; write(film, END, RIDE, loud=-14.3, gains=dict(click=-3))

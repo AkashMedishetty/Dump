@@ -76,7 +76,7 @@ def turn(f):
     u = (f-60)/48.; n = math.floor(u); q = u-n; e = q-.62*math.sin(2*math.pi*q)*-1/(2*math.pi)*1.; return math.pi*(16/15.5)*(n+e)
 def lens_at(f, amp=(25., 14.), size=1.):
     """(azimuth, elevation, roll in degrees, distance factor) at frame f: wide at the cuts, calmer in the middle of the month."""
-    if f >= 732: f -= 744                                                                      # after the last cut the lens is already on its way into frame 0
+    if f >= 780: f -= 792                                                                      # after the last cut the lens is already on its way into frame 0
     u = ((f-60)/48.) % 1.; k = .5+.5*math.cos(2*math.pi*u); a = (.52+.48*k)*size; th = turn(f)+.9; return amp[0]*a*math.cos(th), amp[1]*a*math.sin(th), 3.2*a*math.sin(th+.6), 1.-.06*(1-k)
 class Lens:
     """k: centimetres of the set to one px of the layout. lens: mm. The plane of the digits faces the direction n (towards the camera), up is up. O is the origin unless at is given."""

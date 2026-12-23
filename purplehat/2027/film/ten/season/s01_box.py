@@ -1,9 +1,9 @@
-"""0-52: a white box in low sun, "Lanyards 2027". The lid lifts a little, falls shut, lifts again: a clip looks out, left, right. 442-468: the lens is in the dark of the box; the lid goes up, light falls in, the lens backs out over the edge and stands where the film begins."""
+"""0-52: a white box in low sun, "Lanyards 2027". The lid lifts a little, falls shut, lifts again: a clip looks out, left, right. 494-520: the lens is in the dark of the box; the lid goes up, light falls in, the lens backs out over the edge and stands where the film begins."""
 from ten.season.things import *
 from ten.season import s02_climb as NEXT
 BOUNCES = (4, 2)
 def lid(t):
-    """How far the lid is open, degrees. The same at 0 and at 468."""
+    """How far the lid is open, degrees. The same at 0 and at 520."""
     if t < 0: return mix(5, 25, smooth(ramp(t, -25, -16)))-18*smooth(ramp(t, -8, 0))-2*0
     a = 7+3.5*math.sin(t*1.1)*ramp(t, 0, 3)*(1-ramp(t, 9, 10)) if t < 10 else 0.
     if t >= 10: d = t-10; a = 7*(1-in2(ramp(t, 10, 13)))+1.6*math.exp(-max(0, t-13)/2.)*abs(math.sin(max(0, t-13)*1.0)); a += 22*back(ramp(t, 17, 25), 1.4)+.9*math.sin(t*.7)*ramp(t, 26, 28); a -= 19*in2(ramp(t, 44, 48))
@@ -12,7 +12,7 @@ def peek(t):
     """How far the clip is out (0..1) and where it looks (degrees)."""
     return back(ramp(t, 19, 28), 1.5)*(1-in2(ramp(t, 42, 47))), 48*(-smooth(ramp(t, 29, 32))+2*smooth(ramp(t, 35, 38))-smooth(ramp(t, 41, 44)))
 def build(F):
-    FR = list(F); T_ = lambda f: f-468 if f >= 300 else f; cam = begin(50); room(FR); b, hinge = box(); b.location = (*BOXAT, 0); M = []; jl = [[], []]
+    FR = list(F); T_ = lambda f: f-520 if f >= 300 else f; cam = begin(50); room(FR); b, hinge = box(); b.location = (*BOXAT, 0); M = []; jl = [[], []]
     for f in FR:
         t = T_(f); sh = 0 if t < 26 else .8*math.sin(t*1.57)*(ramp(t, 45, 47)); M.append(Matrix.Translation((*BOXAT, 0)) @ Matrix.Rotation(math.radians(sh*.8+NEXT.fall(t)*0), 4, 'Y'))
     e = Vector((BOXAT[0], BOXAT[1]-BY/2, 0)); bake(b, FR, [m if T_(f) < 50 else Matrix.Translation(e) @ Matrix.Rotation(math.radians(NEXT.fall(f)), 4, 'X') @ Matrix.Translation((0, BY/2, 0)) for f, m in zip(FR, M)]); bake(hinge, FR, [Matrix.Translation((0, BY/2+.5, BZ+.6)) @ Matrix.Rotation(math.radians(-lid(T_(f))), 4, 'X') for f in FR]); heap(b, 64, 4, 23.)
