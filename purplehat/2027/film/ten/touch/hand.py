@@ -146,7 +146,7 @@ class Hand:
             s.arm = empty('arm', (0, 0, 0), s.root); bake(s.arm, FR, [Matrix(frames_(p)[1]) for p in PO]); sleeve_(s.arm, sleeve)
         bake(s.root, FR, [where(f) for f in FR])
         if vis:
-            for o in [s.skin]+[c for c in s.root.children_recursive if c.type == 'MESH']: bake_vis(o, FR, [vis(f) for f in FR])
+            for o in [c for c in s.root.children_recursive if c.type == 'MESH']: bake_vis(o, FR, [vis(f) for f in FR])
 def sleeve_(par, L=34.):
     """A white shirt cuff: two layers, stitched, one button; behind it the sleeve with folds."""
     cl = cloth(); m = 160; a = np.linspace(0, 2*math.pi, m, endpoint=False); c = np.array([.75, 0, -.55]); y0 = -5.0; g = np.random.default_rng(4)
