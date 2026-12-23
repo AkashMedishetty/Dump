@@ -21,7 +21,7 @@ const act = {
     const S = 'finishing', o = away(t, 99), n = Math.floor((t - 6) / 3.6), k = kick(t, 42, 2.4); top_(S, i => i < 8 ? (i <= n ? { a: o, sy: 1 - .2 * kick(t, 6 + i * 3.6, 1.4), dx: -7 * k * Math.abs(cos((t - 42) * .9)) * (i > 5 ? 1 : .4) } : null) : (() => { const u = ramp(t, 32, 42); if (u <= 0) return null; const e = in3(u); return { dx: 24 * (1 - smooth(ramp(t, 30, 38))) + 34 * (1 - e) + 0, dy: -70 * (1 - e), r: 14 * (1 - e), a: ramp(t, 32, 35) * o } })());
     burst(X1 - 40, Y0 - UP - 50, t - 42, { n: 10, r0: 74, r1: 170, d: 8, lw: 9, a0: -80, a1: 80 }); stay(i => ({ a: o, dy: 5 * k * cos((t - 42) * 1.2) })) },
 };
-const P0 = { x: 196, y: 706, px: 178, r: 0 };                                             // where "touch" stands on the label at frame 58
+const P0 = { x: 133.5, y: 900.6, px: 188, r: 0 };                                          // where "touch" stands on the label at frame 58
 // The label at the top left: which exhibit this is. It is pressed when something is touched.
 const PC = { t02_soft: BLU, t03_human: BLU, t04_magic: BLU }, EX = [[46, '1'], [90, '2'], [170, '3'], [254, '4'], [337, '5'], [394, '6']], TAP = [87, 196, 308, 350, 434];
 function over(f, s, t) {

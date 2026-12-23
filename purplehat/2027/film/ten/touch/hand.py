@@ -89,7 +89,7 @@ def base(level):
         nails.append((k, nv, nf, np.c_[U.ravel(), V.ravel()], l, ey))
         v = np.clip(qz/nl, 0, 1); hh = nw/2*np.where(v < .34, np.sqrt(np.clip(1-np.clip((.34-v)/.34, 0, 1)**2.6, 0, 1)), 1.)*np.where(v > .84, np.sqrt(np.clip(1-np.clip((v-.84)/.23, 0, 1)**2.5, 0, 1)), 1.); ed = np.where(qz < 0, -np.hypot(qx/1.0, qz), 0); ed = np.where(qz >= 0, hh-np.abs(qx), ed); ed = np.where((qz >= 0) & (qz < .34*nl), np.minimum(ed, (hh-np.abs(qx))*.8+0), ed); py = np.interp(np.clip(qz, 0, nl), np.linspace(0, nl, 45), ridge)-(R_-np.sqrt(np.maximum(R_**2-np.clip(qx, -nw/2, nw/2)**2, 1e-4))); ins = st(ed, -.015, .035)*(qy > 0)*st(nl*.97-qz, 0, .10); fold = gs(ed+.075, .085)*(qy > -.1)*st(nl*.93-qz, 0, .25)*st(qz, -.35, -.1)
         idx = np.nonzero(mm)[0]; carve[idx] += (ey*((np.minimum(py-.030-qy, 0)*ins)[:, None]))+ey*(np.clip(py+.030-qy, 0, .07)*np.minimum(fold, 1)*st(nw/2+.16-np.abs(qx), 0, .1)*.9)[:, None]; crease[idx] += .55*gs(ed+.0, .035)*(qy > 0)*st(nl*.95-qz, 0, .1); red[idx] += .5*gs(ed+.09, .10)*(qy > 0)
-    P2, P = P+carve, P0; slim = st(-P[:, 1], 3.7, 5.3)[:, None]*np.array([.15, 0, .20]); P2 = P2-(P2-np.array([.75, 0, -.55]))*slim; att = dict(crease=np.clip(crease, 0, 1), fp=fp, pad=np.clip(pad, 0, 1), red=np.clip(red, 0, 1), palm=palmar); return P2, W, F, att, nails, JP, JR
+    P2, P = P+carve, P0; slim = st(-P[:, 1], 2.6, 6.0)[:, None]*np.array([.04, 0, .04]); P2 = P2-(P2-np.array([.60, 0, 2.90]))*slim; att = dict(crease=np.clip(crease, 0, 1), fp=fp, pad=np.clip(pad, 0, 1), red=np.clip(red, 0, 1), palm=palmar); return P2, W, F, att, nails, JP, JR
 
 def frames_(p):
     """The movement of every joint for a pose, as 4 x 4 matrices that act on points at rest; and the forearm."""
@@ -97,11 +97,13 @@ def frames_(p):
     def rot(c, axis, deg): a = math.radians(deg); R = np.array(Matrix.Rotation(a, 3, Vector(axis))); m = np.eye(4); m[:3, :3] = R; m[:3, 3] = c-R@c; return m
     for k, a in FI.items():
         b1, b2, b3, sp = p[k]; cup = dict(I=0, M=0, R=.05, P=.12)[k]*max(b1, 0); T = rot(JP[a], JR[a][:, 0], -cup); M[a] = T; T = T @ rot(JP[a+1], JR[a+1][:, 1], sp) @ rot(JP[a+1], JR[a+1][:, 0], -b1); M[a+1] = T; T = T @ rot(JP[a+2], JR[a+2][:, 0], -b2); M[a+2] = T; T = T @ rot(JP[a+3], JR[a+3][:, 0], -b3); M[a+3] = M[a+4] = T
-    c1, c2, b2, b3 = p['T']; T = rot(JP[1], JR[1][:, 0], -c1) @ rot(JP[1], JR[1][:, 1], c2); M[1] = T; T = T @ rot(JP[2], JR[2][:, 0], -b2); M[2] = T; T = T @ rot(JP[3], JR[3][:, 0], -b3); M[3] = M[4] = T; f1, f2 = p.get('W', (0, 0)); c = np.array([.8, -5.2, -.4]); arm = rot(c, (0, 0, 1), f2) @ rot(c, (1, 0, 0), -f1); return np.array(M), arm
+    c1, c2, b2, b3 = p['T']; T = rot(JP[1], JR[1][:, 0], -c1) @ rot(JP[1], JR[1][:, 1], c2); M[1] = T; T = T @ rot(JP[2], JR[2][:, 0], -b2); M[2] = T; T = T @ rot(JP[3], JR[3][:, 0], -b3); M[3] = M[4] = T; f1, f2 = p.get('W', (0, 0)); c = WR; arm = rot(c, (0, 0, 1), f2) @ rot(c, (1, 0, 0), -f1); return np.array(M), arm
 @functools.lru_cache(1)
 def _joints(): q = np.load(HERE+'/rig.npz'); J = q['J'].astype(float); return J[:, :, 3]@G_.T, np.einsum('ij,njk->nik', G_/100, J[:, :, :3])
 def skinned(P, W, p):
-    M, arm = frames_(p); H = np.c_[P, np.ones(len(P))]; Q = np.einsum('ni,ijk,nk->nj', W, M[:, :3], H, optimize=True); u = (1-st(P[:, 1], -6.4, -3.6))[:, None]; return Q*(1-u)+(H @ arm[:3].T)*u
+    M, arm = frames_(p); H = np.c_[P, np.ones(len(P))]; Q = np.einsum('ni,ijk,nk->nj', W, M[:, :3], H, optimize=True); f1, f2 = p.get('W', (0, 0)); u = 1-st(P[:, 1], -6.6, -1.6); far = 1-st(P[:, 1], -4.8, -3.2)        # the wrist bends over five centimetres, every ring of it a little more than the one before
+    V = Q*(1-far)[:, None]+P*far[:, None]-WR; a = np.radians(-f1*u); c, s_ = np.cos(a), np.sin(a); V = np.stack([V[:, 0], V[:, 1]*c-V[:, 2]*s_, V[:, 1]*s_+V[:, 2]*c], 1); a = np.radians(f2*u); c, s_ = np.cos(a), np.sin(a); return np.stack([V[:, 0]*c-V[:, 1]*s_, V[:, 0]*s_+V[:, 1]*c, V[:, 2]], 1)+WR
+WR = np.array([.7, -4.6, 2.90])
 def pad_point(p, k='I', back=.75, out=.62):
     """Where the pad of a finger is in the hand's own space, and the way the pad looks."""
     JP, JR = _joints(); a = dict(FI, T=0)[k]; tip = JP[a+4]; e = JP[a+4]-JP[a+3]; e = e/np.linalg.norm(e); y = JR[a+3][:, 1]; y = y-e*(y @ e); y /= np.linalg.norm(y); M = frames_(p)[0][a+3]; q = tip-e*(back-.55)-y*out; return (M @ np.r_[q, 1])[:3], -(M[:3, :3] @ y)
@@ -152,9 +154,9 @@ class Hand:
             for o in [c for c in s.root.children_recursive if c.type == 'MESH']: bake_vis(o, FR, [vis(f) for f in FR])
 def sleeve_(par, L=34.):
     """A white shirt cuff: two layers, stitched, one button; behind it the sleeve with folds."""
-    cl = cloth(); m = 160; a = np.linspace(0, 2*math.pi, m, endpoint=False); c = np.array([.75, 0, -.55]); y0 = -5.0; g = np.random.default_rng(4)
+    cl = cloth(); m = 160; a = np.linspace(0, 2*math.pi, m, endpoint=False); c = np.array([.60, 0, 2.90]); y0 = -5.0; g = np.random.default_rng(4)
     def sq(w, h, e=2.3): ca, sa = np.cos(a), np.sin(a); r = (np.abs(ca/w)**e+np.abs(sa/h)**e)**(-1/e); return r*ca, r*sa
-    def ring(y, w, h, f): x, z = sq(w, h); k = 1+f; return np.stack([c[0]+x*k, np.full(m, y), c[2]+z*k], 1)
+    def ring(y, w, h, f): x, z = sq(w*1.02, h*1.10+.05); k = 1+f; return np.stack([c[0]+x*k, np.full(m, y), c[2]+z*k], 1)
     lip = lambda j: .012*np.sin(3*a+1)+.008*np.sin(7*a+j)
     R = [ring(y0-1.5, 2.98, 2.20, lip(0)), ring(y0-.10, 3.00, 2.22, lip(0)), ring(y0-.02, 3.03, 2.25, lip(0)), ring(y0, 3.09, 2.31, lip(0)), ring(y0-.02, 3.15, 2.37, lip(0)), ring(y0-.10, 3.18, 2.40, lip(0))]
     for i in range(1, 25): u = i/24; R.append(ring(y0-.1-5.9*u, 3.18+.20*u+.03*math.sin(u*9), 2.40+.20*u, lip(0)*(1-u)+.010*np.sin(4*a+u*6)+.006*np.sin(9*a-u*5)-.012*gs(abs(u*5.9-.45), .05)-.012*gs(abs(u*5.9-5.4), .05)))
@@ -165,6 +167,6 @@ def sleeve_(par, L=34.):
     V = np.vstack(R); k = len(R); F = [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(k-1) for j in range(m)]; o = mesh_obj('sleeve', V, F, cl, True, par); yy = V[:, 1]; uvs(o, np.c_[np.tile(a, k)*3.2, yy])
     th = principled('t-thread', '#E9EDF5', rough=.7); parts = []
     for y, gw in ((y0-.45, .02), (y0-5.45, .19)):
-        for j in range(92): b = 2*math.pi*j/92; x, z = [np.interp(b % (2*math.pi), np.r_[a, 2*math.pi], np.r_[q, q[:1]]) for q in sq(3.225+gw, 2.445+gw)]; b2 = b+.045; x2, z2 = [np.interp(b2 % (2*math.pi), np.r_[a, 2*math.pi], np.r_[q, q[:1]]) for q in sq(3.225+gw, 2.445+gw)]; parts.append((*tube_part((c[0]+x, y, c[2]+z), (c[0]+x2, y, c[2]+z2), .022, 6), 0))
+        for j in range(92): b = 2*math.pi*j/92; x, z = [np.interp(b % (2*math.pi), np.r_[a, 2*math.pi], np.r_[q, q[:1]]) for q in sq((3.20+gw)*1.02+.02, (2.42+gw)*1.10+.07)]; b2 = b+.045; x2, z2 = [np.interp(b2 % (2*math.pi), np.r_[a, 2*math.pi], np.r_[q, q[:1]]) for q in sq((3.20+gw)*1.02+.02, (2.42+gw)*1.10+.07)]; parts.append((*tube_part((c[0]+x, y, c[2]+z), (c[0]+x2, y, c[2]+z2), .022, 6), 0))
     merged('stitch', parts, [th], True, par)
-    pe = principled('t-pearl', '#F2F4FA', rough=.22, coat=.6, coat_rough=.05, sss=.3); bt = turned_('button', [(0, .10), (.34, .10), (.40, .16), (.50, .18), (.56, .12), (.56, .04), (.50, 0), (0, 0)], pe, 40, par, (c[0]+2.95, y0-3.0, c[2]+1.05)); bt.rotation_euler = (0, math.radians(62), 0)
+    pe = principled('t-pearl', '#F2F4FA', rough=.22, coat=.6, coat_rough=.05, sss=.3); bt = turned_('button', [(0, .10), (.34, .10), (.40, .16), (.50, .18), (.56, .12), (.56, .04), (.50, 0), (0, 0)], pe, 40, par, (c[0]+2.95, y0-3.0, c[2]+1.12)); bt.rotation_euler = (0, math.radians(62), 0)
