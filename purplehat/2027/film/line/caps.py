@@ -6,7 +6,7 @@ from line.edit import CUTS
 import end, fx
 MATTE, POP = os.environ.get('MATTE'), os.environ.get('POP')                                                             # what passes in front of the words, and over the bars (depth.py)
 WHITE, INDIGO, BLUE, LIGHT = np.float32([255, 255, 255]), np.float32([42, 13, 110]), np.float32([37, 99, 235]), np.float32([79, 139, 255])
-INK = dict(l01_drop=lambda t: sm((21.5-t)/2)+sm((t-49)/4), l02_out=1, l03_head=lambda t: float(t >= 37), l04_on=lambda t: float(t < 8 or t >= 41), l05_air=1, l06_power=0, l07_sky=0, l08_bass=0, l09_life=0, l10_up=0, l11_dead=lambda t: float(t < 69), l12_finish=0, l13_drop=lambda t: float(t >= 113))      # 0: white words, 1: indigo words
+INK = dict(l01_drop=lambda t: sm((21.5-t)/2)+sm((t-49)/4), l02_out=1, l03_head=lambda t: float(t >= 37), l04_on=lambda t: float(t < 6), l05_air=1, l06_power=0, l07_sky=0, l08_bass=0, l09_life=0, l10_up=0, l11_dead=lambda t: float(t < 69), l12_finish=0, l13_drop=lambda t: float(t >= 113))      # 0: white words, 1: indigo words
 NAMES = {}                                                                                                                  # the service name, when it differs
 FLOOR = dict(l07_sky=(1130, 1330, .80))                                                      # below the words the picture steps back: from y, full at y, how much
 def sm(u): u = np.clip(u, 0, 1); return u*u*(3-2*u)

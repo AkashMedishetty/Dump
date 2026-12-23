@@ -11,7 +11,7 @@ The PurpleHat brand film for 2027. 31.7 seconds, 9:16, 24 frames a second, 144 b
 | 0–60 | Drop us a line | a phone on a desk in the sun; the cursor pours off the table | | |
 | 60–100 | outline | the line draws gates on paper, they stand up, the lens flies through them | Event design | 12 weeks |
 | 100–140 | headline | a squeegee pulls the poster; the lens dives into one of its dots | Branding | 8 weeks |
-| 140–190 | off/online | the poster is a phone; form, seat, ticket and map stand in the air | Websites & apps | 6 weeks |
+| 140–190 | off/online | the poster is a phone in front of a sunlit blue wall; form, seat, ticket and map stand in the air | Websites & apps | 6 weeks |
 | 190–230 | airline | the line is the stripe of an aircraft over the clouds | MICE | 2 days |
 | 230–270 | power line | a plug goes in; the lamps come up | Stage & production | 1 day |
 | 270–310 | skyline | a city of light tubes over black water, a visitor in the gate | Light & LED | 12 hours |
@@ -36,7 +36,7 @@ The event, its date, the names on the cards and the flight are invented.
 ## What to watch
 
 - Things that pass the lens in a row need five frames each, an eighth note: closer together they strobe. No area of the picture may flash more than three times in a second.
-- In `fx.py`, `LY` says where the flat line lies. Measure it again when the camera of `l09_life.py` changes.
+- In `fx.py`, `LY` says where the flat line lies. Work it out again when the camera of `l09_life.py` changes: the points (x, 0, 0) through `world_to_camera_view`.
 
 ## Render
 

@@ -16,7 +16,7 @@ def dead(t):
     h = OPEN
     for a, to in ((40, 770), (50, 600), (60, 440)): h = mix(h, to, back(ramp(t, a-.3, a+2.6), 1.9))
     return 957., mix(h, OPEN, out3(ramp(t, 69.6, 73))), 0.
-LY = [(0, 1032., -7.), (2, 1040., -5.4), (4, 1047., -4.8), (6, 1060., -3.6), (8, 1070., -2.5), (10, 1074., -1.1), (12, 1088., .2), (14, 1112., .5), (16, 1140., .7), (18, 1190., .3), (24, 1190., 0.)]          # where the flat line lies (measured in the picture): frame, y in the middle, slope in degrees
+LY = [(0, 1036.3, -7.82), (1, 1044.1, -7.23), (2, 1046.1, -6.61), (3, 1050.6, -6.), (4, 1052.6, -5.35), (5, 1055.4, -4.69), (6, 1058.6, -4.), (7, 1061.8, -3.3), (8, 1063.7, -2.57), (9, 1064.9, -1.83), (10, 1067.5, -1.14), (11, 1073.4, -.54), (12, 1083.4, -.06), (13, 1096.6, .31), (14, 1111.3, .58), (15, 1125.4, .78), (16, 1142.5, .84), (17, 1166.4, .68), (18, 1190., .3), (24, 1190., 0.)]          # where the flat line lies (from the camera of l09_life.py): frame, y in the middle, slope in degrees
 def LINE(t): T, Y, S = np.array(LY).T; return float(np.interp(t, T, Y)), float(np.interp(t, T, S))
 SLIT = dict(l06_power=(power, NIGHT, 0, 30), l09_life=(life, BLUE, 0, 23), l11_dead=(dead, BLUE, 39, 75))
 def slit(A, s, t, P=None):
