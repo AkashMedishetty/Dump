@@ -50,9 +50,12 @@ def film():
     chord(382, 68, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'D5'), -15, .5, .3) if False else chord(384, 21, ('C2', 'C3', 'G3', 'C4', 'E4', 'G4', 'D5'), -13, .3, .3); run(386, 1.05, ('G4', 'A4', 'B4', 'D5', 'E5', 'G5', 'A5', 'B5', 'D6', 'E6', 'G6', 'A6', 'B6', 'D7', 'G6', 'D7', 'B6'), -12, harp, .25); cymb(404, -12, 1.0)
     [dot(f, k, g) for f, k, g in ((399, 'D', -1), (402, 'A', -2), (405, 'D', -1))]; chord(405, 48, ('G1', 'G2', 'D3', 'B3', 'D4', 'G4', 'B4'), -10, .15, .6); keys(405, ('G2', 'D3', 'B3', 'D4', 'G4'), 40, -7, .6, -7); bass(405, ((0, 'G1', 14),), -2); frame_drum(405, -3); [frame_drum(f, g) for f, g in ((432, -9), (441, -10))]; [claps(f, -9, 2) for f in (420, 444)]
     for i, m in enumerate(('B4', 'D5', 'G5', 'A5', 'B5', 'A5', 'G5', 'D5')): marh(411+4.5*i, m, -10, 6)
-    # 450 the lens falls into the last flower, and it opens
-    whoosh(464, .7, -5, 1, 0, tail=.15); chord(450, 15, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'D5'), -14, .5, .2); run(450, 1.5, ('D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'D6', 'F#6', 'A6', 'D7'), -10, marh, .45); put('rattle', (K('cloth1', semis=-2, cut=.5, fade=.25), 465, -3, 0, -9), (K('cloth4', semis=3, cut=.4, fade=.2), 468, -6, .2, -9)); swoosh(470, 6, .15, -10, 0, .4); [frame_drum(f, g) for f, g in ((465, -3), (471, -7), (474, -5), (477, -4))]; bass(465, ((0, 'D2', 3), (4, 'F#1', 1)), -3)
+    # 430 the question, very quiet; 446 the button; 468 it is pressed, and the message goes
+    chord(446, 52, ('C2', 'C3', 'G3', 'E4', 'G4', 'B4', 'D5'), -14, .6, .5); keys(446, ('C3', 'G3', 'E4'), 40, -14, .5, -7); [harp(430+f, m, -8, p) for f, m, p in ((0, 'D5', -.3), (3, 'G5', -.1), (8, 'A5', .1), (11, 'B5', .3))]; pop(446, 7, -7); mar(446, 'G5', -9)
+    put('click', (K('ui/switch7', cut=.08), 468, -2, 0, -10), (K('metalClick', semis=7, cut=.06), 468, -12, .1, -10)); chime(470, 'D6', -8, -.15, .9); chime(473, 'G6', -7, .15, 1.2)
+    # 498 the lens falls into the last flower, and it opens
+    whoosh(512, .7, -5, 1, 0, tail=.15); chord(498, 15, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'D5'), -14, .5, .2); run(498, 1.5, ('D4', 'F#4', 'A4', 'D5', 'F#5', 'A5', 'D6', 'F#6', 'A6', 'D7'), -10, marh, .45); put('rattle', (K('cloth1', semis=-2, cut=.5, fade=.25), 513, -3, 0, -9), (K('cloth4', semis=3, cut=.4, fade=.2), 516, -6, .2, -9)); swoosh(518, 6, .15, -10, 0, .4); [frame_drum(f, g) for f, g in ((513, -3), (519, -7), (522, -5), (525, -4))]; bass(513, ((0, 'D2', 3), (4, 'F#1', 1)), -3)
 import glob as _g
 _o = sorted(_g.glob('/opt/phe/samples/vcsl/Membranophones/Other Membranophones/Ocean Drum/*.wav')); OCEAN = _o[0] if _o else None
-RIDE = ((0, 0), (47, 0), (48, 0), (120, 1), (144, 2.5), (180, 1.5), (192, 4.), (284, 4.), (290, -1.5), (380, -1.5), (404, 0), (440, -1), (464, 1), (480, 0))          # frame, dB
+RIDE = ((0, 0), (47, 0), (48, 0), (120, 1), (144, 2.5), (180, 1.5), (192, 4.), (284, 4.), (290, -1.5), (380, -1.5), (404, 0), (440, -1), (500, -1), (512, 1), (528, 0))          # frame, dB
 if __name__ == '__main__': from ten.bathukamma.edit import END; write(film, END, RIDE)

@@ -120,9 +120,9 @@ def diya(coll, s=1., at_=(0, 0, 0), mats=None):
     b, fl = mats; P = [(0, 0), (1.0, 0), (1.5, .3), (2.0, 1.0), (2.05, 1.15), (1.9, 1.1), (1.4, .5), (0, .4)]; o = turned_('diya', P, b, 40); f = turned_('flame', [(0, .1), (.34, .45), (.46, .85), (.36, 1.45), (.16, 2.1), (0, 2.75)], fl, 20)
     for q, z in ((o, 0), (f, .8)): bpy.context.scene.collection.objects.unlink(q); coll.objects.link(q); q.location = (at_[0], at_[1], at_[2]+z*s); q.scale = (s, s, s)
     f.visible_shadow = False; return f
-def water(name, F, base='#03104A', rough=.045, big=.022, small=.10, k=.35, size=4000., speed=.012):
+def water(name, F, base='#03104A', rough=.045, big=.022, small=.10, k=.35, size=4000., speed=.012, at=float):
     """Still, dark water with a slow swell and a fine shiver."""
     m, h = fresh(name, base, rough=rough, spec=.8); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = h; P = N('ShaderNodeTexCoord').outputs['Object']; out = []
     for sc, amp in ((big, 1.), (small, .22)):
-        n = N('ShaderNodeTexNoise'); n.noise_dimensions = '4D'; n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = 3; K_(mapping(P, (1., 1.9, 1.)), n.inputs['Vector']); bake_value(m.node_tree, n.inputs['W'].path_from_id('default_value'), list(F), [float(f*speed*(1 if amp == 1. else 1.8)) for f in F]); out.append(M('MULTIPLY', n.outputs[0], amp))
+        n = N('ShaderNodeTexNoise'); n.noise_dimensions = '4D'; n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = 3; K_(mapping(P, (1., 1.9, 1.)), n.inputs['Vector']); bake_value(m.node_tree, n.inputs['W'].path_from_id('default_value'), list(F), [float(at(f)*speed*(1 if amp == 1. else 1.8)) for f in F]); out.append(M('MULTIPLY', n.outputs[0], amp))
     K_(bump(M('ADD', *out), k, 3.), b.inputs['Normal']); q = size; return mesh_obj('water', [(-q, -q, 0), (q, -q, 0), (q, q, 0), (-q, q, 0)], [(0, 1, 2, 3)], m, False)

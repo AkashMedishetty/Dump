@@ -1,7 +1,12 @@
-"""384-465: from above. The drifting lights draw together into the PhE mark. From 450 the lens falls on to the light in the middle, until its petals fill the picture."""
+"""384-513: from above. The drifting lights draw together into the PhE mark. From 495 the lens falls on to the light in the middle, until its petals fill the picture."""
 from ten.bathukamma.things import *
 from reels.kit import flat_mark
 A = START['b05_mark']; BOUNCES = (4, 2); TREE = True; MW = 200.; TO = 18; DIVE = 66
+def clock(t):
+    """Time in this scene: in the middle, while the question stands there, everything drifts slower for a bar."""
+    if t <= 24: return t
+    if t >= 110: return t-48
+    u = (t-24)/86.; return 24+86*(u*(1-u)**2-u*u*(1-u))+38*u*u*(3-2*u)
 def seats():
     """Where the lights lie: along the strokes and on the dots of the mark, in its true size."""
     P = []; k = MW/(LW*S)
@@ -11,7 +16,7 @@ def seats():
         if all(math.hypot(p[0]-q[0], p[1]-q[1]) > 4.2 for q in out): out.append(p)
     return out+[(*(np.array(L(d['x'], d['y']))[:2]*k), 1) for d in LOGO['dots']]
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(33); world('#0E2FA8', '#2F66F0', .5); K = kinds(); fm = flame('b-flame', 16.); br = brass('b-brass', '#E8B04A', .22); water('b-water', FR, '#041A78', .07, .03, .11, .55, speed=.012); g = np.random.default_rng(3)
+    FR = list(F); T_ = lambda f: clock(f-A); cam = begin(33); world('#0E2FA8', '#2F66F0', .5); K = kinds(); fm = flame('b-flame', 16.); br = brass('b-brass', '#E8B04A', .22); water('b-water', FR, '#041A78', .07, .03, .11, .55, speed=.012, at=lambda f: A+T_(f)); g = np.random.default_rng(3)
     c = [bpy.data.collections.new('light%d' % i) for i in range(5)]; [(put_(K['white'][i], Matrix.Translation((0, 0, .9)) @ Matrix.Scale(1.18, 4), None, q), diya(q, .52, (0, 0, 2.0), (br, fm))) for i, q in enumerate(c)]; c2 = [bpy.data.collections.new('gold%d' % i) for i in range(4)]; [(put_(K['gold' if i % 2 else 'orange'][i], Matrix.Translation((0, 0, 1.2)) @ Matrix.Scale(1.3, 4), None, q), diya(q, .55, (0, 0, 2.6), (br, fm))) for i, q in enumerate(c2)]; hero = bpy.data.collections.new('hero'); put_(K['gold'][1], Matrix.Translation((0, 0, .9)) @ Matrix.Scale(1.1, 4), None, hero); diya(hero, .30, (0, 0, 2.3), (br, fm)); S_ = seats(); mid = min(range(len(S_)), key=lambda i: abs(S_[i][0]-S_[-2][0])+abs(S_[i][1]-S_[-2][1])); HERO = Vector((S_[mid][0], S_[mid][1], 0))
     # under them the mark itself, made of light on the water
     gl = emission('b-mark', '#FFFFFF', 1.35); nt = gl.node_tree; e_ = next(q for q in nt.nodes if q.type == 'EMISSION'); o_ = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); mx = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(nt.nodes.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[1]); nt.links.new(e_.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o_.inputs[0])

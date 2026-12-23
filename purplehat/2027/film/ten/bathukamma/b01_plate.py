@@ -1,5 +1,5 @@
 """0-48: a brass plate from straight above, a leaf, and the first ring of marigolds, two flowers on every sixteenth. 48-192: ring after ring, one on every beat, each in four snaps; from above only a pattern. Then the lens tips down, and it is a tower.
-465-480 (b06_open): the giant petals that filled the picture open, and there is the plate again."""
+513-528 (b06_open): the giant petals that filled the picture open, and there is the plate again."""
 from ten.bathukamma.things import *
 BOUNCES = (5, 3); A2 = START['b02_rings']; AO = START['b06_open']; S16 = 3; FALL = 5.
 def born(r, i, n):
@@ -14,13 +14,13 @@ def settle_(M, d):
     p, q, s = M.decompose(); k = .20*math.exp(-d/2.)*math.cos(d*1.5) if d >= 0 else 0; return Matrix.LocRotScale(p, q, Vector((s.x*(1+.5*k), s.x*(1+.5*k), s.x*(1-k))))
 def pose(f):
     """The lens on a ball round the tower: el 90 is straight above. The top view turns slowly and climbs with the rings."""
-    if f > 300: f = f-480
+    if f > 300: f = f-film.END
     az = float(spline(f, [(-20, -96.), (0, -90.), (48, -78.), (138, -40.), (170, 40.), (182, 74.), (192, 80.)])); el = float(spline(f, [(0, 89.9), (134, 89.9), (147, 62.), (160, 17.), (172, 6.), (192, 3.)]))
     D = float(spline(f, [(-20, 352), (0, 350.), (48, 330.), (134, 268.), (160, 200.), (175, 90.), (188, 22.), (192, 18.5)])); lens = float(spline(f, [(0, 100), (134, 100), (160, 62), (192, 50)])); T = np.array(spline(f, [(0, (0, 0, 1.)), (48, (0, 0, 3.)), (134, (0, 0, 20.)), (160, (0, 0, 15.)), (174, (0, 0, 20.)), (192, (0, 0, 19.6))]), float); y = float(spline(f, [(0, .60), (48, .605), (134, .645), (160, .57), (178, .53), (192, .52)]))
     a, e = math.radians(az), math.radians(el); o = Vector((math.cos(a)*math.cos(e), math.sin(a)*math.cos(e), math.sin(e))); up = Vector((-math.cos(a)*math.sin(e), -math.sin(a)*math.sin(e), math.cos(e))); T = Vector(T); R0 = 16.5*smooth(ramp(f, 160, 182)); T = T+Vector((math.cos(a), math.sin(a), 0))*R0; sh = -(y-.5)*2*D*18/lens*up
     return dict(loc=tuple(T+o*D+sh), at=tuple(T+sh), up=tuple(up), lens=lens, fstop=float(spline(f, [(0, 9), (150, 9), (172, 9), (192, 11)])), focus=float(max(8., D-2.)))
 def build(F):
-    FR = list(F); f0, f1 = FR[0], FR[-1]; g_ = lambda f: f-480 if f > 300 else f; cam = begin(100); s_ = daylight(az=128, el=43, power=8.4, hex_='#FFE9C4', sky=.75, angle=.55); gobo(s_, (0, 0, 4), 190, (3, 4), (46., 52.), 3.2, 46, 5, 60, (6, 4), 700)
+    FR = list(F); f0, f1 = FR[0], FR[-1]; g_ = lambda f: f-film.END if f > 300 else f; cam = begin(100); s_ = daylight(az=128, el=43, power=8.4, hex_='#FFE9C4', sky=.75, angle=.55); gobo(s_, (0, 0, 4), 190, (3, 4), (46., 52.), 3.2, 46, 5, 60, (6, 4), 700)
     K = kinds(); mesh_obj('ground', [(-500, -500, 0), (500, -500, 0), (500, 500, 0), (-500, 500, 0)], [(0, 1, 2, 3)], paper('b-blue', '#1F5BEA', '#1A50DC', rough=.7, scale=.5), False); tray(); lf = leaf('leaf', 40, 27, leaf_mat(), 3); L0 = put_(lf, Matrix.Translation((0, 0, .8)) @ Matrix.Rotation(.62, 4, 'Z'), name='leaf'); n0 = [r[1] for r in RINGS]
     late = min(g_(f) for f in FR) > 100
     for r, i, k, w, M in spots():
