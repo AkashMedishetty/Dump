@@ -120,7 +120,7 @@ def marigold(R=1.55, seed=5):
     for ring in range(10):
         r = R*(1-ring/11.); n = max(6, int(19*(1-ring/12.))); el = .02+ring*.145
         for i in range(n): a = 2*math.pi*(i+g.uniform(-.3, .3))/n+ring*.4; L_ = r*g.uniform(.88, 1.08); w = .40*g.uniform(.85, 1.2); s, v = np.meshgrid(np.linspace(.08, 1, n_), np.linspace(-1, 1, n_), indexing='ij'); e = el+.55*s**2+.18*v*v; s2 = s*(1-.16*v*v); q = g.uniform(0, 6); X = L_*s2*np.cos(e); Z = L_*s2*np.sin(e)+.09*np.sin(v*5+q)*s**3; Y = v*w*np.sin(np.clip(s*1.25, 0, 1)*math.pi/2)**.8; parts.append((np.stack([X*math.cos(a)-Y*math.sin(a), X*math.sin(a)+Y*math.cos(a), Z], -1).reshape(-1, 3), Q))
-    V = np.concatenate([p for p, _ in parts]); Q = np.concatenate([q+i*n_*n_ for i, (_, q) in enumerate(parts)]); m, k = flesh('u-marigold', '#F48A00', .08, (1., .6, .1), .12, .5, 0.); return link_mesh(V, Q, m)
+    V = np.concatenate([p for p, _ in parts]); Q = np.concatenate([q+i*n_*n_ for i, (_, q) in enumerate(parts)]); m, k = flesh('u-marigold', '#E87A00', .05, (1., .6, .1), .12, .8, 0., .08); return link_mesh(V, Q, m)
 def sheen(loc, to, w, h, k=5., hex_='#FFF0D0'):
     """A window that only shiny things see: a soft bright shape for the liquid and the brass to mirror."""
     m = bpy.data.materials.new('u-sheen'); m.use_nodes = True; nt, N, K = tree(m); nt.nodes.clear(); tc, sp, e, o = N('ShaderNodeTexCoord'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeEmission'), N('ShaderNodeOutputMaterial'); K(tc.outputs['Object'], sp.inputs[0]); E = []
