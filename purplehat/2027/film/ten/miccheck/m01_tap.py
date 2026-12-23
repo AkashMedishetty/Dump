@@ -1,5 +1,5 @@
 """0-60: a dark blue hall, the woven steel of a microphone from very close, a fingertip: tok, tok, dust. On "check" the white cone slams on from above.
-744-760: the lens has come through one more wall into the next hall, which is still dark, and goes up to the grille: the first picture again."""
+784-800: the lens has come through one more wall into the next hall, which is still dark, and goes up to the grille: the first picture again."""
 from ten.miccheck.things import *
 from ten.film import END
 A, END_ = START['m01_tap'], END; BOUNCES = (3, 2); TREE = False; C = head_c(); LOOK = dict(loc=(0., -262., 128.), at=(0., 0., 128.), lens=25.)           # LOOK: how the lens sees the microphone while it runs through the halls

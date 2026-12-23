@@ -1,9 +1,12 @@
-"""600-744: the lens shoots sideways through the walls. Hall after hall, every one in another light, in every one the same microphone at the same place in the picture. The last is calm: a wall of light with the mark. Then on through one more wall."""
+"""600-784: the lens shoots sideways through the walls. Hall after hall, every one in another light, in every one the same microphone at the same place in the picture. The last is calm: a wall of light with the mark. Then on through one more wall."""
 from ten.miccheck.things import *
 from ten.miccheck.m01_tap import LOOK
-A = START['m10_through']; BOUNCES = (3, 2); TREE = False; TH = 56.; DRAWN = (68, 126); YF_, YB_, H_ = -128., 900., 900.
+A = START['m10_through']; BOUNCES = (3, 2); TREE = False; TH = 56.; DRAWN = (68, 126); HOLD = (90, 76, 40); YF_, YB_, H_ = -128., 900., 900.
 _V = [(0, 14.), (10, 80.), (50, 80.), (66, .35), (128, .2), (144, 85.)]
 _v = np.array([float(np.interp(t, [k[0] for k in _V], [k[1] for k in _V])) for t in np.arange(-4, 150, .05)]); _x = np.cumsum(_v)*.05; _x -= np.interp(0, np.arange(-4, 150, .05), _x)
+def local(f):
+    """The lens stands still a bar longer: from HOLD[0] on, HOLD[1] frames show what would take HOLD[2] less."""
+    t = f-A; a, n, m = HOLD; return t if t <= a else a+(t-a)*(n-m)/n if t < a+n else t-m
 def xc(t): return float(np.interp(t, np.arange(-4, 150, .05), _x))
 S_ = xc(100.); HL, HR_ = 560., xc(144.)-S_-100.; NC = 5; CWI = (S_-HL)/(NC-.45)               # half the last hall; how wide the others are
 CELLS = [(S_-HL-CWI*(NC-i), S_-HL-CWI*(NC-1-i), p, w) for i, (p, w) in enumerate((('white', 'pipes'), ('gold', 'banner'), ('blue', 'ball'), ('indigo', 'sparks'), ('blue', 'bubbles')))]+[(S_-HL, S_+HR_, 'blue', 'mark')]
@@ -35,7 +38,7 @@ def cell(i, FR, T_):
         for s, sz, z, fc in (('PurpleHat Events', 60., 424., 'AnekLatin-ExpandedSemiBold'), ('We compose experiences.', 44., 352., 'AnekLatin-ExpandedMedium')): V, F = letters(s, sz, 0., fc); put(V, F, z, 'line')
         lamp(area('ledl', (d, yl-30, 500), (d, 0, 60), 700, 2.2e6, '#4F8BFF', 480))
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; bpy.context.scene.cycles.transparent_max_bounces = 32; cam = begin(25); world('#0A2CA6', None, .12); X = [xc(T_(f)) for f in FR]; a, b = min(X)-420, max(X)+420
+    FR = list(F); T_ = local; bpy.context.scene.cycles.transparent_max_bounces = 32; cam = begin(25); world('#0A2CA6', None, .12); X = [xc(T_(f)) for f in FR]; a, b = min(X)-420, max(X)+420
     for i, c in enumerate(CELLS):
         if c[1] > a and c[0] < b: cell(i, FR, T_)
     m = Mic(); bake(m.root, FR, [Matrix.Translation((x, 0, 0)) for x in X]); calm = [x > S_-HL for x in X]

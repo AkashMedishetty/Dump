@@ -14,9 +14,11 @@ const act = {
   m05b_garland(t) { cap(t + 30, 0, 60, 'Crew', [[['Check,', 0]], [['check.', 30]]]) },
   m07_hush(t) { cap(t, 6, 29, 'Delegate', [[['Sorry…', 6]]]); cap(t, 30, 99, 'Delegate', [[['is', 30], ['this', 35]], [['Hall', 41], ['B?', 48]]]) },
   m08_turn(t) { cap(t + 60, 30, 65, 'Delegate', [[['is', 30], ['this', 35]], [['Hall', 41], ['B?', 48]]]); cap(t, 16, 60, 'Crew', [[['Hall', 17], ['B', 22], ['is', 27]], [['ready', 32], ['too.', 41]]], 72) },
-  m10_through(t) {                       // the wall of light, while the lens stands still: the same places as in the 3D set
-    if (t < 68 || t >= 126) return; const K = 1920 / (2 * 1060.5 * .72), XS = [-10.5, -8.44, -6.47, -4.59, -2.8, -1.09, .53, 2.06, 3.51, 4.87, 6.14], i = Math.min(9, Math.floor((t - 66) / 6)), x = 540 - K * mix(XS[i], XS[i + 1], (t - 66 - 6 * i) / 6), Y = z => 960 - (z - 128) * K;
-    mark(99, x, Y(592), 440 * K / 439, WHI); [['PurpleHat Events', 'S', 520.8, 1.247, 405.4], ['We compose experiences.', 'M', 562.2, -.45, 338.3]].forEach(([s, f, w, dx, z]) => { g.font = '100px ' + f; const q = 100 * w * K / g.measureText(s).width; g.font = q + 'px ' + f; g.fillStyle = WHI; g.fillText(s, x + dx * K - w * K / 2, Y(z)) }) },
+  m10_through(t) {                       // the wall of light, while the lens stands still: the same places as in the 3D set. Then the question; the mark and the name are the answer
+    if (t < 68 || t >= 166) return; const o = t <= 90 ? t : 90 + (t - 90) * 36 / 76, K = 1920 / (2 * 1060.5 * .72), XS = [-10.5, -8.44, -6.47, -4.59, -2.8, -1.09, .53, 2.06, 3.51, 4.87, 6.14], i = Math.min(9, Math.floor((o - 66) / 6)), x = 540 - K * mix(XS[i], XS[i + 1], (o - 66 - 6 * i) / 6), Y = z => 960 - (z - 128) * K;
+    const u = smooth(ramp(t, 82, 92)) * (1 - smooth(ramp(t, 154, 164))), k = mix(1, .70, u);
+    mark(99, x, mix(Y(592), 474, u), 440 * K / 439 * k, WHI); [['PurpleHat Events', 'S', 520.8, 1.247, 405.4, 632], ['We compose experiences.', 'M', 562.2, -.45, 338.3, 706]].forEach(([s, f, w, dx, z, y]) => { g.font = '100px ' + f; const q = 100 * w * K / g.measureText(s).width; g.font = q + 'px ' + f; g.fillStyle = WHI; g.fillText(s, x + dx * K - w * K / 2, mix(Y(z), y, u)) });
+    cta(t - 86, ['Who checks', 'your mic?'], { y: 254, px: 70, cx: x, yb: 1216, at: 18, press: 34, out: 72, col: WHI }) },
 };
 const HALLS = [[0, 'Hall A, 8.55 am'], [560, 'Hall B, 8.55 am'], [600, 'Hall C'], [609, 'Hall D'], [620, 'Hall E'], [630, 'Hall F'], [641, 'Hall G']];
 function over(f, s, t) {
