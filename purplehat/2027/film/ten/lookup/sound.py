@@ -75,5 +75,5 @@ def tame(p, top=-1.6):
     import soxr; from scipy.ndimage import minimum_filter1d, gaussian_filter1d
     y, sr = sf.read(p); z = np.abs(soxr.resample(y, sr, sr*4)).max(1); z = z[:len(y)*4]; z = np.pad(z, (0, len(y)*4-len(z))).reshape(-1, 4).max(1); g = np.minimum(1., db(top)/np.maximum(z, 1e-6)); g = gaussian_filter1d(minimum_filter1d(g, int(sr*.004)), sr*.0007); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
 def ramp_(f, a, b): return min(1., max(0., (f-a)/(b-a)))
-RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 1.5), (209, 6), (210, 2), (214, 1), (240, 0), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
+RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 1.5), (209, 6), (210, 2), (214, 1), (240, -4), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
 if __name__ == '__main__': from ten.lookup.edit import END; write(film, END, RIDE); tame(sys.argv[1])
