@@ -9,10 +9,10 @@ const SAY = [
   ['Client', 387, 438, [[['Can', 389], ['we', 393], ['try', 397]], [['the', 401], ['old', 406], ['one?', 412]]]],
   ['PurpleHat', 449, 490, [[['We', 451], ['keep', 455]], [['the', 459], ['old', 462], ['one.', 467]]]],
   ['PurpleHat', 491, 517, [[['Always.', 492]]]]];
-const CS = 84, CF = CS + 'px S', LEAD = 100, BASE = 1396;
+const CS = 84, CF = CS + 'px S', BASE = 1396;
 function caption([who, a, b, L, base], f) {
-  if (f < a || f >= b) return; const n = L.length, out = 1 - smooth(ramp(f, b - 4, b)), y1 = (base || (a > 300 && a < 490 ? 1345 : BASE)) - (n - 1) * LEAD; g.save(); g.globalAlpha = out;
-  const k = back(ramp(f, a, a + 5), 1.4); g.save(); g.font = '36px S'; const w = g.measureText(who).width, x = PX, y = y1 - CS - 84; g.globalCompositeOperation = 'source-over'; g.translate(x, y + 30); g.scale(k, k); g.translate(-x, -y - 30); g.fillStyle = BLU; g.beginPath(); g.roundRect(x, y, w + 52, 62, 31); g.fill(); g.fillStyle = WHI; g.fillText(who, x + 26, y + 43); g.restore();
+  if (f < a || f >= b) return; const n = L.length, LEAD = a > 300 ? 96 : 100, GAP_ = a > 300 ? 70 : 84, out = 1 - smooth(ramp(f, b - 4, b)), y1 = (base || (a > 300 && a < 490 ? 1365 : BASE)) - (n - 1) * LEAD; g.save(); g.globalAlpha = out;
+  const k = back(ramp(f, a, a + 5), 1.4); g.save(); g.font = '36px S'; const w = g.measureText(who).width, x = PX, y = y1 - CS - GAP_; g.globalCompositeOperation = 'source-over'; g.translate(x, y + 30); g.scale(k, k); g.translate(-x, -y - 30); g.fillStyle = BLU; g.beginPath(); g.roundRect(x, y, w + 52, 62, 31); g.fill(); g.fillStyle = WHI; g.fillText(who, x + 26, y + 43); g.restore();
   g.font = CF; g.fillStyle = RED; L.forEach((l, i) => { let x = PX; l.forEach(([s, t]) => { const u = out3(ramp(f, t - 1, t + 3)); if (u > 0) { g.globalAlpha = out * u; g.fillText(s, x, y1 + i * LEAD + 16 * (1 - u)) } x += g.measureText(s + ' ').width }) }); g.restore() }
 // the time: it stands, and in the rush it runs
 const minutes = f => f < 220 ? 124 : f < 330 ? 124 + 68 * ramp(f, 220, 330) : 192;

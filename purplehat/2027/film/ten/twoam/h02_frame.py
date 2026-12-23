@@ -68,11 +68,11 @@ def case(FR):
         for y in (-25, 25): rbox('edge', 2.6, 2.6, H-13, .5, al, loc=(x, y, 14+(H-14)/2), parent=root); ball('cor', 3.4, al, (x, y, H-1.), 24, root); turned_('w', [(0, -2), (6, -2), (6, 2), (0, 2)], principled('h-tyre', '#12183F', rough=.5), 40, root, (x*.8, y*.75, 6), 'x')
     for y in (-25, 25): rbox('e', 71, 2.6, 2.6, .5, al, loc=(0, y, H), parent=root)
     for x in (-35, 35): rbox('e', 2.6, 51, 2.6, .5, al, loc=(x, 0, H), parent=root)
-    pr, mt = phone(OUT+'call00.png', k=1.5); M = []
+    pr, mt = phone(OUT+'late-call00.png', k=1.5); M = []
     for f in FR: bz = max(smooth(ramp(f, a, a+1))*(1-smooth(ramp(f, a+5, a+6))) for a in (RING-1, RING+6)); lv = level(f); q = math.sin(f*2.9)*bz+.8*lv*math.sin(f*2.4); M.append(Matrix.Translation((2.+.35*q, -782., H+1.2+abs(q)*.12)) @ Matrix.Rotation(math.radians(-6+1.4*q), 4, 'Z') @ Matrix.Rotation(math.radians(24), 4, 'X') @ Matrix.Translation((0, 7.7, 0)))
     bake(pr, FR, M); rest_ = rbox('rest', 9, 2.4, 5.6, .5, al, loc=(1.6, -12., H+2.6), parent=root); tex = mt.node_tree.nodes[mt['tex']]; em = nodes(mt).inputs['Emission Strength']; im = {}
     def each(f):
-        em.default_value = 0. if f < RING else 1.6; n = 'talk%d' % int(round(8*level(f)*(.7+.3*abs(math.sin(f*2.))))) if f >= SYL[0]-3 else 'call%02d' % (f % 18)
+        em.default_value = 0. if f < RING else 1.6; n = 'late-talk%d' % int(round(8*level(f)*(.7+.3*abs(math.sin(f*2.))))) if f >= SYL[0]-3 else 'late-call%02d' % (f % 18)
         if n not in im: im[n] = bpy.data.images.load(OUT+n+'.png')
         tex.image = im[n]
     return each, root
@@ -131,7 +131,7 @@ def build(F):
         if FR[-1] >= FALLS-6:
             S, G = [], []
             for f in FR: s, (z, r) = drop(max(f, FALLS-3), FALLS-1, HIT, -26.); S.append(s); G.append(Matrix.Translation((0, -26.-(0 if f > HIT else r)+(s[0, 0, 1]+26. if f > HIT else 0), z if f < HIT else s[0, 0, 2])))
-            sheet('old', S, UV, n, old, FR, [f >= FALLS-6 for f in FR]); al = alu('h-steel', '#D5DAE4', .24); b_ = turned_('low', [(0, -W_/2-7), (2.3, -W_/2-7), (2.3, W_/2+7), (0, W_/2+7)], al, 32, None, (0, 0, 0), 'x'); q = empty('lb'); b_.parent = q; bake(q, FR, G); turned_('top', [(0, -W_/2-7), (2.6, -W_/2-7), (2.6, W_/2+7), (0, W_/2+7)], al, 32, None, (0, -26., FOOT+H_+34.), 'x')
+            sheet('old', S, UV, n, old, FR, [f >= FALLS-1 for f in FR]); al = alu('h-steel', '#D5DAE4', .24); b_ = turned_('low', [(0, -W_/2-7), (2.3, -W_/2-7), (2.3, W_/2+7), (0, W_/2+7)], al, 32, None, (0, 0, 0), 'x'); q = empty('lb'); b_.parent = q; bake(q, FR, G); bake_vis(b_, FR, [f >= FALLS-1 for f in FR]); tp = turned_('top', [(0, -W_/2-7), (2.6, -W_/2-7), (2.6, W_/2+7), (0, W_/2+7)], al, 32, None, (0, -26., FOOT+H_+34.), 'x'); bake_vis(tp, FR, [f >= FALLS-1 for f in FR])
     if behind:
         store(FR)
         for o in bpy.data.objects:
@@ -148,5 +148,6 @@ def build(F):
         k = C3(f-NI)
         if behind and WHITE_END: e = smooth(ramp(f, 614, 632)); d = Vector((WHITE_END[0]-DIVE[0], 0, WHITE_END[1]-DIVE[1]))*e; k['loc'] = tuple(Vector(k['loc'])+d); k['at'] = tuple(Vector(k['at'])+d)
         return k
+    global WHERE; WHERE = {} if ea is None else dict(phone=(bpy.data.objects['phone'], (0, 0, .8)), top=(bpy.data.objects['phone'], (0, 8.6, .8)), low=(bpy.data.objects['phone'], (0, -8.6, .8)), left=(bpy.data.objects['phone'], (-4.6, 0, .8)), right=(bpy.data.objects['phone'], (4.6, 0, .8)))
     Cam(cam, fn, FR); return ea, lambda f: dict(bloom=.08+.10*math.exp(-max(f-NI, 0)/20.)*(f >= NI), vig=.14, contrast=1.07, sat=1.02, ev=.22*(f >= BEHIND)-1.1*smooth(ramp(f, 622, 638)))
 def mix_a(a, b, u): return a*(1-u)+b*u
