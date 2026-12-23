@@ -16,7 +16,7 @@ const act = {
     const k = ramp(t, 3, 8) * (1 + ramp(t, 20, 38)), d = 9 * k * sin(PI * t / 5); pre('caught', i => ({ dx: d, dy: 2 * k * sin(t * 2.3 + i) })); stay(i => ({ dx: -d, dy: 2 * k * sin(t * 2.1 + i + 3) })) },
   u5_snap(t) {               // the word is cut as well: it drops out. Silence. Then what one shouts on every roof here
     if (t < 9) { pre('caught', i => ({ dx: -26 * t, dy: 6 * t * t, r: -5 * t })); stay(i => ({ dx: 14 * t, dy: 4 * t * t - 10 * t, r: 4 * t })) }
-    if (t >= 11) { g.save(); g.font = '76px S'; g.fillStyle = RED; g.globalAlpha = ramp(t, 11, 13); g.textAlign = 'center'; g.fillText('Kaatey.', 540, 1392); g.restore() } },
+    if (t >= 11) { g.save(); g.font = '76px S'; g.fillStyle = RED; g.globalAlpha = ramp(t, 11, 13); g.textAlign = 'right'; g.fillText('Kaatey.', X1, 1392); g.restore() } },
   u6_down(t, n) {            // "everyone" rises letter by letter like the hands; "looks" turns its face upwards
     const lx = LX, y1 = Y0 - FS * .92, hop = i => -16 * Math.abs(sin(t * .16 + i * .8)) * ramp(t, 50, 62) * (1 - ramp(t, 92, 104)), out = fade(t, n, 7);
     word('everyone', X1 - wid('everyone', X(FS)), y1, FS, i => { const u = back(ramp(t, 30 + i * 2.2, 40 + i * 2.2), 2); return u <= 0 ? null : { sy: Math.max(.02, u), a: out, dy: hop(i) - 40 * (1 - out) } });
