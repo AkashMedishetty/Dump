@@ -33,10 +33,10 @@ def ink_(name='a-ink'): return principled(name, '#1B0850', rough=.35, spec=.4, c
 def letters3(s, size, mat, z0, z1, parent=None, bevel=.04, face='AnekLatin-ExpandedExtraBold', loc=(0, 0)):
     """A solid word lying on z0, up to z1, its middle at loc. size: the em in cm."""
     d = (z1-z0)/2; o = text(s, size/TYPE_K, mat, (loc[0], loc[1], z0+d), (0, 0, 0), face, max(d-bevel, .001), 'CENTER', parent, bevel); return o
-def glass_tile(name='app', w=TW, th=TH, P=None, word='app', parent=None, seen=True):
+def glass_tile(name='app', w=TW, th=TH, P=None, word='app', parent=None, rim=.62):
     """The one tile. P: another outline (a bite is missing). Returns its root."""
     root = empty(name, (0, 0, 0), parent); k = w/TW; Q = sq(w, n=14) if P is None else np.asarray(P, float); slab_('shell', Q, 0, th, clear(), .42*k, root, 8)
-    slab_('core', inset(Q, .62*k), .16*k, .80*k, blue_('a-core', '#1C55EE', .20), .22*k, root, 5)
+    slab_('core', inset(Q, rim*k), .16*k, .80*k, blue_('a-core', '#1C55EE', .20), .22*k, root, 5)
     if word: letters3(word, 4.7*k*(1 if word == 'app' else .8), principled('a-milk', '#FFFFFF', rough=.35, spec=.4, coat=.3, emit=.10), .82*k, 1.55*k, root, .07*k, loc=(0, .16*k))
     return root
 def letter_tile(s, w=5.2, h=7.4, th=1.7, glass=False, size=6.0, dy=.35):

@@ -46,7 +46,7 @@ def build(F):
                 t = Tt(f); u = ramp(t, j0, FUSE); sq_ = math.sin(math.pi*ramp(t, j0-4, j0))*.0; e = 1-(1-u)**2; p = P0+(C_+[(i-1)*2.2*(1-u), 0, 0]-P0)*np.array([smooth(u), smooth(u), 1-(1-u)**2.2]); a = 360*2*smooth(u)*(1 if i != 1 else -1); sp = 14*(i-1)*math.sin(math.pi*u)
                 M.append(Matrix.Translation(tuple(p)) @ Matrix.Rotation(math.radians(sp), 4, 'Y') @ Matrix.Rotation(math.radians(90-a*.5), 4, 'X') @ Matrix.Rotation(math.radians(a*.25*(i-1)), 4, 'Y') @ Matrix.Translation((0, -3.7, -.85))); vis.append(t < FUSE)
             put(o, FR, M, vis)
-        big = glass_tile(); M = []; vis = []
+        big = glass_tile(rim=.36); M = []; vis = []
         for f in FR:
             t = Tt(f); u = ramp(t, FUSE, 70); g = 1+0*u; p = C_+[0, 0, 3*math.sin(math.pi*ramp(t, FUSE, FUSE+10))]; k = pose_(t); d = (np.array(k['loc'])-C_); d /= np.linalg.norm(d); p = p+d*(np.linalg.norm(np.array(k['loc'])-C_)-13.5)*in2(ramp(t, FUSE+4, 72)); q = facing(-Vector(d), (0, 0, 1)).to_matrix().to_4x4(); w = 1-out3(ramp(t, FUSE, FUSE+17)); M.append(Matrix.Translation(tuple(p)) @ q @ Matrix.Rotation(math.radians(-430*w), 4, 'Y') @ Matrix.Rotation(math.radians(80*w), 4, 'X') @ Matrix.Rotation(math.radians(-16*(1-ramp(t, 58, 71))), 4, 'Z') @ Matrix.Translation((0, 0, -TH/2))); vis.append(t >= FUSE)
         put(big, FR, M, vis)
