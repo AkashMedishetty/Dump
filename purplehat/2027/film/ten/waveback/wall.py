@@ -46,7 +46,7 @@ def lens(f, c0):
     A_ = dict(loc=(-120., -905., 330.), at=(-2., 0., 344.), roll=0., lens=40.)
     if f < 60: return dive(smooth(ramp(f, 20, 60)), A_, smooth(ramp(f, 0, 24)))
     if f < 239:
-        return path_cam([(57, A_['loc'], A_['at'], 0., 40, 13.), (60, A_['loc'], A_['at'], 0., 40, 13.), (110, (40., -865., 300.), (0., 0., 348.), -1., 40, 13.), (165, (150., -845., 340.), (0., 0., 348.), 1., 40, 13.), (196, (60., -800., 380.), (50., 0., 362.), 1.5, 40, 13.), (214, (-120., -640., 330.), (-24., 0., 344.), -1.5, 40, 11.), (232, (-170., -600., 330.), (-20., 0., 344.), -2.5, 40, 11.), (240, (-190., -560., 340.), (40., 0., 344.), -4., 36, 11.)])(f)
+        return path_cam([(57, A_['loc'], A_['at'], 0., 40, 13.), (60, A_['loc'], A_['at'], 0., 40, 13.), (110, (40., -865., 300.), (0., 0., 348.), -1., 40, 13.), (165, (96., -870., 320.), (0., 0., 340.), 1., 40, 13.), (196, (60., -800., 380.), (50., 0., 362.), 1.5, 40, 13.), (214, (-110., -730., 330.), (-24., 0., 326.), -1.5, 40, 11.), (232, (-150., -705., 330.), (-20., 0., 326.), -2.5, 40, 11.), (240, (-190., -560., 340.), (40., 0., 344.), -4., 36, 11.)])(f)
     if f < 264:                                                                               # beside the wave
         u = W.crest(f); q = smooth(ramp(f, 238, 250)); l1, n1 = at_wall(u-300, 250., 330.); a1, _ = at_wall(u+10, 372., 20.); P = path_cam([(230, (-170., -600., 330.), (-20., 0., 344.), -2.5, 40, 11.), (240, (-190., -560., 340.), (40., 0., 344.), -4., 36, 11.), (250, (-160., -500., 340.), (160., 0., 344.), -5., 32, 11.)])(f); return dict(loc=mixv(P['loc'], l1, q), at=mixv(P['at'], a1, q), roll=P['roll']*(1-q)-8*q, lens=P['lens']*(1-q)+24*q, fstop=9.)
     if f < 340:
@@ -59,7 +59,7 @@ def sleeve():
     """Cuff and sleeve below the hand, in the flat drawing of state.py's hand."""
     n = 40; y = np.linspace(-6.4, -52, n); w = 3.55+.055*(-6.4-y)+.16*np.sin(y*.55)*np.clip((-7-y)/6, 0, 1)+.10*np.sin(y*1.3+1); w[:3] = 3.75; c = .45+.35*np.sin((y+6)*.06); V = [(-a+q, b, 0) for a, b, q in zip(w, y, c)]+[(a+q+.12*math.sin(b*.8), b, 0) for a, b, q in zip(w, y, c)]; return np.array(V, float), [(i, i+1, n+i+1, n+i) for i in range(n-1)]
 def build(F):
-    FR = list(F); S = W.simulate(); P, C0 = S['P'], int(S['C0']); c0 = P[C0]; cam = begin(40); d = daylight(az=SUN_AZ, el=SUN_EL, power=6.4, hex_='#FFF1DC', sky_hex='#2E68FF', sky=.85, angle=.5); D = Vector(d['dir']); pos = {f: lens(f, c0) for f in FR}; gobo(d, (0, 0, 420), 1500, (2, 3), (470., 520.), 15, 90, 11, 620, (150, 120), 0)
+    FR = list(F); S = W.simulate(); P, C0 = S['P'], int(S['C0']); c0 = P[C0]; cam = begin(40); d = daylight(az=SUN_AZ, el=SUN_EL, power=6.4, hex_='#FFF1DC', sky_hex='#2E68FF', sky=.85, angle=.5); D = Vector(d['dir']); pos = {f: lens(f, c0) for f in FR}; G_ = [o for o in gobo(d, (0, 0, 420), 1500, (2, 3), (470., 520.), 15, 90, 11, 620, (150, 120), 0) if o]; [bake(o, FR, [o.matrix_world @ Matrix.Translation((-150*smooth(ramp(f, 330, 425)), 0, 0)) for f in FR]) for o in G_]
     fl, k = fresh('w-floor', '#C9D6F2', rough=.20, spec=.5)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; Q = N('ShaderNodeTexCoord').outputs['Object']; K_(mix_(rng(noise(Q, .006, 6, .62), .38, .64, 0, 1, True), '#AFC1EA', '#DCE5F7'), b.inputs['Base Color']); K_(rng(noise(Q, .03, 5, .65), .35, .7, .12, .34), b.inputs['Roughness'])
     mesh_obj('floor', [(-3000, -4000, 0), (4000, -4000, 0), (4000, 3000, 0), (-3000, 3000, 0)], [(0, 1, 2, 3)], fl, False)
@@ -75,7 +75,7 @@ def build(F):
     near = bool(dist[see].min() < 260); mats = [face('w-white', '#FAFAF8', '#EFF1F5', .34), face('w-blue', '#1E5AF0', '#1A50DE', .32), principled('w-rim', '#D5DBE8', rough=.28, metal=.9)] if near else [principled('w-white2', '#F8F8F6', rough=.38, spec=.4), principled('w-blue2', '#1C55EA', rough=.36, spec=.4), principled('w-rim', '#D5DBE8', rough=.28, metal=.9)]
     A_, B_ = disc(mats, 96, True) if near else None, disc(mats, 26, False); ev = S['ev']; o_ = np.argsort(ev[:, 0], kind='stable'); ev = ev[o_]; first = np.searchsorted(ev[:, 0], np.arange(len(P)+1)); g = np.random.default_rng(1); tl = g.normal(0, 1, (len(P), 3)); nf = 0; from remember.rig import curve, _bag
     for i in np.nonzero(see)[0]:
-        E = ev[first[i]:first[i+1], 1:]; a = [W.angle(E, i == C0, f) for f in FR]; o = link(bpy.data.objects.new('d', A_ if near and dist[i] < 420 else B_)); M0 = base(*P[i]) @ Matrix.Rotation(math.radians(1.1*tl[i, 0]), 4, 'Z') @ Matrix.Rotation(math.radians(.5*tl[i, 1]), 4, 'Y'); lean = math.radians(1.8*tl[i, 2])
+        E = ev[first[i]:first[i+1], 1:]; a = [W.angle(E, i == C0, f)+(W.gust(P[i], f) if 386 < f < 436 else 0) for f in FR]; o = link(bpy.data.objects.new('d', A_ if near and dist[i] < 420 else B_)); M0 = base(*P[i]) @ Matrix.Rotation(math.radians(1.1*tl[i, 0]), 4, 'Z') @ Matrix.Rotation(math.radians(.5*tl[i, 1]), 4, 'Y'); lean = math.radians(1.8*tl[i, 2])
         l, q, s = M0.decompose(); o.location = l
         if max(a)-min(a) < 1e-3: o.matrix_world = M0 @ Matrix.Rotation(math.radians(a[0])+lean, 4, 'X'); continue
         nf += 1; o.rotation_mode = 'XYZ'; o.delta_rotation_euler = (0, 0, 0); e = empty('e', (0, 0, 0)); e.matrix_world = M0; o.parent = e; o.location = (0, 0, 0); curve(_bag(o), o, 'rotation_euler', 0, FR, [math.radians(x)+lean for x in a])

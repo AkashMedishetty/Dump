@@ -10,12 +10,12 @@ def clacks():
     SRC = [V('Woodblock/wood_click_mp', semis=s, cut=.045, fade=.03, hp=500) for s in (-5, -2, 0, 3, 5)]+[K('chipLay%d' % k, semis=s, cut=.045, fade=.03, hp=400) for k in (1, 2, 3) for s in (-7, -3, 1)]+[K('ui/switch%d' % k, semis=s, cut=.04, fade=.03, hp=400) for k in (3, 5, 6) for s in (-6, -1)]
     here = np.abs(P[I, 0]) < 330; x = np.where((T > 238) & (T < 268), (P[I, 0]-np.array([W.crest(t) if t > 238 else 0 for t in T]))/300., P[I, 0]/260.); keep = here | ((T > 238) & (T < 268) & (np.abs(x) < 1.6)); T, I, x = T[keep], I[keep], x[keep]; b = np.floor(T*3).astype(int)
     for q in np.unique(b):
-        k = np.nonzero(b == q)[0]; n = len(k); m = min(n, 12); j = g.choice(k, m, replace=False); lv = -17+7.*math.log10(max(n/m, 1)+0.)+(0 if n > 3 else 3)
+        k = np.nonzero(b == q)[0]; n = len(k); m = min(n, 12); j = g.choice(k, m, replace=False); lv = -21+7.*math.log10(max(n/m, 1)+0.)+(0 if n > 3 else 3)
         for a in j: put('cards', (SRC[int(g.integers(len(SRC)))], T[a], lv+g.normal(0, 1.8), float(np.clip(x[a], -.9, .9)), -14))
     for i, s, d, w in ev[ev[:, 0] == C0]:                                                      # the first disc, close by
         if s < 40 or s > 430 or s > 340 and s < 350: f = s+d; put('chair', (K('metalLatch', semis=2 if w else -1, cut=.16), f, 1, 0, -9), (K('chipLay2', semis=-5 if w else -8, cut=.10), f, 2, 0, -9), (V('Woodblock/wood_click_mp', semis=-7 if w else -10, cut=.10), f, -1, 0, -9)); put('rattle', (K('metalClick', semis=9, cut=.05), f+2.3, -13, 0, -10), (K('cardSlide2', semis=5, cut=.1, hp=900), s+.5, -15, 0, -14))
 def film():
-    band.tempo(3.); Q = 3.; r = R.r; D_, G_, A_, B_ = ('D4', 'F#4', 'A4', 'E5'), ('D4', 'G4', 'B4', 'F#5'), ('C#4', 'E4', 'A4', 'D5'), ('D4', 'F#4', 'B4', 'E5'); clacks()
+    band.tempo(3.); Q = 3.; r = R.r; D_, G_, A_, B_ = ('D4', 'F#4', 'A4', 'E5'), ('D4', 'G4', 'B4', 'F#5'), ('C#4', 'E4', 'A4', 'D5'), ('D4', 'F#4', 'B4', 'E5')
     # ------------------------------------------------ 0 one disc, in the quiet
     harp(28, 'D5', -10, 0); harp(34, 'A5', -12, .2); pad(26, 40, (('vla.sus', 'D4'), ('vln.sus', 'A4'), ('vln.sus', 'F#5')), -19, 1.2, .5); swoosh(44, 2, .7, -10, 0, .6); bass(48, ((0, 'A1', 3),), -4)
     # ------------------------------------------------ 60 the visitor waves; the wall answers a beat late
@@ -40,5 +40,6 @@ def film():
     ti(336, 'D3', 0); kick(336, 0); keys(336, ('D2', 'A2', 'F#3', 'C#4', 'E4'), 32, -5, .7, -6); chord(336, 80, ('D2', 'A2', 'F#3', 'A3', 'E4', 'A4', 'C#5'), -13, .3, .8); bass(336, ((0, 'D2', 8), (16, 'G1', 8)), 0); [marh(f, m, -6) for f, m in ((348, 'D6'), (351, 'F#6'), (354, 'A6'))]; [harp(f, m, -10, p) for f, m, p in ((360, 'A5', -.3), (366, 'D6', 0), (372, 'F#6', .3), (396, 'E5', -.2), (402, 'A5', .2))]; keys(384, ('G1', 'D2', 'B2', 'F#3', 'A3'), 28, -8, .6, -6); [snap(f, -13, i) for i, f in enumerate((372, 396))]
     # ------------------------------------------------ 420 back to white, down to the last one
     pad(414, 30, (('vla.sus', 'D4'), ('vln.sus', 'A4')), -20, .6, .6); swoosh(438, -2, .8, -12, 0, .4); harp(436, 'A4', -13, .2); harp(446, 'D5', -14, -.1)
+    clacks()          # last: a stop of the band does not stop the wall
 RIDE = ((0, -1), (24, -2), (60, 0), (110, -1), (128, 0), (168, -3), (204, -2), (216, 0), (240, 2), (263, 2.5), (264, 1), (276, -3), (298, -4), (300, 3.5), (334, 2), (348, 0), (414, -2), (456, -1))          # frame, dB
 if __name__ == '__main__': from ten.waveback.edit import END; write(film, END, RIDE)

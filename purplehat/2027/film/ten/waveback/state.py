@@ -1,7 +1,7 @@
 """What every disc does, worked out once for the whole film (numpy only; sound.py counts the same clicks).
 The wall is unrolled: u runs along it (0 in the middle of our view, the corner begins at UA), z upwards, in cm. The wish of the wall is a picture for every frame; a disc turns when its wish changes, each a little late and at a speed of its own, hits its stop and rings."""
 import os, math, json, numpy as np, cv2
-H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback6.npz'
+H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback8.npz'
 clamp = lambda x, a=0., b=1.: max(a, min(b, x)); ramp = lambda t, a, b: clamp((t-a)/(b-a)); sm = lambda u: (lambda q: q*q*(3-2*q))(clamp(u)); out3 = lambda u: 1-(1-clamp(u))**3; in2 = lambda u: clamp(u)**2
 def back(u, s=1.7): u = clamp(u)-1; return u*u*((s+1)*u+s)+1
 def places():
@@ -28,16 +28,16 @@ def draw(P2, faces=HF): im = np.zeros((GZ, GX), np.uint8); q = np.round((P2+[320
 # ------------------------------------------------------------------ the story
 def shadow(f):
     """The visitor's hand, only its shadow: (x, z, size, rot, fold) or None. One moment earlier than the wall."""
-    x, z, s = -108., 384., 262.
-    if 58 <= f < 184:
-        up = back(ramp(f, 60, 74), .9); go = in2(ramp(f, 170, 183)); w = math.sin((f-72)*2*math.pi/24.)*ramp(f, 70, 78)*(1-sm(ramp(f, 108, 114))); r = 14*w-4+30*back(ramp(f, 130, 138), 1.2)-52*back(ramp(f, 146, 154), 1.2)+18*sm(ramp(f, 158, 166)); return x-70*(1-up)-120*go, z-520*(1-up)-560*go, s, r, OPEN
+    x, z, s = -112., 386., 252.
+    if 49 <= f < 184:
+        up = back(ramp(f, 50, 67), .9); go = in2(ramp(f, 170, 183)); w = math.sin((f-72)*2*math.pi/24.)*ramp(f, 70, 78)*(1-sm(ramp(f, 108, 114))); r = 14*w-4+30*back(ramp(f, 130, 138), 1.2)-52*back(ramp(f, 146, 154), 1.2)+18*sm(ramp(f, 158, 166)); return x-70*(1-up)-120*go, z-520*(1-up)-560*go, s, r, OPEN
     if 284 <= f < 330: a = sm(ramp(f, 285, 296)); h = in2(ramp(f, 295, 300)); go = in2(ramp(f, 314, 328)); kn = math.exp(-max(f-300, 0)/3.)*math.sin(max(f-300, 0)*1.3) if f >= 300 else 0; return 150*(1-a)+24*(1-h)*a+7*kn+190*go, 372-520*(1-a)-26*(1-h)-600*go, 372*(1.10-.10*h), 16*(1-h)+2*kn+16*go, OPEN
     return None
 def blue(f):
     """The hand of the wall: a beat late, curious, then cheeky."""
     if f < 78 or f >= 239 and f < 264: return None
     if f < 239:
-        x, z, s = 106., 470., 270.; g = f-12 if f < 128 else f-4 if f < 142 else f-1.5                          # it learns: a beat late, a sixth of a second, hardly at all
+        x, z, s = 72., 470., 256.; g = f-12 if f < 128 else f-4 if f < 142 else f-1.5                          # it learns: a beat late, a sixth of a second, hardly at all
         w = math.sin((g-72)*2*math.pi/24.)*ramp(g, 70, 78)*(1-sm(ramp(g, 108, 114))); r = -(14*w-4+30*back(ramp(g, 130, 138), 1.2)-52*back(ramp(g, 146, 154), 1.2)+18*sm(ramp(g, 158, 166))) if f < 170 else -4.
         F_ = list(OPEN); u = sm(ramp(f, 176, 184)); v = sm(ramp(f, 187, 196)); c = sm(ramp(f, 198, 205)); r += -22*u+44*v-22*c; x += -40*u+62*v-128*c; z -= 40*c                    # looks to the left, to the right, comes to the middle
         for i, k in enumerate((4, 3, 2, 1)): t0 = 204+1.8*i; F_[k] = max(math.sin(math.pi*ramp(f, t0, t0+5)), math.sin(math.pi*ramp(f, t0+6.5, t0+11.5)))*.62 if f < 217 else 0
@@ -58,7 +58,7 @@ def mark_mask(P):
     for p in json.load(open(H+'/../type/mark.json'))['parts']:
         if p['kind'] == 'dot': x, z = mark_xy(p['x'], p['y']); cv2.circle(im, (int((x+400)*4), int(z*4-1200)), int(p['r']*MW/439*4*1.12), 255, -1); continue
         q = np.array([mark_xy(float(a), float(b)) for a, b in re.findall(r'([-\d.]+) ([-\d.]+)', p['d'])]); cv2.fillPoly(im, [np.round((q+[400., -300.])*4).astype(np.int32)], 255)
-    im = cv2.GaussianBlur(im.astype(np.float32)/255, (0, 0), 7.); i, j = (P[:, 1]*4-1200).astype(int), ((P[:, 0]+400)*4).astype(int); ok = (i >= 0) & (i < 1600) & (j >= 0) & (j < 3200); M = np.zeros(len(P), bool); M[ok] = im[i[ok], j[ok]] > .47; return M
+    im = cv2.GaussianBlur(im.astype(np.float32)/255, (0, 0), 7.); i, j = (P[:, 1]*4-1200).astype(int), ((P[:, 0]+400)*4).astype(int); ok = (i >= 0) & (i < 1600) & (j >= 0) & (j < 3200); M = np.zeros(len(P), bool); M[ok] = im[i[ok], j[ok]] > .42; return M
 def wish(f, P, M, C0):
     """Which side every disc wants to show at frame f: True is blue."""
     u, z = P[:, 0], P[:, 1]; B = np.zeros(len(P), bool)
@@ -66,13 +66,14 @@ def wish(f, P, M, C0):
     if b: x, zz, s, r, fo, fl = b; im = cv2.GaussianBlur(draw(place(pose(fo), x, zz, s, r, fl)), (0, 0), 1.); i, j = (z/PX).astype(int), ((u+320)/PX).astype(int); ok = (j >= 0) & (j < GX) & (i < GZ); B[ok] = im[i[ok], j[ok]] > .54
     if 78 <= f < 84: B &= np.hypot(u-104, z-380) < (f-77)*60                                 # it opens from its middle
     if 234 <= f < 272:                                                                        # everything it has it throws into a wave that runs along the wall and round the corner
-        h = crest(f); q = u+46*np.sin(z*.011+f*.09)+20*np.sin(z*.03-f*.2)-h; W = 40+150*ramp(f, 238, 250); B |= (q < 0) & (q > -W) & (f >= 238); B |= (q > 30) & (q < 52) & (f >= 242); B |= (q < -W-40) & (q > -W-62) & (f >= 244)
+        h = crest(f); q = u+46*np.sin(z*.011+f*.09)+20*np.sin(z*.03-f*.2)-h; W = 40+150*ramp(f, 238, 250); B |= (q < 0) & (q > -W) & (f >= 238); B |= (q > 30) & (q < 52) & (f >= 242)
+    if 256 <= f < 264: B |= np.abs(u) < 420                                                    # behind our back the wall has filled up with blue
     if 264 <= f < 276: g = np.hypot(u, z-420); B |= (g > (f-263)*46) & (np.abs(u) < 420) & (f < 274)                      # the blue draws back and leaves the palm
     if 300 <= f < 352:                                                                        # high five: rings
         g = np.hypot(u, z-385); R = (f-300)*30.
         for k, (d, w) in enumerate(((0, 95), (200, 60), (330, 38))): B ^= (g < R-d) & (g > R-d-w)
         B |= (g < 210-(f-300)*18) & (g > 0) & (f < 306)
-    if f >= 338: g = np.hypot(u, z-470); on = g < (f-337)*34; B = np.where(on, M, B & (f < 352))
+    if f >= 325: g = np.hypot(u, z-470); on = g < (f-324)*22; B = np.where(on, M, B & (f < 352))
     if f >= 420: B = M.copy()
     if f >= 422: B &= (LATE > (f-422)/22.)
     B[C0] = f < 3 or 12 <= f < 24 or f >= 344 or bool(B[C0]) and f > 60
@@ -98,6 +99,9 @@ def angle(E, side0, t):
         if x < d: a = a+(to-a)*(x/d)**1.7
         else: y = x-d; r = 17*abs(math.sin(math.pi*y/2.3))*math.exp(-y/1.5); a = to-r if w else r
     return a
+def gust(P, t):
+    """A breath of wind over the finished mark: every disc rocks a little on its axle, one after the other. Degrees."""
+    x = t-(388+(P[0]+260+.35*(P[1]-100))/26.); return 0. if x < 0 or x > 22 else 19*math.sin(x*1.25)*math.exp(-x/5.)*min(1., x/1.5)
 def picture(S, f, k=3):
     """A flat drawing of the wall at frame f, for a quick look."""
     P, side = S['P'], np.zeros(len(S['P']), bool); side[int(S['C0'])] = True

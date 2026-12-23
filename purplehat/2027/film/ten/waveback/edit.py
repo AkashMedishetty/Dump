@@ -6,4 +6,4 @@ SET = dict(w01_disc='wall', w02_wave='wall', w03_own='wall', w04_five='wall', w0
 NAME = {}
 STILL = ((380, 418),)
 HITS = ((12, .35), (24, .3), (300, .9), (342, .3)); CALM = ((0, 9), (446, 456))
-INK = {}
+INK = {s: 1 for s in ('w01_disc', 'w02_wave', 'w03_own', 'w04_five', 'w05_mark')}
