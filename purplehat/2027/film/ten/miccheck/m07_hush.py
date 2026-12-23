@@ -6,7 +6,7 @@ def build(F):
     FR = list(F); T_ = lambda f: f-A; bpy.context.scene.cycles.transparent_max_bounces = 40; cam = begin(24); mid = T_(FR[len(FR)//2]); B = mid >= 120; al = lambda f, i, n, y: (90*(1 if i > n/2 else -1)+25*math.sin(i*1.7), 20+22*math.sin(i*.9+y*.01)+(3*math.sin((f-570)*.3+i) if B and f > 570 else 0)); time = lambda f: max(0., T_(f)-HIT)*1.3 if B else 0.
     H = Hall('white' if B else 'blue', FR, wash=(lambda f: 1.05+.35*math.exp(-max(0, T_(f)-HIT)/4.)*(T_(f) >= HIT)) if B else (lambda f: .72), door=lambda f: 0. if B else 36*float(spline(T_(f), [(3, 0.), (9, .16), (28, .86), (44, 1.), (200, 1.)])), rim=.25 if not B else .6, cone=.7)
     dh = (lambda f: (-3.2*math.exp(-(T_(f)-HIT)/8.)*math.sin((T_(f)-HIT)*.5) if T_(f) > HIT else 0., 74*(1-in2(ramp(T_(f), HIT-6, HIT))) if T_(f) <= HIT else 34*math.sin(math.pi*ramp(T_(f), HIT, HIT+10)))) if B else None
-    chaos(H, FR, time, (lambda f: 180.) if B else (lambda f: turn(T_(f))), dh=dh, side=1 if B else -1); truss_lights(H, FR, al, lambda f, g: .75, rows=((-420, 10), (-1100, 10)), k=.38)
+    chaos(H, FR, time, (lambda f: 180.) if B else (lambda f: turn(T_(f))), dh=dh, side=1 if B else -1); truss_lights(H, FR, al, lambda f, g: .75, rows=((-420, 10), (-1100, 10)), k=.38, gold=())
     if not B:                                                                              # the morning outside
         e = emission('mday', '#FFF3DE', 9.); q = quad('day', [(-400, YF-260, -10), (400, YF-260, -10), (400, YF-260, 700), (-400, YF-260, 700)], e, H.root); q.visible_shadow = q.visible_diffuse = False; sun('day', Vector((.0, 1., -.150)), 26., '#FFF0D6', .5)
         for k, a_ in ((0, .10),):

@@ -62,4 +62,6 @@ def film():
     timp(664, 'D', 0, .9); crash(664, -3); kick(664, 0); chord(662, 66, ('D1', 'D2', 'A2', 'F#3', 'A3', 'D4', 'F#4'), -9, .15, .9); [play(w, m, 664, 40, g, .6, -4, 'brass', .8, .08) for w, m, g in (('hn.sus', 'A3', -10), ('hn.sus', 'D4', -10), ('tbn.sus', 'D3', -11))]; [dot(f, k, 0) for f, k in ((670, 'D'), (675, 'A'), (680, 'F'))]; keys(690, ('D2', 'A2', 'F#4', 'A4', 'D5'), 26, -8, .55, -6); [harp(f, m, -9, p) for f, m, p in ((690, 'A4', -.3), (695, 'D5', -.1), (700, 'F#5', .1), (705, 'A5', .3), (710, 'D6', .2))]
     whoosh(742, .7, -7, -4, .3, tail=.25); put('air', (S('ambi_dark_woosh', semis=-7, cut=1.2, fade=.7), 745, -24, 0, -10))
 RIDE = ((0, 0), (59, 0), (60, 0), (89, 0), (90, 4.5), (118, 1.5), (120, 0), (179, 0), (199, 0), (200, 2), (238, 1), (240, 0), (299, 0), (300, 0), (400, 2), (439, 3), (440, 0), (441.5, -34), (444.5, -34), (446, 1), (500, 0), (560, 0), (570, 2.5), (600, 2), (655, 2), (664, 0), (740, -1), (760, 0))
-if __name__ == '__main__': from ten.miccheck.edit import END; write(film, END, RIDE)
+if __name__ == '__main__':
+    from ten.miccheck.edit import END; import subprocess; write(film, END, RIDE); o = sys.argv[1]; t = o+'.l.wav'          # room for the encoder: no peak above -2.4 dB
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', o, '-af', 'aresample=192000,alimiter=limit=0.74:attack=1:release=60:level=disabled:latency=1,aresample=48000', '-c:a', 'pcm_s24le', t], check=True); os.replace(t, o)
