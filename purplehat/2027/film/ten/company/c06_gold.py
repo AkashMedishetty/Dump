@@ -27,7 +27,7 @@ def award(i, x):
     if k == 5: tube('stem', [(0, 0, 3), (0, 0, 8.2)], .7, br, 24, 4, r); ball('globe', 6.6, cg, (0, 0, 15.6), 96, r); [tube('orbit', [(7.4*math.cos(t), 7.4*math.sin(t)*math.cos(b), 15.6+7.4*math.sin(t)*math.sin(b)) for t in np.linspace(0, 2*math.pi, 80)], .34, br, 16, 2, r) for b in (.35, 1.9)]
     return r
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(38); deep_rays(9, 9); world('#0E2690', '#050A30', .16); long_c = linen('c-linen6', '#F4F5FB', '#E2E4EE', crease=52., wrinkle=.8)
+    FR = list(F); T_ = lambda f: f-A; bpy.context.scene.render.motion_blur_shutter = 0.26; cam = begin(38); deep_rays(9, 9); world('#0E2690', '#050A30', .16); long_c = linen('c-linen6', '#F4F5FB', '#E2E4EE', crease=52., wrinkle=.8)
     o = mesh_obj('top', [(-200, -46, 0), (420, -46, 0), (420, 30, 0), (-200, 30, 0)], [(0, 1, 2, 3)], long_c, False); mesh_obj('wall', [(-500, WALL, -120), (800, WALL, -120), (800, WALL, 400), (-500, WALL, 400)], [(0, 1, 2, 3)], coat('c-wall6', '#1240D2', .55, .06, spec=.25), False)
     lx = lambda f: -DX*1.1+DX*(T_(f)-PASS(-1.1))/7. if T_(f) < HIT-3 else LAST+0*f; on = lambda i, f: (lambda d: smooth(ramp(d, -6, 3))*(.80+.22*math.exp(-max(0, d-3)/12.)))(T_(f)-PASS(i))
     for i in range(N_): award(i, i*DX); thrown(fan(20+i), i*DX, FR, lambda f, i=i: .62*on(i, f))
