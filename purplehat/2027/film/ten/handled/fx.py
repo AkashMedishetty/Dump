@@ -1,4 +1,4 @@
-"""The frame plays along: every trouble arrives with a jolt of the whole picture, and at each stamp a ring runs out of the handle."""
+"""The frame plays along: every trouble arrives with a jolt of the whole picture, and at each stamp a ring runs out from round the handle."""
 from ten.fx import *
 from ten.handled.edit import DONE
 AT = dict(h02_rain=(540, 790), h03_lunch=(540, 860), h04_glass=(540, 850), h05_sound=(540, 760), h06_time=(540, 690), h07_crowd=(540, 850), h08_all=(540, 750))
@@ -9,5 +9,5 @@ def picture(A, s, t, P=None):
     if s not in DONE: return A
     if t in J and s != 'h08_all': A = jolt(A, *J[t])                     # never nearer than seven frames to a cut: there the handle does not move by a pixel
     d = t-DONE[s]
-    if 2 <= d < 14: A = wave(A, *AT[s], 150+95*(d-2), 120+6*d, 26*np.exp(-(d-2)/6.), .16*np.exp(-(d-2)/5.))
+    if 2 <= d < 14: A = wave(A, *AT[s], 350+92*(d-2), 105+6*d, 20*np.exp(-(d-2)/6.), .16*np.exp(-(d-2)/5.))
     return A

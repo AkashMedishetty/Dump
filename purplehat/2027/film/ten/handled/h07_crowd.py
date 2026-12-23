@@ -11,13 +11,13 @@ def walker(o, q, FR, S):
     me = o.data; n = len(me.vertices); V = np.empty(n*3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); k = 1. if np.ptp(V[:, 2]) < 4 else 100.; x, z = V[:, 0]/k, V[:, 2]/k; W = V.copy(); sd = np.tanh(x/.03); leg = np.clip((.90-z)/.9, 0, 1); arm = np.clip((1.36-z)/.45, 0, 1)*np.clip((np.abs(x)-.185)/.03, 0, 1)*(z > .74); W[:, 1] += k*(.30*sd*leg*(arm < .3)-.17*sd*arm); W[:, 2] += k*.05*np.clip(sd, 0, 1)*leg*0
     o.shape_key_add(name='b'); sk = o.shape_key_add(name='s'); sk.data.foreach_set('co', W.ravel()); sk.slider_min = -1; curve(_bag(me.shape_keys), me.shape_keys, 'key_blocks["s"].value', 0, FR, [math.sin(t*.42+(q % 10)*2.4) for t in S]); return o
 def build(F):
-    FR = list(F); w = hold(50); T_ = lambda f: f-A; S = [w(T_(f)) for f in FR]; cam = begin(28); s_ = daylight(az=74, el=21, power=8.5, hex_='#FFE3B8', sky_hex='#5E93FF', low='#DCE9FF', sky=.8, angle=.6)
+    FR = list(F); w = hold(50); T_ = lambda f: f-A; S = [w(T_(f)) for f in FR]; cam = begin(28); s_ = daylight(az=74, el=21, power=4.6, hex_='#FFE3B8', sky_hex='#5E93FF', low='#DCE9FF', sky=.95, angle=7.)
     gl = glass(); wh = principled('c-frame', '#F6F8FC', rough=.32, coat=.5, spec=.5); ch = chrome('c-chrome', '#E8EBF2', .12); bl = gloss_blue('c-blue', '#1C55EE', .30); lens_ = principled('c-bar', '#F8FAFD', rough=.25, coat=.8, spec=.5)
     fl, k = fresh('c-floor', '#1C55EE', rough=.34, spec=.22)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeNewGeometry').outputs['Position']; K_(rng(noise(P, .02, 5, .6), .35, .7, .30, .42), b.inputs['Roughness']); K_(mix_(rng(noise(P, .012, 6, .65), .4, .65, 0, 1, True), '#1C55EE', '#2A66F4'), b.inputs['Base Color'])
     mesh_obj('floor', [(-3000, -1600, 0), (5000, -1600, 0), (5000, 3000, 0), (-3000, 3000, 0)], [(0, 1, 2, 3)], fl, False); [mesh_obj('joint', [(x-.4, -1600, .05), (x+.4, -1600, .05), (x+.4, 3000, .05), (x-.4, 3000, .05)], [(0, 1, 2, 3)], principled('c-joint', '#0F37B0', rough=.4), False) for x in np.arange(-6, 28)*112.-8.]
     # posts, transom and the blue front over the doors
-    for i in range(-3, N_+4): x = X0(i)-PITCH/2; rbox('post', 26, 20, 330, 1.5, bl, loc=(x, 4, 165)); rbox('cap', 5, 23, 330, .6, wh, loc=(x, 3.4, 165))
+    for i in range(-3, N_+4): x = X0(i)-PITCH/2; rbox('post', 13, 20, 330, 1.5, bl, loc=(x, 4, 165)); rbox('cap', 5, 23, 330, .6, wh, loc=(x, 3.4, 165))
     rbox('beam', 4000, 24, 14, 1.2, wh, loc=(900, 4, HT+11)); rbox('beam2', 4000, 26, 220, 2., bl, loc=(900, 6, HT+212)); quad('transom', [(-1200, 4, HT+16), (3000, 4, HT+16), (3000, 4, HT+104), (-1200, 4, HT+104)], gl)
     def leaf():
         """One leaf of glass with its frame and bar; hinge at the origin, the leaf goes to -x."""
@@ -29,7 +29,7 @@ def build(F):
             for me, m in LF: o = link(bpy.data.objects.new('l', me), g2); o.matrix_basis = m
             a = [(-sd)*(opened(i, t) if 0 <= i < N_-1 else 88. if i < 0 else 0.) for t in S]; bake(g, FR, [Matrix.Translation((hx, 4, 0)) @ Matrix.Rotation(math.radians(q), 4, 'Z') for q in a])
     # beyond the doors: morning
-    mo = emission('c-morning', '#FFF6E6', 2.3); o = quad('morning', [(-9000, 2900, -300), (12000, 2900, -300), (12000, 2900, 3800), (-9000, 2900, 3800)], mo); o.visible_diffuse = o.visible_shadow = False
+    mo = emission('c-morning', '#F4F6FF', 1.7); o = quad('morning', [(-9000, 2900, -300), (12000, 2900, -300), (12000, 2900, 3800), (-9000, 2900, 3800)], mo); o.visible_diffuse = o.visible_shadow = False
     dk = [principled('c-p%d' % i, h, rough=.75, spec=.2, sheen=.5, sheen_tint='#FFE1B0') for i, h in enumerate(('#101E66', '#16309A', '#0B1550', '#1A2F8C', '#1C46C8'))]; ME = []
     for q in range(10): p = walker(person(3+q, ('rest', 'rest', 'rest', 'phone', 'rest')[q % 5], dk[q % 5], .020), q, FR, S); ME.append((p.data, 100. if max(p.dimensions) < 4 else 1.)); bpy.data.objects.remove(p)
     g = np.random.default_rng(12); done = []
