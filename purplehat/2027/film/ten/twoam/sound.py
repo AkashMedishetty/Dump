@@ -53,14 +53,16 @@ def film():
     # ------------------------------------------------ 440 nothing, and then: the old one
     whoosh(445.4, .28, -2, -4, 0, tail=.03); put('rattle', (K('cloth3', semis=-5, cut=.3, fade=.1), 440.6, -3, 0, -10)); M_ = 446
     put('drum', (V('Cajon/Cajon_hit1_fff_rr1', semis=-4, cut=.4), M_, 4, 0, -8), (S(KICK, cut=.4, fade=.2), M_, 4, 0, -12)); timp(M_, 'D', 2, .7); put('rattle', (K('cloth1', semis=-7, cut=.6, fade=.3), M_, 2, 0, -9), (K('bookPlace1', semis=-6), M_, 1, 0, -9)); put('chair', (K('metalPot1', semis=-7, cut=.3, fade=.2), M_+.4, -9, .3, -9)); [put('rattle', (K('creak%d' % (1+i), semis=3, cut=.25, fade=.1), f, -16, .4*(-1)**i, -10)) for i, f in enumerate((456, 471))]
-    studio(451, 'D2', 1); studio(492, 'D2', 1); put('click', (V('Woodblock/wood_click_mp', semis=-5, cut=.09), 478, -14, -.2, -13))
+    studio(451, 'D2', 1); studio(495, 'D2', 1); put('click', (V('Woodblock/wood_click_mp', semis=-5, cut=.09), 478, -14, -.2, -13))
     # ------------------------------------------------ 484 round behind it: the store
     whoosh(499, .5, -7, -2, -.4, tail=.35); swing(506, 10, -13); [tick(506+11*i, i, -12) for i in range(10)]; walk(506, ('D2', 'F2', 'A2', 'B2', 'C3', 'B2', 'Bb2', 'A2', 'G2', 'A2'), 0); riffle([(496+34*u**.8, rnd(.9), 50.) for u in r.random(150)], -13, 4., 50., 'cards', -13); [mar(f, m, -10) for f, m in ((511, 'F4'), (516.5, 'A4'), (522, 'C5'), (527.5, 'E5'))]; swoosh(536, 2, .5, -8, 0, .5)
-    [dot(f, k, 1) for f, k in ((550, 'D'), (555.5, 'A'), (561, 'F'))]; chord(550, 66, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'E5'), -12, .35, .7); keys(550, ('D2', 'A2', 'F#3', 'C#4', 'E4'), 26, -7, .6, -7); [harp(f, m, -9, p) for f, m, p in ((572, 'A4', -.3), (577.5, 'C#5', 0), (583, 'E5', .3), (594, 'F#5', -.2), (599.5, 'A5', .1))]; kick(550, -4)
-    # ------------------------------------------------ 616 into the moon, and the phone rings
-    swoosh(637, 3, .8, -5, 0, .7); whoosh(637, .5, -8, 4, 0, tail=.2); chord(638, 24, ('D2', 'A2', 'D3', 'F3', 'C4', 'E4'), -19, .2, .4); chime(638, 'D5', -9, 0, .9); play('glock', 'A6', 640, 5, -14, .6, -4, 'tone', .5); [tick(638+11*i, i, -10+i) for i in range(2)]
-RIDE = ((0, 1), (54, 1), (58, 0), (142, 0), (150, 1), (176, 0), (220, 0), (328, 0), (330, 0), (352, 1), (440, 1), (446, 2.5), (452, 1), (484, 0), (549, 1), (612, 0), (660, 1))
+    [dot(f, k, 1) for f, k in ((550, 'D'), (555.5, 'A'), (561, 'F'))]; chord(550, 110, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'E5'), -12, .35, .7); keys(550, ('D2', 'A2', 'F#3', 'C#4', 'E4'), 26, -7, .6, -7); [harp(f, m, -9, p) for f, m, p in ((572, 'A4', -.3), (577.5, 'C#5', 0), (583, 'E5', .3), (594, 'F#5', -.2), (599.5, 'A5', .1))]; kick(550, -4)
+    # ------------------------------------------------ 583 the question; 627 the button is pressed
+    harp(583, 'D5', -8, -.1); harp(588.5, 'A5', -10, .1); pop(600, 3, -7); put('click', (K('ui/click3', semis=-2, cut=.05), 627, -1, .05, -13)); [play('glock', m, f, 4, -8, .8, -7, 'tone', .4, pan=.1) for m, f in (('A6', 628), ('D7', 630.75))]; [harp(f, m, -11, p) for f, m, p in ((605, 'F#5', -.2), (616, 'C#5', .2), (638, 'E5', 0), (649, 'A5', .2))]
+    # ------------------------------------------------ 660 into the moon, and the phone rings
+    swoosh(681, 3, .8, -5, 0, .7); whoosh(681, .5, -8, 4, 0, tail=.2); chord(682, 24, ('D2', 'A2', 'D3', 'F3', 'C4', 'E4'), -19, .2, .4); chime(682, 'D5', -9, 0, .9); play('glock', 'A6', 684, 5, -14, .6, -4, 'tone', .5); [tick(682+11*i, i, -10+i) for i in range(2)]
+RIDE = ((0, 1), (54, 1), (58, 0), (142, 0), (150, 1), (176, 0), (220, 0), (328, 0), (330, 0), (352, 1), (440, 1), (446, 2.5), (452, 1), (484, 0), (549, 1), (656, 0), (704, 1))
 if __name__ == '__main__':
     write(film, END, RIDE, gains=dict(voice=2), loud=-14.)
     from orch import limit                                                                  # AAC adds up to a decibel and a half to the sharpest knocks: take their tips off first
-    x, sr = sf.read(sys.argv[1], dtype='float32'); y = limit(x, -2.8); sf.write(sys.argv[1], y, sr, subtype='PCM_24')
+    x, sr = sf.read(sys.argv[1], dtype='float32'); y = limit(x, -3.6); sf.write(sys.argv[1], y, sr, subtype='PCM_24')

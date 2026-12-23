@@ -1,5 +1,5 @@
 """0-176: night. A phone rings, buzzes itself off the bedside table and lands on a blue duvet; the lamp comes on. Then the duvet is pulled away, and under it nobody sleeps: everything lies ready.
-638-660: out of the white end of a roll, which is the moon, back to the first picture."""
+682-704: out of the white end of a roll, which is the moon, back to the first picture."""
 from ten.kit import *
 from ten.twoam import art
 from ten.twoam.cloth import BED, OUT
@@ -13,7 +13,7 @@ def moon_at(px=665., py=250., dist=1560.):
     M = cam_matrix(dict(loc=EYE0, at=AT0)).to_3x3(); k = 960./(18/24.); d = M @ Vector(((px-540)/k, (960-py)/k, -1.)); return EYE0+d.normalized()*dist
 MOON = moon_at()
 def buzz(f):
-    f = f if f < 300 else f-660; return max([smooth(ramp(f, a-.6, a+.6))*(1-smooth(ramp(f, b-.6, b+.6))) for a, b in BUZZ]+[smooth(ramp(f, -6, -5))*(1-smooth(ramp(f, -2, -1)))*0])
+    f = f if f < 300 else f-704; return max([smooth(ramp(f, a-.6, a+.6))*(1-smooth(ramp(f, b-.6, b+.6))) for a, b in BUZZ]+[smooth(ramp(f, -6, -5))*(1-smooth(ramp(f, -2, -1)))*0])
 def ripple_wall():
     """The wall by night, with the light the trembling water throws on it."""
     m, k = fresh('n-wall', '#3C62C8', rough=.9, spec=.12); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeNewGeometry').outputs['Position']; K_(bump(noise(P, .7, 6, .6), .12, .1), b.inputs['Normal']); w = N('ShaderNodeValue'); w.name = 'T'; a = N('ShaderNodeValue'); a.name = 'AMP'
@@ -43,7 +43,7 @@ def glass_water(FR):
     S = []
     for f in FR: v = base.copy(); v[:, 2] += (.012+.17*buzz(f))*np.sin(rr*5.2-f*2.3)*(1-.4*rr/3.3); S.append(v)
     s = mesh_obj('s', S[0], Q, w, True, root); shape_anim(s, FR, S); return root
-def q0_(f): return f if f < 300 else f-660
+def q0_(f): return f if f < 300 else f-704
 def lamp(FR):
     """Brass stem, linen shade. It clicks on at LAMP."""
     on = lambda f: 0. if f < LAMP or f > 300 else 1.+.5*math.exp(-(f-LAMP)/2.); root = empty('lamp', (17.5, 29., 0)); br = brass('n-brass', '#E0AE55', .16); turned_('base', [(0, 0), (6.2, 0), (6.4, .3), (6.3, 1.), (1.2, 1.7), (.7, 2.6), (.7, 21), (0, 21)], br, 72, root); m = bpy.data.materials.new('n-shade'); m.use_nodes = True; b = nodes(m); b.inputs['Base Color'].default_value = (*lin('#F3EEE2'), 1); b.inputs['Roughness'].default_value = .9; b.inputs['Emission Color'].default_value = (*lin('#FFC27A'), 1); bake_value(m.node_tree, b.inputs['Emission Strength'].path_from_id('default_value'), FR, [1.7*on(f) for f in FR])
@@ -75,14 +75,14 @@ def phone_way(FR):
     M = []; g = 981./24**2
     ground = -10.7
     for f in FR:
-        q = f if f < 300 else f-660; bz = buzz(f); jit = math.sin(f*2.9)*bz; tr = sum(ramp(q, a, b) for a, b in BUZZ[:4])/4.; y = P0.y-13.2*tr; yaw = 7+5*math.sin(tr*5.)+1.1*jit; x = P0.x+1.2*math.sin(tr*4)
+        q = f if f < 300 else f-704; bz = buzz(f); jit = math.sin(f*2.9)*bz; tr = sum(ramp(q, a, b) for a, b in BUZZ[:4])/4.; y = P0.y-13.2*tr; yaw = 7+5*math.sin(tr*5.)+1.1*jit; x = P0.x+1.2*math.sin(tr*4)
         if q <= TIP: M.append(Matrix.Translation((x, y, .05*abs(jit))) @ Matrix.Rotation(math.radians(yaw), 4, 'Z')); continue
         u = ramp(q, TIP, LAND); x0, y0 = P0.x+1.2*math.sin(4), P0.y-13.2; t = q-TIP
         if q < LAND: xx, yy = mix(x0, DROP.x, u), mix(y0, DROP.y, u**1.15); zz = mix(0, ground, u**1.9)+7.5*math.sin(math.pi*u)*(1-u*.3); pitch = 360*smooth(u)*-1; M.append(Matrix.Translation((xx, yy, zz)) @ Matrix.Rotation(math.radians(mix(7+5*math.sin(5.), -9, u)), 4, 'Z') @ Matrix.Rotation(math.radians(-pitch), 4, 'X') @ Matrix.Rotation(math.radians(10*math.sin(math.pi*u)), 4, 'Y')); continue
         d = min(q, PULL+1.)-LAND; go = max(0., q-PULL-1.); b = 3.4*math.exp(-d/3.2)*abs(math.sin(d*.62)); lv = level(q); M.append(Matrix.Translation((DROP.x-1.2*go**1.5, DROP.y-3.2*go**1.6, 5.5*go)) @ Matrix.Rotation(math.radians(24*go), 4, 'X') @ Matrix.Identity(4) if False else Matrix.Translation((DROP.x-1.2*go**1.5, DROP.y-3.2*go**1.6, ground+7.*go+b+.55*lv-.4*(1-math.exp(-d/2.)))) @ Matrix.Rotation(math.radians(-9+3*math.exp(-d/4.)*math.sin(d*.9)+1.6*lv*math.sin(q*2.4)), 4, 'Z') @ Matrix.Rotation(math.radians(17+7*math.exp(-d/3.)*math.cos(d*.8)+1.5*lv), 4, 'X') @ Matrix.Rotation(math.radians(-3+4*math.exp(-d/3.)*math.sin(d*.7)), 4, 'Y'))
     return M
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] > 300; q0 = lambda f: f if f < 300 else f-660; cam = begin(28); d = Vector((-.30, -1., -.62)).normalized() if False else (Vector((0, -30, 0))-Vector((20, 60, 66))).normalized(); s = sun('moonlight', d, 3.9, '#9DBEFF', .6); world('#3A6CF5', '#2450D8', .50); window(); moon(); table(); glass_water(FR); lamp(FR)
+    FR = list(F); late = FR[len(FR)//2] > 300; q0 = lambda f: f if f < 300 else f-704; cam = begin(28); d = Vector((-.30, -1., -.62)).normalized() if False else (Vector((0, -30, 0))-Vector((20, 60, 66))).normalized(); s = sun('moonlight', d, 3.9, '#9DBEFF', .6); world('#3A6CF5', '#2450D8', .50); window(); moon(); table(); glass_water(FR); lamp(FR)
     wm = bpy.data.materials['n-wall'].node_tree; bake_value(wm, 'nodes["T"].outputs[0].default_value', FR, [f*.055+.0*buzz(f) for f in FR]); bake_value(wm, 'nodes["AMP"].outputs[0].default_value', FR, [(.22+1.5*max(buzz(f), .6*buzz(f-1), .35*buzz(f-2)))*(1. if q0(f) < 60 else .3) for f in FR])
     # duvet
     D = np.load(OUT+'duvet.npz'); ny, nx = D['n']; from remember.things import grid; k = lambda f: int(clamp(q0(f)-PULL, 0, len(D['P'])-1)); X, Y = D['P'][0][..., 0], D['P'][0][..., 1]; r2 = np.exp(-(((X-DROP.x)/8.5)**2+((Y-DROP.y)/11.5)**2)); S = []

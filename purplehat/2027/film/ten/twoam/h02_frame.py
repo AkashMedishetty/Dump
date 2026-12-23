@@ -1,5 +1,5 @@
 """The hall. 176-220: the blue comes flying, pulls itself taut in a steel frame six metres wide, loops snap round the tube. 319-330: the white one is hoisted. 330-440: there it hangs, the same words in "the nice one"; a phone on a flight case. 440-484: the old one drops in front of it.
-484-638: round behind the frame. There stands the store: thousands of rolls, their ends are the mark."""
+484-682: round behind the frame. There stands the store: thousands of rolls, their ends are the mark."""
 from ten.kit import *
 from ten.twoam import art
 from ten.twoam.cloth import OUT, W_, H_, IN, FOOT
@@ -9,6 +9,11 @@ FALLS = OL; HIT = OL+6; RING = 352; BEHIND = START['h13_round']                 
 SYL = (363, 389, 393, 397, 401, 406, 412)
 BACK = 760.; STORE = 1150.                                                                      # the blue wall of the hall; the store stands where it was, further off
 R, PIT = 5.0, 10.4; NX_, NZ_ = 92, 172; ZC = 640.; MW = 610.                                 # radius of a roll, distance of two; how many; height of the middle of the mark, its width
+def slow(f):
+    """The mark stands one bar longer: from 580 its scene runs slower, at 662 it is on its old way again, 44 frames later."""
+    if f <= 580: return float(f)
+    if f >= 662: return f-44.
+    u = (f-580)/82.; return 580+82*.35*(u**3-2*u*u+u)+38*(3*u*u-2*u**3)+82*(u**3-u*u)
 def level(f): return clamp(max([math.exp(-max(f-s, 0)/2.4) for s in SYL if f >= s-.4] or [0]))
 def cloth(name, pic, ground, ink, light=.0):
     """Printed backdrop cloth: a fine weave, a satin breath, the print in one colour."""
@@ -111,7 +116,7 @@ def store(FR):
     tag = [((x, z), c) for x, z, c in Q if c != 2 and (x, z) not in {(q[0], q[1]) for q in near}]
     for c_, mt in ((0, pl), (1, pb)):
         L_ = [q for q, c in tag if (c == 1) == (c_ == 1) and abs(q[0]-WHITE_END[0])+abs(q[1]-WHITE_END[1]) > 1]; tg = mesh_obj('tags', [(x+a, STORE-1.7, z+b) for x, z in L_ for a, b in ((-2.6-hash1(x, z)*1.2, -1.4), (2.6+hash1(x, z)*1.2, -1.4), (2.6+hash1(x, z)*1.2, 1.4), (-2.6-hash1(x, z)*1.2, 1.4))], [(4*i, 4*i+1, 4*i+2, 4*i+3) for i in range(len(L_))], mt, False); c_ and bake_vis(tg, FR, [f >= SHOW for f in FR])
-    from ten.twoam import n01_night as nt; mm = bpy.data.materials.new('s-moon'); nt.moon(); o = next(q for q in bpy.data.objects if q.name.startswith('moon')); bpy.data.objects.remove(next(q for q in bpy.data.objects if q.name.startswith('sky'))); o.parent = None; o.rotation_mode = 'XYZ'; o.rotation_euler = (math.pi/2, 0, 0); o.scale = ((R-.05)/nt.RM,)*3; o.location = (WHITE_END[0], STORE-2.4, WHITE_END[1]); bake_vis(o, FR, [f >= 612 for f in FR]); e_ = next(q for q in o.data.materials[0].node_tree.nodes if q.type == 'EMISSION'); bake_value(o.data.materials[0].node_tree, e_.inputs[1].path_from_id('default_value'), FR, [.8+2.6*smooth(ramp(f, 622, 637)) for f in FR])
+    from ten.twoam import n01_night as nt; mm = bpy.data.materials.new('s-moon'); nt.moon(); o = next(q for q in bpy.data.objects if q.name.startswith('moon')); bpy.data.objects.remove(next(q for q in bpy.data.objects if q.name.startswith('sky'))); o.parent = None; o.rotation_mode = 'XYZ'; o.rotation_euler = (math.pi/2, 0, 0); o.scale = ((R-.05)/nt.RM,)*3; o.location = (WHITE_END[0], STORE-2.4, WHITE_END[1]); bake_vis(o, FR, [slow(f) >= 612 for f in FR]); e_ = next(q for q in o.data.materials[0].node_tree.nodes if q.type == 'EMISSION'); bake_value(o.data.materials[0].node_tree, e_.inputs[1].path_from_id('default_value'), FR, [.8+2.6*smooth(ramp(slow(f), 622, 637)) for f in FR])
     mesh_obj('backing', [(-2600, STORE+27, 0), (2600, STORE+27, 0), (2600, STORE+27, 2400), (-2600, STORE+27, 2400)], [(0, 1, 2, 3)], paper('h-wall2', '#1638B0', '#112E98', scale=.06), False); al = alu('h-steel', '#D5DAE4', .24)
     for sx in (-1, 1): rbox('post', 10, 40, 1580, 1., al, loc=(sx*(NX_*PIT/2+9), STORE+12, 790))
 CLOSE = (-238., 330.); DIVE = (92., 676.)
@@ -145,9 +150,9 @@ def build(F):
     def fn(f):
         if f < HO-4 or mid < HO: return C1(f-A)
         if mid < NI: return C2(f-HO)
-        k = C3(f-NI)
-        if behind and WHITE_END: e = smooth(ramp(f, 614, 632)); d = Vector((WHITE_END[0]-DIVE[0], 0, WHITE_END[1]-DIVE[1]))*e; k['loc'] = tuple(Vector(k['loc'])+d); k['at'] = tuple(Vector(k['at'])+d)
+        k = C3(slow(f)-NI)
+        if behind and WHITE_END: e = smooth(ramp(slow(f), 614, 632)); d = Vector((WHITE_END[0]-DIVE[0], 0, WHITE_END[1]-DIVE[1]))*e; k['loc'] = tuple(Vector(k['loc'])+d); k['at'] = tuple(Vector(k['at'])+d)
         return k
     global WHERE; WHERE = {} if ea is None else dict(phone=(bpy.data.objects['phone'], (0, 0, .8)), top=(bpy.data.objects['phone'], (0, 8.6, .8)), low=(bpy.data.objects['phone'], (0, -8.6, .8)), left=(bpy.data.objects['phone'], (-4.6, 0, .8)), right=(bpy.data.objects['phone'], (4.6, 0, .8)))
-    Cam(cam, fn, FR); return ea, lambda f: dict(bloom=.08+.10*math.exp(-max(f-NI, 0)/20.)*(f >= NI), vig=.14, contrast=1.07, sat=1.02, ev=.22*(f >= BEHIND)-1.1*smooth(ramp(f, 622, 638)))
+    Cam(cam, fn, FR); return ea, lambda f: dict(bloom=.08+.10*math.exp(-max(f-NI, 0)/20.)*(f >= NI), vig=.14, contrast=1.07, sat=1.02, ev=.22*(f >= BEHIND)-1.1*smooth(ramp(slow(f), 622, 638)))
 def mix_a(a, b, u): return a*(1-u)+b*u
