@@ -22,7 +22,7 @@ def leaf(side, blue, d2):
 def build(F):
     FR = list(F); late = FR[len(FR)//2] >= B; cam = begin(50); s_ = daylight(az=229, el=33, power=5.4, hex_='#FFEBD0', sky_hex='#6E9BFF', sky=.45, angle=.45); _, lv_ = gobo(s_, (10., 0., 109.), 130, (2, 3), (27., 30.), 1.7, 34, 11, 19, (12, -2), 420)
     G0 = lv_.matrix_world.copy(); sw = lambda f: (lambda w: 1.5*math.sin(12*w)+.8*math.sin(29*w))(2*math.pi*f/720.); bake(lv_, FR, [G0 @ Matrix.Translation((-20, 34, 0)) @ Matrix.Rotation(math.radians(1.3*sw(f)), 4, 'Z') @ Matrix.Translation((20, -34, 0)) for f in FR])          # the branch moves in the wind, the same at 0 and 720
-    bl = gloss_blue(); br = gold(); wh = principled('d-white', '#FCFCFA', rough=.38, spec=.35, coat=.25, coat_rough=.2, emit=.26); R = leaf(1, bl, None); L_ = leaf(-1, bl, None)
+    bl = gloss_blue(); br = gold(); wh = principled('d-white', '#FCFCFA', rough=.38, spec=.35, coat=.25, coat_rough=.2, emit=.45); R = leaf(1, bl, None); L_ = leaf(-1, bl, None)
     st = brass('d-edge', '#D8A850', .22); rbox('strip', .5, 3.4, 232., .1, st, loc=(EDGE-HX+.18, 2.8, 118.), parent=R)
     # the lever
     hw = empty('rose', (-HX, 0, Z0), R); turned_('plate', [(0, -.9), (2.9, -.9), (3.12, -.72), (3.2, -.45), (3.2, 0), (0, 0)], br, 96, hw, (0, 0, 0), 'y').rotation_euler = (math.pi/2*-1, 0, 0)
@@ -40,8 +40,8 @@ def build(F):
     shine((-60, -110, 190), (0, YB, Z0), 90, 60, 3.2, '#FFF4E2'); shine((10, -120, 20), (0, YB, Z0), 160, 30, 1.6, '#FFE9C8')
     global WHERE; WHERE = dict(e1=(lv, (0, YB, 0)), e2=(lv, (L0, YB, 0)))
     def ends(f): o, l = swing(f); H = Matrix.Translation((HX, 0, 0)) @ Matrix.Rotation(math.radians(-o), 4, 'Z'); c = H @ Vector((-HX, YB, Z0)); e = H @ Vector((-HX+L0, YB, Z0)); return c, e          # the bar as if it were not pressed: the lens rides on the door
-    if late: P = pins([(-4, dict(el=8, lens=30)), (4, dict(el=5, lens=34)), (14, dict(el=2, lens=40, n=330, roll=4)), (SHUT, dict(lens=46, n=345, roll=2)), (34, dict(el=0, lens=50, n=372, cy=770)), (62, dict(n=388, cy=766)), (92, dict(n=398, cy=764)), (112, dict()), (143, dict())])
-    else: P = pins([(-3, dict()), (12, dict()), (28, dict()), (36, dict(n=402, el=2)), (47, dict(n=330, el=7, lens=38, roll=-5, cx=585)), (56, dict(el=9, lens=31)), (64, dict(el=11, lens=28))])
+    if late: P = pins([(-4, dict(el=8, lens=30)), (4, dict(el=5, lens=34)), (14, dict(el=2, lens=40, n=330, roll=4)), (SHUT, dict(lens=46, n=345, roll=2)), (34, dict(el=0, lens=50, n=372, cy=770)), (62, dict(n=388, cy=766)), (92, dict(n=398, cy=764)), (112, dict()), (118, dict()), (140, dict(yaw=-9, n=438)), (143, dict(yaw=-9, n=438))])
+    else: P = pins([(-6, dict(yaw=-9, n=438)), (0, dict(yaw=-9, n=438)), (20, dict()), (28, dict()), (36, dict(n=402, el=2)), (47, dict(n=330, el=7, lens=38, roll=-5, cx=585)), (56, dict(el=9, lens=31)), (64, dict(el=11, lens=28))])
     t0 = B if late else A; Cam(cam, lambda f: pin(*ends(f), **P(f-t0)), FR)
     fl = lambda f: in2(ramp(f-A, 40, 60)) if f < 300 else 1-out3(ramp(f-B, 0, 18)); return None, lambda f: dict(bloom=.08+.25*fl(f), vig=.14, contrast=1.09, sat=1.02, ev=1.1*fl(f)*(.4 if f > 300 else 1))
 def mark_(R, wh, br, FR):

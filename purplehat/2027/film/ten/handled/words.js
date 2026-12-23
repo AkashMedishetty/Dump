@@ -28,6 +28,7 @@ const act = {
   h07_crowd(t, n) {          // too many at once: they push in from the left, shoulder to shoulder, and bump into each other
     const h = H.h07_crowd; top_('crowd', i => { const a = 3 + (4 - i) * 5, u = out3(ramp(t, a, a + 9)), later = [0, 1, 2, 3, 4].reduce((s, j) => s + (j < i ? wave_(t - (3 + (4 - j) * 5) - 6, 0, 13) : 0), 0), calm_ = 1 - ramp(t, h - 2, h + 3), st = t / 10 * PI + i * 1.3; return t < a ? null : { dx: -1000 * (1 - u) + later * calm_, dy: -Math.abs(sin(st)) * 15 * calm_, r: 5 * cos(st) * calm_, a: 1 - go(t, n) } }); stamp(t, h) },
   h08_all(t, n) {            // the wave of the handles goes through both lines
+    small('Event management', t, 35, 64);
     const h = H.h08_all, go2 = in3(ramp(t, 58, 65)), dip = (t, x) => { const u = t - h + 1 - x; return u <= 0 ? 0 : 18 * (back(u / 3, 1.6) - back((u - 5) / 6, 1.5)) }; top_('all', i => { const u = ramp(t, 4 + i * 4, 9 + i * 4); return u <= 0 ? null : { sy: Math.max(.02, back(u, 2)), r: dip(t, i * 1.2) + dip(t - 30, i * 1.2), py: 1, a: 1 - go2 } });
     if (t < h) stamp(t, h); else { const d = t - h, s = exp(-d / 2.2) * cos(d * 1.1); g.save(); g.translate(0, Y0); g.scale(1, 1 - .20 * s); g.translate(0, -Y0); word(STAY, LX, Y0, FS, i => ({ r: dip(t, 2 + i * 1.2) + dip(t - 30, 2 + i * 1.2), py: 1, a: 1 - go2 })); g.restore() } },
   h09_mark() {},
