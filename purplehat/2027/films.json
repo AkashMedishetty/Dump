@@ -1,0 +1,349 @@
+{
+ "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted.",
+ "films": [
+  {
+   "no": "Service 01",
+   "title": "You're in.",
+   "folder": "inn",
+   "file": "inn-youre-in",
+   "for": "On-site registration"
+  },
+  {
+   "no": "Service 02",
+   "title": "Give us a call.",
+   "folder": "call",
+   "file": "call-give-us-a-call",
+   "for": "Conferences and PCO"
+  },
+  {
+   "no": "Service 03",
+   "title": "Right this way.",
+   "folder": "way",
+   "file": "way-right-this-way",
+   "for": "MICE"
+  },
+  {
+   "no": "Service 04",
+   "title": "Please touch.",
+   "folder": "touch",
+   "file": "touch-please-touch",
+   "for": "Experiential tech"
+  },
+  {
+   "no": "Service 05",
+   "title": "Off the wall.",
+   "folder": "wall",
+   "file": "wall-off-the-wall",
+   "for": "Projection mapping"
+  },
+  {
+   "no": "Service 06",
+   "title": "Handled.",
+   "folder": "handled",
+   "file": "handled-handled",
+   "for": "Event management"
+  },
+  {
+   "no": "Service 07",
+   "title": "All set.",
+   "folder": "allset",
+   "file": "allset-all-set",
+   "for": "Stage, light and LED"
+  },
+  {
+   "no": "Service 08",
+   "title": "In good company.",
+   "folder": "company",
+   "file": "company-in-good-company",
+   "for": "Corporate events"
+  },
+  {
+   "no": "Service 09",
+   "title": "Make your mark.",
+   "folder": "mark",
+   "file": "mark-make-your-mark",
+   "for": "Branding and design"
+  },
+  {
+   "no": "Service 10",
+   "title": "There's an app in applause.",
+   "folder": "app",
+   "file": "app-theres-an-app-in-applause",
+   "for": "Websites and apps"
+  },
+  {
+   "no": "Story 1",
+   "title": "Hi.",
+   "folder": "hi",
+   "file": "story-hi",
+   "for": "WhatsApp event setups"
+  },
+  {
+   "no": "Story 2",
+   "title": "The lamp.",
+   "folder": "lamp",
+   "file": "story-the-lamp",
+   "for": "Inaugurations"
+  },
+  {
+   "no": "Story 3",
+   "title": "First paper.",
+   "folder": "firstpaper",
+   "file": "story-first-paper",
+   "for": "Conferences"
+  },
+  {
+   "no": "Story 4",
+   "title": "Mic check.",
+   "folder": "miccheck",
+   "file": "story-mic-check",
+   "for": "Sound and halls"
+  },
+  {
+   "no": "Story 5",
+   "title": "The committee.",
+   "folder": "committee",
+   "file": "story-the-committee",
+   "for": "Conferences and PCO"
+  },
+  {
+   "no": "Story 6",
+   "title": "2 a.m.",
+   "folder": "twoam",
+   "file": "story-2am",
+   "for": "Event management"
+  },
+  {
+   "no": "Year 2027-01-01",
+   "title": "Which week is yours?",
+   "folder": "year27",
+   "file": "2027-01-01-which-week-is-yours",
+   "date": "2027-01-01",
+   "for": "New Year"
+  },
+  {
+   "no": "Year 2027-01-13",
+   "title": "Everyone looks up.",
+   "folder": "lookup",
+   "file": "2027-01-13-everyone-looks-up",
+   "date": "2027-01-13",
+   "for": "Sankranti"
+  },
+  {
+   "no": "Year 2027-01-29",
+   "title": "Dot study 1, Staircase",
+   "folder": "dot1",
+   "file": "2027-01-29-dot-study-1-staircase",
+   "date": "2027-01-29",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-02-05",
+   "title": "The floor that answers.",
+   "folder": "floor",
+   "file": "2027-02-05-the-floor-that-answers",
+   "date": "2027-02-05",
+   "for": "Interactive installations"
+  },
+  {
+   "no": "Year 2027-02-10",
+   "title": "The first sip.",
+   "folder": "ramzan",
+   "file": "2027-02-10-the-first-sip",
+   "date": "2027-02-10",
+   "for": "Ramzan"
+  },
+  {
+   "no": "Year 2027-02-26",
+   "title": "Dot study 2, Orbit",
+   "folder": "dot2",
+   "file": "2027-02-26-dot-study-2-orbit",
+   "date": "2027-02-26",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-03-19",
+   "title": "In our colours.",
+   "folder": "holi",
+   "file": "2027-03-19-in-our-colours",
+   "date": "2027-03-19",
+   "for": "Holi"
+  },
+  {
+   "no": "Year 2027-04-02",
+   "title": "Six tastes, one year.",
+   "folder": "ugadi",
+   "file": "2027-04-02-six-tastes",
+   "date": "2027-04-02",
+   "for": "Ugadi"
+  },
+  {
+   "no": "Year 2027-04-09",
+   "title": "Same room, 15 minutes later.",
+   "folder": "changeover",
+   "file": "2027-04-09-same-room",
+   "date": "2027-04-09",
+   "for": "Changeovers"
+  },
+  {
+   "no": "Year 2027-04-16",
+   "title": "Who should you meet?",
+   "folder": "meet",
+   "file": "2027-04-16-who-should-you-meet",
+   "date": "2027-04-16",
+   "for": "Networking"
+  },
+  {
+   "no": "Year 2027-04-30",
+   "title": "Dot study 3, Up",
+   "folder": "dot3",
+   "file": "2027-04-30-dot-study-3-up",
+   "date": "2027-04-30",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-05-21",
+   "title": "Follow your dot.",
+   "folder": "follow",
+   "file": "2027-05-21-follow-your-dot",
+   "date": "2027-05-21",
+   "for": "Wayfinding"
+  },
+  {
+   "no": "Year 2027-05-28",
+   "title": "2 June.",
+   "folder": "formation",
+   "file": "2027-05-28-2-june",
+   "date": "2027-05-28",
+   "for": "Telangana Formation Day"
+  },
+  {
+   "no": "Year 2027-06-18",
+   "title": "Dot study 4, Monsoon",
+   "folder": "dot4",
+   "file": "2027-06-18-dot-study-4-monsoon",
+   "date": "2027-06-18",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-06-25",
+   "title": "Plan B is a plan.",
+   "folder": "planb",
+   "file": "2027-06-25-plan-b-is-a-plan",
+   "date": "2027-06-25",
+   "for": "Event management"
+  },
+  {
+   "no": "Year 2027-07-02",
+   "title": "Hello, wall.",
+   "folder": "waveback",
+   "file": "2027-07-02-hello-wall",
+   "date": "2027-07-02",
+   "for": "Interactive installations"
+  },
+  {
+   "no": "Year 2027-07-16",
+   "title": "Carry the light.",
+   "folder": "bonalu",
+   "file": "2027-07-16-carry-the-light",
+   "date": "2027-07-16",
+   "for": "Bonalu"
+  },
+  {
+   "no": "Year 2027-08-06",
+   "title": "Dot study 5, Cradle",
+   "folder": "dot5",
+   "file": "2027-08-06-dot-study-5-cradle",
+   "date": "2027-08-06",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-08-13",
+   "title": "Free to gather.",
+   "folder": "independence",
+   "file": "2027-08-13-free-to-gather",
+   "date": "2027-08-13",
+   "for": "Independence Day"
+  },
+  {
+   "no": "Year 2027-08-20",
+   "title": "Ask the room.",
+   "folder": "ask",
+   "file": "2027-08-20-ask-the-room",
+   "date": "2027-08-20",
+   "for": "Live polls"
+  },
+  {
+   "no": "Year 2027-09-03",
+   "title": "First, this.",
+   "folder": "ganesh",
+   "file": "2027-09-03-first-this",
+   "date": "2027-09-03",
+   "for": "Ganesh Chaturthi"
+  },
+  {
+   "no": "Year 2027-10-01",
+   "title": "Flower by flower.",
+   "folder": "bathukamma",
+   "file": "2027-10-01-flower-by-flower",
+   "date": "2027-10-01",
+   "for": "Bathukamma"
+  },
+  {
+   "no": "Year 2027-10-08",
+   "title": "A day off for the tools.",
+   "folder": "dasara",
+   "file": "2027-10-08-a-day-off-for-the-tools",
+   "date": "2027-10-08",
+   "for": "Dasara"
+  },
+  {
+   "no": "Year 2027-10-08",
+   "title": "Dot study 6, Seven",
+   "folder": "dot6",
+   "file": "2027-10-08-dot-study-6-seven",
+   "date": "2027-10-08",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-10-29",
+   "title": "It starts with one.",
+   "folder": "diwali",
+   "file": "2027-10-29-it-starts-with-one",
+   "date": "2027-10-29",
+   "for": "Diwali"
+  },
+  {
+   "no": "Year 2027-11-05",
+   "title": "Handed back.",
+   "folder": "strike",
+   "file": "2027-11-05-handed-back",
+   "date": "2027-11-05",
+   "for": "Event management"
+  },
+  {
+   "no": "Year 2027-11-26",
+   "title": "Dot study 7, Count-in",
+   "folder": "dot7",
+   "file": "2027-11-26-dot-study-7-count-in",
+   "date": "2027-11-26",
+   "for": "Dot studies"
+  },
+  {
+   "no": "Year 2027-12-03",
+   "title": "Five lines.",
+   "folder": "brief",
+   "file": "2027-12-03-five-lines",
+   "date": "2027-12-03",
+   "for": "How to brief us"
+  },
+  {
+   "no": "Year 2027-12-24",
+   "title": "Lanyards on holiday.",
+   "folder": "season",
+   "file": "2027-12-24-lanyards-on-holiday",
+   "date": "2027-12-24",
+   "for": "Season's greetings"
+  }
+ ]
+}
