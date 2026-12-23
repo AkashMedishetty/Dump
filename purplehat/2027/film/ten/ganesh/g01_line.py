@@ -13,10 +13,10 @@ def ride_s(P):
     for a, b, l in zip(K[:-1], K[1:], s0): d = b-a; L = np.linalg.norm(d); t = np.clip(((q-a)@d)/L**2, 0, 1); e = np.linalg.norm(q-a-t[:, None]*d, axis=1); w = e < best; best[w] = e[w]; s[w] = l+t[w]*L
     return s, s0[-1]
 SPEED = 1.98
-def head(t): return float(spline(t, [(-12, 5.), (0, 11.), (10, 15.), (34, 24.), (42, 27.4), (52, 32.6), (62, 38.), (84, 58.), (90, 66.)]))          # cm of line that has run out
+def head(t): return float(spline(t, [(-12, 21.), (0, 30.6), (12, 35.4), (26, 40.), (44, 48.), (66, 62.), (90, 82.)]))          # cm of line that has run out
 def when(P, d):
     """The frame at which each place of the line is poured."""
-    tt = np.linspace(-12, 90, 800); hh = np.array([head(t) for t in tt]); s, S = ride_s(P); T = 80+s/SPEED+1.2*np.sin(P[:, 0]*.9)*np.sin(P[:, 1]*.7); own = d < 62; T[own] = np.minimum(np.interp(d[own], hh, tt), T[own]+99); return T
+    tt = np.linspace(-12, 90, 800); hh = np.array([head(t) for t in tt]); s, S = ride_s(P); T = 80+s/SPEED+1.2*np.sin(P[:, 0]*.9)*np.sin(P[:, 1]*.7); own = d < 80; T[own] = np.minimum(np.interp(d[own], hh, tt), T[own]+99); return T
 def flow(t): return t if t < 480 else t-504.                                              # after the wash the next floor begins
 def wash(f): return -400. if f < 110 else 200. if f < 460 else mix(96., -400., ramp(f, 461, 520)**.9)          # where the front of the water stands
 def damp(f): return mix(1., .0, smooth(ramp(f, 4, 96))) if f < 200 else 1.
@@ -42,7 +42,7 @@ def build(F):
             q = np.array(stroke(id_)['pts'], float); q = np.stack([(q[:, 0]-LW/2)*MK, -(q[:, 1]-LH/2)*MK+MY], 1); e = lambda a_, b_: a_+(a_-b_)/np.linalg.norm(a_-b_)*r; q = np.vstack([e(q[0], q[min(3, len(q)-1)]), q, e(q[-1], q[max(-4, -len(q))])]); q, u = along(q, .10); w = r*np.sqrt(np.clip(1-np.clip(1-u/r, 0, 1)**2, 0, 1))*np.sqrt(np.clip(1-np.clip(1-(u[-1]-u)/r, 0, 1)**2, 0, 1))+.01; V, Q, E = mound(q, u, w*1.05, .34*np.minimum(1, w/r+.1), 9, 31, 0., .95, .10); T_ = t0+n_*u/u[-1]; o = fast('mark', V, Q, fl); attr_(o, 'T', np.repeat(T_, 31)); attr_(o, 'E', E*.9); i = g.integers(0, len(q), 26*int(u[-1])); MP.append(q[i]+g.uniform(-.9, .9, (len(i), 2))*w[i][:, None]); MT.append(T_[i])
         for x_, y_, t0 in ((d_['x'], d_['y'], t_) for d_, t_ in zip(LOGO['dots'], (364, 366, 368))): R_ = LOGO['rd']*MK; c = ((x_-LW/2)*MK, -(y_-LH/2)*MK+MY); rr = np.linspace(1, 0, 18)[:, None]; b_ = np.linspace(0, 2*math.pi, 60, endpoint=False); X = rr*np.cos(b_)*R_*1.03+c[0]; Y = rr*np.sin(b_)*R_*1.03+c[1]; Z = .36*np.maximum(1-rr**3, 0)*(1+.06*g.normal(0, 1, (18, 60)))+.004; o = fast('markdot', np.stack([X, Y, Z], -1).reshape(-1, 3), grid_faces(18, 60, True)[:, ::-1], fl); attr_(o, 'T', np.full(1080, t0)); attr_(o, 'E', np.repeat(np.clip((np.linspace(1, 0, 18)-.93)/.07, 0, 1), 60)); MP.append(np.array(c)+g.normal(0, .8, (900, 2))); MT.append(np.full(900, t0*1.))
     # flour in the air: every grain lands where the line is at that moment, hops once, rests
-    lo, hi = flow(FR[0])-9, flow(FR[-1])+5; own = d < 62; dense = np.r_[np.repeat(np.arange(own.sum()), 120), np.repeat(np.nonzero(~own)[0], 7)]; dense = dense[(T[dense] > lo) & (T[dense] < hi)]
+    lo, hi = flow(FR[0])-9, flow(FR[-1])+5; own = d < 80; dense = np.r_[np.repeat(np.arange(own.sum()), 120), np.repeat(np.nonzero(~own)[0], 7)]; dense = dense[(T[dense] > lo) & (T[dense] < hi)]
     Pa, Ta, Oa = P[dense], T[dense], own[dense]
     if MP: q, t_ = np.vstack(MP), np.concatenate(MT); w = (t_ > lo) & (t_ < hi); Pa, Ta, Oa = np.vstack([Pa, q[w]]), np.r_[Ta, t_[w]], np.r_[Oa, np.zeros(w.sum(), bool)]
     if len(Pa):
@@ -80,9 +80,9 @@ def offer(FR):
     if FR[0] < 330: st = gifts.steam(FR, lambda f: f, (0, -58., 2.4)); [bake_vis(o, FR, [233 < f < 330 for f in FR]) for o in st]
 def LENS():
     x, y = TOOTH
-    return [(-3, (x+9.4, y+4.2, 5.9), (x+7.9, y-13.2, .7), 4., 40, 12.), (0, (x+9.1, y+4.4, 5.8), (x+7.6, y-13., .7), 4., 40, 12.), (20, (x+5.6, y+8.2, 5.8), (x+3.4, y-7.4, -.2), 1., 40, 12.), (40, (x+.8, y+15., 6.6), (x-.3, y-1.6, -2.4), -3., 40, 12.), (60, (x-4.5, y+15., 9.), (x+.3, y-2.6, -4.6), -7., 36, 12.), (74, (x-12., y+16., 11.), (x-7., y-4., -3.), -10., 32, 11.), (82, (x-26., y+10., 11.5), (x-30., y-7., 2.), -8., 29, 9.),
+    return [(-3, (x+2.4, y+14.2, 6.3), (x+.7, y-2.4, -2.4), 1., 40, 12.), (0, (x+2., y+14.5, 6.4), (x+.4, y-2.3, -2.5), 0., 40, 12.), (14, (x-.2, y+15.4, 6.9), (x-.3, y-2., -3.), -3., 40, 12.), (30, (x-2.6, y+15., 8.), (x-1.4, y-2.8, -3.4), -6., 39, 12.), (52, (x-9.5, y+11.5, 8.4), (x-7.4, y-7.4, -2.8), -9., 36, 11.), (68, (x-17., y+8., 9.4), (x-15.4, y-14., -1.6), -10., 32, 10.), (82, (x-26., y+10., 11.5), (x-30., y-7., 2.), -8., 29, 9.),
         (91, (-39., 86., 11.), (-68., 74., 5.), -4., 28, 8.),
         (101, (-43., 52., 9.), (-45., 84., 1.2), 4., 28, 7.), (126, (-43., 0., 8.5), (-41., 32., -1.2), -3., 28, 7.), (152, (-43., -52., 8.5), (-43., -20., -1.4), 3., 28, 7.), (174, (-42., -94., 9.), (-34., -62., -1.8), 4., 30, 6.), (198, (-28., -121., 9.2), (-10., -62., 0.), 3., 35, 5.),
         (216, (-17., -126., 9.), (-3., -58., -1.), 0., 40, 4.5), (252, (3., -122., 9.), (.5, -56., -3.2), 0., 47, 4.5), (300, (14., -118., 10.6), (0., -54., -4.4), 1.5, 53, 4.5), (322, (8., -96., 62.), (0., -34., 0.), 4., 38, 8.), (348, (0., -4., TOPH), (0., 2.4, 0.), 0., 40, 11.), (366, (0., 2.3, TOPH-7.), (0., 2.5, 0.), 0., 40, 11.), (460, (0., 2.3, TOPH-13.), (0., 2.5, 0.), 0., 40, 11.),
-        (474, (0., 3., TOPH-22.), (0., 4., 0.), 1., 40, 11.), (486, (7., 58., 62.), (5., 56., 0.), 9., 38, 11.), (496, (x+9.8, y+6., 11.), (x+8.2, y-12.4, .7), 6., 40, 12.), (501, (x+9.2, y+4.4, 6.1), (x+7.8, y-13.1, .7), 4., 40, 12.), (504, (x+9.1, y+4.4, 5.8), (x+7.6, y-13., .7), 4., 40, 12.), (507, (x+8.7, y+4.8, 5.8), (x+7.1, y-12.4, .7), 3.6, 40, 12.)]
+        (474, (0., 3., TOPH-22.), (0., 4., 0.), 1., 40, 11.), (486, (7., 58., 62.), (5., 56., 0.), 9., 38, 11.), (496, (x+4.4, y+12.5, 11.), (x+1.8, y-3., -1.4), 4., 40, 12.), (501, (x+2.4, y+14.2, 6.6), (x+.7, y-2.4, -2.3), 1., 40, 12.), (504, (x+2., y+14.5, 6.4), (x+.4, y-2.3, -2.5), 0., 40, 12.), (507, (x+1.6, y+14.8, 6.4), (x+.2, y-2.2, -2.6), -.6, 40, 12.)]
 TOPH = 166.
