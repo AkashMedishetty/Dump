@@ -17,4 +17,9 @@ def picture(A, s, t, P=None):
     if s == 't03_human' and t >= 78: return lens(A, t-78)
     if s == 't04_magic' and t < 16: return lens(A, t+6)
     if s == 't05_down' and 14 <= t < 27: d = t-14; return wave(A, 520, 830, 70+115*d, 95+5*d, 34*np.exp(-d/8.), .10*np.exp(-d/6.))
+    if s == 't07_keep':
+        for h in (28, 84):                                                                 # the sign has been touched: a soft ring from its last dot
+            d = t-h
+            if 0 <= d < 16: return wave(A, *DOT[h], 70+62*d, 150+6*d, 7*np.exp(-d/7.), .06*np.exp(-d/6.))
     return A
+DOT = {28: (832., 1023.), 84: (830., 1032.)}

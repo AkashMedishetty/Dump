@@ -25,6 +25,7 @@ const P0 = { x: 130.7, y: 897.6, px: 188.4, r: 0 };                             
 // The label at the top left: which exhibit this is. It is pressed when something is touched.
 const PC = { t02_soft: BLU, t03_human: BLU, t04_magic: BLU }, EX = [[46, '1'], [90, '2'], [170, '3'], [254, '4'], [337, '5'], [394, '6']], TAP = [87, 196, 308, 350, 434];
 function over(f, s, t) {
+  cta(f - 540, ['Who builds', 'what they touch?'], { at: 16, press: 48, out: 61, yb: 1356, k0: .86 });                                                   // the mark below is the answer
   if (f < 46 || f > 700) return; let i = 0; while (i < EX.length - 1 && f >= EX[i + 1][0]) i++; const k = back(ramp(f, 46, 53), 1.7) * (1 - smooth(ramp(f, 664, 672))) * (1 - TAP.reduce((a, h) => a + .10 * kick(f, h, 2.6) * Math.abs(cos((f - h) * .7)), 0)); g.font = PF; const a = 'Exhibit ', w = g.measureText(a).width, y_ = ': you', wy = g.measureText(y_).width, u = f < 531 ? 0 : back(ramp(f, 530, 538), 1.3), d = g.measureText('0').width, r = i ? ramp(f, EX[i][0], EX[i][0] + 5) : 1;
   pill(w + d + wy * u, k, PC[s] || IND, (x, y) => { g.fillText(a, x, y); const n = EX[i][1], c = q => x + w + (d - g.measureText(q).width) / 2; if (r < 1) g.fillText(EX[i - 1][1], c(EX[i - 1][1]), y - 62 * smooth(r)); g.fillText(n, c(n), y + 62 * (1 - smooth(r))); if (u > 0) { g.save(); g.beginPath(); g.rect(x + w + d, y - 60, Math.max(0, wy * u) + 8, 90); g.clip(); g.fillText(y_, x + w + d, y); g.restore() } });
 }

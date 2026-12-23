@@ -125,10 +125,10 @@ def skin(name='t-skin', a='#B4764D', b_='#8A5133', palm='#DDA382', tint='#B85A3C
     ridge = M('ADD', M('MULTIPLY', M('SINE', M('MULTIPLY', fp, 2*math.pi/.056)), .5), .5); npad = M('SUBTRACT', 1., pad); micro = M('ADD', M('MULTIPLY', cells(7.5, (1, .6, 1), .16), .55), M('MULTIPLY', cells(19., (.8, 1., 1.), .2), .30)); h = M('ADD', M('MULTIPLY', M('MULTIPLY', ridge, pad), .62), M('ADD', M('MULTIPLY', M('MULTIPLY', micro, npad), .55), M('MULTIPLY', noise(P, 40, 3, .6), .2))); K_(bump(h, .34, .011), b.inputs['Normal'])
     ro = M('ADD', rng(noise(P, 2.6, 6, .65), .3, .75, .36, .54), M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', 1., ridge), pad), .16)); K_(ro, b.inputs['Roughness']); return m
 def nail_mat(name='t-nail'):
-    m, k = fresh(name, '#E0A48C', rough=.30, spec=.5, coat=.35, coat_rough=.16, sss=.5, sss_radius=(1., .45, .3))
+    m, k = fresh(name, '#C98A70', rough=.30, spec=.5, coat=.35, coat_rough=.16, sss=.5, sss_radius=(1., .45, .3))
     if not k: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; b.inputs['Subsurface Scale'].default_value = .05; s = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeUVMap').outputs[0], s.inputs[0]); u, v = s.outputs[0], s.outputs[1]; uu = M('MULTIPLY', u, u)
-    lun = rng(M('SUBTRACT', M('ADD', .20, M('MULTIPLY', uu, -.26)), v), -.02, .05, 0, 1, True); free = rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .895, .925, 0, 1, True); c = mix_(M('MULTIPLY', lun, .28), '#D9957C', '#F0CDBD'); c = mix_(M('MULTIPLY', rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .80, .90, 0, 1, True), .35), c, '#C97A62'); c = mix_(M('MULTIPLY', free, .75), c, '#EBCDB9'); K_(c, b.inputs['Base Color']); K_(bump(M('SINE', M('MULTIPLY', M('ADD', u, M('MULTIPLY', noise(N('ShaderNodeUVMap').outputs[0], 3., 2), .1)), 60.)), .05, .01), b.inputs['Normal']); return m
+    lun = rng(M('SUBTRACT', M('ADD', .20, M('MULTIPLY', uu, -.26)), v), -.02, .05, 0, 1, True); free = rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .895, .925, 0, 1, True); c = mix_(M('MULTIPLY', lun, .28), '#C27F66', '#DDB09C'); c = mix_(M('MULTIPLY', rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .80, .90, 0, 1, True), .35), c, '#B56C54'); c = mix_(M('MULTIPLY', free, .75), c, '#D9B7A2'); K_(c, b.inputs['Base Color']); K_(bump(M('SINE', M('MULTIPLY', M('ADD', u, M('MULTIPLY', noise(N('ShaderNodeUVMap').outputs[0], 3., 2), .1)), 60.)), .05, .01), b.inputs['Normal']); return m
 def cloth(name='t-shirt', hex_='#F7F8FA'):
     m, k = fresh(name, hex_, rough=.82, spec=.18, sheen=.2, sheen_tint='#FFFFFF', sss=.0)
     if not k: return m
