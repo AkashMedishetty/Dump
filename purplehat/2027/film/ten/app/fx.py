@@ -21,8 +21,12 @@ def _tile(A, u, ang, bg):
     return out
 def turn(A, d, bg):
     if not -5.5 < d < 7: return A
-    return sum(_tile(A, *_pose(d+e), bg) for e in np.linspace(-.25, .25, 15))/15
+    return sum(_tile(A, *_pose(d+e), bg) for e in np.linspace(-.25, .25, 41))/41
+def even(A, k, to=.60):
+    """Rings rush past under the lens: the brightness of large areas is drawn towards one level, so that they do not flicker. Edges and detail stay."""
+    h, w = A.shape[:2]; L = (np.maximum(A, 0)/255.)**2.2; y = cv2.resize((L*np.float32([.2126, .7152, .0722])).sum(2).astype(np.float32), (54, 96), interpolation=cv2.INTER_AREA); y = cv2.resize(cv2.GaussianBlur(y, (0, 0), 5), (w, h), interpolation=cv2.INTER_CUBIC); return np.clip((L*(np.clip(to/np.maximum(y, .05), .6, 2.2)**k)[..., None]), 0, 1)**(1/2.2)*255
 def picture(A, s, t, P=None):
+    if s == 'p06_approach' and t < 34: A = even(A, .92*(1-smooth(ramp(t, 18, 34)))).astype(np.float32)
     if s == 'p01_clap' and t >= 67: return turn(A, t-72+.01, WHITE)
     if s == 'p02_apply' and t < 7: return turn(A, t+.01, WHITE)
     if s == 'p06_approach' and t >= 67: return turn(A, t-72+.01, WHITE)

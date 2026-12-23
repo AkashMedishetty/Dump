@@ -10,4 +10,4 @@ HITS = ((18, .9), (76, .8), (162, .7), (234, .35), (297, .9), (306, .7), (477, .
 _down = lambda a, b: (lambda t: float(1-min(1, max(0, (t-a)/(b-a)))))
 INK = dict(p02_apply=0, p03_approve=0, p04_appear='auto', p05_appetite=_down(36, 39), p06_approach=1, p07_happy=1, p08_applause=_down(22, 25), p09_mark=0)
 NAMES = dict(p05_appetite=_down(26, 30))
-FLOOR = dict(p07_happy=(1170, 1290, .66), p06_approach=(1200, 1320, .30))
+FLOOR = dict(p07_happy=(1170, 1290, .66), p06_approach=(1200, 1320, .50))
