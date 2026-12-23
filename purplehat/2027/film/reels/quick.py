@@ -1,6 +1,7 @@
 """Finals in a quarter of the time. In a hold the picture barely moves, so only a few frames are rendered, well, and the ones between are computed from their two neighbours along the motion.
 The preview of a reel holds every frame, so it says where that is safe: a gap is only allowed if the computed preview frame matches the rendered one everywhere.
 python quick.py plan <reel> <preview folder> <out folder>         which frames to render          -> <out>/plan.json
+python quick.py half <reel> <draft folder> <out folder>           the same for a draft that holds every second frame
 python quick.py render <reel> <out folder>                        one worker; start as many as there are processors
 python quick.py join <reel> <out folder> [first-last]             computes the frames between, enlarges, finishes (grain at full size)
 python quick.py check <reel> <preview folder> <out folder>        every computed frame against the preview; above 1.4 look at it (a fine even pattern can fool the motion estimate), give it samples in plan.json, render and join it again
@@ -38,6 +39,27 @@ def plan(reel, prev, out):
     hold = [i for i, k in enumerate(K) if (i and K[i]-K[i-1] > 1) or (i < len(K)-1 and K[i+1]-K[i] > 1)]; S = {str(k): SPP[max([K[j+1]-K[j] for j in (i-1, i) if 0 <= j < len(K)-1])] for i, k in enumerate(K)}; S.update({str(f): 0 for f in range(n) if kept(f)}); S = {k: S[k] for k in sorted(S, key=int)}; os.makedirs(out, exist_ok=True); json.dump(dict(n=n, spp=S), open(out+'/plan.json', 'w'))
     print(reel, n, 'frames,', len(K), 'to render:', len(hold), 'in holds,', len(K)-len(hold), 'in motion; cost against every frame at 12 samples and full size: %.0f %%' % (100*sum(S.values())*(PCT/100)**2/(12*n)), 'base %.4f' % base)
     print(' '.join('%d%s' % (k, '' if i in set(hold) else '.') for i, k in enumerate(K)))
+def half(reel, prev, out, *_):
+    """plan for a draft that holds every second frame (<prev>/0000.jpg, 0002.jpg ...). An odd frame may be computed if its even neighbours could be computed too, over twice the distance."""
+    import importlib; R = importlib.import_module('reels.'+reel); n = R.N; EDGE = [a for _, a, b in R.CUTS]+[n]; P = {f: cv2.imread('%s/%04d.jpg' % (prev, f)).astype(np.float32)/255 for f in range(0, n, 2)}; g = {f: cv2.GaussianBlur(grey(p), (0, 0), .8) for f, p in P.items()}; s = {f: cv2.GaussianBlur(p, (0, 0), 2.2) for f, p in P.items()}
+    def off(a, b):                                                                          # how far the frames between a and b, computed, are from the drawn ones
+        if any(a < e <= b for e in EDGE) or b not in P or a not in P: return 9.
+        fab, fba = flow(g[a], g[b]), flow(g[b], g[a])
+        if np.percentile(np.hypot(fab[..., 0], fab[..., 1]), 99) > 20: return 9.
+        E = [np.abs(cv2.GaussianBlur(between(P[a], P[b], (f-a)/(b-a), fab, fba, cv2.INTER_CUBIC), (0, 0), 2.2)-s[f]).max(2) for f in range(a+2, b, 2)]; return max(max(float(np.percentile(e, 99.9)), 2*float(np.percentile(e, 98))) for e in E)
+    e4 = {f: off(f-2, f+2) for f in range(2, n-2, 2)}; K = [0]
+    def odd(a):                                                                             # may a+1 be computed from a and a+2?
+        if a+2 >= n or any(a < e <= a+2 for e in EDGE): return False
+        v = [e4[k] for k in (a, a+2) if k in e4 and e4[k] < 9]; return bool(v) and max(v) < .13
+    while K[-1] < n-1:
+        a = K[-1]; b = a+1
+        if a % 2 == 0 and odd(a):
+            b = a+2
+            for c in (a+4, a+6):
+                if any(p <= a and c <= q for p, q in R.STILL) and off(a, c) < .07: b = c
+                else: break
+        K.append(b)
+    S = {str(k): SPP[max([K[j+1]-K[j] for j in (i-1, i) if 0 <= j < len(K)-1])] for i, k in enumerate(K)}; os.makedirs(out, exist_ok=True); json.dump(dict(n=n, spp=S), open(out+'/plan.json', 'w')); print(reel, n, 'frames,', len(K), 'to render; samples in all', sum(S.values())); print(' '.join(map(str, K)))
 def render(reel, out):
     import importlib; from remember import film as FM, hall; from remember.film import shoot; R = importlib.import_module('reels.'+reel); p = json.load(open(out+'/plan.json'))['spp']; [os.makedirs(out+'/'+d, exist_ok=True) for d in ('exr', 'lock')]; T = time.time(); lim = float(os.environ.get('HOURS', '1.9'))*3600; done = lambda f: not p[str(f)] or os.path.exists('%s/exr/%04d.json' % (out, f)); B = int(os.environ.get('BLOCK', 8)); jobs = []
     for fn, a, b in R.CUTS: F = [f for f in sorted(map(int, p)) if a <= f < b and p[str(f)]]; jobs += [F[i:i+B] for i in range(0, len(F), B)]
@@ -85,4 +107,4 @@ def check(reel, prev, out):
     def e(f):
         a, b = (cv2.GaussianBlur(cv2.resize(cv2.imread('%s/jpg/%04d.jpg' % (d, f)), (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32), (0, 0), 1) for d in (out, prev)); return float(np.abs(a-b).max(2).reshape(48, 10, 27, 10).mean((1, 3)).max())
     E = [e(f) for f in range(n)]; L = sorted(((E[f]/(1+max([E[k] for k in range(max(0, f-4), min(n, f+5)) if k in K] or [0])), f) for f in range(n) if f not in K), reverse=True); print(reel, len(L), 'computed frames; furthest from the preview, against the rendered ones around them:', ' '.join('%d %.2f' % (f, r) for r, f in L[:8]))
-if __name__ == '__main__': dict(plan=plan, render=render, join=join, check=check)[sys.argv[1]](*sys.argv[2:])
+if __name__ == '__main__': dict(plan=plan, half=half, render=render, join=join, check=check)[sys.argv[1]](*sys.argv[2:])

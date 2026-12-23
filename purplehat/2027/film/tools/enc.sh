@@ -1,0 +1,3 @@
+#!/bin/bash
+# enc.sh <folder of %04d.jpg> <sound.wav> <out.mp4> [crf] [WxH]: the pictures' colours, exactly (HD matrix, exact rounding), with sound
+S=${5:+:w=${5%x*}:h=${5#*x}}; nice -n 5 ffmpeg -v error -y -framerate 24 -i "$1/%04d.jpg" -i "$2" -vf "scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp$S,format=yuv420p" -c:v libx264 -threads 2 -crf ${4:-14} -preset slow -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 320k -shortest -movflags +faststart "$3.part.mp4" && mv "$3.part.mp4" "$3"
