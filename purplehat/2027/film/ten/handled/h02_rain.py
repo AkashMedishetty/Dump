@@ -31,7 +31,7 @@ def water(name='u-water'):
 def bamboo(root):
     m, k = fresh('u-bamboo', '#C98F45', rough=.26, coat=.8, coat_rough=.08)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; K_(mix_(rng(noise(mapping(P, (3., 3., .16)), 1.5, 5, .6), .35, .68, 0, 1, True), '#C08A42', '#E6B868'), b.inputs['Base Color'])
-    r = 1.12; P = [(0, 0)]+[(r*.9*math.sin(a), .5-.5*math.cos(a)) for a in np.linspace(0, math.pi/2, 8)]; J = (2.6, 5.3, 8.1, 10.7)
+    r = 1.34; P = [(0, 0)]+[(r*.9*math.sin(a), .5-.5*math.cos(a)) for a in np.linspace(0, math.pi/2, 8)]; J = (2.6, 5.3, 8.1, 10.7)
     for z in np.arange(.6, L0-.55, .1): d = min(abs(z-j) for j in J); P.append((r*(1+.05*math.cos(z*.4))+.20*math.exp(-(d/.16)**2)-.10*math.exp(-((d-.32)/.10)**2), z))
     P += [(r*.95*math.cos(a), L0-.5+.5*math.sin(a)) for a in np.linspace(0, math.pi/2, 8)]; o = lathe('grip', P, m, 64, root); o.rotation_euler = (0, math.pi/2, 0); o.location = (-L0/2, 0, 0); return o
 def build(F):
@@ -60,6 +60,8 @@ def build(F):
         a = g.uniform(0, 2*math.pi); a = round(a/(2*math.pi/NR)-.5)*(2*math.pi/NR)+math.pi/NR+(a-round(a/(2*math.pi/NR))*(2*math.pi/NR))*.75; r = g.uniform(.24, .85)*(1. if i % 3 else .6); sp = g.uniform(.35, 1.25); fw = g.uniform(.2, 1.1); t0 = OPEN+2.5+g.uniform(0, 1.6); o = link(bpy.data.objects.new('drop', ME[i % 3])); M, vis = [], []
         for t in S: d = t-t0; k = 53+30*sp*(1-math.exp(-max(d, 0)/5.))+.9*sp*max(d, 0); p = Vector((C.x+math.cos(a)*k, 48-38*fw*(1-math.exp(-max(d, 0)/6.))-.6*fw*max(d, 0), math.sin(a)*k-.05*max(d, 0)**2)); M.append(Matrix.Translation(p) @ Matrix.Scale(r, 4)); vis.append(0 < d < 44)
         bake(o, FR, M, vis)
+    for i in range(26):                                                                   # and some that pass close to the lens, long and soft
+        x = C.x+(3.6+6.5*g.random())*(1 if i % 2 else -1); y = g.uniform(-33, -17); t0 = 1.+i*.62+(24 if i > 21 else 0); v_ = g.uniform(4.2, 6.5); r = g.uniform(.10, .20); o = link(bpy.data.objects.new('streak', ME[i % 3])); bake(o, FR, [Matrix.Translation((x, y, 26-v_*(t-t0))) @ Matrix.Diagonal((r, r, r*9, 1)) for t in S], [0 <= t-t0 < 13 for t in S])
     # the light: a low sun in the haze, far behind
     area('front', (-50, -90, 40), (L0/2, 0, 0), 50, 90000., '#FFF0DC'); shine((-40, -80, 70), (L0/2, 0, 0), 60, 40, 3., '#FFFFFF'); area('gold', (50, 30, 30), (L0/2, 0, 0), 16, 30000., '#FFC27A')
     global WHERE; e = [empty('e', (x, 0, 0)) for x in (0, L0)]; WHERE = dict(e1=(e[0], (0, 0, 0)), e2=(e[1], (0, 0, 0)))

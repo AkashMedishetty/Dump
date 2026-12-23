@@ -21,7 +21,7 @@ def mic(root):
     o = mesh_obj('grille', V, F, ch, True, m); o.rotation_euler = (0, math.pi/2, 0); q = o.modifiers.new('w', 'WIREFRAME'); q.thickness = .10; q.use_replace = True
     o = lathe('belt', [(1.36, 5.9), (1.47, 6.0), (1.56, 7.9), (1.46, 8.0)], gloss_blue('m-blue', '#1546E8'), 72, m); o.rotation_euler = (0, math.pi/2, 0); rbox('switch', 1.9, .5, .7, .16, ch, 4, (5.4, 0, 1.36), m); return m
 def build(F):
-    FR = list(F); w = hold(LAND+1); T_ = lambda f: f-A; S = [w(T_(f)) for f in FR]; cam = begin(35); s_ = daylight(az=238, el=40, power=5.8, hex_='#FFE0B8', sky_hex='#5E8DFF', sky=.38, angle=.5); gobo(s_, (50, 40, 40), 260, (3, 4), (58., 56.), 3., 30, 3, 40, (4, 4), 460)
+    FR = list(F); w = hold(LAND+1); T_ = lambda f: f-A; S = [w(T_(f)) for f in FR]; cam = begin(35); s_ = daylight(az=238, el=40, power=8.2, hex_='#FFE0B8', sky_hex='#5E8DFF', sky=.62, angle=.5); gobo(s_, (30, 60, 60), 260, (5, 6), (84., 80.), 3., 34, 3, 40, (4, 4), 460)
     R_ = empty('mic'); mic(R_); bake(R_, FR, [pose_(t) for t in S])
     # the curtain
     cl = principled('m-curtain', '#1F5BEA', rough=.62, spec=.25, sheen=.5, sheen_tint='#8FB2FF'); V, Q = [], []; nx = 700; zs = (FLOOR+1, FLOOR+60, 120, 420)

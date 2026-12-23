@@ -32,15 +32,19 @@ def build(F):
     mo = emission('c-morning', '#FFFAF0', 2.0); o = quad('morning', [(-9000, 2900, -300), (12000, 2900, -300), (12000, 2900, 3800), (-9000, 2900, 3800)], mo); o.visible_diffuse = o.visible_shadow = False
     dk = [principled('c-p%d' % i, h, rough=.75, spec=.2, sheen=.5, sheen_tint='#FFE1B0') for i, h in enumerate(('#101E66', '#16309A', '#0B1550', '#1A2F8C', '#1C46C8'))]; ME = []
     for q in range(10): p = walker(person(3+q, ('rest', 'rest', 'rest', 'phone', 'rest')[q % 5], dk[q % 5], .020), q, FR, S); ME.append((p.data, 100. if max(p.dimensions) < 4 else 1.)); bpy.data.objects.remove(p)
+    st_ = tube_mesh([(.25, .02, .98), (.17, .13, 1.22), (.02, .15, 1.38), (-.11, .06, 1.49), (-.15, -.02, 1.50)], .013, 8, 2); BG = []          # a bag on the hip, its strap over the other shoulder
+    for h, (a, b_, c) in (('#F3F6FC', (.32, .12, .30)), ('#1C55EE', (.28, .10, .36)), ('#0B1550', (.38, .13, .27)), ('#C98F45', (.26, .11, .24))):
+        bx = rbox('bag', a, b_, c, .03, principled('c-bag'+h, h, rough=.6), 3); V0 = np.array([v.co[:] for v in bx.data.vertices])+[.27, .03, .83]; F0 = [tuple(p.vertices) for p in bx.data.polygons]; m = bx.data.materials[0]; bpy.data.objects.remove(bx); q = mesh_obj('bag', np.vstack([V0, np.array(st_[0])]), F0+[tuple(i+len(V0) for i in f) for f in st_[1]], m, True); BG.append(q.data); bpy.data.objects.remove(q)
     g = np.random.default_rng(12); done = []
     for q in range(260):
         for _ in range(20):
             x, y = g.uniform(-420, 1850), 210+1500*g.random()**1.2
             if all(abs(x-a) > 44 or abs(y-b) > 62 for a, b in done): break
-        done.append((x, y)); me, k_ = ME[q % len(ME)]; o = link(bpy.data.objects.new('p', me)); ph, sp, h, wob = (q % len(ME))*2.4, g.uniform(2.6, 3.6), g.uniform(.95, 1.06), g.uniform(.8, 1.3); dr = g.normal(0, .15); M = []
+        done.append((x, y)); me, k_ = ME[q % len(ME)]; o = link(bpy.data.objects.new('p', me)); ph, sp, h, wob = (q % len(ME))*2.4, g.uniform(2.6, 3.6), g.uniform(.88, 1.10), g.uniform(.8, 1.5); dr = g.normal(0, .15); wide = .88+.26*hash1(q, 8); M = []
         near = min(abs(x-X0(i)) for i in range(N_)); i_ = int(round(x/PITCH)); thru = near < 62 and i_ < N_-1
-        for t in S: yy = y-sp*(t+4); lim = 40 if not thru else -900; yy = max(yy, lim+18*hash1(q, 3)); c = t*.42+ph; M.append(Matrix.Translation((x+dr*t+2.2*wob*math.sin(c), yy, 1.6*abs(math.cos(c)))) @ Matrix.Rotation(math.pi+.10*math.sin(c)+(hash1(q, 5)-.5)*.35, 4, 'Z') @ Matrix.Rotation(math.radians(2.2*math.sin(c)), 4, 'Y') @ Matrix.Rotation(math.radians(-3), 4, 'X') @ Matrix.Diagonal((k_, k_, k_*h, 1)))
+        for t in S: yy = y-sp*(t+4); lim = 40 if not thru else -900; yy = max(yy, lim+18*hash1(q, 3)); c = t*.42+ph; M.append(Matrix.Translation((x+dr*t+2.2*wob*math.sin(c), yy, 1.6*abs(math.cos(c)))) @ Matrix.Rotation(math.pi+.10*math.sin(c)+(hash1(q, 5)-.5)*.35, 4, 'Z') @ Matrix.Rotation(math.radians(2.2*math.sin(c)), 4, 'Y') @ Matrix.Rotation(math.radians(-3), 4, 'X') @ Matrix.Diagonal((k_*wide, k_*wide, k_*h, 1)))
         bake(o, FR, M)
+        if hash1(q, 9) < .45: b = link(bpy.data.objects.new('bag', BG[q % 4]), o); sd = 1 if hash1(q, 10) < .5 else -1; b.scale = (sd*100/k_, 100/k_, 100/k_)
     a = area('sky', (900, -500, 520), (900, 0, 60), 900, 5.0e6, '#8FB2FF'); a.visible_glossy = False; a = area('in', (700, 420, 330), (700, -300, 0), 2400, 2.2e7, '#FFE9C8', 200); a.visible_glossy = False
     shine((300, -500, 420), (300, 0, 100), 900, 200, 2., '#DCE8FF')
     xc = lambda i: X0(i)+LW_+.6-mid_-.0; run_ = lambda t: mix(xc(0), xc(N_-1), .6*smooth(ramp(t, 4, 58))+.4*smooth(ramp(t, 4, 56)))
