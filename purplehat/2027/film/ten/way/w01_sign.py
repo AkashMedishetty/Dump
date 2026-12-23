@@ -29,7 +29,7 @@ def lamp_():
     turned_('shade', [(1.9, 5.), (2.6, 3.4), (3.4, 1.), (7., -1.4), (15., -5.6), (20.5, -10.4), (21.4, -11.2), (21.2, -11.6), (20.4, -11.2), (14.8, -6.4), (6.6, -2.4), (0, -1.6)], en, 96, r, (0, -49, 0)); turned_('neck', [(0, 6.), (2.1, 6.), (2.1, 3.), (0, 3.)], bl, 48, r, (0, -49, 0)); ball('bulb', 4.2, principled('y-bulb', '#FFF3DC', rough=.2, emit=.6, emit_hex='#FFE2B0'), (0, -49, -7.4), 32, r)
 def build(F):
     FR = list(F); late = FR[len(FR)//2] >= B-10; T = (lambda f: f-B) if late else (lambda f: f); cam = begin(50); s_ = daylight(az=230, el=35, power=5.2, hex_='#FFEBD2', angle=.5, sky=.44); gobo(s_, (14., WALL, 10.), 420, (2, 3), (112., 122.), 7., 120, 5, 120, (18, 14), 0); sl = principled('gobo', '#000000')
-    for i in range(26): shade_only(boxes([(-900, 900, -1.2, 1.2, -13., 13.)], sl, 'slat')).matrix_world = Matrix.Translation(Vector((0, WALL, -560-190*i))-Vector(s_['dir'])*160)
+    for i in range(40): shade_only(boxes([(-900, 900, -1.2, 1.2, -13., 13.)], sl, 'slat')).matrix_world = Matrix.Translation(Vector((0, WALL, -250-120*i))-Vector(s_['dir'])*110)
     m, k = fresh('y-wall', '#1F5BEA', rough=.75, spec=.25)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeNewGeometry').outputs['Position']; n1, n2 = noise(P, .22, 6, .7), noise(P, .018, 4, .55); K_(mix_(rng(M('ADD', M('MULTIPLY', n1, .4), M('MULTIPLY', n2, .6)), .36, .66, 0, 1, True), '#1A50D8', '#2563EB'), b.inputs['Base Color']); K_(bump(M('ADD', n1, M('MULTIPLY', noise(P, 1.3, 3, .6), .3)), .42, .7), b.inputs['Normal'])
     mesh_obj('wall', [(-6000, WALL, -9000), (6000, WALL, -9000), (6000, WALL, 3000), (-6000, WALL, 3000)], [(0, 1, 2, 3)], m, False); lamp_()

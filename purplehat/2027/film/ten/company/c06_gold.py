@@ -1,7 +1,7 @@
 """390-468: company gold. Night. A row of awards in brass and glass; a light runs along them and every one throws a fan of gold on the blue wall. The last place is empty: the blue glass takes it."""
 from ten.company.things import *
 from phe3d.stage import nolight
-A = START['c06_gold']; BOUNCES = (5, 2); DX = 27.; WALL = 46.; N_ = 6; LAST = N_*DX; HIT = 52; PASS = lambda i: 5+7.*i
+A = START['c06_gold']; BOUNCES = (5, 2); DX = 21.5; WALL = 46.; N_ = 6; LAST = N_*DX; HIT = 52; PASS = lambda i: 5+7.*i
 def fan(seed, col=((1., .62, .20), (1., .86, .50)), w=512, wide=1.):
     """Light thrown by cut brass: fine rays out of one point, a few bent bright lines across them."""
     g = np.random.default_rng(seed); y, x = np.mgrid[0:w, 0:w]; x, y = (x+.5)/w*2-1, 1-(y+.5)/w; r = np.hypot(x, y*1.02)+1e-4; a = np.arctan2(x, y+.02); f = np.zeros((w, w))
@@ -29,7 +29,7 @@ def award(i, x):
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(38); deep_rays(9, 9); world('#0E2690', '#050A30', .16); long_c = linen('c-linen6', '#F4F5FB', '#E2E4EE', crease=52., wrinkle=.8)
     o = mesh_obj('top', [(-200, -46, 0), (420, -46, 0), (420, 30, 0), (-200, 30, 0)], [(0, 1, 2, 3)], long_c, False); mesh_obj('wall', [(-500, WALL, -120), (800, WALL, -120), (800, WALL, 400), (-500, WALL, 400)], [(0, 1, 2, 3)], coat('c-wall6', '#1240D2', .55, .06, spec=.25), False)
-    lx = lambda f: -DX*1.1+DX*(T_(f)-PASS(-1.1))/7. if T_(f) < HIT-3 else LAST+0*f; on = lambda i, f: (lambda d: 0. if d < -3 else .55+1.05*math.exp(-max(0, d)/7.) if d >= 0 else .6*(d+3)/3)(T_(f)-PASS(i))
+    lx = lambda f: -DX*1.1+DX*(T_(f)-PASS(-1.1))/7. if T_(f) < HIT-3 else LAST+0*f; on = lambda i, f: (lambda d: smooth(ramp(d, -6, 3))*(.80+.22*math.exp(-max(0, d-3)/12.)))(T_(f)-PASS(i))
     for i in range(N_): award(i, i*DX); thrown(fan(20+i), i*DX, FR, lambda f, i=i: .62*on(i, f))
     d = lambda f: T_(f)-HIT; win = lambda f: 0. if d(f) < 0 else 1.+1.4*math.exp(-d(f)/6.); thrown(fan(77, wide=1.1), LAST, FR, lambda f: .5*win(f), 84., tone_=('#3D7BFF', '#EAF3FF')); thrown(fan(5, wide=1.05), LAST, FR, lambda f: .62*win(f), 92.)
     foot = empty('place', (LAST, 0, 0)); wd = walnut('c-base', '#4A2A18', '#1F0F08', axis=0, rough=.22); br = brass('c-gold', '#F0B653', .10); lathe('foot', [(0, 0), (6.6, 0), (6.8, .15), (6.8, 3.0), (6.6, 3.2), (0, 3.2)], wd, 80, foot); lathe('band', [(6.82, 1.0), (6.92, 1.05), (6.92, 1.9), (6.82, 1.95)], br, 80, foot)
@@ -37,7 +37,7 @@ def build(F):
     for f in FR: u = ramp(T_(f), HIT-15, HIT); e = in2(u); q = out3(ramp(T_(f), HIT, HIT+8)); hop = 3.2+7.5*math.sin(math.pi*u)*(u < 1)*(1-.3*u); w = 6*math.exp(-max(0, d(f))/2.6)*math.cos(max(0, d(f))*1.7) if d(f) >= 0 else -10*math.sin(math.pi*u); M.append(Matrix.Translation((LAST+62*(1-e)**1., -10*(1-e), hop)) @ Matrix.Rotation(math.radians(w*.5), 4, 'Y') @ Matrix.Rotation(2.2*(1-e), 4, 'Z'))
     bake(g, FR, M); ring_of_light(FR, lambda f: 10.-d(f)*.7, lambda f: 3.5*math.exp(-max(0, d(f))/8.) if d(f) >= 0 else 0.)
     s = area('runner', (0, -20, 58), (0, 0, 12), 9, 3.0e4, '#FFE3B4', 26); bake(s, FR, [Matrix.Translation((lx(f), -16, 60)) @ Matrix.Rotation(math.radians(16), 4, 'X') for f in FR]); s.data.spread = math.radians(80)
-    area('cold', (60, -130, 80), (60, 0, 5), 90, 1.1e4, '#7FA6FF', 60); area('back', (70, 36, 74), (70, 0, 8), 260, 1.0e4, '#FFD08A', 6); strip = window_card((60, -90, 52), (60, 0, 10), 330, 12, 1.8, '#FFF1DA', (14, 1), .4); wash = area('wash', (70, 20, 90), (70, WALL, 30), 330, 3.4e4, '#3F74FF', 8)
+    area('cold', (60, -130, 80), (60, 0, 5), 90, 1.1e4, '#7FA6FF', 60); area('back', (70, 36, 74), (70, 0, 8), 260, 1.0e4, '#FFD08A', 6); strip = window_card((60, -90, 52), (60, 0, 10), 330, 12, 1.8, '#FFF1DA', (14, 1), .4); warm = window_card((60, -100, 6), (60, 0, 14), 360, 60, .75, '#FFC06A', (9, 1), .10); wash = area('wash', (70, 20, 90), (70, WALL, 30), 330, 3.4e4, '#3F74FF', 8)
     global WHERE; WHERE = dict(glass=(g, (0, 0, 9.6)))
-    c = path_cam([(-3, (-34., -34., 15.), (6., 0, 7.), -8., 32, 9.), (10, (-12., -46., 15.), (18., 0, 6.), -4., 32, 9.), (26, (52., -52., 16.), (68., 0, 5.5), 2., 32, 9.), (40, (110., -54., 16.), (122., 0, 5.), 3., 33, 9.), (52, (150., -52., 15.), (LAST-3, 0, 3.), 0., 36, 9.), (66, (LAST-2, -47., 14.), (LAST, 0, 2.5), 0., 38, 9.), (81, (LAST+3, -30., 12.), (LAST, 0, 3.), -2., 40, 9.)])
+    q = DX/27.; c = path_cam([(-3, (-34.*q, -34., 15.), (6.*q, 0, 7.), -8., 32, 9.), (10, (-12.*q, -46., 15.), (18.*q, 0, 6.), -4., 32, 9.), (26, (52.*q, -52., 16.), (68.*q, 0, 5.5), 2., 32, 9.), (40, (108.*q, -54., 16.), (118.*q, 0, 5.), 3., 33, 9.), (52, (LAST-9, -52., 15.), (LAST-2, 0, 3.), 0., 36, 9.), (66, (LAST-2, -47., 14.), (LAST, 0, 2.5), 0., 38, 9.), (81, (LAST+3, -30., 12.), (LAST, 0, 3.), -2., 40, 9.)])
     Cam(cam, lambda f: c(T_(f)), FR); return None, lambda f: dict(bloom=.16, thr=1.0, vig=.18, contrast=1.10, sat=1.05)

@@ -41,6 +41,7 @@ def build(F):
     for y, r in ((2620, 250), (4600, 290)): o = turned_('halo', [(r-7, 0), (r+7, 0), (r+7, 12), (r-7, 12), (r-7, 0)], emission('y-halo', '#FFF6E8', 5.), 96, None, (0, y, 940)); o.visible_diffuse = False; [tube('w', [(r*math.cos(e), y+r*math.sin(e), 952), (r*math.cos(e), y+r*math.sin(e), 1150)], .9, chrome(), 8, 2) for e in (.5, 2.6, 4.7)]
     # roof: white beams across, glass bars along; daylight falls through
     boxes([(-1500, 1500, y-14, y+14, 1150, 1230) for y in range(-1400, 9000, 520)]+[(x-9, x+9, -1500, 9000, 1235, 1262) for x in range(-1500, 1501, 300)], wh, 'roof'); [mesh_obj('side', [(sx*1500, -1500, 0), (sx*1500, 9000, 0), (sx*1500, 9000, 1240), (sx*1500, -1500, 1240)], [(0, 1, 2, 3)], wh, False) for sx in (-1, 1)]; mesh_obj('endw', [(-1500, E_, 0), (1500, E_, 0), (1500, E_, 1240), (-1500, E_, 1240)], [(0, 1, 2, 3)], bl, False)
+    t = text('Hall 3', 520, wh, (-40, E_-6, 330), (math.pi/2, 0, 0), 'AnekLatin-ExpandedExtraBold', 4.); t.data.align_y = 'TOP_BASELINE'; ar = mesh_obj('ar', [(x*1.5, 0, z*1.5) for x, z in ((-26, -165), (26, -165), (26, 60), (108, -22), (145, 15), (0, 160), (-145, 15), (-108, -22), (-26, 60))], [(0, 1, 2, 8), (2, 3, 4, 5), (2, 5, 8), (8, 5, 6, 7)], wh, False); ar.location = (0, E_-8, 965)
     haze(2500, 14000, '#E3EDFF', 1., .55)
     hop = lambda t: 3.2*abs(math.sin(math.pi*t/11.))*ramp(t, 4, 12)
     def fn(f):

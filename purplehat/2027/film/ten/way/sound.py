@@ -19,8 +19,8 @@ def film():
     kick(80, 1); [by(f, -14, 1+i, .7*(-1)**i) for i, f in enumerate((77, 84, 90, 95, 99.5, 104))]; swoosh(112, -3, .5, -5, 0, 1.); arp(88, ('E4', 'A4', 'C#5', 'E5'), 16, -10); [play('vln.sus', m, 110+i*3.6, 6, -10, .8, -7) for i, m in enumerate(('A4', 'B4', 'C#5', 'D5', 'E5', 'F#5'))]; cymb(131, -6, .9)
     # ------------------------------------------------ 132 highway: out of the cloud
     chord(130, 14, ('D2', 'D3', 'A3', 'F#4', 'A4', 'D5', 'F#5'), -13, .3, .3); swoosh(141, 4, .4, -7, 0, .6); [harp(133+1.6*i, m, -10, -.5+.15*i) for i, m in enumerate(('A6', 'F#6', 'D6', 'C#6', 'A5', 'F#5', 'D5'))]; crash(143, -2); groove(143, 12, .8); bass(143, ((0, 'D2', 4), (4, 'F#2', 3), (8, 'A2', 3), (10, 'B2', 2)), 1); stabs(143, DM, (2, 6, 9), -8); groove(176, 8, .8); bass(176, ((0, 'E2', 3), (2, 'E2', 2), (4, 'G#2', 3), (6, 'B2', 2)), 1); stabs(176, E7, (3, 6), -8)
-    # "high" lands on 150..158; signs over the lens on 154 and 165; the mouth of the tunnel at 188
-    [(slap(150+2.6*i, 4+i, -7, .2), marh(150+2.6*i, m, -5)) for i, m in enumerate(('F#5', 'A5', 'C#6', 'D6'))]
+    # "high" lands on 143..150; signs over the lens on 154 and 165; the mouth of the tunnel at 188
+    [(slap(143+2.4*i, 4+i, -7, .2), marh(143+2.4*i, m, -5)) for i, m in enumerate(('F#5', 'A5', 'C#6', 'D6'))]
     for f, p in ((154, -.2), (165, .2)): by(f, -4, -3, p); put('drum', (V('Cajon/Cajon_hit1_fff_rr1', semis=-4, cut=.15), f, -7, 0, -9))
     for i, q in enumerate(np.arange(144, 188, 2.75)): put('hat', (S('perc_swoosh', semis=7, cut=.07), q, -19, .8*(-1)**i, -18))
     play('vla.sus', 'F#4', 165, 10, -10, .7, -8); play('vln.sus', 'A4', 165, 10, -10, .7, -8); play('vln.sus', 'B4', 176, 11, -9, .8, -8); swoosh(187, -4, .35, -5, 0, .9); arp(187, ('E3', 'B3', 'E4', 'G#4'), 4, -9, 'vc.spic'); fill(187, 4, -11, 2.2)
