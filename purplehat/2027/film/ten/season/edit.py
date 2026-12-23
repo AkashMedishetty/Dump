@@ -4,7 +4,7 @@ BEAT, BAR, END = 13, 52, 468
 CUTS = (('s01_box', 0, 52), ('s02_climb', 52, 182), ('s03_tree', 182, 286), ('s04_top', 286, 364), ('s05_mark', 364, 442), ('s06_inside', 442, 468))
 SET = dict(s03_tree='s02_climb', s04_top='s02_climb', s05_mark='s02_climb', s06_inside='s01_box')
 NAME = {}
-STILL = ((384, 424),)
+STILL = ((380, 426),)
 HITS = ((58, .7), (66, .4), (351, .35)); CALM = ((0, 1), (467, 468))
 INK = {k: 0 for k, _, _ in CUTS}
 TIP, ON, GO, HOPS = 58, 250, 325, 6                                                           # the box lies down; the bulbs light up from here; the dot jumps; in so many hops, a third of a beat each
