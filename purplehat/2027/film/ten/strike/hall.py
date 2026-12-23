@@ -17,7 +17,7 @@ def lens(f):
         t = f-600.; k = path_cam([(-40, (0, -2358, 214), (0, -1745, 236), 0., 32, 11., (0, -1745, 230)), (-33, (0, -2310, 206), (0, -1000, 226), 0., 31, 10., (0, -1000, 180))]+K[1:6])(t); return k
     return path_cam(K[4:])(f)
 # ------------------------------------------------------------------ light
-PARTY = dict(DUSK, sky=.20, win=1.15, winhex='#1C55EE', skyhex='#3F74FF', sun=.0, air=0.); WORK = dict(PARTY, az=189., el=37., sun=5.5, sunhex='#D6E2FF', sky=.20, skyhex='#86A9FF', win=1.25, winhex='#2A62F0', air=.0); MOON = dict(WORK, sun=15., sunhex='#EAF1FF', sky=.13, skyhex='#4F80F5', win=2.3, winhex='#BCD2FF')
+PARTY = dict(DUSK, sky=.20, win=1.15, winhex='#1C55EE', skyhex='#3F74FF', sun=.0, air=0.); WORK = dict(PARTY, az=189., el=37., sun=5.5, sunhex='#D6E2FF', sky=.20, skyhex='#86A9FF', win=1.25, winhex='#2A62F0', air=.0); MOON = dict(WORK, sun=8.5, sunhex='#D3E2FF', sky=.085, skyhex='#4F80F5', win=1.35, winhex='#8FB4FF')
 PARTY.update(az=189., el=37., sunhex='#C9DAFF')
 def mood(f):
     t = T_(f)
@@ -31,7 +31,7 @@ def build(F):
     if lo < 330: party_(FR, lo, hi)
     if hi > 285 or min(FR) > 440: bare_(FR, max(FR[0], 0) if FR[0] > 300 else lo, FR[-1])
     Cam(cam, lens, FR); each = WALL_.each if WALL_ and lo < 100 else None
-    def gr(f): t = T_(f); return dict(bloom=.11+.05*(1-ramp(t, 60, 90)), thr=1.05, vig=.14, contrast=1.09, sat=1.04, clean=1., ev=.10*(1-ramp(t, 60, 100))+.30*smooth(ramp(t, 360, 400)))
+    def gr(f): t = T_(f); return dict(bloom=.11+.05*(1-ramp(t, 60, 90)), thr=1.05, vig=.14, contrast=1.09, sat=1.04, clean=1., ev=.10*(1-ramp(t, 60, 100))-.10*smooth(ramp(t, 360, 400)))
     return each, gr
 WALL_ = None
 # ------------------------------------------------------------------ the door
@@ -42,7 +42,7 @@ def slide(f):
     if f < 556: return a*(1-in2(ramp(f, 444, 459.4))) if f > 440 else a
     return a*in2(ramp(f, 561, 574))
 WHERE = {}
-def leak(k=.13):
+def leak(k=.17):
     """The lattice lets a little light through everywhere, so the shadow of a branch lies on the whole door."""
     m = bpy.data.materials.new('b-lattice'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); t, o = nt.nodes.new('ShaderNodeBsdfTransparent'), nt.nodes.new('ShaderNodeOutputMaterial'); t.inputs[0].default_value = (k, k*1.05, k*1.2, 1); nt.links.new(t.outputs[0], o.inputs[0]); return m
 def door_(FR):
@@ -54,8 +54,8 @@ def door_(FR):
     bake(r, FR, [T3(-slide(f), y, 0) for f in FR])
     if max(FR) < 452: return
     # the moon of the yard: through a lattice that is the mark
-    on = lambda f: smooth(ramp(f, 462, 474))*(1-smooth(ramp(f, 557, 564))); s = sun('yard', (.12, .84, -.30), 1., '#E9F0FF', .42); s.visible_glossy = False; bake_value(s.data, 'energy', FR, [7.2*on(f) for f in FR]); d = Vector((.12, .84, -.30)).normalized(); fi = area('yardfill', (-500, -3300, 900), (0, y, 260), 900, 1., '#5E90FF'); fi.visible_glossy = False; bake_value(fi.data, 'energy', FR, [1.+2.0e7*smooth(ramp(f, 436, 458))*(1-smooth(ramp(f, 566, 580))) for f in FR]); C = MC; dist = 260.; W = MW
-    L_ = mark_loops(W); sx = [(p[:, 0], p[:, 1]) for p in L_]; bg = 3000.; o = cut_sheet('lattice', [(-bg, -bg), (bg, -bg), (bg, bg), (-bg, bg)], [p[::-1] if sum(p[i][0]*p[(i+1) % len(p)][1]-p[(i+1) % len(p)][0]*p[i][1] for i in range(len(p))) > 0 else p for p in L_], .2, leak()); o.data.materials.append(o.data.materials[0]); shade_only(o); s['dir'] = tuple(d); _, lv = gobo(s, (-150., y, 470.), 170, (1, 1), (60., 60.), 1., 110, 4, 170, (0, 0), 0); bpy.data.objects.remove(_); G0 = lv.matrix_world.copy(); bake(lv, FR, [G0 @ Matrix.Rotation(math.radians(1.6*math.sin(f*.09)+.8*math.sin(f*.21)), 4, 'Z') @ Matrix.Translation((2.*math.sin(f*.07), 0, 0)) for f in FR]); sh = [Matrix.Translation(C-d*(dist/d.y*1.)+Vector((1.1*math.sin(f*.05), 0, .7*math.sin(f*.037+1)))) for f in FR]; bake(o, FR, sh)
+    on = lambda f: smooth(ramp(f, 459.5, 468))*(1-smooth(ramp(f, 557, 564))); s = sun('yard', (.12, .84, -.30), 1., '#E9F0FF', .25); s.visible_glossy = False; bake_value(s.data, 'energy', FR, [7.2*on(f) for f in FR]); d = Vector((.12, .84, -.30)).normalized(); fi = area('yardfill', (-500, -3300, 900), (0, y, 260), 900, 1., '#5E90FF'); fi.visible_glossy = False; bake_value(fi.data, 'energy', FR, [1.+2.6e7*smooth(ramp(f, 432, 456))*(1-smooth(ramp(f, 566, 580))) for f in FR]); C = MC; dist = 430.; W = MW
+    L_ = mark_loops(W); sx = [(p[:, 0], p[:, 1]) for p in L_]; bg = 3000.; o = cut_sheet('lattice', [(-bg, -bg), (bg, -bg), (bg, bg), (-bg, bg)], [p[::-1] if sum(p[i][0]*p[(i+1) % len(p)][1]-p[(i+1) % len(p)][0]*p[i][1] for i in range(len(p))) > 0 else p for p in L_], .2, leak()); o.data.materials.append(o.data.materials[0]); shade_only(o); s['dir'] = tuple(d); _, lv = gobo(s, (-262., y, 610.), 170, (1, 1), (30., 30.), 1., 90, 4, 44, (0, 0), 0); bpy.data.objects.remove(_); G0 = lv.matrix_world.copy(); bake(lv, FR, [G0 @ Matrix.Scale(4.4, 4) @ Matrix.Rotation(math.radians(1.6*math.sin(f*.09)+.8*math.sin(f*.21)), 4, 'Z') @ Matrix.Translation((.6*math.sin(f*.07), 0, 0)) for f in FR]); sh = [Matrix.Translation(C-d*(dist/d.y*1.)+Vector((1.1*math.sin(f*.05), 0, .7*math.sin(f*.037+1)))) for f in FR]; bake(o, FR, sh)
 # ------------------------------------------------------------------ work light under the roof
 def lamps_(FR, lo, hi):
     wt = coat('b-shade', '#F4F6FB', .35, .04); ys = (1300., 450., -400., -1150.)
