@@ -20,4 +20,4 @@ def build(F):
     a = area('wall', (0, YW-15, ZW+w.H*.55), (0, 0, 60), w.W*.75, 1., '#FFC37A', w.H*.6); b = area('wallb', (0, YW-18, ZW+w.H*.5), (0, 0, 200), w.W, 1., '#3F78FF', w.H)
     for l, e in ((a, 1.5e7), (b, 1.5e7)): l.visible_glossy = False; bake_value(l.data, 'energy', FR, [e*P(f)**1.5+10 for f in FR])
     pc = path_cam([(-3, (hx.x+2., YW-7, hx.z+1), (hx.x+2., YW, hx.z+1), 16., 40, 13.), (0, (hx.x+2., YW-9, hx.z+1), (hx.x+2., YW, hx.z+1), 14., 40, 13.), (5, (hx.x+4, YW-62, hx.z-2), (hx.x, YW, hx.z), 8., 34, 10.), (14, (150, YW-560, 330), (0, YW, 400), -6., 26, 9.), (28, (-60, YW-1130, 170), (0, YW, 330), 4., 24, 9.), (42, (-14, YW-1390, 40), (0, YW, 330), 0., 24, 9.), (58, (0, YW-1330, 22), (0, YW, 318), 0., 24, 9.), (76, (0, YW-1190, 20), (0, YW, 318), 0., 24, 9.), (88, (0, YW-900, 90), (0, YW-60, 560), 0., 23, 9.)])
-    Cam(cam, lambda f: pc(T_(f)), FR); return w.each, lambda f: dict(bloom=.13, thr=1.05, vig=.14, contrast=1.10, sat=1.04)
+    Cam(cam, lambda f: pc(T_(f)), FR); return w.each, lambda f: dict(bloom=.13, thr=1.05, vig=.14, contrast=1.10, sat=1.04, clean=1.)

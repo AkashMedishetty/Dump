@@ -204,3 +204,46 @@ def light_up(l, BK, EK, FR, on, beam=1., eye=14.):
         o = put(me, l.head, None, 'lit'); o.visible_shadow = o.visible_diffuse = False; v = [float(k*on(f)) for f in FR]; o['on'] = v[0]
         if me is BK: o.visible_glossy = True; bake_vis(o, FR, [q > 1e-3 for q in v])
         bake_value(o, '["on"]', FR, v)
+# ------------------------------------------------------------------ chairs, tables
+def chair_mesh():
+    """A conference chair, 85 cm high: white shell back, blue cushion, chrome legs. The sitter looks along +y; the middle of the seat over 0."""
+    ch, bl, wh = chrome(), principled('a-seat', '#1C55EE', rough=.75, spec=.2, sheen=.3, sheen_tint='#9DBDFF'), coat('a-shell2', '#F6F7FB', .32, .04); P = []
+    def pad(w, d, h, bulge, n=14, m=14, e=4.):
+        u = np.linspace(-1, 1, n); V = []
+        for s in (1, -1):
+            for a in u:
+                for b in np.linspace(-1, 1, m): k = 1-max(abs(a), abs(b))**8; x = a*(w/2)*(1-.045*b*b); y = b*(d/2)*(1-.045*a*a); V.append((x, y, s*(h/2*k**.4+bulge*(1-a*a)*(1-b*b)*(s > 0))))
+        F = [(s*n*m+i*m+j, s*n*m+(i+1)*m+j, s*n*m+(i+1)*m+j+1, s*n*m+i*m+j+1)[::(1 if s == 0 else -1)] for s in (0, 1) for i in range(n-1) for j in range(m-1)]; return np.array(V), F
+    V, F = pad(46, 45, 6.5, 2.); P.append((V+[0, 1, 45.], F, 1)); V, F = pad(45, 40, 2.6, .0); y = V[:, 0]**2*.010; V = np.stack([V[:, 0], -22.-V[:, 2]+y-(V[:, 1]+20)*.13, 65.5+V[:, 1]*.98], 1); P.append((V, [q[::-1] for q in F], 2)); V2, F2 = pad(39, 33, 3.0, .8); V2 = np.stack([V2[:, 0], -20.2+V2[:, 2]+V2[:, 0]**2*.010-(V2[:, 1]+20)*.13, 65.5+V2[:, 1]*.98], 1); P.append((V2, F2, 1))
+    for sx in (-1, 1):
+        x = sx*20.5; P.append((*tube_mesh(bez((x, 21.5, .9), (x, 19.5, 40), (x, 14, 41.6), (x, -16, 41.6), (x, -21.5, 46.), (sx*17, -26.5, 80), n=8), 1.1, 12, 2), 0)); P.append((*tube_mesh([(x, -15, 41), (x, -25, .9)], 1.1, 12, 2), 0))
+        for y_ in (21.5, -25): P.append((*tube_part((x, y_, 0), (x, y_, 3), 1.6, 12), 0))
+    P.append((*tube_part((-20.5, 14, 40.5), (20.5, 14, 40.5), .9, 12), 0)); return link_out(merged('chair', P, [ch, bl, wh]))
+def table_mesh(R=86., h=75.):
+    """A round table under a white cloth that falls to the floor in folds; on it a small lamp and glasses."""
+    cl = principled('a-cloth', '#F7F8FB', rough=.85, spec=.15, sheen=.3); n, m = 288, 12; a = np.linspace(0, 2*math.pi, n+1)[:-1]; V = [(0, 0, h)]; F = []
+    prof = [(R*.6, h, 0), (R*.95, h, 0), (R*.995, h-.6, 0), (R+.4, h-3, .15)]+[(R+1+7*u, h-3-(h-3.8)*u, .15+u*.95) for u in np.linspace(.1, 1, m)]
+    for r, z, k in prof: w = r+k*3.6*np.sin(a*24+.8*np.sin(a*5))+k*1.4*np.sin(a*11+1); V += list(zip(w*np.cos(a), w*np.sin(a), np.full(n, z)))
+    F += [(0, 1+i, 1+(i+1) % n) for i in range(n)]+[(1+j*n+i, 1+(j+1)*n+i, 1+(j+1)*n+(i+1) % n, 1+j*n+(i+1) % n) for j in range(len(prof)-1) for i in range(n)]; P = [(V, F, 0)]
+    br, gl, em = brass(), principled('a-glass', '#DCE6F5', rough=.05, spec=.8, metal=.6), nolight(emission('a-tlamp', '#FFC670', 5.)); P += [(*tube_part((0, 0, h), (0, 0, h+1.2), 7, 32), 1), (*tube_part((0, 0, h+1.2), (0, 0, h+1.21), 7, 32, .1), 1), (*tube_part((0, 0, h+1), (0, 0, h+24), .8, 14), 1), (*ball_part((0, 0, h+30), 8.5, (1, 1, 1), 16, 24), 3)]
+    for i in range(8): q = 2*math.pi*i/8; c = (58*math.cos(q), 58*math.sin(q)); P += [(*tube_part((*c, h), (*c, h+.6), 3.2, 16), 2), (*tube_part((*c, h), (*c, h+9), .4, 8), 2), (*tube_part((*c, h+9), (*c, h+18), 2.2, 16, 3.6), 2)]
+    return link_out(merged('table', P, [cl, br, gl, em]))
+# ------------------------------------------------------------------ the mark on the wall, drawn from the brand's own data
+def mark_pic(w, h, W, cx, cy, draw=1., dots=1., ss=2):
+    """The PhE mark, W wide, its middle at cx, cy (pixels). draw 0..1: how far the strokes are; dots: how many of the dots, as a part. Returns 0..1."""
+    k = W/LOGO['width']*ss; im = Image.new('L', (w*ss, h*ss), 0); d = ImageDraw.Draw(im); T = lambda x, y: (cx*ss+(x-LOGO['width']/2)*k, cy*ss+(y-LOGO['height']/2)*k); r = LOGO['w']/2*k; S_ = LOGO['strokes']; n = len(S_)
+    for i, s in enumerate(S_):
+        u = smooth(clamp(draw*(1+.55*(n-1)/n)-.55*i/n)/1.) if draw < 1 else 1.
+        if u <= 0: continue
+        p = np.array(s['pts'], float); q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; g = np.arange(0, q[-1]*u+.01, .8); X = np.stack([np.interp(g, q, p[:, 0]), np.interp(g, q, p[:, 1])], 1)
+        for x, y in X: x, y = T(x, y); d.ellipse([x-r, y-r, x+r, y+r], fill=255)
+    for i, o in enumerate(LOGO['dots']):
+        u = back(clamp(dots*len(LOGO['dots'])-i), 1.8); 
+        if u > 0: x, y = T(o['x'], o['y']); R = LOGO['rd']*k*u; d.ellipse([x-R, y-R, x+R, y+R], fill=255)
+    return np.asarray(im.resize((w, h), Image.BOX), np.float32)/255
+def type_pic(a, s, px, cx, y, face='ExpandedSemiBold', n=99., ss=2):
+    """A line of type, centred, letter by letter (n may be a fraction), laid over a (0..1)."""
+    from PIL import ImageFont
+    f = ImageFont.truetype('/opt/phe/ttf/AnekLatin-%s.ttf' % face, px*ss); h, w = a.shape; im = Image.new('L', (w*ss, h*ss), 0); d = ImageDraw.Draw(im); x = cx*ss-f.getlength(s)/2
+    for i, c in enumerate(s): u = clamp(n-i); d.text((x, y*ss+(1-out3(u))*px*.5*ss), c, font=f, fill=int(255*u), anchor='ls'); x += f.getlength(s[:i+1])-f.getlength(s[:i])
+    return np.maximum(a, np.asarray(im.resize((w, h), Image.BOX), np.float32)/255)

@@ -2,7 +2,7 @@
 from ten.allset.things import *
 A = START['s05_light']; BOUNCES = (3, 1); ZR = 800.; YS = [60.+215*i for i in range(9)]; XS = (-520., -315., -125., 125., 315., 520.); HX_, HY_, LOOK = 0., 1420., 34
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(24); H_ = hall(F, lambda f: dict(DUSK, sky=.10, win=1.15), shafts=False); neutral_floor(H_); H = Heads(13.); BK, EK = beam_kit('#CFE0FF'), eye_kit(); GB = beam_kit('#FFC36E'); me = truss_mesh()
+    FR = list(F); T_ = lambda f: f-A; cam = begin(24); H_ = hall(F, lambda f: dict(DUSK, sky=.10, win=1.15), shafts=False); neutral_floor(H_); H = Heads(13.); BK, EK = beam_kit('#CFE0FF'), eye_kit(); GB = beam_kit('#FFB52E'); me = truss_mesh()
     for r, y in enumerate(YS):
         for i in range(-3, 3): put(me, None, Matrix.Translation((i*TL, y, ZR)))
         for c, x in enumerate(XS):
@@ -10,7 +10,7 @@ def build(F):
             p1 = (sg*(1.15+.25*hash1(k, 3)) if alt else sg*(-.75-.3*hash1(k, 4))); t1 = .62+.25*hash1(k, 5)
             pan = lambda f, t0=t0, p1=p1, k=k: 3.0*(hash1(k, 6)-.5)*(1-back(ramp(T_(f), t0-3, t0+9), 1.3))+p1*back(ramp(T_(f), t0-3, t0+9), 1.3)+.30*math.sin((T_(f)-t0)*.075+k)*ramp(T_(f), t0+6, t0+20)
             tilt = lambda f, t0=t0, t1=t1, k=k: -.1+(t1+.1)*back(ramp(T_(f), t0-2, t0+8), 1.9)+.12*math.sin((T_(f)-t0)*.10+k*2)*ramp(T_(f), t0+6, t0+20)
-            pose_lamp(l, FR, pan, tilt); light_up(l, GB if (r+2*c) % 7 == 0 else BK, EK, FR, lambda f, t0=t0: 0. if T_(f) < t0+3 else 1.+1.5*math.exp(-(T_(f)-t0-3)/2.5), .85, 13.)
+            pose_lamp(l, FR, pan, tilt); light_up(l, GB if (r+2*c) % 7 == 0 else BK, EK, FR, lambda f, t0=t0: 0. if T_(f) < t0+3 else 1.+1.5*math.exp(-(T_(f)-t0-3)/2.5), .40, 13.)
     # the one that turns round: big, near, with everything that belongs to it
     HM = H.M; hl = Lamp(HM, None, (HX_, HY_, ZR-15), 20., hero=True); hl.optics(HM, '#EAF2FF', 1.); put(me, None, Matrix.Translation((-TL/2, HY_, ZR)))
     u = lambda f: back(ramp(T_(f), LOOK-6, LOOK+8), 1.5); pose_lamp(hl, FR, lambda f: math.pi*.95*(1-u(f)), lambda f: .55+(1.42-.55)*u(f)); op = lambda f: ramp(T_(f), LOOK+4, LOOK+20)
