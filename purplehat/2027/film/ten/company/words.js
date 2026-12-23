@@ -25,7 +25,7 @@ const act = {
   c07_good(t) {              // raised like a glass, and a wave goes through both words
     SMALLY = 1345; const H = 40, v = i => back(ramp(t, 26 + i * 2, 36 + i * 2), 1.8), wave = (t, i) => -34 * Math.pow(Math.max(0, sin(PI * ramp(t, H + 8 + i * 2.2, H + 20 + i * 2.2))), 2), o = 1 - smooth(ramp(t, 100, 109));
     comp(i => ({ dy: wave(t, i), a: o })); up('good', i => { const u = v(i); return u <= 0 ? null : { dy: 150 * (1 - u) + wave(t, i + 1), a: clamp(u * 2) * o } }) },
-  c08_mark(t) { say('PurpleHat Events', 'S', 64, 1010, t, 44, 98, WHI); say('We compose experiences.', 'M', 46, 1086, t, 54, 100, WHI) }
+  c08_mark(t) { say('PurpleHat Events', 'S', 64, 1064, t, 40, 144, WHI); say('We compose experiences.', 'M', 46, 1138, t, 50, 144, WHI); cta(t - 83, ['Who plans', 'your annual day?'], { px: 84, yb: 1330, at: 13, press: 39, out: 61 }) }
 };
 // how many are here
 const K = [[0, 1], [38, 1], [41, 2], [150, 2], [174, 2], [177, 3], [234, 3], [241, 5], [247, 7], [300, 24], [312, 24], [330, 27], [378, 32], [390, 34], [440, 58], [468, 64], [508, 70], [562, 299]];
