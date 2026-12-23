@@ -27,7 +27,7 @@ def add_mat(name, hex_, k=1., soft=(.12, .10), smoke=.6, scale=.004):
 # ------------------------------------------------------------------ the hall
 MORN = dict(az=212., el=22., sun=8.5, sunhex='#FFDDB0', sky=.40, skyhex='#8FB4FF', win=2.6, winhex='#DCE9FF', air=.05)
 DUSK = dict(az=205., el=14., sun=.0, sunhex='#FFB468', sky=.085, skyhex='#3F74FF', win=.85, winhex='#1F5BEE', air=.0)
-GOLD = dict(az=211., el=24., sun=8., sunhex='#FFC88A', sky=.27, skyhex='#7FA9FF', win=2.2, winhex='#F2F1F6', air=.05)
+GOLD = dict(az=211., el=24., sun=9., sunhex='#FFC88A', sky=.38, skyhex='#7FA9FF', win=2.2, winhex='#F2F1F6', air=.05)
 def sun_dir(az, el): a, e = math.radians(az), math.radians(el); return Vector((-math.cos(a)*math.cos(e), -math.sin(a)*math.cos(e), -math.sin(e)))
 def blend(a, b, u):
     o = {}
@@ -69,9 +69,9 @@ def hall(F, mood, back=False, shafts=True):
     if back: ghost(mesh_obj('sky', [(-HX, Y1+56, 0), (HX, Y1+56, 0), (HX, Y1+56, HZ), (-HX, Y1+56, HZ)], [(0, 1, 2, 3)], m, False))
     # roof: white deck, deep girders, purlins, a ridge of ducts
     B = [(-HX, HX, Y0, Y1, HZ, HZ+10)]
-    for y in np.arange(Y0+70, Y1, 280.): B += [(-HX, HX, y-17, y+17, HZ-70, HZ-62, 1), (-HX, HX, y-17, y+17, HZ-6, HZ, 1), (-HX, HX, y-2, y+2, HZ-70, HZ, 1)]+[(x-1, x+1, y-15, y+15, HZ-62, HZ-6, 1) for x in range(-800, 801, 200)]
-    for x in np.arange(-800, 801, 200.): B += [(x-7, x+7, Y0, Y1, HZ-34, HZ-29, 1), (x-1.5, x+1.5, Y0, Y1, HZ-34, HZ, 1)]
-    ghost(boxes(B, [plaster('a-roof', '#F1F4FA', '#DCE5F6'), principled('a-girder', '#7F9FE0', rough=.5, spec=.35)], 'roof')); H['steel'] = st
+    for y in np.arange(Y0+70, Y1, 280.): B += [(-HX, HX, y-14, y+14, HZ-58, HZ-52), (-HX, HX, y-14, y+14, HZ-6, HZ), (-HX, HX, y-1.5, y+1.5, HZ-58, HZ)]
+    for x in np.arange(-800, 801, 200.): B += [(x-5, x+5, Y0, Y1, HZ-14, HZ-1)]
+    ghost(boxes(B, st, 'roof')); H['steel'] = st
     # what shapes the sun: a black sheet with the windows cut out, and their bars
     B = []; X_ = -HX-24; big = 6000.; ed = [-big]+[e_ for y in WY for e_ in (y-WW/2, y+WW/2)]+[big]
     for a, b in zip(ed[::2], ed[1::2]): B.append((X_-1, X_+1, a, b, -100, big))
@@ -80,9 +80,6 @@ def hall(F, mood, back=False, shafts=True):
         for i in range(1, 3): u = y-WW/2+WW*i/3; B.append((X_-1, X_+1, u-5.5, u+5.5, WZ0, WZ1))
         for j in range(1, 7): z = WZ0+(WZ1-WZ0)*j/7; B.append((X_-1, X_+1, y-WW/2, y+WW/2, z-5, z+5))
     sh = shade_only(boxes(B, principled('gobo', '#000000'), 'stencil')); H['stencil'] = sh
-    # the polished floor throws the sun back up: windows of light on the roof. A second sun from below, through the same windows turned upside down
-    H['floor'].visible_shadow = False; el2 = 49.; up = sun('bounce', (0, 0, 1), 1., '#FFFFFF', 1.2); up.visible_glossy = False; bake(up, FR, [Matrix.Diagonal((1, 1, -1)).to_4x4() @ sun_dir(q['az'], el2).to_track_quat('-Z', 'Y').to_matrix().to_4x4() if False else Vector((sun_dir(q['az'], el2).x, sun_dir(q['az'], el2).y, -sun_dir(q['az'], el2).z)).to_track_quat('-Z', 'Y').to_matrix().to_4x4() for q in Q]); bake_value(up.data, 'energy', FR, [.42*q['sun'] for q in Q]); [bake_value(up.data, 'color', FR, [_c('#FFDCA8')[i] for q in Q], i) for i in range(3)]
-    m2 = sh.data.copy(); o2 = shade_only(link(bpy.data.objects.new('stencil2', m2))); o2.scale = (1, 1, -1); o2.location = (0, 0, -101)
     # light standing in the air behind the windows
     if shafts and max(q['air'] for q in Q) > 0:
         d = sun_dir(q0['az'], q0['el']); m, k = add_mat('a-air', '#FFFFFF', 1., (.30, .1), .45, .0035); en = m.node_tree.nodes['e']; [bake_value(m.node_tree, en.inputs[0].path_from_id('default_value'), FR, [_c(q['sunhex'])[i]*(1 if i == 0 else 1.0) for q in Q], i) for i in range(3)]; bake_value(m.node_tree, m.node_tree.nodes['k'].outputs[0].path_from_id('default_value'), FR, [q['air'] for q in Q]); V, Fc, U = [], [], []
@@ -165,7 +162,7 @@ def pose_lamp(l, FR, pan, tilt):
 GOLD_, WHT_, BLU_ = np.array([1.02, .47, .045], np.float32), np.array([1.55, 1.55, 1.6], np.float32), np.array([.040, .115, .90], np.float32)
 class Wall:
     """An LED wall: nx x nz tiles of 50 cm, every tile an object with its own piece of the picture. Its face looks along -y. The picture is redrawn for every frame by each(f)."""
-    def __init__(s, nx, nz, y, z0, FR, pic, px=20, dots=True, gain=1., q=24.9, grid_=False):
+    def __init__(s, nx, nz, y, z0, FR, pic, px=20, dots=True, gain=1., q=24.9):
         s.nx, s.nz, s.y, s.z0, s.pic, s.W, s.H = nx, nz, y, z0, pic, nx*50., nz*50.; w, h = nx*px, nz*px; s.size = (w, h); s.im = bpy.data.images.new('led', w, h, alpha=False, float_buffer=True, is_data=True)
         m = bpy.data.materials.new('a-led'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; uv = N('ShaderNodeUVMap'); tx = N('ShaderNodeTexImage'); tx.image = s.im; tx.interpolation = 'Linear'; tx.extension = 'EXTEND'; K(uv.outputs[0], tx.inputs[0]); e = N('ShaderNodeEmission'); at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = gain; K(at.outputs['Fac'], mu.inputs[0]); K(tx.outputs[0], e.inputs[0]); K(mu.outputs[0], e.inputs[1]); gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .35; gl.inputs[0].default_value = (.035, .04, .06, 1); ad = N('ShaderNodeAddShader'); K(e.outputs[0], ad.inputs[0]); K(gl.outputs[0], ad.inputs[1]); o = N('ShaderNodeOutputMaterial')
         if dots:                                                                              # single diodes, only seen from near
@@ -173,12 +170,6 @@ class Wall:
             def M(op, *a): q = N('ShaderNodeMath'); q.operation = op; [K(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate(a)]; return q.outputs[0]
             def R(x, a, b, c, d): r = N('ShaderNodeMapRange'); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = a, b, c, d; K(x, r.inputs[0]); return r.outputs[0]
             pi_ = .78125; fx, fz = (M('SUBTRACT', M('FRACT', M('DIVIDE', sp.outputs[i], pi_)), .5) for i in (0, 2)); d = M('SQRT', M('ADD', M('MULTIPLY', fx, fx), M('MULTIPLY', fz, fz))); dot = R(d, .26, .36, 3.4, .10); near = R(cd.outputs['View Z Depth'], 16., 44., 1., 0.); f = M('ADD', M('MULTIPLY', dot, near), M('SUBTRACT', 1., near)); K(M('MULTIPLY', mu.outputs[0], f), e.inputs[1])
-        if grid_:                                                                             # an outdoor wall seen from five metres: pixels of 2.5 cm, a dark thread between them
-            tc = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); K(tc.outputs['Object'], sp.inputs[0])
-            def M(op, *a): q_ = N('ShaderNodeMath'); q_.operation = op; [K(v, q_.inputs[i]) if hasattr(v, 'links') else setattr(q_.inputs[i], 'default_value', v) for i, v in enumerate(a)]; return q_.outputs[0]
-            f = 1.
-            for ax in (0, 2): d = M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('DIVIDE', M('ADD', sp.outputs[ax], 25.), 2.5)), .5)); r = N('ShaderNodeMapRange'); r.inputs[1].default_value = .30; r.inputs[2].default_value = .46; r.inputs[3].default_value = 1.10; r.inputs[4].default_value = .66; K(d, r.inputs[0]); j = N('ShaderNodeMapRange'); j.inputs[1].default_value = 24.3; j.inputs[2].default_value = 24.75; j.inputs[3].default_value = 1.; j.inputs[4].default_value = .45; K(M('ABSOLUTE', sp.outputs[ax]), j.inputs[0]); f = M('MULTIPLY', f, M('MULTIPLY', r.outputs[0], j.outputs[0]))
-            K(M('MULTIPLY', mu.outputs[0], f), e.inputs[1])
         K(ad.outputs[0], o.inputs[0]); nolight(m); bk = principled('a-tileback', '#10184E', rough=.5, spec=.4); eg = alu('a-edge', '#D3D8E2', .28, 0, .4); s.tiles = []; s.m = m
         for j in range(nz):
             for i in range(nx):
@@ -230,13 +221,13 @@ def chair_mesh():
     P.append((*tube_part((-20.5, 14, 40.5), (20.5, 14, 40.5), .9, 12), 0)); return link_out(merged('chair', P, [ch, bl, wh]))
 def table_mesh(R=86., h=75.):
     """A round table under a white cloth that falls to the floor in folds; on it a small lamp and glasses."""
-    cl = principled('a-cloth', '#DDE4F2', rough=.8, spec=.2, sheen=.4); n, m = 288, 12; a = np.linspace(0, 2*math.pi, n+1)[:-1]; V = [(0, 0, h)]; F = []
+    cl = principled('a-cloth', '#F7F8FB', rough=.85, spec=.15, sheen=.3); n, m = 288, 12; a = np.linspace(0, 2*math.pi, n+1)[:-1]; V = [(0, 0, h)]; F = []
     prof = [(R*.6, h, 0), (R*.95, h, 0), (R*.995, h-.6, 0), (R+.4, h-3, .15)]+[(R+1+7*u, h-3-(h-3.8)*u, .15+u*.95) for u in np.linspace(.1, 1, m)]
-    for r, z, k in prof: w = r+k*7.5*(np.abs(np.sin(a*9+.7*np.sin(a*4)))**.7*2-1)+k*2.2*np.sin(a*23+1); V += list(zip(w*np.cos(a), w*np.sin(a), np.full(n, z)))
+    for r, z, k in prof: w = r+k*3.6*np.sin(a*24+.8*np.sin(a*5))+k*1.4*np.sin(a*11+1); V += list(zip(w*np.cos(a), w*np.sin(a), np.full(n, z)))
     F += [(0, 1+i, 1+(i+1) % n) for i in range(n)]+[(1+j*n+i, 1+(j+1)*n+i, 1+(j+1)*n+(i+1) % n, 1+j*n+(i+1) % n) for j in range(len(prof)-1) for i in range(n)]; P = [(V, F, 0)]
-    br, gl, em = brass(), principled('a-glass', '#DCE6F5', rough=.03, spec=.9, metal=.95), nolight(emission('a-tlamp', '#FFC670', 5.)); nap, pl = ink_blue('a-napkin', '#1C55EE', .5, .1), coat('a-plate', '#FFFFFF', .15, .02); P += [(*tube_part((0, 0, h), (0, 0, h+1.2), 7, 32), 1), (*tube_part((0, 0, h+1.2), (0, 0, h+1.21), 7, 32, .1), 1), (*tube_part((0, 0, h+1), (0, 0, h+24), .8, 14), 1), (*ball_part((0, 0, h+30), 8.5, (1, 1, 1), 16, 24), 3)]
-    for i in range(8): q = 2*math.pi*i/8; c = (58*math.cos(q), 58*math.sin(q)); P += [(*tube_part((*c, h), (*c, h+.6), 3.6, 16), 2), (*tube_part((*c, h), (*c, h+10), .5, 8), 2), (*tube_part((*c, h+10), (*c, h+21), 2.6, 20, 4.4), 2)]; c = (66*math.cos(q+.25), 66*math.sin(q+.25)); P += [(*tube_part((*c, h), (*c, h+1.2), 9, 28, 13), 5), (*tube_part((*c, h+1.2), (*c, h+1.21), 13, 28, .1), 5), (*tube_part((*c, h+1.2), (*c, h+15), 5., 14, .4), 4)]
-    return link_out(merged('table', P, [cl, br, gl, em, nap, pl]))
+    br, gl, em = brass(), principled('a-glass', '#DCE6F5', rough=.05, spec=.8, metal=.6), nolight(emission('a-tlamp', '#FFC670', 5.)); P += [(*tube_part((0, 0, h), (0, 0, h+1.2), 7, 32), 1), (*tube_part((0, 0, h+1.2), (0, 0, h+1.21), 7, 32, .1), 1), (*tube_part((0, 0, h+1), (0, 0, h+24), .8, 14), 1), (*ball_part((0, 0, h+30), 8.5, (1, 1, 1), 16, 24), 3)]
+    for i in range(8): q = 2*math.pi*i/8; c = (58*math.cos(q), 58*math.sin(q)); P += [(*tube_part((*c, h), (*c, h+.6), 3.2, 16), 2), (*tube_part((*c, h), (*c, h+9), .4, 8), 2), (*tube_part((*c, h+9), (*c, h+18), 2.2, 16, 3.6), 2)]
+    return link_out(merged('table', P, [cl, br, gl, em]))
 # ------------------------------------------------------------------ the mark on the wall, drawn from the brand's own data
 def mark_pic(w, h, W, cx, cy, draw=1., dots=1., ss=2):
     """The PhE mark, W wide, its middle at cx, cy (pixels). draw 0..1: how far the strokes are; dots: how many of the dots, as a part. Returns 0..1."""

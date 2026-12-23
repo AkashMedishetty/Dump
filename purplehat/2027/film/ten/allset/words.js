@@ -1,16 +1,16 @@
 // "All set." The word "set" stays; what comes beside it pushes it a little to its side of the line. Words: up on two chains, head under a band, sun over the horizon, alight lamp by lamp, re typed twice, all in place.
-const FS = 158, STAY = 'set', GAP = '', NAMEAT = {s02_up:46, s03_head:26, s04_sun:28, s05_light:26, s06_re:30, s07_all:30};
+const FS = 158, STAY = 'set', GAP = '', NAMEAT = {s02_up:50, s03_head:26, s04_sun:28, s05_light:26, s06_re:30, s07_all:30};
 const W = s => wid(s, X(FS)), XR = () => 930 - W('set'), XU = () => 930 - W('set up'), XA = () => 930 - W('set alight'), XD = () => 930 - W('set.');
 const slide = (t, a, b, x0, x1, s = 1.2) => mix(x0, x1, back(ramp(t, a, b), s));
 const setAt = (x, fn) => word('set', x, Y0, FS, fn || (() => ({})));
 const lean = (t, a, b, k = .22) => ({ k: k * sin(PI * ramp(t, a, b)) });
 const act = {
   s01_empty(t) {             // "set" stands in the hall until frame 40 (px from ten/where.py), then it flies to its place
-    if (t < 41 || t >= 66) return; const u = ramp(t, 40, 55), e = 1 - Math.pow(1 - u, 3.2), S = START_, q = mix(S.px, FS, back(u, 1.1)), x = mix(S.x, XU(), e), y = mix(S.y, Y0, e) - 60 * sin(PI * u);
+    if (t < 41 || t >= 72) return; const u = ramp(t, 40, 55), e = 1 - Math.pow(1 - u, 3.2), S = START_, q = mix(S.px, FS, back(u, 1.1)), x = mix(S.x, XU(), e), y = mix(S.y, Y0, e) - 60 * sin(PI * u);
     word('set', x, y, q, i => ({ r: -5 * sin(PI * ramp(t, 41 + i * 2, 56 + i * 2)), dy: -24 * sin(PI * ramp(t, 54 + i * 2, 61 + i * 2)) })) },
-  s02_up(t) { t -= 6;        // hoisted on two chains, in pulls; it swings a little when it is there
+  s02_up(t) {                // hoisted on two chains, in pulls; it swings a little when it is there
     setAt(XU(), i => ({ dy: -16 * kick(t, 24, 3) * Math.abs(sin((t - 24) * .9 - i)) - 16 * kick(t, 30, 3) * Math.abs(sin((t - 30) * .9 - i)) }));
-    const T0 = 24, T1 = 42; if (t < T0) return; const n = 5, u = ramp(t, T0, T1) * n, k = Math.floor(u), e = Math.min(1, (k + smooth(clamp((u - k) * 1.5))) / n), x = XU() + W('set '), w = W('up'), y = Y0 + 560 * (1 - e), r = 3.2 * sin((t - T0) * .42) * exp(-Math.max(0, t - T1) / 9) * (t < T1 ? .7 : 1);
+    const T0 = 30, T1 = 52; if (t < T0) return; const n = 5, u = ramp(t, T0, T1) * n, k = Math.floor(u), e = Math.min(1, (k + smooth(clamp((u - k) * 1.5))) / n), x = XU() + W('set '), w = W('up'), y = Y0 + 560 * (1 - e), r = 3.2 * sin((t - T0) * .42) * exp(-Math.max(0, t - T1) / 9) * (t < T1 ? .7 : 1);
     g.save(); g.translate(x + w / 2, y - 330); g.rotate(r * PI / 180); g.translate(-x - w / 2, -y + 330); word('up', x, y, FS, () => ({}));
     const a = 1 - smooth(ramp(t, T1 + 6, T1 + 13)); if (a > 0) { g.globalAlpha = a; g.strokeStyle = RED; g.lineCap = 'round'; for (const p of [.27, .76]) { const cx = x + w * p, top = y - FS * .56; for (let i = 0; i < 26; i++) { const yy = top - 14 - i * 25; if (yy < Y0 - 330) break; g.lineWidth = 6; g.beginPath(); if (i % 2) { g.moveTo(cx, yy); g.lineTo(cx, yy - 17) } else g.ellipse(cx, yy - 8, 6, 12, 0, 0, 7); g.stroke() } } } g.restore() },
   s03_head(t) {              // "head" drops in on the beat; a band with two cups comes down over it, and off again
@@ -41,7 +41,6 @@ let START_ = { x: 137, y: 1245, px: 385 };
 const CK = [[56, 420], [72, 420], [84, 560], [144, 560], [154, 705], [204, 705], [214, 790], [288, 790], [300, 1035], [350, 1035], [360, 1090], [371, 1040], [384, 1040], [394, 1065], [408, 1065], [420, 1085], [432, 1085], [444, 1100], [516, 1109], [528, 1110]];
 const clock = f => { if (f >= 528) return 1110; for (let i = 1; i < CK.length; i++) if (f < CK[i][0]) return mix(CK[i - 1][1], CK[i][1], smooth(ramp(f, CK[i - 1][0], CK[i][0]))); return 1110 };
 function over(f, s, t) {
-  if (s === 's08_mark') cta(f - 612, ['Who sets', 'your stage?'], { yb: 1400, at: 24, press: 48, out: 104 });
   if (f < 56 || f > 552) return; const k = back(ramp(f, 56, 63), 1.6) * (1 - smooth(ramp(f, 542, 550))) * (1 + .10 * kick(f, 528, 3.5) * cos((f - 528) * .8)); if (k <= 0) return; g.font = PF; const m = Math.round(clock(f)), S = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'), D = Math.max(...'0123456789'.split('').map(d => g.measureText(d).width)), cw = g.measureText(':').width, tw = 4 * D + cw, tick = back(ramp(f, 529, 535), 2.2);
   pill(tw + 52 * clamp(tick), k, BLU, (x, y) => { let q = x; for (const c of S) { const w = c === ':' ? cw : D; g.fillText(c, q + (w - g.measureText(c).width) / 2, c === ':' ? y - 2 : y); q += w } if (tick > 0) { g.strokeStyle = WHI; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([60 * tick, 200]); g.beginPath(); g.moveTo(x + tw + 18, y - 14); g.lineTo(x + tw + 29, y - 3); g.lineTo(x + tw + 50, y - 28); g.stroke(); g.setLineDash([]) } });
 }
