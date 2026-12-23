@@ -9,9 +9,14 @@ def oklab(a): return np.cbrt(np.maximum(a@M1.T, 0))@M2.T
 def rgb(l): return ((l@I2.T)**3)@I1.T
 def sstep(x, a, b): t = np.clip((x-a)/(b-a), 0, 1); return t*t*(3-2*t)
 
-def tone(a, start=.60, contrast=1.08, pivot=.18, desat=.10, sat=1.0, lilac=1., deep=7.5, ink=.045, white=1., cream=0., fade=.42, sky=0.):
+def unmix(L, k=1., blue=263., warm=48.):
+    """Warm light on blue mixes to pink and violet. Here such a colour is taken apart into the brand's blue and the colour of brass and wood; the smaller part takes the same amount of the larger one with it. So blue goes over into wood through grey: no violet, no pink, and no hard edge, as there is when hues are turned."""
+    b, w = ((np.cos(np.radians(h)), np.sin(np.radians(h))) for h in (blue, warm)); d = b[0]*w[1]-b[1]*w[0]; x, y = L[..., 1], L[..., 2]; p, q = (x*w[1]-y*w[0])/d, (b[0]*y-b[1]*x)/d; m = k*np.maximum(np.minimum(p, q), 0); L = L.copy(); L[..., 1], L[..., 2] = (p-m)*b[0]+(q-m)*w[0], (p-m)*b[1]+(q-m)*w[1]; return L
+
+def tone(a, start=.60, contrast=1.08, pivot=.18, desat=.10, sat=1.0, lilac=1., deep=7.5, ink=.045, white=1., cream=0., fade=.42, sky=0., clean=0.):
     a = np.maximum(a, 0); l = a.max(2, keepdims=True); a = a*(np.maximum(l, 1e-6)/pivot)**(contrast-1); pk = a.max(2, keepdims=True); d = 1-start; new = np.where(pk < start, pk, 1-d*d/(np.maximum(pk, start)+d-start)); c = a*new/np.maximum(pk, 1e-6)
     g = 1-1/(desat*np.maximum(pk-new, 0)*2.2+1); L = oklab(c); w = np.cbrt(new); L = np.concatenate([L[..., :1]*(1-g)+w*g, L[..., 1:]*(1-g)*sat], 2)
+    if clean: L = unmix(L, clean)
     if lilac:
         C = np.hypot(L[..., 1], L[..., 2]); h = np.degrees(np.arctan2(L[..., 2], L[..., 1])) % 360; k = lilac*sstep(L[..., 0], .42, .66)*(1-sstep(C, .105, .165))*sstep(h, 252, 266)*(1-sstep(h, 322, 345))
         h2 = np.radians(h+(248-h)*.82*k); C2 = C*(1-fade*k); L[..., 1], L[..., 2] = C2*np.cos(h2), C2*np.sin(h2)

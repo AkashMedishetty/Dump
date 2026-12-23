@@ -62,7 +62,7 @@ def calm(f, K, load, show, cuts=(), reach=3, sig=.022):
         b = cv2.remap(B, X+u[..., 0], Y+u[..., 1], cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE); v = np.exp(-(np.abs(d(b)-da).max(2)/sig)**2)[..., None]; v[(X+u[..., 0] < 1) | (X+u[..., 0] > w-2) | (Y+u[..., 1] < 1) | (Y+u[..., 1] > h-2)] = 0; acc += np.maximum(b, 0)*v; W += v
     return acc/W
 def join(reel, out, sel=None):
-    import importlib; from phe3d import grade as G; cuts = [a for _, a, b in importlib.import_module('reels.'+reel).CUTS]; p = json.load(open(out+'/plan.json')); K = sorted(map(int, p['spp'])); KS = set(K); a0, b0 = map(int, sel.split('-')) if sel else (0, p['n']); os.makedirs(out+'/jpg', exist_ok=True); C = {}
+    import importlib; from phe3d import grade as G; R = importlib.import_module('reels.'+reel); cuts = [a for _, a, b in R.CUTS]; look = getattr(R, 'LOOK', {}); p = json.load(open(out+'/plan.json')); K = sorted(map(int, p['spp'])); KS = set(K); a0, b0 = map(int, sel.split('-')) if sel else (0, p['n']); os.makedirs(out+'/jpg', exist_ok=True); C = {}
     def load(f):
         if f not in C:
             for k in [k for k in C if k < f-12]: del C[k]
@@ -79,7 +79,7 @@ def join(reel, out, sel=None):
             (A, qa), (B, qb) = load(a), load(b); t = (f-a)/(b-a)
             if (a, b) not in FL: ga, gb = show(A), show(B); FL.clear(); FL[a, b] = flow(ga, gb), flow(gb, ga)
             x = np.maximum(between(A, B, t, *FL[a, b]), 0); mix = lambda u, v: u if u is None or isinstance(u, (str, bool)) else [mix(i, j) for i, j in zip(u, v)] if isinstance(u, list) else u*(1-t)+v*t; q = {k: mix(qa[k], qb[k]) for k in qa}
-        G.save('%s/jpg/.%04d.jpg' % (out, f), G.finish3(up(x), f, **q)); os.rename('%s/jpg/.%04d.jpg' % (out, f), o)
+        G.save('%s/jpg/.%04d.jpg' % (out, f), G.finish3(up(x), f, **{**look, **q})); os.rename('%s/jpg/.%04d.jpg' % (out, f), o)
 def check(reel, prev, out):
     p = json.load(open(out+'/plan.json')); n = p['n']; K = {int(k) for k in p['spp']}
     def e(f):

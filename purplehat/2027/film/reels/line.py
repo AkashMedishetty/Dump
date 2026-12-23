@@ -7,3 +7,4 @@ def shot(s):
     return build
 CUTS = [(shot(s), a, b) for s, a, b in SHOTS if s != 'l13_drop']; N = 620
 STILL = [(0, 19), (122, 133), (290, 303), (500, 509), (510, 519), (585, 619)]          # the holds: here the final may compute frames (see quick.py)
+LOOK = dict(clean=1.)                                                                   # no violet and no pink where warm light meets blue (phe3d/grade.py: unmix)
