@@ -7,6 +7,6 @@ def picture(A, s, t, P=None):
     for n, c in enumerate(CLICK):
         d = t-c
         if 0 <= d < 11:
-            x, y, z = project(impact(n), t); k = BIG.get(n, .34)
-            if z > 5 and -500 < x < 1580: A = wave(A, x, y, 40+(118+40*k)*d, 70+9*d, 46*k*np.exp(-d/6.), .16*k*np.exp(-d/4.))
+            x, y, z = project(impact(n), t); k = BIG.get(n, .24)
+            if z > 5 and -500 < x < 1580: A = wave(A, x, y, 95+(118+40*k)*d, 70+9*d, 46*k*np.exp(-d/6.), .16*k*np.exp(-d/4.))
     return A
