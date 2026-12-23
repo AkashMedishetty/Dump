@@ -1,6 +1,6 @@
 """200-270: glass handled. A white flight case comes down on a chain, much too fast, stops two centimetres above the wooden floor, sways, settles like a feather. The lid springs open: a cut-glass trophy, whole, throwing splinters of light."""
 from ten.handled.things import *
-A = START['h04_glass']; BOUNCES = (6, 2); L0 = 13.2; CX_ = L0/2; W, D, ZB, ZS, ZT = 66., 46., -24., 6.6, 20.; YF = 4.8; FLOOR = -27.; STOP, SET, UNHOOK, SPRING = 19, 30, 32, 38          # the case: width, depth, bottom, seam, top; its front; the floor; when it stops, sits, loses its chain, opens
+A = START['h04_glass']; BOUNCES = (6, 2); L0 = 13.2; CX_ = L0/2; W, D, ZB, ZS, ZT = 66., 46., -31., 6.6, 20.; YF = 4.8; FLOOR = -34.; STOP, SET, UNHOOK, SPRING = 19, 30, 32, 38          # the case: width, depth, bottom, seam, top; its front; the floor; when it stops, sits, loses its chain, opens
 def high(t):
     """How far the case hangs over its place on the floor."""
     if t < STOP: u = STOP-t; return 2.2+u*19.*(u/(u+1.6))

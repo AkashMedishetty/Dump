@@ -5,11 +5,11 @@ const top_ = (s, fn) => word(s, X1 - wid(s, X(FT)), UP, FT, fn);
 const wave_ = (d, i, a = 1) => d < 0 ? 0 : a * exp(-d / 2.6) * cos(d * 1.5 + i * .5);
 // the stamp: comes down on the outline, is a little too flat for a moment, and settles
 function stamp(t, h, first) {
-  const d = t - h; if (d < -3) { const a = first ? ramp(t, 3, 9) : 1; word(STAY, LX, Y0, FS, i => ({ f: 0, o: first ? ramp(t, 2 + i * .8, 9 + i * .8) : 1, lw: 4.2, a: .92 })); return }
-  if (d < 0) { const u = in2((d + 3) / 3); g.save(); const cx = (LX + X1) / 2, cy = Y0 - 55; g.translate(cx, cy); g.scale(mix(1.75, 1, u), mix(1.75, 1, u)); g.rotate(mix(-5, 0, u) * PI / 180); g.translate(-cx, -cy); word(STAY, LX, Y0, FS, () => ({ a: .25 + .75 * u })); g.restore(); return }
+  const d = t - h; if (d < -3) { const a = first ? ramp(t, 3, 9) : 1; word(STAY, LX, Y0, FS, i => ({ f: 0, o: first ? ramp(t, 2 + i * .8, 9 + i * .8) : 1, lw: 5.4 })); return }
+  if (d < 0) { const u = in2((d + 3) / 3); g.save(); const cx = (LX + X1) / 2, cy = Y0 - 55; g.translate(cx, cy); g.scale(mix(1.42, 1, u), mix(1.42, 1, u)); g.rotate(mix(-5, 0, u) * PI / 180); g.translate(-cx, -cy); word(STAY, LX, Y0, FS, () => ({ a: .25 + .75 * u })); g.restore(); return }
   const s = exp(-d / 2.2) * cos(d * 1.1); g.save(); g.translate(0, Y0); g.scale(1, 1 - .20 * s); g.translate(0, -Y0); word(STAY, LX, Y0, FS, i => ({ dy: 0, r: 2.2 * s * (i % 2 ? 1 : -1) })); g.restore() }
 // a thin white line round the handle, for the moment in which the picture stands still. From ten/where.py: middle, length, thickness, angle
-const HB = { h02_rain: [540, 780, 370, 84, 0], h03_lunch: [540, 0, 0, 0, 0] };
+const HB = { h02_rain: [540, 780, 356, 82, -2], h03_lunch: [536, 943, 354, 62, 0], h04_glass: [540, 851, 330, 62, 0], h05_sound: [542, 762, 328, 72, -1], h06_time: [541, 632, 160, 34, 1], h08_all: [541, 762, 154, 40, -3] };
 function outline_(t, h, b) { if (!b || !b[2]) return; const d = t - h, a = d < -.5 ? 0 : d < 3 ? 1 : 1 - ramp(t, h + 3, h + 7), k = 1 + .10 * out3(ramp(t, h + 3, h + 7)); if (a <= 0) return; g.save(); g.globalAlpha = a; g.translate(b[0], b[1]); g.rotate(-b[4] * PI / 180); g.scale(k, k); const w = b[2] + 52, q = b[3] + 44; g.strokeStyle = WHI; g.lineWidth = 7; g.beginPath(); g.roundRect(-w / 2, -q / 2, w, q, q / 2); g.stroke(); g.restore() }
 const go = (t, n) => in3(ramp(t, n - 5, n));                                               // the trouble leaves just before the cut
 const act = {
@@ -28,7 +28,7 @@ const act = {
   h07_crowd(t, n) {          // too many at once: they push in from the left, shoulder to shoulder, and bump into each other
     const h = H.h07_crowd; top_('crowd', i => { const a = 3 + (4 - i) * 5, u = out3(ramp(t, a, a + 9)), later = [0, 1, 2, 3, 4].reduce((s, j) => s + (j < i ? wave_(t - (3 + (4 - j) * 5) - 6, 0, 13) : 0), 0), calm_ = 1 - ramp(t, h - 2, h + 3), st = t / 10 * PI + i * 1.3; return t < a ? null : { dx: -1000 * (1 - u) + later * calm_, dy: -Math.abs(sin(st)) * 15 * calm_, r: 5 * cos(st) * calm_, a: 1 - go(t, n) } }); stamp(t, h) },
   h08_all(t, n) {            // the wave of the handles goes through both lines
-    const h = H.h08_all, go2 = in3(ramp(t, 66, 75)), dip = (t, x) => { const u = t - h + 1 - x; return u <= 0 ? 0 : 18 * (back(u / 3, 1.6) - back((u - 5) / 6, 1.5)) }; top_('all', i => { const u = ramp(t, 4 + i * 4, 9 + i * 4); return u <= 0 ? null : { sy: Math.max(.02, back(u, 2)), r: dip(t, i * 1.2) + dip(t - 30, i * 1.2), py: 1, a: 1 - go2 } });
+    const h = H.h08_all, go2 = in3(ramp(t, 58, 65)), dip = (t, x) => { const u = t - h + 1 - x; return u <= 0 ? 0 : 18 * (back(u / 3, 1.6) - back((u - 5) / 6, 1.5)) }; top_('all', i => { const u = ramp(t, 4 + i * 4, 9 + i * 4); return u <= 0 ? null : { sy: Math.max(.02, back(u, 2)), r: dip(t, i * 1.2) + dip(t - 30, i * 1.2), py: 1, a: 1 - go2 } });
     if (t < h) stamp(t, h); else { const d = t - h, s = exp(-d / 2.2) * cos(d * 1.1); g.save(); g.translate(0, Y0); g.scale(1, 1 - .20 * s); g.translate(0, -Y0); word(STAY, LX, Y0, FS, i => ({ r: dip(t, 2 + i * 1.2) + dip(t - 30, 2 + i * 1.2), py: 1, a: 1 - go2 })); g.restore() } },
   h09_mark() {},
 };
@@ -36,5 +36,5 @@ const act = {
 const MSG = { h02_rain: ['Rain at 4', 4], h03_lunch: ['200 more for lunch', 5], h04_glass: ['The trophy is glass', 5], h05_sound: ['Mic 2 is dead', 5], h06_time: ['The speaker is late', 5], h07_crowd: ['Everybody is early', 5], h08_all: ['Anything else?', 7] };
 function over(f, s, t) {
   outline_(t, H[s], HB[s]); const m = MSG[s]; if (!m) return; const [tx, a] = m, h = H[s], n = CUTS.find(c => c[0] === s); const len = n[2] - n[1], k = back(ramp(t, a, a + 6), 1.9) * (1 - in3(ramp(t, len - 4, len))); if (k <= 0) return; g.font = PF; const w = g.measureText(tx).width, u = s === 'h08_all' ? 0 : back(ramp(t, h, h + 6), 2.2), sh = t < h ? 9 * exp(-Math.max(0, t - a - 5) / 5) * sin(t * 2.9) * ramp(t, a + 3, a + 5) : 0, p = 1 + .10 * kick(t, h, 3) * cos((t - h) * .9);
-  g.save(); g.translate(sh, 0); pill(w + 54 * clamp(u), k * p, BLU, (x, y) => { g.fillText(tx, x, y); if (u > 0) { g.strokeStyle = WHI; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([62 * clamp(u), 300]); g.beginPath(); g.moveTo(x + w + 20, y - 14); g.lineTo(x + w + 31, y - 3); g.lineTo(x + w + 52, y - 28); g.stroke(); g.setLineDash([]) } }); g.restore();
+  g.save(); g.translate(sh, 0); pill(w + 54 * clamp(u), k * p, IND, (x, y) => { g.fillText(tx, x, y); if (u > 0) { g.strokeStyle = WHI; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([62 * clamp(u), 300]); g.beginPath(); g.moveTo(x + w + 20, y - 14); g.lineTo(x + w + 31, y - 3); g.lineTo(x + w + 52, y - 28); g.stroke(); g.setLineDash([]) } }); g.restore();
 }

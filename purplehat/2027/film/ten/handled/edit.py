@@ -8,4 +8,4 @@ WORD = dict(h02_rain='rain', h03_lunch='lunch', h04_glass='glass', h05_sound='so
 NAME = dict(h02_rain='Plan B', h03_lunch='Catering', h04_glass='Logistics', h05_sound='Stage & AV', h06_time='Programme', h07_crowd='Registration & crew', h08_all='Event management')
 STILL = ((0, 28), (108, 122), (182, 194), (250, 262), (322, 334), (398, 412), (474, 488), (554, 570), (610, 678), (694, 719))
 HITS = ((30, .35), (601, .9)); CALM = ((0, 26), (56, 64), (126, 134), (196, 204), (266, 274), (336, 344), (416, 424), (496, 504), (576, 584), (690, 720))
-INK = dict(h01_door=0, h02_rain=0, h03_lunch=0, h04_glass=0, h05_sound=0, h06_time=0, h07_crowd=0, h08_all=0, h09_mark=0)
+INK = dict(h01_door=0, h02_rain=0, h03_lunch=0, h04_glass=1, h05_sound=0, h06_time=0, h07_crowd=0, h08_all=0, h09_mark=0)
