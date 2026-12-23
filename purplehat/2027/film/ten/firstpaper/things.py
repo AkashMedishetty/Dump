@@ -36,9 +36,9 @@ def clicker(F, hex_='#10183A', led=None, name='clicker', led_hex='#4F86FF', labe
     for i in range(n):
         u = i/(n-1); y = mix(-6.6, 4.8, u); e = (1-abs(2*u-1)**6)**(1/2.6) if 0 < u < 1 else 0.; w = (1.72+.22*math.cos(math.pi*(u-.25)*1.6))*e; h = (.86-.16*u)*e; V += [((w)*np.sign(math.cos(t))*abs(math.cos(t))**.72, y, .92+h*np.sign(math.sin(t))*abs(math.sin(t))**.80) for t in a]
     o = mesh_obj('shell', V, [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(n-1) for j in range(m)], b, True, root)
-    key = empty('key', (0, 0, 1.60), root); lathe('cap', [(0, .16), (.55, .13), (.74, .10), (.80, .02), (.80, -.2)], k, 48, key); lathe('well', [(.80, 1.70), (.86, 1.735), (.95, 1.70)], chrome('f-ring', '#C9D2E6', .16), 56, root); arrow = mesh_obj('arrow', [(-.20, -.22, .155), (.26, 0, .152), (-.20, .22, .155)], [(0, 1, 2)], principled('f-arrow', '#1C55EE', rough=.4), False, key)
+    key = empty('key', (0, 0, 1.60), root); lathe('cap', [(0, .16), (.55, .13), (.74, .10), (.80, .02), (.80, -.2)], k, 48, key); lathe('well', [(.80, 1.70), (.86, 1.735), (.95, 1.70)], chrome('f-ring', '#C9D2E6', .16), 56, root); arrow = mesh_obj('arrow', [(-.20, -.22, .185), (.26, 0, .185), (-.20, .22, .185)], [(0, 1, 2)], principled('f-arrow', '#1C55EE', rough=.4), False, key)
     for y in (-1.75, -3.1): lathe('small', [(0, .10), (.34, .08), (.44, .0), (.44, -.2)], rb, 40, root, (0, y, 1.72))
-    if led: q = glow('f-led-'+name, led_hex, F, led); lathe('led', [(0, .05), (.13, .03), (.16, -.04)], q, 24, root, (0, 2.35, 1.60)); w = rbox('nose', 1.3, .10, .42, .05, q, loc=(0, 4.62, .86), parent=root)
+    if led: q = glow('f-led-'+name, led_hex, F, led); lathe('led', [(0, .05), (.13, .03), (.16, -.04)], q, 24, root, (0, 2.35, 1.60)); w = rbox('nose', .9, .14, .30, .06, q, loc=(0, 4.76, .88), parent=root)
     if label: rbox('tape', 2.0, 1.5, .03, .01, paper('f-tape', '#F6F1E2', '#E8E0CB', scale=2.), loc=(0, -4.6, 1.755), parent=root); t = text(label, .82, principled('f-ink2', '#0F2FA8', rough=.5), (0, -4.6, 1.775), (0, 0, 0), SEMI, 0., 'CENTER', root)
     return root, key
 def lavalier(name='lav', body='#0B0E18', ring=None):
