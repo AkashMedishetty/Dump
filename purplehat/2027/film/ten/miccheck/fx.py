@@ -9,6 +9,8 @@ def picture(A, s, t, P=None):
     if s == 'm04_dhol':
         for h, k in ((20, 1.), (40, .7)):
             if h <= t < h+12: A = ring(A, 330, 720, t-h, k)
+    if s == 'm10_through' and 9 < t < 22:                                                    # the golden hall goes by in half a second: its gold a little deeper, the blue in it lighter, so that nothing flashes
+        g, b = np.clip((A[..., :1]-A[..., 2:]-15)/60, 0, 1), np.clip((A[..., 2:]-A[..., :1]-20)/70, 0, 1); A = A*(1-np.float32([.09, .26, .62])*g); A = A*(1-.5*b)+BLUE*.5*b
     if s == 'm09_other' and 10 <= t < 22: A = ring(A, 130, 400, t-10, 1.)
     if s == 'm02_one' and 30 <= t < 40: A = ring(A, 640, 1150, t-30, .8)
     return A
