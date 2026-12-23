@@ -427,6 +427,37 @@
    "file": "2027-12-24-lanyards-on-holiday",
    "date": "2027-12-24",
    "for": "Season's greetings"
+  },
+  {
+   "no": "Sitcom 1",
+   "title": "The clicker.",
+   "folder": "clicker",
+   "file": "sitcom-the-clicker",
+   "for": "Event management",
+   "cover": 384
+  },
+  {
+   "no": "Sitcom 2",
+   "title": "Pivot.",
+   "folder": "pivot",
+   "file": "sitcom-pivot",
+   "for": "Event management",
+   "cover": 118
+  },
+  {
+   "no": "Sitcom 3",
+   "title": "On a break.",
+   "folder": "onbreak",
+   "file": "sitcom-on-a-break",
+   "for": "Conferences",
+   "cover": 470
+  },
+  {
+   "no": "Story 7",
+   "title": "Invisible.",
+   "folder": "invisible",
+   "file": "story-invisible",
+   "for": "Event management"
   }
  ]
 }
