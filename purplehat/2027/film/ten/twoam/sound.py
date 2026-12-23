@@ -60,4 +60,4 @@ def film():
     # ------------------------------------------------ 616 into the moon, and the phone rings
     swoosh(637, 3, .8, -5, 0, .7); whoosh(637, .5, -8, 4, 0, tail=.2); chord(638, 24, ('D2', 'A2', 'D3', 'F3', 'C4', 'E4'), -19, .2, .4); chime(638, 'D5', -9, 0, .9); play('glock', 'A6', 640, 5, -14, .6, -4, 'tone', .5); [tick(638+11*i, i, -10+i) for i in range(2)]
 RIDE = ((0, 1), (54, 1), (58, 0), (142, 0), (150, 1), (176, 0), (220, 0), (328, 0), (330, 0), (352, 1), (440, 1), (446, 2.5), (452, 1), (484, 0), (549, 1), (612, 0), (660, 1))
-if __name__ == '__main__': write(film, END, RIDE, gains=dict(voice=2))
+if __name__ == '__main__': write(film, END, RIDE, gains=dict(voice=2), loud=-14.3)

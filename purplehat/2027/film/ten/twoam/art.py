@@ -40,7 +40,7 @@ def talk(level, W=1080, H=2340):
     d.ellipse((W/2-128, 1960-128, W/2+128, 1960+128), fill='white'); d.rounded_rectangle((W/2-70, 1936, W/2+70, 1984), 20, fill=(31, 91, 234)); return im
 def main():
     os.makedirs(OUT, exist_ok=True); [ttf(k) for k in FACES]
-    backdrop('old', OLD, 0, 0, .80, .98, .335); backdrop('nice', ttf('nice'), 0, 0, .84, .84, .36)
+    backdrop('old', OLD, 0, 0, .80, .98, .335); backdrop('nice', ttf('nice'), 0, 0, .80, .83, .335)
     for i in range(18): call(i).resize((540, 1170), Image.LANCZOS).save(OUT+'call%02d.png' % i)
     for i in range(9): talk(i/8).resize((540, 1170), Image.LANCZOS).save(OUT+'talk%d.png' % i)
 if __name__ == '__main__': main()
