@@ -62,7 +62,7 @@ def build(F):
     for y in np.arange(150, L_-300, 620):
         for x, z in ((-250, 925), (250, 925)): b = len(V); V += [on(MOUTH+y+dy, x+dx, z-abs(dx)*0) for dx, dy in ((-34, 0), (34, 0), (34, 330), (-34, 330))]; Fc.append((b, b+1, b+2, b+3))
     mesh_obj('lights', V, Fc, lm, False); [swept('line', [(sx*716, 150), (sx*714, 172)], lb, MOUTH, MOUTH+L_) for sx in (-1, 1)]
-    gantry(MOUTH, 'Lunch', '1 pm', 180, (wh, bl, wh, bk), False, 700., -190.)
+    gantry(MOUTH, 'Lunch', '1 pm', 180, (wh, bl, wh, bk), False, 700., -262.)
     haze(5000, 70000, '#D3E3FF', .97, .82)
     if T_(min(FR)) < 16:
         for i, (t, x, z, w, c) in enumerate(((-1.5, 0, 0, 5200, 1.2), (-.3, 0, 0, 4600, .95), (.8, -500, 300, 4200, .72), (1.8, 700, -300, 4000, .60), (2.8, -1000, 300, 3600, .54), (4, 1300, 100, 3400, .50), (5.5, -1500, -200, 3200, .48))): k = drive(t); p = Vector(k['loc'])+(Vector(k['at'])-Vector(k['loc'])).normalized()*700; q = (Vector(k['at'])-Vector(k['loc'])).to_track_quat('-Z', 'Y'); o = fog_card((0, 0, 0), w, w, fog_mat('fog%d' % i, i+11, ('#FFFFFF', '#EDF4FF')[i % 2], 1.02, c)); o.matrix_world = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ Matrix.Translation((x, z, 0))

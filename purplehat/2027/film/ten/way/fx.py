@@ -13,7 +13,7 @@ def sheet(A, f, k):
     if k <= .01: return A
     h, w = A.shape[:2]; q = w/1080
     if 0 not in _N: g = np.random.default_rng(5); _N[0] = [cv2.resize(g.normal(0, 1, (n*2+6, n+3)).astype(np.float32), (1080, 2400), interpolation=cv2.INTER_CUBIC) for n in (4, 9, 19)]
-    o = int(f*37) % 400; H = sum(a*N[o//(i+1):o//(i+1)+1920] for i, (N, a) in enumerate(zip(_N[0], (1., .5, .22)))); H = cv2.resize(H, (w, h)); gx, gy = cv2.Sobel(H, cv2.CV_32F, 1, 0, ksize=3)*w/8, cv2.Sobel(H, cv2.CV_32F, 0, 1, ksize=3)*w/8; Y, X = np.mgrid[0:h, 0:w].astype(np.float32); m = 13*k*q; B = np.stack([cv2.remap(A[..., c].astype(np.float32), X+m*c_*gx, Y+m*c_*gy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) for c, c_ in enumerate((.94, 1., 1.06))], -1); lum = np.clip((gx*.5-gy*.8)*.055, -.10, .5)*k; return np.clip(B*(1+lum[..., None])+90*np.clip(lum-.12, 0, 1)[..., None], 0, 255)
+    o = int(f*37) % 400; H = sum(a*N[o//(i+1):o//(i+1)+1920] for i, (N, a) in enumerate(zip(_N[0], (1., .30, .04)))); H = cv2.resize(H, (w, h)); gx, gy = cv2.Sobel(H, cv2.CV_32F, 1, 0, ksize=3)*w/8, cv2.Sobel(H, cv2.CV_32F, 0, 1, ksize=3)*w/8; Y, X = np.mgrid[0:h, 0:w].astype(np.float32); m = 2.4*k*q; B = np.stack([cv2.remap(A[..., c].astype(np.float32), X+m*c_*gx, Y+m*c_*gy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) for c, c_ in enumerate((.985, 1., 1.015))], -1); lum = np.clip((gx*.5-gy*.8)*.055, -.10, .5)*k; return np.clip(B*(1+lum[..., None])+90*np.clip(lum-.12, 0, 1)[..., None], 0, 255)
 def edge(t):
     """Where the picture begins, from above: half of it is missing; it gives twice; it is whole."""
     e = 960+16*np.exp(-t/2.5)*np.cos(t*1.7); e = mix(e, 610, back(ramp(t, 21.5, 26), 1.6)); return mix(e, -60, out3(ramp(t, 33, 41)))
