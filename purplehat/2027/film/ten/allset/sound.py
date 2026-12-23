@@ -68,4 +68,4 @@ def film():
     # ------------------------------------------------ 672 the wall lets go, and it is morning again
     whoosh(674, .3, -8, 2, 0, tail=.1); ev = [(674+1.35*math.hypot(i-9, (j-9)*.9)+r.random(), (i-9)/6., 45.) for i in range(3, 15) for j in range(16)]; riffle(ev, -6, 6., 45., 'cards', -11); [by(f, -7, -3+2*i, .8*(-1)**i) for i, f in enumerate((679, 682, 685, 688))]; swoosh(684, 2, .3, -7, 0, .8); chord(684, 34, ('A#1', 'A#2', 'F3', 'D4', 'F4', 'A4'), -16, .4, .9); [harp(f, m, -10, p) for f, m, p in ((696, 'D5', -.2), (702, 'F5', .1), (708, 'C5', .3), (714, 'A4', 0))]
 RIDE = ((0, -1), (23, -1), (24, 0), (71, 0), (72, 1), (143, 1), (144, 1.5), (203, 1), (204, 0), (251, 1.5), (252, 2), (287, 1.5), (288, 1), (347, 2), (348, 2), (431, 2), (432, 2.5), (509, 2.5), (512, -1), (527, -1), (528, 3), (540, 1.5), (560, -1), (668, -2), (676, 1.5), (690, 0), (704, -2), (720, -1))          # frame, dB
-if __name__ == '__main__': from ten.allset.edit import END; write(film, END, RIDE)
+if __name__ == '__main__': from ten.allset.edit import END; write(film, END, RIDE, loud=-13.7)

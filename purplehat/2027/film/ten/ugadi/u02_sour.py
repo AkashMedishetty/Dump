@@ -30,7 +30,7 @@ def drop_shape(k, s=0.):
     a = 2*math.pi*np.arange(28)/28; return np.stack([np.outer(r, np.cos(a)), np.outer(r, np.sin(a)), np.repeat(z[:, None], 28, 1)], -1).reshape(-1, 3), grid_faces(n, 28, True)
 def smooth_(x): return x*x*(3-2*x)
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=52, el=30, power=8.0, hex_='#FFDFAE', sky_hex='#6E9CFF', sky=.6, angle=.6); golden(); jm = juice('u-juice', '#7A2E06', .45, .8, .45); br = beaten('u-brass2', '#E8B04C', .15, .8, .045)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=52, el=30, power=8.0, hex_='#FFDFAE', sky_hex='#6E9CFF', sky=.6, angle=.6); golden(.9, '#EDB05C', '#6A3510'); jm = juice('u-juice', '#7A2E06', .45, .8, .45); br = beaten('u-brass2', '#E8B04C', .15, .8, .045)
     # the juice below, one mesh a frame
     o = fast('juice', *crown(-1.), jm); keep = {f: None for f in FR}; last = [None]
     def each(f):
@@ -52,5 +52,5 @@ def build(F):
         if i:
             s0 = g.uniform(.15, .8); S = [drop_shape(clamp(s0*(.4+.6*ramp(T_(f), 0, 30)))) for f in FR]; q_ = fast('hang', *S[0], jm); q_.scale = (.75,)*3; shape_anim(q_, FR, [s[0] for s in S]); bake(q_, FR, [Matrix.Translation((x+.12*math.sin(4+i), y+.1*math.cos(3+i), TOP-.05-1.15*pk(T_(f))*p0)) @ Matrix.Scale(.7, 4) for f in FR])
     S = [drop_shape(ramp(T_(f), 0, GO)**.7, max(0, T_(f)-GO)) for f in FR]; d_ = fast('drop', *S[0], jm); shape_anim(d_, FR, [s[0] for s in S]); bake(d_, FR, [Matrix.Translation((0, 0, (TOP-1.25 if T_(f) <= GO else fall(T_(f))+.9))) for f in FR], [T_(f) < HIT for f in FR])
-    a_ = area('fill', (-26, -34, 16), (0, 0, 8), 22, 2600., '#CFE0FF'); a_.visible_glossy = False; area('kick', (24, 20, 6), (0, 0, 4), 10, 2600., '#FFB65C'); area('strip', (-20, 6, 20), (0, 0, 6), 3, 1500., '#FFFFFF', 24); area('below', (8, -9, 3), (0, 0, TOP), 9, 1500., '#FFD9A0'); area('back', (-9, 11, 9), (0, 0, TOP-1), 8, 1500., '#FFE2B0')
+    a_ = area('fill', (-26, -34, 16), (0, 0, 8), 22, 2600., '#CFE0FF'); a_.visible_glossy = False; area('kick', (24, 20, 6), (0, 0, 4), 10, 2600., '#FFB65C'); area('strip', (-20, 6, 20), (0, 0, 6), 3, 1500., '#FFFFFF', 24); [setattr(l, 'visible_glossy', False) for l in (area('below', (8, -9, 3), (0, 0, TOP), 9, 1500., '#FFD9A0'), area('back', (-9, 11, 9), (0, 0, TOP-1), 8, 1500., '#FFE2B0'))]
     pc = path_cam([(-3, (2.2, -15.5, 11.2), (.2, 0, 13.6), -7., 50, 10., (0, 0, 13.6)), (GO, (1.2, -16., 12.4), (0, 0, 12.9), -3., 50, 10., (0, 0, 13.)), (18, (.4, -17., 9.6), (0, 0, 8.8), 0., 50, 10., (0, 0, 8.)), (HIT, (0., -21., 5.4), (0, 0, -.7), 2., 50, 10., (0, -1, 1.)), (36, (4.2, -21.4, 4.4), (0, 0, -1.0), 0., 50, 11., (0, -1.5, 1.6)), (50, (8.4, -19.2, 4.0), (0, 0, -.6), -3., 50, 11., (0, -.6, 1.6))]); Cam(cam, lambda f: pc(T_(f)), FR); return each, lambda f: dict(bloom=.08, vig=.13, contrast=1.09, sat=1.03)
