@@ -94,7 +94,7 @@ def petal_mat(name, hex_, deep, through=.35):
     if k:
         b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; a = N('ShaderNodeAttribute'); a.attribute_name = 'tip'; P = N('ShaderNodeTexCoord').outputs['Object']; c = mix_(M('MULTIPLY', a.outputs['Fac'], 1.), deep, hex_); K_(c, b.inputs['Base Color']); K_(bump(noise(P, 5., 3, .6), .25, .03), b.inputs['Normal']); nt = m.node_tree; o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); tr, mx = N('ShaderNodeBsdfTranslucent'), N('ShaderNodeMixShader'); K_(c, tr.inputs[0]); mx.inputs[0].default_value = through; K_(b.outputs[0], mx.inputs[1]); K_(tr.outputs[0], mx.inputs[2]); K_(mx.outputs[0], o.inputs['Surface'])
     return m
-def bloom_mesh(name, mat, R=2.5, rings=9, seed=1, frill=.35, width=.62, cup=.55, flat=.72, per=2.399, count=130, nu=5, nv=5):
+def bloom_mesh(name, mat, R=2.5, rings=9, seed=1, frill=.35, width=.62, cup=.55, flat=.72, per=2.399, count=130, nu=5, nv=5, round_=0.):
     """A full flower: petals from the outside in, each one curled and frilled its own way."""
     g = np.random.default_rng(seed); V, F, T = [], [], []
     for q in range(count):
@@ -102,10 +102,10 @@ def bloom_mesh(name, mat, R=2.5, rings=9, seed=1, frill=.35, width=.62, cup=.55,
         for i in range(nu):
             x = i/(nu-1)
             for j in range(nv):
-                y = (j/(nv-1)-.5)*2; ww = w*math.sin(math.pi*min(1, .16+.62*x))**.8*.5; out = L_*x; up_ = cup*R*.30*(y*y)*x+frill*R*.10*x*x*math.sin(5.*y+p1)+frill*R*.07*x*x*math.sin(11*y+p2)-R*.16*x*x*(1-u); lx, ly, lz = out*ce-up_*se, y*ww, (out*se+up_*ce)*flat; V.append((lx*c-ly*s, lx*s+ly*c, lz)); T.append(clamp(x*1.2))
+                y = (j/(nv-1)-.5)*2; ww = w*math.sin(math.pi*min(1, .16+.62*x))**.8*.5; out = L_*x*(1-round_*abs(y)**2.6*x); ww = ww if not round_ else w*.5*math.sin(math.pi*(.12+.46*x))**.7; up_ = cup*R*.30*(y*y)*x+frill*R*.10*x*x*math.sin(5.*y+p1)+frill*R*.07*x*x*math.sin(11*y+p2)-R*.16*x*x*(1-u); lx, ly, lz = out*ce-up_*se, y*ww, (out*se+up_*ce)*flat; V.append((lx*c-ly*s, lx*s+ly*c, lz)); T.append(clamp(x*1.2))
         F += [(b+i*nv+j, b+(i+1)*nv+j, b+(i+1)*nv+j+1, b+i*nv+j+1) for i in range(nu-1) for j in range(nv-1)]
     o = mesh_obj(name, V, F, mat, True); at_ = o.data.attributes.new('tip', 'FLOAT', 'POINT'); at_.data.foreach_set('value', np.array(T, np.float32)); return link_out(o)
-def marigolds(): return [bloom_mesh('mari%d' % i, petal_mat('p-mari%d' % (i % 2), ('#FF9A0A', '#FFB91C')[i % 2], ('#C24A02', '#E07A06')[i % 2]), 2.6, seed=i+1, count=120) for i in range(4)]
+def marigolds(**k): return [bloom_mesh('mari%d' % i, petal_mat('p-mari%d' % (i % 2), ('#FF9A0A', '#FFB91C')[i % 2], ('#C24A02', '#E07A06')[i % 2]), 2.6, seed=i+1, count=120, **k) for i in range(4)]
 def pompons():
     """Marigolds for a string: full all round, a hundred and fifty ruffled petals each."""
     out = []

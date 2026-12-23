@@ -2,8 +2,8 @@
 from ten.lamp.things import *
 A = START['d_bow']; BOUNCES = (4, 2); SLIP = 45; O = np.array([0., -150., 104.])       # O: the knot
 def satin(name='p-satin', hex_='#1750E6'):
-    m, k = fresh(name, hex_, rough=.24, spec=.7, sheen=.35, sheen_tint='#A9C6FF')
-    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; b.inputs['Anisotropic'].default_value = .7; uv = N('ShaderNodeTexCoord').outputs['UV']; th = noise(mapping(uv, (60., 2.2, 1.)), 1., 4, .6); w = noise(mapping(uv, (2., 40., 1.)), 1., 4, .6); K_(rng(th, .3, .7, .17, .33), b.inputs['Roughness']); K_(bump(M('ADD', th, M('MULTIPLY', w, .7)), .10, .02), b.inputs['Normal'])
+    m, k = fresh(name, hex_, rough=.28, spec=.7, sheen=.6, sheen_tint='#A9C6FF')
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; b.inputs['Anisotropic'].default_value = .7; uv = N('ShaderNodeTexCoord').outputs['UV']; th = noise(mapping(uv, (60., 2.2, 1.)), 1., 4, .6); w = noise(mapping(uv, (2., 40., 1.)), 1., 4, .6); K_(rng(th, .3, .7, .20, .36), b.inputs['Roughness']); K_(bump(M('ADD', th, M('MULTIPLY', w, .7)), .10, .02), b.inputs['Normal'])
     return m
 def band_(P, U, W_, crease, seed=0, nv=17):
     """A ribbon along P (n, 3), U: across it, W_: its width at every point, crease: how much it is gathered (0..1)."""
@@ -25,12 +25,12 @@ def bow(FR, T_, root):
     bake(k, FR, [Matrix.Translation((-.55*slip(T_(f)), -.25*slip(T_(f)), -1.25*slip(T_(f)))) @ Matrix.Rotation(math.radians(13*slip(T_(f))), 4, 'Y') for f in FR])
 def flowers(root):
     """White roses and marigolds in a dome, dark leaves at the rim, stems in blue paper below."""
-    W = [bloom_mesh('rose%d' % i, petal_mat('p-rose', '#FFFFFF', '#F3EFDC', .4), 3.7, seed=40+i, frill=.08, width=1.0, cup=.95, count=54, nu=7, nv=7, flat=.85) for i in range(3)]; M_ = marigolds(); lf = petal_mat('p-leafd', '#2D7A4E', '#123F2C', .25); g = np.random.default_rng(12); a = np.linspace(0, 1, 9); wl = np.sin(a*math.pi)**.8*1.6; lm = link_out(mesh_obj('leaf', [(x*8., s*w, .9*x*x-.45*abs(s)*w) for x, w in zip(a, wl) for s in (-1, 0, 1)], [(i*3+j, (i+1)*3+j, (i+1)*3+j+1, i*3+j+1) for i in range(8) for j in range(2)], lf))
+    W = [bloom_mesh('rose%d' % i, petal_mat('p-rose', '#FFFFFF', '#F3EFDC', .4), 3.7, seed=40+i, frill=.08, width=1.0, cup=.95, count=58, nu=11, nv=13, flat=.85, round_=.34) for i in range(3)]; M_ = marigolds(nu=8, nv=11); lf = petal_mat('p-leafd', '#2D7A4E', '#123F2C', .25); g = np.random.default_rng(12); a = np.linspace(0, 1, 33); wl = np.sin(a**.85*math.pi)**.9*1.7; lm = link_out(mesh_obj('leaf', [(x*8., s*w, 1.1*x*x-.30*abs(s)**1.5*w-.05*w*math.cos(x*9)*abs(s)) for x, w in zip(a, wl) for s in np.linspace(-1, 1, 9)], [(i*9+j, (i+1)*9+j, (i+1)*9+j+1, i*9+j+1) for i in range(32) for j in range(8)], lf))
     C = Vector((0, 1.5, 9.5)); R = 12.; k = 0
     for i in range(54):
         z = 1-1.30*(i+.5)/54; r = math.sqrt(max(0, 1-z*z)); p = i*2.399; d = Vector((r*math.cos(p), r*math.sin(p)*.85, z*.9)); q = C+d*R; w = (i % 5) not in (1, 3); m = W[i % 3] if w else M_[i % 4]; o = link(bpy.data.objects.new('fl', m), root); o.matrix_basis = Matrix.Translation(q) @ (d+Vector((0, -.15, .15))).to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(g.uniform(0, 6), 4, 'Z') @ Matrix.Scale(g.uniform(.95, 1.18) if w else g.uniform(1.0, 1.2), 4)
     for i in range(40): p = i*2.399; z = g.uniform(-.55, .30); r = math.sqrt(1-z*z); d = Vector((r*math.cos(p), r*math.sin(p)*.85, z)); o = link(bpy.data.objects.new('lf', lm), root); o.matrix_basis = Matrix.Translation(C+d*(R*.88)) @ (d+Vector(g.normal(0, .3, 3))).to_track_quat('X', 'Z').to_matrix().to_4x4() @ Matrix.Scale(g.uniform(.8, 1.15), 4)
-    pp = paper('p-wrap', '#F6F8FD', '#E3E9F6', scale=.8, through=.15); V, F = [], []; n = 160; H_ = 16
+    pp = paper('p-wrap', '#FFFEFA', '#F6F2E8', scale=.8, through=.12); V, F = [], []; n = 160; H_ = 16
     for j in range(H_+1):
         t = j/H_
         for i in range(n): b = 2*math.pi*i/n; pl = .5+.5*math.sin(b*17+math.sin(b*3)*2); r = mix(1.7, 13.4, (max(0, t-.6)/.4)**1.7) if t > .6 else mix(4.6, 1.7, (t/.6)**.7); r *= 1+(.13*pl if abs(t-.6) > .02 else .05*pl); V.append((r*math.cos(b), r*math.sin(b)*.85+.0, -11.5+19.*t+(1.4*math.sin(b*4+1)+.7*math.sin(b*9))*(t > .99)))
@@ -42,5 +42,5 @@ def build(F):
     bake(root, FR, [Matrix.Translation(Vector(O)+pos(T_(f))) @ Matrix.Rotation(math.radians(9*(1-smooth(ramp(T_(f), -4, 26)))+.8*math.sin(T_(f)*.1)), 4, 'Y') @ Matrix.Rotation(math.radians(-16+18*smooth(ramp(T_(f), 0, 40))), 4, 'Z') for f in FR])
     pc = path_cam([(-3, (-10., -92., 5.), (0, 0, 6.), 3., 50, 5.6, (0, -9, 7)), (16, (-6., -78., 5.), (0, 0, 6.5), 1., 50, 5.6, (0, -9, 7)), (30, (-2., -46., 3.), (0, 0, 2.4), -1., 52, 8., (0, -5, 1)), (43, (2., -27., 1.6), (.2, 0, -.6), -2., 55, 11., (0, -3.4, 0)), (54, (3., -25.5, 1.9), (1.1, 0, .5), 0., 58, 13., (.6, -3.4, -.4)), (73, (2.2, -23.5, 2.2), (1.3, 0, .8), .6, 60, 14., (.7, -3.4, -.3))])
     def fn(f): k = pc(T_(f)); o = Vector(O); return dict(k, loc=tuple(o+Vector(k['loc'])), at=tuple(o+Vector(k['at'])), focus=tuple(o+Vector(k['focus'])))
-    Cam(cam, fn, FR); area('soft', tuple(O+np.array([-60, -70, 60])), tuple(O+np.array([0, 0, 4])), 44, 74000., '#FFF4E4'); area('blue', tuple(O+np.array([70, 10, 30])), tuple(O), 20, 60000., '#8DB8FF', 90); area('goldb', tuple(O+np.array([-46, 46, 40])), tuple(O+np.array([0, 0, 6])), 20, 60000., '#FFCB74', 60); area('strip', tuple(O+np.array([16, -46, 4])), tuple(O), 3, 5200., '#FFFFFF', 34)
+    Cam(cam, fn, FR); area('soft', tuple(O+np.array([-60, -70, 60])), tuple(O+np.array([0, 0, 4])), 44, 135000., '#FFEFD6'); area('blue', tuple(O+np.array([70, 10, 30])), tuple(O), 20, 60000., '#8DB8FF', 90); area('goldb', tuple(O+np.array([-46, 46, 40])), tuple(O+np.array([0, 0, 6])), 20, 60000., '#FFCB74', 60); area('strip', tuple(O+np.array([16, -46, 4])), tuple(O), 3, 9000., '#FFF6E8', 34); area('fillf', tuple(O+np.array([30, -60, 26])), tuple(O+np.array([0, 0, 4])), 40, 52000., '#FFF3E2')
     P = Place((0, 0, 0), 90); mirror(P, tuple(O+np.array([-30, -30, 8])), tuple(O), 10, 44, 4., '#FFFFFF'); mirror(P, tuple(O+np.array([24, -40, -6])), tuple(O), 20, 30, 2.4, '#FFD28A'); return None, lambda f: dict(bloom=.05, vig=.18, contrast=1.08, sat=1.04)
