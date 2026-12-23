@@ -8,4 +8,4 @@ WORD = dict(m02_question='question', m03_pencil='pencil', m04_book='book', m05_h
 NAME = dict(m02_question='Strategy', m03_pencil='Logo design', m04_book='Brand books & print', m05_hall='Awards & signage', m06_water='Stationery', m07_land='Signage & sets', m08_trade='Branding & design')
 STILL = ((0, 18), (122, 141), (190, 214), (262, 280), (326, 350), (400, 428), (486, 504), (556, 574), (600, 640), (692, 703))
 HITS = ((32, .35), (320, 1.3), (480, 1.1), (520, .25), (536, .5), (544, .3), (560, .6)); CALM = ((0, 18), (596, 640), (688, 704))
-INK = dict(m02_question=1, m03_pencil=1, m04_book=0, m05_hall=0, m06_water=0, m07_land=0, m08_trade=1, m09_mark=0)
+INK = dict(m02_question=1, m03_pencil=1, m04_book=0, m05_hall=lambda t: float(t >= 36), m06_water=0, m07_land=lambda t: float(min(1, max(0, (t-22)/6))), m08_trade=1, m09_mark=0)

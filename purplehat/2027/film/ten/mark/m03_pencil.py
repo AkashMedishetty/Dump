@@ -5,7 +5,7 @@ def pos(t): return float(spline(t, [(-6, Y0-1.), (S0, Y0), (10, -3.1), (16, -2.4
 def gauge():
     m, k = fresh('m-gauge', '#F0BE62', rough=.24, metal=1.)
     if not k: return m
-    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(P, (30., .5, 30.)), 1.6, 5, .7); s = noise(mapping(P, (3., 40., 3.)), .5, 3, .7); st = noise(P, .9, 6, .65); K_(rng(M('ADD', M('MULTIPLY', a, .5), M('MULTIPLY', st, .5)), .35, .65, .14, .38), b.inputs['Roughness']); K_(bump(M('ADD', a, M('MULTIPLY', rng(s, .68, .74, 0, 1), -.7)), .16, .004), b.inputs['Normal']); K_(mix_(rng(st, .5, .72, 0, .55, True), '#F2C168', '#C08A3C'), b.inputs['Base Color']); return m
+    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(P, (30., .5, 30.)), 1.6, 5, .7); s = noise(mapping(P, (3., 40., 3.)), .5, 3, .7); st = noise(P, .9, 6, .65); K_(rng(M('ADD', M('MULTIPLY', a, .72), M('MULTIPLY', st, .28)), .35, .65, .14, .38), b.inputs['Roughness']); K_(bump(M('ADD', a, M('MULTIPLY', rng(s, .68, .74, 0, 1), -.7)), .16, .004), b.inputs['Normal']); K_(mix_(rng(st, .52, .8, 0, .4, True), '#F2C168', '#C08A3C'), b.inputs['Base Color']); return m
 def tip(hex_='#1F5BEA'):
     """A sharpened pencil on its point, its axis up: lead with facets, scalloped lacquer, the grain of the cedar."""
     root = empty('pencil'); n = 144; a = np.arange(n)/n*2*math.pi; r = .37; hexr = r*math.cos(math.pi/6)/np.cos((a+math.pi/6) % (math.pi/3)-math.pi/6); hexr = np.minimum(hexr, r*.985); sl = .165; lead_ = .115
@@ -30,7 +30,7 @@ def shaving(name='shaving'):
     if not md.get('tr'): o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); tr, mx = nt.nodes.new('ShaderNodeBsdfTranslucent'), nt.nodes.new('ShaderNodeMixShader'); tr.inputs[0].default_value = (*lin('#F6CB93'), 1); mx.inputs[0].default_value = .42; nt.links.new(nodes(md).outputs[0], mx.inputs[1]); nt.links.new(tr.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], o.inputs['Surface']); md['tr'] = 1
     ob = mesh_obj(name, V, F, [md, principled('m-lacq', '#1F5BEA', rough=.16, coat=.9)], True); ob.data.polygons.foreach_set('material_index', [1 if j >= m-3 else 0 for i in range(n-1) for j in range(m-1)]); so = ob.modifiers.new('s', 'SOLIDIFY'); so.thickness = .012; return ob
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s_ = daylight(az=28, el=24, power=8.0, hex_='#FFE6C4', sky_hex='#6F9CFF', sky=.50, angle=.45); gobo(s_, (-.5, 1.5, 0), 60, (3, 3), (9., 6.), .7, 22, 12, 8, (-1.4, 1.2), 260)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s_ = daylight(az=28, el=24, power=8.0, hex_='#FFE6C4', sky_hex='#6F9CFF', sky=.50, angle=.45); gobo(s_, (-.5, 1.5, 0), 60, (3, 2), (11., 9.5), .7, 20, 12, 8, (.6, -.6), 260)
     # the line on the paper: the tooth of the sheet takes the graphite
     m = cotton('m-cotton', '#FFFFFF', '#F0EEEA'); nt = m.node_tree; b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; s = N('ShaderNodeSeparateXYZ'); K_(P, s.inputs[0]); v = N('ShaderNodeValue'); bake_value(nt, v.outputs[0].path_from_id('default_value'), FR, [pos(T_(f)) for f in FR]); hw = .12
     wob = M('MULTIPLY', M('SUBTRACT', noise(mapping(P, (0., 1., 0.)), 1.5, 4, .6), .5), .035); x = M('ABSOLUTE', M('ADD', s.outputs[0], wob)); im = next(q for q in nt.nodes if q.type == 'TEX_IMAGE').outputs[0]; press = rng(x, hw*.45, hw*1.25, 1., 0., True); gr = noise(P, 34., 4, .8); tooth = M('ADD', M('MULTIPLY', im, .75), M('MULTIPLY', gr, .45)); k = rng(M('ADD', tooth, M('MULTIPLY', press, .62)), .82, 1.0, 0, 1, True); k = M('MULTIPLY', k, M('MULTIPLY', M('GREATER_THAN', press, .001), M('MULTIPLY', M('LESS_THAN', s.outputs[1], v.outputs[0]), M('GREATER_THAN', s.outputs[1], Y0))))
@@ -45,7 +45,7 @@ def build(F):
         y = i*.1; l = .62 if i % 10 == 0 else .44 if i % 5 == 0 else .28; q = len(V); V += [(x0-.06, y-.0065, zf(x0-.06)), (x0-.06-l, y-.0065, zf(x0-.06-l)), (x0-.06-l, y+.0065, zf(x0-.06-l)), (x0-.06, y+.0065, zf(x0-.06))]; Fc.append((q, q+3, q+2, q+1))
     mesh_obj('ticks', V, Fc, dk, False)
     for i in range(-7, 15): text(str(i+8), .50, dk, (x0-1.12, i*1., .204), (0, 0, math.pi/2), 'AnekLatin-SemiBold', 0.)
-    room_(18.)
+    room_(18.); blue_far()
     # the pencil
     pc_ = tip(); lean = Matrix.Rotation(math.radians(-24), 4, 'Y') @ Matrix.Rotation(math.radians(0), 4, 'X') if False else Matrix.Rotation(math.radians(27), 4, Vector((.88, .48, 0)))
     def Mp(f):
@@ -63,4 +63,4 @@ def build(F):
     global WHERE; WHERE = dict(tip=(pc_, (0, 0, 0)))
     pc = path_cam([(-3, (1.5, Y0+3.4, .34), (.1, Y0+.2, .5), 0., 30, 16.), (8, (1.25, -1.9, .30), (.05, -3.3, .62), 4., 30, 16.), (17, (1.15, -1.0, .32), (.0, -2.2, .7), 7., 30, 16.), (25, (1.35, -1.2, .55), (.0, 1.0, .75), 2., 28, 16.), (34, (1.7, -1.9, 1.5), (.1, 3.2, .5), -5., 28, 16.), (45, (1.25, -4.2, 6.8), (.15, 1.9, 0.), -6., 32, 14.), (56, (1.7, -4.2, 20.6), (1.65, -3.5, 0.), -2., 35, 13.), (74, (1.65, -3.8, 20.), (1.65, -3.45, 0.), 0., 35, 13.), (82, (-1.2, -1.6, 9.), (-3.4, .2, 0.), 12., 35, 13.)])
     def fn(f): t = T_(f); k = pc(t); k['focus'] = (0, pos(t), .25) if t < 34 else k['at']; return level(k, tuple(mix(np.array([0, 0, 1.]), np.array([0, 1., 0]), smooth(ramp(t, 30, 44)))))
-    Cam(cam, fn, FR); return None, lambda f: dict(ev=.10, bloom=.05, vig=.14, contrast=1.13, sat=1.03)
+    Cam(cam, fn, FR); return None, lambda f: dict(ev=.16, bloom=.05, vig=.14, contrast=1.13, sat=1.03)

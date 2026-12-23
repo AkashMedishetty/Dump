@@ -1,7 +1,7 @@
 """288-352: two beats of dark, then one blow. A steel punch on brass; the plate rings, filings jump, the punch goes up and the light comes in: a small bright arch with its dot stands in the metal. The h."""
 from ten.mark.things import *
 from ten.mark.m03_pencil import gauge
-A = START['m05_hall']; BOUNCES = (4, 2); HIT = 32; K = .0170; HS = 1.26; SH = 1.62                                            # half the side of the struck field
+A = START['m05_hall']; BOUNCES = (4, 2); HIT = 32; K = .0170; HS = 1.26; SH = 1.44                                            # half the side of the struck field
 def plate_mat(name='m-plate', struck=False):
     """Rolled brass, brushed one way, scratched the other, finger marks, a bloom of oil."""
     m, k = fresh(name, '#EDB95F', rough=.26, metal=1.)
@@ -22,7 +22,7 @@ def build(F):
     for f_ in (0,): bake(pl, FR, [Matrix.Translation((0, 0, .16*settle(t, HIT, 2.3, 3.2, 1.)*(t >= HIT))) @ Matrix.Rotation(math.radians(.55*settle(t, HIT, 2.0, 4.)*(t >= HIT)), 4, 'Y') for t in t_])
     # the punch: square tool steel, chamfered, a turned head that was hit before
     stl, k = fresh('m-steel', '#BFC6D6', rough=.24, metal=1.); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; Pn = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(Pn, (4., 4., 40.)), 1.4, 5, .75); w_ = noise(Pn, 1.1, 6, .7); K_(rng(w_, .35, .7, .14, .42), b.inputs['Roughness']); K_(mix_(rng(w_, .52, .7, 0, .7, True), '#C6CDDB', '#59627A'), b.inputs['Base Color']); K_(bump(M('ADD', a, M('MULTIPLY', rng(noise(Pn, 5., 4, .7), .6, .7, 0, 1), -.8)), .30, .010), b.inputs['Normal'])
-    pu = empty('punch'); secs = [(HS-.05, -.02), (HS, .05), (HS+.01, .9), (SH-.02, 2.5), (SH, 2.7), (SH, 10.6), (SH-.04, 10.9), (SH-.50, 11.35)]; V, Fc = [], []; m = None
+    pu = empty('punch'); secs = [(HS-.05, -.02), (HS, .05), (HS+.01, .5), (SH-.01, 1.0), (SH, 1.1), (SH, 10.6), (SH-.04, 10.9), (SH-.50, 11.35)]; V, Fc = [], []; m = None
     for hs, z in secs: R = [(x, y-hs) for x, y in rounded(2*hs, 2*hs, .16, 8)]; m = len(R); V += [(x, y, z) for x, y in R]
     for i in range(len(secs)-1): Fc += [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for j in range(m)]
     Fc += [tuple(range(m))[::-1], tuple(range((len(secs)-1)*m, len(secs)*m))]; ob = mesh_obj('tool', V, Fc, stl, True, pu); md = ob.modifiers.new('b', 'BEVEL'); md.width = .05; md.segments = 3; md.limit_method = 'ANGLE'

@@ -5,7 +5,7 @@ from ten.mark.things import *
 A, B, C_ = START['m01_make'], START['m08_trade'], START['m09_mark']; BOUNCES = (4, 2)
 PX = 1920/26.; Y_ = lambda p: (960-p)/PX; X_ = lambda p: (p-540)/PX; EM = 3.50; TX = X_(122); LINES = [('Make', EM, TX, Y_(575)), ('your', EM, TX, Y_(812)), ('mark', EM, TX, Y_(1049))]
 STOP = np.array([TX+2.9595*EM+.60, Y_(1049)+.45]); RS = .45; SHEET = (6.62, 11.35)                                    # full stop: middle and radius; half the sheet
-K = 9.7/LW; AT = (0., Y_(765)); HIT = 32
+K = 9.7/LW; AT = (0., Y_(765)); HIT = 32; GOB = eval(os.environ.get('GOB', '(5.4, .2)'))
 def edges(X, Y):
     """Distance to the torn edge of the sheet (inside > 0)."""
     g = np.random.default_rng(8); w = lambda q, s: sum(a*np.sin(q*f+p) for a, f, p in zip((.07, .045, .035, .02, .014), (1.1, 2.7, 5.9, 13., 29.), g.uniform(0, 6.28, 5)+s)); return np.minimum(SHEET[0]+w(Y, 1.)-np.abs(X), SHEET[1]+w(X, 3.)-np.abs(Y))
@@ -40,7 +40,7 @@ def fall(t, t0, h=9., n=4.2, up=.35):
     if t < t0: return h*((t0-t)/n)**2
     d = t-t0; return up*math.sin(math.pi*min(d/4., 1.)) if d < 4 else 0.
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] >= 300; cam = begin(50); s_ = daylight(az=138, el=23, power=8.6, hex_='#FFE9CB', sky_hex='#6F9CFF', sky=.50, angle=.45); gobo(s_, (.4, 1.2, 0), 80, (2, 3), (15., 7.6), .8, 22, 5, 9, (1.2, .2), 300)
+    FR = list(F); late = FR[len(FR)//2] >= 300; cam = begin(50); s_ = daylight(az=138, el=23, power=8.6, hex_='#FFE9CB', sky_hex='#6F9CFF', sky=.50, angle=.45); _, lv = gobo(s_, (.4, 1.2, 0), 80, (4, 3), (15., 7.6), .8, 22, 5, 9, GOB, 300); lv.matrix_world = lv.matrix_world @ Matrix.Translation((10.8, 0, 0))
     n = 1000; box = (-7.3, 7.3, -11.9, 11.9); X, Y = mesh_xy(box, n); e = edges(X, Y); low = np.where(e > 0, .24*np.clip(e/.10, 0, 1)**.45, -.12); g = gaussian_filter(np.random.default_rng(3).normal(0, 1, X.shape), 26); low = gaussian_filter(low, .8)+g/g.std()*.006*(e > .1)
     title = cached('title', lambda: type_sdf(LINES, box, n)); ZT = pressed(title, .15, .075); bx = (STOP[0]-1.6, STOP[0]+1.6, STOP[1]-1.6, STOP[1]+1.6); XX, YY = mesh_xy(bx, 500); dd = np.hypot(XX-STOP[0], YY-STOP[1])-RS*1.12; pp = cotton('m-cotton', '#FFFFFF', '#F0EEEA', ink=None if late else dict(img=np.stack([dd, dd*0, dd*0], -1), box=bx, head=lambda f: max(-1., (f-HIT)*.25), soak=.55, slow=11., dry=60.), F=FR); o = field('sheet', X, Y, low+(ZT if not late else 0), pp)
     mesh_obj('table', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], paper('l-bluecard', '#1F5BEA', '#1A50D6', scale=1.), False); white_ = principled('m-hair', '#FFFFFF', rough=.9); lint(70, (-6.3, 6.3, -11, 11), white_, r=.003, z=.24, seed=2)

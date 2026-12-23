@@ -93,3 +93,7 @@ def level(k, up=(0, 1, 0)):
 def room_(y=16., z=-.4, w=60., back_='#1F5BEA'):
     """Electric blue behind the sheet: a table that goes over into a wall, so that no picture ends in an empty sky."""
     m = principled('m-room', back_, rough=.95, spec=.05, emit=.30, emit_hex=back_); r = 5.; a = np.linspace(0, math.pi/2, 12); P = [(-w, z)]+[(y-r+r*math.sin(t), z+r-r*math.cos(t)) for t in a]+[(y, z+90.)]; V = [(x, p, q) for x in (-w, w) for p, q in P]; n = len(P); o = mesh_obj('room', V, [(i, i+1, n+i+1, n+i) for i in range(n-1)][::1], m, True); o.visible_shadow = False; return o
+
+def blue_far(hex_='#1F5BEA', k=.85):
+    """Where the lens looks past everything there is electric blue; the light of the sky stays what it is."""
+    nt = bpy.context.scene.world.node_tree; bg = next(q for q in nt.nodes if q.type == 'BACKGROUND'); N, K_ = nt.nodes.new, nt.links.new; b = N('ShaderNodeBackground'); b.inputs[0].default_value = (*lin(hex_), 1); b.inputs[1].default_value = k; m = N('ShaderNodeMixShader'); K_(N('ShaderNodeLightPath').outputs['Is Camera Ray'], m.inputs[0]); K_(bg.outputs[0], m.inputs[1]); K_(b.outputs[0], m.inputs[2]); K_(m.outputs[0], next(q for q in nt.nodes if q.type == 'OUTPUT_WORLD').inputs[0])

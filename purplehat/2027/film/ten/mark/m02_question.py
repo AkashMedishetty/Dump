@@ -10,7 +10,7 @@ def build(F):
     head = lambda f: float(L_*spline(T_(f), [(S0, 0.), (S0+6, .13), (S0+16, .46), (S0+26, .80), (S1, 1.)])) if T_(f) >= S0 else -9.
     ink = dict(img=img, box=box, head=lambda f: head(f)+1.0+max(0, T_(f)-S1)*.35 if T_(f) >= S0 else .9, soak=.17, slow=16., dry=9.)
     w = np.random.default_rng(6).normal(0, 1, (400, 400)); XX, YY = mesh_xy((-13, 13, -16, 10), 400); w = gaussian_filter(w, 26); pp = cotton('m-cotton', '#FFFFFF', '#F0EEEA', ink=ink, F=FR); field('sheet', XX, YY, w/w.std()*.02, pp); lint(420, (-4.6, 4.6, -5, 6), principled('m-hair', '#FFFFFF', rough=.9), r=.0028, z=.0, seed=2)
-    room_(17.)
+    room_(17.); blue_far()
     im = ink_blue('m-ink', '#1546E6', .05, 1.); prof = lambda q, h: wd(q)*(.34+.66*np.exp(-np.maximum(h-q, 0)/1.1))
     # the wet body: high at the front, sinking away behind
     n_, sg = 90, 20; aa = np.linspace(0, math.pi, sg)
@@ -24,5 +24,5 @@ def build(F):
     p = lambda k: np.array([np.interp(k*L_, u, P[:, i]) for i in (0, 1)])
     global WHERE; WHERE = dict(dot=(q, (0, 0, 0)), top=(q, (float(p(.4)[0]-dot[0]), float(p(.4)[1]-dot[1]), 0)))
     D = 7.0*35/18
-    pc = path_cam([(-3, (dot[0]+.05, dot[1]-.25, .52), (dot[0], dot[1]+.02, .2), 0., 35, 16.), (3, (dot[0]+.35, dot[1]-1.7, 1.5), (dot[0]-.05, dot[1]+.55, .1), 5., 35, 16.), (12, (dot[0]+.75, dot[1]-.4, 2.3), (*p(.16), .1), 9., 32, 16.), (21, (dot[0]+1.0, dot[1]+2.9, 2.2), (*p(.44), .1), -4., 32, 16.), (30, (.7, -.9, 4.2), (*p(.74), .1), -13., 33, 15.), (40, (.15, -2.2, D-2.6), (.0, -1.2, 0), -3., 35, 13.), (48, (0, -1.62, D+.3), (0, -1.55, 0), 0., 35, 13.), (62, (0, -1.50, D-.3), (0, -1.45, 0), .6, 35, 13.), (67, (.4, -1.4, D-2.6), (.6, -1.2, 0), 8., 35, 13.)])
-    Cam(cam, lambda f: level(pc(T_(f))), FR); return None, lambda f: dict(ev=.16, bloom=.05, vig=.14, contrast=1.13, sat=1.03)
+    pc = path_cam([(-3, (dot[0]+.05, dot[1]-.25, .52), (dot[0], dot[1]+.02, .2), 0., 35, 16.), (3, (dot[0]+.35, dot[1]-1.7, 1.5), (dot[0]-.05, dot[1]+.55, .1), 5., 35, 16.), (12, (dot[0]+.75, dot[1]-.4, 2.3), (*p(.16), .1), 9., 32, 16.), (21, (dot[0]+1.0, dot[1]+2.9, 2.2), (*p(.44), .1), -4., 32, 16.), (30, (.7, -.9, 4.2), (*p(.74), .1), -13., 33, 15.), (40, (.15, -2.2, D-2.6), (.0, -1.2, 0), -3., 35, 13.), (48, (.05, -2.02, D+2.1), (.05, -1.95, 0), 0., 35, 13.), (62, (.05, -1.92, D+1.6), (.05, -1.87, 0), .6, 35, 13.), (67, (.4, -1.4, D-2.6), (.6, -1.2, 0), 8., 35, 13.)])
+    Cam(cam, lambda f: level(pc(T_(f))), FR); return None, lambda f: dict(ev=.24, bloom=.05, vig=.14, contrast=1.13, sat=1.03)
