@@ -11,10 +11,10 @@ def lat_(prof, seg=64, mi=0):
     a = np.linspace(0, 2*math.pi, seg, endpoint=False); m = len(prof); V = [(r*math.cos(t), r*math.sin(t), z) for t in a for r, z in prof]; return V, [(i*m+j, ((i+1) % seg)*m+j, ((i+1) % seg)*m+j+1, i*m+j+1) for i in range(seg) for j in range(m-1)], mi
 CUP = [(0, .0), (1.95, 0), (2.15, .22), (2.95, 1.35), (3.55, 3.3), (3.92, 5.9), (3.90, 6.06), (3.76, 6.05), (3.42, 3.4), (2.8, 1.6), (1.9, .62), (0, .55)]; SAUCER = [(0, .42), (2.3, .42), (2.6, .62), (4.6, .95), (7.0, 1.72), (7.25, 1.74), (7.22, 1.60), (4.8, .62), (3.0, .22), (2.6, 0), (0, 0)]
 def handle_(): return tube_mesh([tuple(p) for p in bez((3.45, 0, 5.05), (4.7, 0, 5.55), (5.85, 0, 4.7), (5.7, 0, 3.2), (4.5, 0, 2.2), (3.05, 0, 1.75), n=8)], .36, 14, 4)
-def cup_mesh(level=5.0, seg=72, milk=False, saucer=False):
+def cup_mesh(level=5.0, seg=72, milk=False, saucer=False, ear=True):
     """Cup, handle, blue line and tea in one mesh. Origin: the table under its middle."""
     blue = principled('o-line', '#1C55EE', rough=.18, coat=.8, coat_rough=.03); tea = principled('o-milk', '#FFFFFF', rough=.2, spec=.4) if milk else chai_mat('o-chai'); z0 = .42 if saucer else 0; up = lambda p: [(r, z+z0) for r, z in p]; rt = float(np.interp(level, [z for r, z in CUP[7:][::-1]], [r for r, z in CUP[7:][::-1]])); V, F = handle_()
-    P = [lat_(up(CUP), seg, 0), ([(x, y, z+z0) for x, y, z in V], F, 0), lat_(up([(3.70, 4.45), (3.775, 4.95), (3.80, 4.95), (3.725, 4.45)]), seg, 1), lat_(up([(0, level), (rt+.02, level), (rt+.03, level-.05)]), seg, 2)]+([lat_(SAUCER, seg, 0), lat_([(6.2, 1.50), (6.55, 1.62), (6.55, 1.64), (6.2, 1.52)], seg, 1)] if saucer else []); return link_out(merged('cup', P, [china(), blue, tea], True))
+    P = [lat_(up(CUP), seg, 0), ([(x, y, z+z0) for x, y, z in V], F, 0) if ear else lat_(up([(0, .5), (1., .5)]), 8, 0), lat_(up([(3.70, 4.45), (3.775, 4.95), (3.80, 4.95), (3.725, 4.45)]), seg, 1), lat_(up([(0, level), (rt+.02, level), (rt+.03, level-.05)]), seg, 2)]+([lat_(SAUCER, seg, 0), lat_([(6.2, 1.50), (6.55, 1.62), (6.55, 1.64), (6.2, 1.52)], seg, 1)] if saucer else []); return link_out(merged('cup', P, [china(), blue, tea], True))
 def cup(me=None, name='cup', **k): return link(bpy.data.objects.new(name, me or cup_mesh(**k)))
 def steam(FR, at_, h=16., n=3, seed=0, k=1., on=None, w=5.):
     """Three thin veils that rise and curl; they only glow a little, and have no shadow."""
@@ -52,10 +52,10 @@ ROWS, COLS, DX, DY = 20, 15, 64., 92.                                           
 def place(r, c): return (c-(COLS-1)/2)*DX, r*DY
 def hall(FR, seats=True):
     """The hall seen from the stage: blue carpet, white walls, tall windows on the left with the sun in them."""
-    s_ = daylight(az=158, el=27, power=5.4, hex_='#FFE9C8', sky_hex='#7FA6FF', sky=.52, angle=.6); cp = principled('o-carpet', '#1F5CF2', rough=.95, spec=.05, sheen=.3); mesh_obj('floor', [(-900, -700, 0), (900, -700, 0), (900, 2300, 0), (-900, 2300, 0)], [(0, 1, 2, 3)], cp, False); wh = principled('o-wall', '#EEF1F8', rough=.8, spec=.2); W, H = 640., 620.; rbox('right', 20, 3000, H, 2, wh, loc=(W+10, 800, H/2)); rbox('backw', 2*W, 20, H, 2, wh, loc=(0, 2210, H/2)); rbox('ceil', 2*W, 3000, 14, 2, wh, loc=(0, 800, H+7)); [rbox('beam', 2*W, 34, 40, 2, wh, loc=(0, y, H-20)) for y in range(-200, 2200, 300)]
+    s_ = daylight(az=172, el=33, power=8.5, hex_='#FFE9C8', sky_hex='#C4D4FF', sky=.95, angle=.6); cp = principled('o-carpet', '#1F5CF2', rough=.95, spec=.05, sheen=.3); mesh_obj('floor', [(-900, -700, 0), (900, -700, 0), (900, 2300, 0), (-900, 2300, 0)], [(0, 1, 2, 3)], cp, False); wh = principled('o-wall', '#EEF1F8', rough=.8, spec=.2); W, H = 640., 620.; rbox('right', 20, 3000, H, 2, wh, loc=(W+10, 800, H/2)); rbox('backw', 2*W, 20, H, 2, wh, loc=(0, 2210, H/2)); rbox('ceil', 2*W, 3000, 14, 2, wh, loc=(0, 800, H+7)); [rbox('beam', 2*W, 34, 40, 2, wh, loc=(0, y, H-20)) for y in range(-200, 2200, 300)]
     for i in range(8): y = -250+320*i; rbox('pier', 20, 90, H, 2, wh, loc=(-W-10, y, H/2)); rbox('sill', 20, 320, 60, 2, wh, loc=(-W-10, y+160, 30)); rbox('top', 20, 320, 60, 2, wh, loc=(-W-10, y+160, H-30)); [rbox('bar', 6, 230, 5, .5, wh, loc=(-W-6, y+160, z)) for z in (190, 330, 470)]; rbox('mull', 6, 5, H-120, .5, wh, loc=(-W-6, y+160, H/2))
     for x in (-520, 520): rbox('door', 110, 4, 230, 1, principled('o-door', '#1C55EE', rough=.4), loc=(x*.0+(x*.55), 2198, 115))
-    area('sky', (-W+30, 700, 320), (0, 700, 60), 500, 2.2e6, '#CFE0FF', 1600); area('stage', (0, -500, 420), (0, 300, 0), 400, 1.6e6, '#FFF3E0')
+    area('sky', (-W+30, 700, 320), (0, 700, 60), 500, 6.5e6, '#E3ECFF', 1600).visible_camera = False; area('stage', (0, -500, 420), (0, 300, 0), 400, 3.6e6, '#FFF3E0').visible_camera = False
     if seats:
         me = chair_mesh(); g = np.random.default_rng(7)
         for r in range(ROWS):

@@ -2,7 +2,7 @@
 from ten.onbreak.things import *
 A = START['b03_lineup']; GAP = 12.5
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(70); s_ = daylight(az=-118, el=33, power=5.8, hex_='#FFF3DF', sky_hex='#8FB2FF', sky=.52, angle=.35); wl = principled('o-lwall', '#F3F5FA', rough=.7, spec=.2); mesh_obj('wall', [(-300, 9.5, -80), (300, 9.5, -80), (300, 9.5, 200), (-300, 9.5, 200)], [(0, 1, 2, 3)], wl, False); rbox('ledge', 600, 24, 5, .4, principled('o-ledge', '#1C55EE', rough=.35, coat=.4, coat_rough=.1), loc=(0, -2.4, -2.5)); ln = principled('o-lines', '#1C55EE', rough=.6)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(70); s_ = daylight(az=-118, el=33, power=5.8, hex_='#FFF3DF', sky_hex='#8FB2FF', sky=.52, angle=.35); wl = principled('o-lwall', '#1F5CF2', rough=.7, spec=.2); mesh_obj('wall', [(-300, 9.5, -80), (300, 9.5, -80), (300, 9.5, 200), (-300, 9.5, 200)], [(0, 1, 2, 3)], wl, False); rbox('ledge', 600, 24, 5, .4, principled('o-ledge', '#F3F5FA', rough=.35, coat=.4, coat_rough=.1), loc=(0, -2.4, -2.5)); rbox('front', 600, 2, 80, .3, principled('o-lfront', '#1746C8', rough=.6), loc=(0, 6, -45)); ln = principled('o-lines', '#FFFFFF', rough=.6)
     for i in range(1, 9): z = i*3.; mesh_obj('l', [(-300, 9.44, z-(.10 if i % 2 else .17)), (300, 9.44, z-(.10 if i % 2 else .17)), (300, 9.44, z+(.10 if i % 2 else .17)), (-300, 9.44, z+(.10 if i % 2 else .17))], [(0, 1, 2, 3)], ln, False)
     for i in (2, 4, 6, 8): [text('%d' % (i*3), 1.7, ln, (x, 9.40, i*3.+.45), (math.pi/2, 0, 0), SEMI, 0., 'CENTER') for x in np.arange(-2.5*GAP, 2.6*GAP, GAP)]
     LV = (5.2, 4.6, 5.0, 3.6, 4.9); wh = principled('o-tag', '#FBFBFD', rough=.4, coat=.3); ink = principled('o-ink', '#1B0A55', rough=.5)
@@ -14,5 +14,5 @@ def build(F):
     def fn(f):
         t = T_(f); x = XS[0][1]
         for (a, p), (b, q) in zip(XS[:-1], XS[1:]): x = mix(x, q, 0) if t < b-4 else mix(p, q, smooth(ramp(t, b-4, b+1)))
-        s = snap(t, 45); D = mix(118, 66, s); n = lambda k, h: math.sin(2*math.pi*h*f/24.+k*2.1); z = mix(7.4, 5.4, s); y_ = mix(.40, .37, s); h = D*18/70; return dict(loc=(x+3*math.sin(t*.02)+.18*n(1, .4), -D, z+7+.15*n(2, .37)), at=(x+.10*n(3, .9), 0, z-(.5-y_)*2*h+.10*n(4, .8)), lens=70., fstop=4.5, focus=(x, -1.5, 5.), roll=.5*n(5, .3))
+        s = snap(t, 45); D = mix(96, 58, s); n = lambda k, h: math.sin(2*math.pi*h*f/24.+k*2.1); z = mix(7.0, 4.6, s); y_ = mix(.42, .40, s); h = D*18/70; return dict(loc=(x+3*math.sin(t*.02)+.18*n(1, .4), -D, z+7+.15*n(2, .37)), at=(x+.10*n(3, .9), 0, z-(.5-y_)*2*h+.10*n(4, .8)), lens=70., fstop=4.5, focus=(x, -1.5, 5.), roll=.5*n(5, .3))
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.10, sat=1.04)
