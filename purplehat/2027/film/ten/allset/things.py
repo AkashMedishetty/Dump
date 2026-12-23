@@ -158,3 +158,49 @@ class Heads:
 def pose_lamp(l, FR, pan, tilt):
     """pan(f), tilt(f) in radians; tilt 0 hangs straight down."""
     bake(l.pan, FR, [Matrix.Rotation(pan(f), 4, 'Z') for f in FR]); bake(l.head, FR, [Matrix.Translation((0, 0, -3.45)) @ Matrix.Rotation(math.pi-tilt(f), 4, 'X') for f in FR])
+# ------------------------------------------------------------------ the wall of light: tiles of 50 cm
+GOLD_, WHT_, BLU_ = np.array([1.02, .47, .045], np.float32), np.array([1.55, 1.55, 1.6], np.float32), np.array([.040, .115, .90], np.float32)
+class Wall:
+    """An LED wall: nx x nz tiles of 50 cm, every tile an object with its own piece of the picture. Its face looks along -y. The picture is redrawn for every frame by each(f)."""
+    def __init__(s, nx, nz, y, z0, FR, pic, px=20, dots=True, gain=1., frame_=True):
+        s.nx, s.nz, s.y, s.z0, s.pic, s.W, s.H = nx, nz, y, z0, pic, nx*50., nz*50.; w, h = nx*px, nz*px; s.size = (w, h); s.im = bpy.data.images.new('led', w, h, alpha=False, float_buffer=True, is_data=True)
+        m = bpy.data.materials.new('a-led'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; uv = N('ShaderNodeUVMap'); tx = N('ShaderNodeTexImage'); tx.image = s.im; tx.interpolation = 'Linear'; tx.extension = 'EXTEND'; K(uv.outputs[0], tx.inputs[0]); e = N('ShaderNodeEmission'); at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = gain; K(at.outputs['Fac'], mu.inputs[0]); K(tx.outputs[0], e.inputs[0]); K(mu.outputs[0], e.inputs[1]); gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .35; gl.inputs[0].default_value = (.035, .04, .06, 1); ad = N('ShaderNodeAddShader'); K(e.outputs[0], ad.inputs[0]); K(gl.outputs[0], ad.inputs[1]); o = N('ShaderNodeOutputMaterial')
+        if dots:                                                                              # single diodes, only seen from near
+            geo = N('ShaderNodeNewGeometry'); sp = N('ShaderNodeSeparateXYZ'); tc = N('ShaderNodeTexCoord'); K(tc.outputs['Object'], sp.inputs[0]); cd = N('ShaderNodeCameraData')
+            def M(op, *a): q = N('ShaderNodeMath'); q.operation = op; [K(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate(a)]; return q.outputs[0]
+            def R(x, a, b, c, d): r = N('ShaderNodeMapRange'); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = a, b, c, d; K(x, r.inputs[0]); return r.outputs[0]
+            pi_ = .78125; fx, fz = (M('SUBTRACT', M('FRACT', M('DIVIDE', sp.outputs[i], pi_)), .5) for i in (0, 2)); d = M('SQRT', M('ADD', M('MULTIPLY', fx, fx), M('MULTIPLY', fz, fz))); dot = R(d, .26, .36, 3.4, .10); near = R(cd.outputs['View Z Depth'], 16., 44., 1., 0.); f = M('ADD', M('MULTIPLY', dot, near), M('SUBTRACT', 1., near)); K(M('MULTIPLY', mu.outputs[0], f), e.inputs[1])
+        K(ad.outputs[0], o.inputs[0]); nolight(m); bk = principled('a-tileback', '#10184E', rough=.5, spec=.4); eg = alu('a-edge', '#D3D8E2', .28, 0, .4); s.tiles = []; s.m = m
+        for j in range(nz):
+            for i in range(nx):
+                q = 24.9; V = [(-q, 0, -q), (q, 0, -q), (q, 0, q), (-q, 0, q), (-q, 7, -q), (q, 7, -q), (q, 7, q), (-q, 7, q)]; o = mesh_obj('tile', V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], [m, bk, eg], False); o.data.polygons.foreach_set('material_index', [0, 1, 2, 2, 2, 2]); u = o.data.uv_layers.new(name='UVMap'); U = np.zeros((24, 2)); U[:4] = [(i/nx, j/nz), ((i+1)/nx, j/nz), ((i+1)/nx, (j+1)/nz), (i/nx, (j+1)/nz)]; u.data.foreach_set('uv', U.ravel()); o['on'] = 1.; o.location = (-s.W/2+50*i+25, y, z0+50*j+25); o.visible_diffuse = False; s.tiles.append((i, j, o))
+    def home(s, i, j): return Matrix.Translation((-s.W/2+50*i+25, s.y, s.z0+50*j+25))
+    def each(s, f): a = np.ones((s.size[1], s.size[0], 4), np.float32); a[..., :3] = s.pic(f, *s.size)[::-1]; s.im.pixels.foreach_set(a.ravel()); s.im.update()
+def sun_pic(w, h, rise, cx=.5, r=.36, blue=.0, grain=7.):
+    """A huge sun in halftone on blue: white-gold on top, its lower half sinking into dots. rise 0..1: from below the edge to its place. Returns (h, w, 3), first row on top."""
+    X, Y = np.meshgrid((np.arange(w)+.5)/w, (np.arange(h)+.5)/w); H_ = h/w; cy = H_*(1.42-.86*rise) if blue is not None else 0; R = r; d = np.hypot(X-cx, Y-cy); disc = np.clip((R-d)*w/1.2+.5, 0, 1); v = np.clip((Y-cy)/R*.5+.5, 0, 1)                      # v: 0 top of the sun, 1 its foot
+    a = math.radians(45); g = grain/w; u1, u2 = (X*math.cos(a)+Y*math.sin(a))/g, (-X*math.sin(a)+Y*math.cos(a))/g; c = np.hypot(u1-np.floor(u1)-.5, u2-np.floor(u2)-.5); cover = np.clip(1.02-(v-.42)*1.75, .0, 1.02); dots = np.clip((np.sqrt(cover)*.74-c)*g*w/1.1+.5, 0, 1); dots = np.where(v < .40, 1, dots); k = disc*dots; col = GOLD_[None, None]*(v[..., None]**.9)+np.array([1.25, .92, .42])*(1-v[..., None]**.9)
+    ground = BLU_*(1.0+.5*np.exp(-((d-R)/.22)**2)*(d > R)[..., None].squeeze(-1))[..., None]; return (ground*(1-k[..., None])+col*k[..., None]).astype(np.float32)
+
+def neutral_floor(H):
+    """The floor mirrors gold as gold."""
+    b = next(n for n in H['floor'].data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Specular Tint'].default_value = (1, .96, .9, 1)
+# ------------------------------------------------------------------ beams that are cheap: one material, the strength of each in its own property "on"
+def beam_kit(hex_='#CFE0FF', L_=62., r0=.86, r1=5.2):
+    m = bpy.data.materials.new('a-beam'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new
+    def M(op, *a): q = N('ShaderNodeMath'); q.operation = op; [K(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate(a)]; return q.outputs[0]
+    g = N('ShaderNodeNewGeometry'); d = N('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; K(g.outputs['Normal'], d.inputs[0]); K(g.outputs['Incoming'], d.inputs[1]); f = M('POWER', M('ABSOLUTE', d.outputs['Value']), 2.2); uv = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); K(uv.outputs['UV'], sp.inputs[0]); v = sp.outputs[1]; fall = M('MULTIPLY', M('POWER', M('ADD', M('MULTIPLY', v, 4.), 1.), -.85), M('POWER', M('SUBTRACT', 1., v), .7)); at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; e = N('ShaderNodeEmission'); e.inputs[0].default_value = (*lin(hex_), 1); K(M('MULTIPLY', M('MULTIPLY', f, fall), at.outputs['Fac']), e.inputs[1]); t, ad, o = N('ShaderNodeBsdfTransparent'), N('ShaderNodeAddShader'), N('ShaderNodeOutputMaterial'); K(t.outputs[0], ad.inputs[0]); K(e.outputs[0], ad.inputs[1]); K(ad.outputs[0], o.inputs[0]); nolight(m)
+    n, s_ = 10, 40; V, U = [], []
+    for i in range(n+1):
+        for j in range(s_+1): q = i/n; a = 2*math.pi*j/s_; r = r0+(r1-r0)*q; V.append((r*math.cos(a), r*math.sin(a), 1.95+L_*q)); U.append((j/s_, q))
+    o = mesh_obj('beam', V, [(i*(s_+1)+j, i*(s_+1)+j+1, (i+1)*(s_+1)+j+1, (i+1)*(s_+1)+j) for i in range(n) for j in range(s_)], m, True); uvs(o, np.array(U)); return link_out(o)
+def eye_kit(hex_='#EAF2FF'):
+    m = bpy.data.materials.new('a-eye'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; e, g, a, o = N('ShaderNodeEmission'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeAddShader'), N('ShaderNodeOutputMaterial'); e.inputs[0].default_value = (*lin(hex_), 1); g.inputs[0].default_value = (.12, .14, .22, 1); g.inputs[1].default_value = .08; K(at.outputs['Fac'], e.inputs[1]); K(e.outputs[0], a.inputs[0]); K(g.outputs[0], a.inputs[1]); K(a.outputs[0], o.inputs[0]); nolight(m)
+    q = [(.93*math.sin(t)/math.sin(.6), 1.60+.25*(math.cos(t)-math.cos(.6))/(1-math.cos(.6))) for t in np.linspace(.6, 0, 9)]; return link_out(lathe('eye', q, m, 40))
+def light_up(l, BK, EK, FR, on, beam=1., eye=14.):
+    """Give a lamp its eye and its beam; on(f) 0..1+."""
+    for me, k in ((BK, beam), (EK, eye)):
+        if me is None: continue
+        o = put(me, l.head, None, 'lit'); o.visible_shadow = o.visible_diffuse = False; v = [float(k*on(f)) for f in FR]; o['on'] = v[0]
+        if me is BK: o.visible_glossy = True; bake_vis(o, FR, [q > 1e-3 for q in v])
+        bake_value(o, '["on"]', FR, v)
