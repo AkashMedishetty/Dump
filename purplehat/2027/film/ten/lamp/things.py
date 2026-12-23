@@ -218,9 +218,9 @@ def strings(F=None, wind=None, xs=((-31., 34.), (33., 30.), (-58., 50.), (62., 5
         N = n-4*(k > 1); st = (top-low-(8 if k % 2 else 0))/N; P0 = np.array([(x, y, top-i*st) for i in range(N)]); u = np.linspace(0, 1, N); W_ = lambda f: (np.array([wind(f, v) for v in u]) if wind else np.zeros(N))*(1 if k % 2 else .85)
         for i, o in enumerate(strew(M_, P0, seed=20+k, size=(.74, .92), up=[(g.normal(0, .3), g.normal(-.15, .3), 1 if (q % 5) else -1) for q in range(N)])):
             if wind: B = o.matrix_basis.copy(); bake(o, F, [Matrix.Translation((W_(f)[i], -.35*W_(f)[i], abs(W_(f)[i])*.12)) @ B for f in F])
-def stage(silk_y=95., k=1., lamp=True, wide=900., flowers=True, high=420.):
+def stage(silk_y=95., k=1., lamp=True, wide=900., flowers=True, high=420., card=True):
     """Lamp, silk, floor, marigolds, and the light of the evening: blue from above, gold along the edge. k: how bright the evening is."""
-    r = samai() if lamp else None; silk(wide, high, y=silk_y); plane('floor', -2600, 2600, -3000, silk_y+20, 0, polished()); flowers and foot_garland(marigolds()); world('#2A62E0', None, .34*k); cards(.5+.5*k)
+    r = samai() if lamp else None; silk(wide, high, y=silk_y); plane('floor', -2600, 2600, -3000, silk_y+20, 0, polished()); flowers and foot_garland(marigolds()); world('#2A62E0', None, .34*k); card and cards(.5+.5*k)
     area('grazer', (-170, 5, 330), (10, silk_y, 95), 40, 420000.*k, '#6FA4FF', 200, 90); area('grazer2', (200, 0, 300), (70, silk_y, 70), 40, 300000.*k, '#5C96FF', 160, 90)
     area('fl', (0, -150, 300), (0, 40, 170), 60, 160000.*k, '#FFE0AC').data.spread = math.radians(70); area('keyw', (-120, -110, 210), (0, 0, 85), 45, 130000.*k, '#FFDDB0'); area('rim', (130, 60, 170), (0, 0, 90), 25, 110000.*k, '#FFC27A', 90); area('stripl', (-70, -50, 100), (0, 0, 80), 8, 22000.*k, '#DCE8FF', 120); return r
 def test_lamp(): begin(60); stage(); return dict(loc=(30, -260, 95), at=(0, 0, 66), lens=60, fstop=4., focus=(0, 0, 90))
