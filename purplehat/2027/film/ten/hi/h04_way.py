@@ -1,6 +1,6 @@
 """260-364: the map of the hall throws itself open, square by square, eight folds on the eighths, and its walls stand up. A blue arrow of folded paper walks ahead of us: left at the spectacles, past the biscuits, and stops at the chai: Hall B."""
 from ten.hi.things import *
-A = START['h04_way']; BOUNCES = (5, 3); E8 = BEAT/2; W0, NS = 29.25, 10; END_AT = 7.4
+A = START['h04_way']; BOUNCES = (4, 2); E8 = BEAT/2; W0, NS = 29.25, 10; END_AT = 9.6
 PATH, PU = along(np.array([(x, y, 0.) for x, y in [(XR, -3.2)]+[(XR, 28.6)]+[(XR-2.6*(1-math.cos(a)), 28.6+2.6*math.sin(a)) for a in np.linspace(.1, math.pi/2, 12)]+[(XL+2.6, YT)]+[(XL+2.6*(1-math.sin(a)), YT-2.6*(1-math.cos(a))) for a in np.linspace(.1, math.pi/2, 12)]+[(XL, END_AT)]]), .1); LEN = PU[-1]
 def at_d(d): d = min(max(d, -8.), LEN); P = np.array([np.interp(d, PU, PATH[:, i]) for i in range(3)]); return P+np.array([0, min(d, 0), 0])
 def head(d): v = at_d(d+.6)-at_d(d-.6); return math.degrees(math.atan2(v[1], v[0]))-90
@@ -16,11 +16,11 @@ def flag(f):
     t = f-A; u = back(ramp(t, 78, 86), 2.); return None if t < 78 else Matrix.Translation((0, 0, 8*(1-min(u, 1)))) @ Matrix.Rotation(math.radians(150), 4, 'Z') @ Matrix.Rotation(math.radians(14*(1-u)), 4, 'Y')
 def ride(t):
     """Behind the arrow, smoothly."""
-    c = LEN*clamp((t-W0-.2*E8)/(E8*NS)); b = at_d(c-9.2); a = at_d(min(c+4.5, LEN)); q = ramp(t, 78, 97); return np.array([b[0], b[1], mix(4.6, 5.0, q)]), np.array([a[0], a[1]-3.*q, mix(1.3, 3.4, smooth(q))]), at_d(c+.8)+np.array([0, 0, 1.])
+    c = LEN*clamp((t-W0-.2*E8)/(E8*NS)); q = ramp(t, 78, 97); b = at_d(c-8.6-4.4*smooth(q)); a = at_d(min(c+4.5, LEN)); return np.array([b[0], b[1], mix(4.6, 5.0, q)+4.2*sum(math.exp(-((c-k)/7.5)**2) for k in (35., 55.5))]), np.array([a[0], a[1]-3.*q, mix(1.3, 4.6, smooth(q))]), at_d(c+.8)+np.array([0, 0, 1.])
 def pose(t):
     pc = path_cam([(-3, (11., -7., 9.), (11.4, -.5, 0.), 8., 30, 8.), (5, (8., -14., 24.), (8.5, 6., 0.), 6., 30, 8.), (18, (2., -14., 38.), (3.5, 16., 0.), 0., 30, 8.), (27, (7., -17., 25.), (6., 18., 0.), 3., 29, 8.), (37, (11.4, -11., 7.), (11.4, 6., 1.), 0., 27, 9.)]); k = pc(min(t, 37)); u = smooth(ramp(t, 24, 40)); L, T, Fo = ride(max(t, 24.)); m = lambda a, b: tuple(np.array(a)*(1-u)+np.array(b)*u)
     return dict(loc=m(k['loc'], L), at=m(k['at'], T), roll=k['roll']*(1-u), lens=mix(k['lens'], 26, u), fstop=mix(k['fstop'], 10, u), focus=m(k['at'], Fo))
-def light(): return room(az=160, el=40, at_=(0, 18, 0), leaves=26, pitch=(36., 36.), bar=1.7, shift=(4, 2), spread=34, seed=5, dist=130, power=5.2)
+def light(): return room(az=152, el=52, at_=(0, 18, 0), leaves=26, pitch=(36., 36.), bar=1.7, shift=(4, 2), spread=34, seed=5, dist=130, power=6.0)
 def build(F):
     FR = list(F); cam = begin(30); light(); cloth(); phone_(FR, (('s3', -99),)); chai_(FR, flag=flag); spectacles(); biscuits(); marigold(); map_(FR, fold, wall); arrow_(FR, lambda f: walk(f) if f-A > 23 else None, crease)
     area('sky', (0, -30, 70), (0, 16, 0), 50, 15000., '#EAF0FF'); Cam(cam, lambda f: pose(f-A), FR); return None, lambda f: dict(bloom=.06, vig=.14, contrast=1.08, sat=1.03)

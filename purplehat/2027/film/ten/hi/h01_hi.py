@@ -1,6 +1,6 @@
 """0-78: a fingertip, only its shadow, types h, i, send. Every key comes down like a heavy machine: the table jumps, the tea rings."""
 from ten.hi.things import *
-A = START['h01_hi']; BOUNCES = (5, 2); KEYS = ((H, 'h'), (I, 'i'), (SEND, '>'))
+A = START['h01_hi']; BOUNCES = (4, 2); KEYS = ((H, 'h'), (I, 'i'), (SEND, '>'))
 def press(c, f):
     f = f % END; p = 0.
     for t, k in KEYS:
@@ -9,7 +9,7 @@ def press(c, f):
 def where(c): return (*SENDP, 1.13) if c == '>' else (*keypos(c), 1.13)
 def tip(f):
     """The fingertip: rests above, strikes, lifts, wanders on. At 0 and at 676 it is in the same place."""
-    f = f if f < 300 else f-END; rest = np.array([.6, -6.2, 3.2]); K = [(-24, rest+[-1, -4, 3]), (0, rest), (H-5, np.array(where('h'))+[.3, -.3, 2.4]), (H, where('h')), (H+3, where('h')), (H+7, np.array(where('i'))+[0, -.3, 2.2]), (I-1.5, np.array(where('i'))+[0, 0, 1.6]), (I, where('i')), (I+3, where('i')), (I+11, (3.4, -4.6, 3.4)), (SEND-5, np.array(where('>'))+[.2, -.2, 3.2]), (SEND, where('>')), (SEND+4, where('>')), (SEND+14, (6.5, -7, 7.)), (SEND+24, (16, -20, 16))]
+    f = f if f < 300 else f-END; rest = np.array([.3, -5.5, 2.3]); K = [(-24, rest+[-1, -4, 3]), (0, rest), (H-5, np.array(where('h'))+[.3, -.3, 2.4]), (H, where('h')), (H+3, where('h')), (H+7, np.array(where('i'))+[0, -.3, 2.2]), (I-1.5, np.array(where('i'))+[0, 0, 1.6]), (I, where('i')), (I+3, where('i')), (I+11, (3.4, -4.6, 3.4)), (SEND-5, np.array(where('>'))+[.2, -.2, 3.2]), (SEND, where('>')), (SEND+4, where('>')), (SEND+14, (6.5, -7, 7.)), (SEND+24, (16, -20, 16))]
     return Vector(tuple(spline(f, [(t, np.array(p, float)) for t, p in K]))-np.array([0, 0, .19*max(press(k, f) for _, k in KEYS)]))
 def rings(f, R):
     z = 0*R

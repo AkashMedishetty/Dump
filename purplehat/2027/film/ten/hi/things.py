@@ -5,7 +5,7 @@ from remember.things import shape_anim, grid, uvs
 from ten.hi.edit import *
 UIP = '/opt/phe/work/ten/hi/ui/'; TOP = 7.73; TH = .82                                    # the prints (ui.js); upper edge of the phone, its thickness
 CHAI, SPEC, BISC, GOLDF = (-9.4, 1.4), (11.4, 40.), (1., 26.6), (-15.5, 42.); XR, XL, YT, TILE = 11.4, -9.4, 31.2, 10.4
-STAGE = 72.; FLIP = ('h-badge',)
+STAGE = 72.; FLIP = ('h-badge', 'h-back')
 
 # ------------------------------------------------------------------ materials
 def sheetm(name, hex_='#FBFBFA', through=.42, shade=.30, image=None, rough=.8):
@@ -58,14 +58,30 @@ def put_(o, FR, fn):
     """fn(f) -> matrix or None (not there)."""
     M = [fn(f) for f in FR]; vis = [m is not None for m in M]; last = next((m for m in M if m is not None), Matrix()); R = []
     for m in M: last = m if m is not None else last; R.append(last)
-    bake(o, FR, R, None if all(vis) else vis); return o
+    bake(o, FR, R, None if all(vis) else vis); (all(vis) or HID.append((o, list(FR), vis))); return o
+HID = []; _Cam = Cam
+def Cam(cam, fn, FR):
+    def down(o): return [x for c in o.children for x in [c]+down(c)]
+    seen = set()
+    for o, F, vis in HID:
+        for c in down(o):
+            if c.name not in seen: seen.add(c.name); bake_vis(c, F, vis)
+    HID.clear(); _Cam(cam, fn, FR)
 
 # ------------------------------------------------------------------ the room
-def room(az=158., el=36., power=5.2, at_=(0, 14, 0), leaves=34, pitch=(27., 30.), bars=(2, 3), hex_='#FFEBCB', seed=5, sky=.55, shift=(0, 0), wall_=190., south=True, dist=120, bar=1.7, spread=40, wallhex=('#1F5BEA', '#1A50D6')):
-    s_ = daylight(az=az, el=el, power=power, hex_=hex_, sky_hex='#A9C4FF', sky=sky, angle=.45); gobo(s_, at_, dist, bars, pitch, bar, leaves, seed, spread, shift, 420)
-    w = paper('h-wall', *wallhex, scale=.35)
-    for y, sg in ((wall_, 1),)+(((-150., -1),) if south else ()): mesh_obj('wall', [(-400, y, -200), (400, y, -200), (400, y, 400), (-400, y, 400)][::sg], [(0, 1, 2, 3)], w, False).visible_shadow = False
+def room(az=158., el=36., power=6.0, at_=(0, 14, 0), leaves=34, pitch=(27., 30.), bars=(2, 3), hex_='#FFEBCB', seed=5, sky=.62, shift=(0, 0), walls=(0, 1, 2, 3), dist=120, bar=1.7, spread=40):
+    s_ = daylight(az=az, el=el, power=power, hex_=hex_, sky_hex='#C4D6FF', sky=sky, angle=.45); gobo(s_, at_, dist, bars, pitch, bar, leaves, seed, spread, shift, 420)
+    if walls:
+        w = shine('h-wall', 'wall.png', .85); R = 230.; next(n for n in w.node_tree.nodes if n.type == 'TEX_IMAGE').extension = 'REPEAT'
+        if 0 in walls: o = mesh_obj('ceiling', [(-400, -400, 419), (400, -400, 419), (400, 400, 419), (-400, 400, 419)], [(0, 1, 2, 3)], emission('h-ceil', '#2E6BF2', .8), False); o.visible_shadow = o.visible_diffuse = False
+        for a in walls: o = mesh_obj('wall', [(-R*1.5, R, -30), (R*1.5, R, -30), (R*1.5, R, 420), (-R*1.5, R, 420)], [(0, 1, 2, 3)], w, False); o.data.uv_layers.new(name='uv').data.foreach_set('uv', [q+(-.28 if a == 0 and i % 2 == 0 else 0) for i, q in enumerate((0, 0, 1, 0, 1, 1.35, 0, 1.35))]); o.rotation_euler = (0, 0, a*math.pi/2); o.visible_shadow = o.visible_diffuse = False
     return s_
+def shine(name, image, k):
+    """A picture that gives its own light."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; t, e, o = N('ShaderNodeTexImage'), N('ShaderNodeEmission'), N('ShaderNodeOutputMaterial'); t.image = bpy.data.images.load(UIP+image); t.extension = 'EXTEND'; e.inputs[1].default_value = k; K(t.outputs[0], e.inputs[0]); K(e.outputs[0], o.inputs[0]); return m
+def sky_(d, r=520., w=900.):
+    """The sky round the sun, for a lens that looks up into it. d: towards the sun."""
+    d = Vector(d).normalized(); o = mesh_obj('heaven', [(-w, -w*1.225, 0), (w, -w*1.225, 0), (w, w*.775, 0), (-w, w*.775, 0)], [(0, 1, 2, 3)], shine('h-sky', 'sky.png', 1.15), False); o.data.uv_layers.new(name='uv').data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1]); z = -d; x = Vector((0, 0, 1)).cross(z).normalized(); y = z.cross(x); o.matrix_world = Matrix.Translation(d*r) @ Matrix((x, y, z)).transposed().to_4x4(); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
 def cloth(FR=None, height=None):
     """The table. height(f, X, Y): the cloth lifts itself."""
     m = cloth_mat()
@@ -76,7 +92,7 @@ def tumbler():
     m = glass_('h-tumbler'); nt = m.node_tree; next(n for n in nt.nodes if n.type == 'BSDF_TRANSPARENT').inputs[0].default_value = (.90, .95, .97, 1); return m
 def chai_(FR, ring=None, lift=None, level=0., steam=True, flag=None):
     """Chai with steam. ring(f): how strongly the tea rings (0..1) and since when; lift(f): height; flag(f): 0..1, a paper flag stands up at the rim."""
-    root = chai((0, 0, 0)); root.location = (*CHAI, 0); g_ = next(o for o in root.children if o.name.startswith('glass')); g_.data.materials[0] = tumbler(); te = next(o for o in root.children if o.name.startswith('tea')); te.data.materials[0] = principled('h-tea', '#C8742C', rough=.25, sss=.3, sss_radius=(1., .45, .2), spec=.5, emit=.30, emit_hex='#C8651E')
+    root = chai((0, 0, 0)); root.location = (*CHAI, 0); g_ = next(o for o in root.children if o.name.startswith('glass')); g_.data.materials[0] = tumbler(); te = next(o for o in root.children if o.name.startswith('tea')); te.data.materials[0] = principled('h-tea', '#A85E2C', rough=.2, sss=.3, sss_radius=(1., .45, .2), spec=.5, emit=.07, emit_hex='#C8651E')
     if lift: put_(root, FR, lambda f: Matrix.Translation((*CHAI, 0)) @ lift(f))
     if ring:
         n, m = 40, 72; r = np.linspace(0, 2.80, n); a = np.linspace(0, 2*math.pi, m, endpoint=False); R, A_ = np.meshgrid(r, a, indexing='ij'); q = [((i)*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m) for i in range(n-1) for j in range(m)]
@@ -90,9 +106,9 @@ def chai_(FR, ring=None, lift=None, level=0., steam=True, flag=None):
     return root
 def steam_(FR, root):
     """Three thin veils of steam that turn slowly to the lens and climb."""
-    m = bpy.data.materials.new('h-steam'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; tc, mp, no, sep, o = N('ShaderNodeTexCoord'), N('ShaderNodeMapping'), N('ShaderNodeTexNoise'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeOutputMaterial'); K(tc.outputs['UV'], mp.inputs[0]); mp.inputs['Scale'].default_value = (1.5, .8, 1.); no.inputs['Scale'].default_value = 2.2; no.inputs['Detail'].default_value = 4; no.inputs['Distortion'].default_value = 1.6; K(mp.outputs[0], no.inputs[0]); K(tc.outputs['UV'], sep.inputs[0])
+    m = bpy.data.materials.new('h-steam'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; tc, mp, no, sep, o = N('ShaderNodeTexCoord'), N('ShaderNodeMapping'), N('ShaderNodeTexNoise'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeOutputMaterial'); K(tc.outputs['UV'], mp.inputs[0]); mp.inputs['Scale'].default_value = (1.2, .75, 1.); no.inputs['Scale'].default_value = 1.7; no.inputs['Detail'].default_value = 4; no.inputs['Distortion'].default_value = .7; K(mp.outputs[0], no.inputs[0]); K(tc.outputs['UV'], sep.inputs[0])
     def M(op, a, b=None): e = N('ShaderNodeMath'); e.operation = op; [K(v, e.inputs[i]) if hasattr(v, 'links') else setattr(e.inputs[i], 'default_value', v) for i, v in enumerate((a, b)) if v is not None]; return e.outputs[0]
-    u, v = sep.outputs[0], sep.outputs[1]; edge = M('MULTIPLY', M('MULTIPLY', u, M('SUBTRACT', 1., u)), 4.); fade = M('MULTIPLY', M('MULTIPLY', v, M('POWER', M('SUBTRACT', 1., v), 1.4)), 5.2); d = M('MULTIPLY', M('MAXIMUM', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .47), 3.4), 0.), M('MULTIPLY', M('POWER', edge, 1.5), fade)); cl = M('MINIMUM', M('MULTIPLY', d, .55), .6)
+    u, v = sep.outputs[0], sep.outputs[1]; edge = M('MULTIPLY', M('MULTIPLY', u, M('SUBTRACT', 1., u)), 4.); fade = M('MULTIPLY', M('MULTIPLY', v, M('POWER', M('SUBTRACT', 1., v), 1.4)), 5.2); d = M('MULTIPLY', M('MAXIMUM', M('MULTIPLY', M('SUBTRACT', no.outputs[0], .40), 2.0), 0.), M('MULTIPLY', M('POWER', edge, 1.5), fade)); cl = M('MINIMUM', M('MULTIPLY', d, .42), .45)
     e, t, x = N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'); e.inputs[0].default_value = (1, .98, .94, 1); e.inputs[1].default_value = .95; K(cl, x.inputs[0]); K(t.outputs[0], x.inputs[1]); K(e.outputs[0], x.inputs[2]); K(x.outputs[0], o.inputs[0]); bake_value(nt, mp.inputs['Location'].path_from_id('default_value'), FR, [-.022*f for f in FR], 1)
     for a in (20, 95, 155):
         a = math.radians(a); q = mesh_obj('steam', [(-2.5*math.cos(a), -2.5*math.sin(a), 6.9), (2.5*math.cos(a), 2.5*math.sin(a), 6.9), (3.1*math.cos(a), 3.1*math.sin(a), 19), (-3.1*math.cos(a), -3.1*math.sin(a), 19)], [(0, 1, 2, 3)], m, False, root); l = q.data.uv_layers.new(name='uv'); l.data.foreach_set('uv', [a/3, 0, 1, 0, 1, 1, 0, 1] if False else [0, 0, 1, 0, 1, 1, 0, 1]); q.visible_shadow = q.visible_diffuse = q.visible_glossy = q.visible_transmission = False
@@ -208,7 +224,7 @@ def chair_(FR, x, y, up, m, tag=None, me={}):
             return Matrix.Translation((x, y-1.5+dy, dz+.16)) @ Matrix.Rotation(math.radians(100*clamp(u*1.0, 0, 1.15)), 4, 'X')
         return fn
     for k, o in enumerate(A_): put_(o, FR, pose(k))
-    if tag: t = text(tag, .47/TYPE_K, principled('h-wink', '#FFFFFF', rough=.6, spec=.2), (0, 1.35, -.09), (0, math.pi, 0), 'AnekLatin-ExpandedExtraBold', 0., 'CENTER', A_[3])
+    if tag: t = text(tag, .47/TYPE_K, principled('h-wink', '#FFFFFF', rough=.6, spec=.2), (0, 1.35, .09), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', 0., 'CENTER', A_[3])
     return A_
 CH_ = {}
 def _live(k):
@@ -286,7 +302,6 @@ def map_(FR, fold, wall):
     for k, (x, y), yaw, L, op in WALLS:
         if L < 0: continue
         o = wall_(L, op); O.append(o); put_(o, FR, lambda f, k=k, x=x, y=y, yaw=yaw: hinge(x, y, .12, yaw, 90*wall(f, k)) if wall(f, k) > .001 else None)
-    o = wall_(3.6, 'w'); O.append(o); put_(o, FR, lambda f: hinge(5.0, 28.5, .12, 0, 90*wall(f, 4)) if wall(f, 4) > .001 else None)
     for s, x, y, z, rz, k in (('Hall A', 8.78, 21.9, 3.15, 90, 2), ('Hall B', -6.78, 23.5, 3.15, -90, 6)): pass
     return O
 def arrow_mesh(k):

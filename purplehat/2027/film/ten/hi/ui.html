@@ -19,7 +19,7 @@ const P={
  back(){size(2400,1800,'#fff');mark(1200,560,260,B,B);t('Welcome,',1200,890,176,'X',B);t('Ammamma.',1200,1090,176,'X',B)},
  // the hall map: 31.2 x 41.6 cm, 72 pixels a centimetre, x from -14.6, y from -5.2 upwards
  map(){const K=72,X=x=>(x+14.6)*K,Y=y=>(36.4-y)*K;size(31.2*K,41.6*K,'#fff');g.strokeStyle='#C7D6FB';g.lineWidth=2;for(let i=0;i<=31.2;i+=1.04){g.beginPath();g.moveTo(i*K,0);g.lineTo(i*K,41.6*K);g.stroke()}for(let i=0;i<=41.6;i+=1.04){g.beginPath();g.moveTo(0,i*K);g.lineTo(31.2*K,i*K);g.stroke()}
-  g.fillStyle='#DCE7FF';g.beginPath();g.rect(X(8.7),Y(33.9),5.4*K,39.1*K);g.rect(X(-12.1),Y(33.9),26.2*K,5.4*K);g.rect(X(-12.1),Y(33.9),5.4*K,28.7*K);g.fill();
+  g.fillStyle='#EDF3FF';g.beginPath();g.rect(X(8.7),Y(33.9),5.4*K,39.1*K);g.rect(X(-12.1),Y(33.9),26.2*K,5.4*K);g.rect(X(-12.1),Y(33.9),5.4*K,28.7*K);g.fill();
   g.strokeStyle=B;g.lineWidth=.34*K;g.setLineDash([.001,.95*K]);g.beginPath();g.moveTo(X(11.4),Y(-3.5));g.lineTo(X(11.4),Y(31.2));g.lineTo(X(-9.4),Y(31.2));g.lineTo(X(-9.4),Y(7));g.stroke();g.setLineDash([]);
   g.strokeStyle=B;g.lineWidth=.09*K;const L=(a,b,c_,d)=>{g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(c_),Y(d));g.stroke()};for(const y of[4.9,15.3,25.7]){L(6.2,y,8.7,y);L(14.1,y,16.6,y);L(-14.6,y,-12.1,y);L(-6.7,y,-4.2,y)}for(const x of[-4.2,1,6.2])L(x,33.9,x,36.4);
   const v=(s,x,y,a,px=.95)=>{g.save();g.translate(X(x),Y(y));g.rotate(a*Math.PI/180);t(s,0,.33*K,px*K,'A',B);g.restore()};v('Foyer',7.45,0,-90);v('Tea',15.4,10.4,-90);v('Hall A',7.45,20.6,-90);v('Lifts',15.4,20.6,-90);v('Lunch',1,35.2,0);v('Hall C',-13.4,20.6,-90);v('Hall B',-13.4,10.4,-90);v('Hall B',-5.4,10.4,-90)}
