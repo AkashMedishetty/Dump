@@ -44,8 +44,8 @@ def film():
     beat(130, 12, -1, False); beat(160, 4, 0, False); bass(130, ((0, 'G1', 3), (4, 'G1', 2), (8, 'Bb1', 2), (10, 'C2', 2), (12, 'D2', 2), (14, 'F2', 2)), 0); B1 = ('G4', 'D5', 'Bb4', 'D5'); arp(130, B1, 16, -8, 'vla.spic'); [play('vln.spic', m, 135+5*i, 1.6, -6, .85, -10) for i, m in enumerate(('G5', 'F5', 'D5', 'Bb5', 'A5', 'F5', 'D6'))]          # two voices chase each other
     whoosh(142, .4, -5, 2, .8, tail=.35); [by(f, -8, 3+i, .8*(-1)**i) for i, f in enumerate((147, 152, 157, 162))]; [snap(f, -3, i) for i, f in enumerate((140, 150, 160))]; put('click', (K('metalClick', semis=9, cut=.05), 154, -8, 0, -9)); whoosh(171, .5, -6, 4, 0, tail=.1)
     # ------------------------------------------------ 172 the threads sing and saw
-    [play('vln.trem', m, 170, 40, g, .6, -8, rel=.03, att=.4) for m, g in (('D6', -17), ('Eb6', -19), ('A5', -17))]; pad(170, 40, (('cb.sus', 'D2'), ('vc.sus', 'A2')), -14, .8, .03)
-    for i, f in enumerate(np.arange(172, 210, 2.5)): play('vc.spic', ('D3', 'Eb3')[i % 2], f, 1.8, -8+.35*i, .9, -14); play('vla.spic', ('A3', 'Bb3')[i % 2], f, 1.6, -10+.4*i, .9, -13); mu(f, -11+.5*i, i); put('rattle', (K('cardSlide%d' % (1+i % 4), semis=10+.4*i, cut=.09, fade=.04, hp=1800), f, -9+.3*i, .3*(-1)**i, -13))
+    [play('vln.trem', m, 170, 40, g, .6, -8, rel=.03, att=.4) for m, g in (('D6', -11), ('Eb6', -13), ('A5', -11))]; pad(170, 40, (('cb.sus', 'D2'), ('vc.sus', 'A2')), -8, .8, .03)
+    for i, f in enumerate(np.arange(172, 210, 2.5)): play('vc.spic', ('D3', 'Eb3')[i % 2], f, 1.8, -3+.35*i, .9, -14); play('vla.spic', ('A3', 'Bb3')[i % 2], f, 1.6, -5+.4*i, .9, -13); mu(f, -7+.5*i, i); put('rattle', (K('cardSlide%d' % (1+i % 4), semis=10+.4*i, cut=.09, fade=.04, hp=1800), f, -9+.3*i, .3*(-1)**i, -13))
     for i, f in enumerate((178, 183, 188, 193, 198, 200.5, 203, 205.5, 208)): pop(f, 12+i, -4+.3*i, .4*(-1)**i); play('vln.pizz' if False else 'marimba', midi('D6')+i, f, 2, -9+.5*i, .9, -8, 'tone', .2, pan=.4*(-1)**i); snap(f, -7+.6*i, i)          # one fibre, and one more
     # ------------------------------------------------ 210 snap. Nothing. Wind
     stop(209.6, 210.2, [(0, 0), (209.7, 0), (210.4, -30), (214, -70)]); slap(210.4, 1, 7); put('chair', (V('Slapstick/slapstick_rr1', cut=.2), 210.4, 3, 0, -3), (K('metalClick', semis=12, cut=.05), 210.4, -2, 0, -6)); chime(210.6, 'D6' if False else 'D5', -13, .2, 1.4)
@@ -70,6 +70,10 @@ def film():
     for i, f in enumerate(np.arange(462, 480, .9)): put('rattle', (pick(W), f, -14, rnd(.3), -16))
     for f in np.arange(462.5, 480, 1.25): put('click', (V('Woodblock/wood_click_mp', semis=6, cut=.03), f, -17, .15, -14))
     [play('glock', 'A6', f, 1.4, -21, .5, -8, 'tone', .1, pan=-.4) for f in np.arange(466, 480, 2.5)]; [play('vc.spic', ('D3', 'A2')[i % 2], 470+2.5*i, 1.6, -13+i, .7, -12) for i in range(4)]
+def tame(p, top=-1.6):
+    """No peak above top dB, measured between the samples too: the level dips for a few milliseconds round a spike."""
+    import soxr; from scipy.ndimage import minimum_filter1d, gaussian_filter1d
+    y, sr = sf.read(p); z = np.abs(soxr.resample(y, sr, sr*4)).max(1); z = z[:len(y)*4]; z = np.pad(z, (0, len(y)*4-len(z))).reshape(-1, 4).max(1); g = np.minimum(1., db(top)/np.maximum(z, 1e-6)); g = gaussian_filter1d(minimum_filter1d(g, int(sr*.004)), sr*.0007); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
 def ramp_(f, a, b): return min(1., max(0., (f-a)/(b-a)))
-RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 3), (209, 8), (210, 2), (214, 1), (240, 0), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
-if __name__ == '__main__': from ten.lookup.edit import END; write(film, END, RIDE)
+RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 1.5), (209, 6), (210, 2), (214, 1), (240, 0), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
+if __name__ == '__main__': from ten.lookup.edit import END; write(film, END, RIDE); tame(sys.argv[1])
