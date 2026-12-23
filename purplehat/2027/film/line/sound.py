@@ -50,8 +50,8 @@ def film(D):
     [tom(45+Q*i, k, -4+i*.8) for i, k in enumerate(('hi', 'hi', 'mid', 'mid', 'lo', 'lo'))]; [snare(50+Q*i, -9+2*i, i) for i in range(4)]; whoosh(58, .35, -7, 2, tail=.1); crash(60, 0)
     # ------------------------------------------------ 60 out: paper stands up
     groove(60); bass(60, ((0, 'D2', 4), (3, 'D2', 2), (6, 'F#2', 3), (10, 'A2', 3), (12, 'D2', 2), (14, 'C#2', 2))); stabs(60, ('A3', 'D4', 'F#4')); GA = [K('cardPlace%d' % k, semis=s, cut=.05, fade=.03, hp=300) for k in (1, 2, 4) for s in (0, 2)]
-    for i in range(15): f = 71+1.15*i; put('cards', (K('cardPlace%d' % (1+i % 4), semis=-4+.7*i, cut=.07), f, -7+.15*i, .6*(-1)**i*(1-i/20), -11), (K('cardSlide%d' % (1+i % 8), semis=2, cut=.08), f-.6, -13, .5*(-1)**i, -13))
-    run(80, 5, ('A4', 'D5', 'F#5'), -2, lambda f, m, g: mar(f, m, g, h=1)); [by(f, -12, 2+i, .5*(-1)**i) for i, f in enumerate((79, 84, 88, 92))]
+    for i in range(5): f = 71+2.5*i; put('cards', (K('cardPlace%d' % (1+i % 4), semis=-7+1.6*i, cut=.12), f, -3, .5*(-1)**i, -9), (K('cardPlace%d' % (1+(i+2) % 4), semis=-2+1.6*i, cut=.07), f+.15, -8, -.4*(-1)**i, -11), (K('cardSlide%d' % (1+i), semis=-2+i, cut=.16), f-2.4, -9, .5*(-1)**i, -11), (K('bookClose', semis=3+i, cut=.10), f, -9, 0, -9))          # five gates snap upright
+    run(80, 5, ('A4', 'D5', 'F#5'), -2, lambda f, m, g: mar(f, m, g, h=1)); [by(f, -11.5, 1.5+i, .5*(-1)**i) for i, f in enumerate((79, 84, 88, 93, 97))]
     # ------------------------------------------------ 100 head: ink under a blade
     groove(100); bass(100, ((0, 'B1', 4), (3, 'B1', 2), (6, 'D2', 3), (10, 'F#2', 3), (12, 'B1', 2), (14, 'A1', 2))); stabs(100, ('F#3', 'B3', 'D4', 'F#4')); put('rattle', (K('cloth4', semis=-6, cut=.75, fade=.25), 101, -5, -.2, -12), (K('cardSlide5', semis=-9, cut=.6, fade=.2), 103, -6, .2, -12), (K('cardSlide1', semis=-7, cut=.5, fade=.2), 110, -8, .3, -12))
     timp(108, 'D', -1); slap(108, 0, -2); play('tbn.stac', 'B2', 108, 3, -6, .95, -9, 'brass'); play('hn.stac', 'F#4', 108, 3, -8, .95, -9, 'brass'); by(119, -9, -2, .3); run(120, 5, ('B4', 'D5', 'F#5'), -3, lambda f, m, g: mar(f, m, g, h=1)); whoosh(139.5, .5, -8, 0, tail=.15)

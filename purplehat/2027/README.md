@@ -10,6 +10,7 @@ windows, once painted electric blue, once white, always in hard sun.
 | `logo/` | The mark, with the name, with the line, beside the name, and the icon. `python make.py` writes all 23 files |
 | `logo/motion/` | The logo's arrival with its own sound. `out/` holds every size |
 | `fonts/` | Anek Latin, Telugu and Devanagari, SIL Open Font License |
+| `film/line/` | **Drop us a line.** The brand film for 2027, 32 s: one blue line runs through a whole event, from the first message to the finish line |
 | `film/room/` | **Give us an empty room.** The services film, 30 s: every line is made of what it talks about |
 | `ready-to-post/` | The finished films and reels with their covers |
 | `REELS.md` | The reel series that follows the film, with the text for every post |
