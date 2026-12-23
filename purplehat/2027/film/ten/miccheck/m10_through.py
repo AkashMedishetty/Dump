@@ -6,7 +6,7 @@ _V = [(0, 14.), (10, 80.), (50, 80.), (66, .35), (128, .2), (144, 85.)]
 _v = np.array([float(np.interp(t, [k[0] for k in _V], [k[1] for k in _V])) for t in np.arange(-4, 150, .05)]); _x = np.cumsum(_v)*.05; _x -= np.interp(0, np.arange(-4, 150, .05), _x)
 def xc(t): return float(np.interp(t, np.arange(-4, 150, .05), _x))
 S_ = xc(100.); HL, HR_ = 560., xc(144.)-S_-100.; NC = 5; CWI = (S_-HL)/(NC-.45)               # half the last hall; how wide the others are
-CELLS = [(S_-HL-CWI*(NC-i), S_-HL-CWI*(NC-1-i), p, w) for i, (p, w) in enumerate((('white', 'pipes'), ('blue', 'ball'), ('gold', 'banner'), ('indigo', 'sparks'), ('white', 'curtain')))]+[(S_-HL, S_+HR_, 'blue', 'mark')]
+CELLS = [(S_-HL-CWI*(NC-i), S_-HL-CWI*(NC-1-i), p, w) for i, (p, w) in enumerate((('white', 'pipes'), ('gold', 'banner'), ('blue', 'ball'), ('indigo', 'sparks'), ('white', 'curtain')))]+[(S_-HL, S_+HR_, 'blue', 'mark')]
 def cell(i, FR, T_):
     x0, x1, pal, what = CELLS[i]; p = PAL[pal]; xm = (x0+x1)/2; hw = (x1-x0)/2; R = empty('cell', (xm, 0, 0)); last = what == 'mark'; n = 'c%d' % i
     class C: pass
@@ -22,7 +22,7 @@ def cell(i, FR, T_):
     if what == 'ball': mirror_ball(H, FR, lambda f: (0., 260., 330.), lambda f: T_(f)*3., R=62., hw=hw-TH/2, yb=YB_, yf=YF_, n=420); lamp(area('b1', (-200, -60, 640), (0, 260, 330), 50, 1.2e6, '#FFFFFF'), True); lamp(area('b2', (220, -60, 500), (0, 260, 330), 50, 1.2e6, '#FFB452'), True)
     if what == 'curtain': curtain(H, FR, lambda f: .30, y=520., w=2*hw-90, h=780.)
     if what == 'banner': banner(H, FR, lambda f: (1., .04*math.sin(T_(f)*.3)), y=420., w=420., h=560., zt=800.); bubbles(H, FR, lambda f: 20+T_(f), [], 26, box=(-hw+60, hw-60, 60, 400, 60, 520))
-    if what == 'sparks': sparks(H, FR, lambda f: 60+T_(f)*1.35, xs=(-190., 0., 190.), y=330., n=800, high=520.)
+    if what == 'sparks': sparks(H, FR, lambda f: 60+T_(f)*1.35, xs=(-150., 150.), y=330., n=420, high=520.)
     if what == 'bubbles': bubbles(H, FR, lambda f: 20+T_(f), [], 44, box=(-hw+60, hw-60, 60, 640, 60, 520)); chairs(H, [FR[0]], lambda f, d, k_: (0, 0, 0), rows=5, half=5, y0=720., dy=88., aisle=0.)
     if what in ('ball', 'sparks', 'mark'): truss_lights(H, FR, lambda f, j, m, y: (90*(1 if j > (m-1)/2 else -1), (16+3*math.sin(j*1.3)) if last else 12+10*math.sin(j*1.3)), lambda f, g: .7, rows=((560 if last else 480, 8 if last else 6),), z=790., span=hw-60, k=0. if last else .4)
     if last:

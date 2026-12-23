@@ -8,4 +8,5 @@ SET = dict(m05b_garland='m05_haze', m06a_bubbles='m06_more', m06b_curtain='m06_m
 WORD, NAME = {}, {}
 STILL = ((104, 118), (512, 540), (666, 726))                                               # here the final may compute more frames
 HITS = ((40, .5), (90, 1.3), (140, .5), (200, 1.1), (220, .8), (278, .5), (380, .3), (398, .8), (440, .0), (570, 1.2)); CALM = ((0, 8), (440, 560), (664, 726), (750, 760))
-INK = dict(m09_other=0)
+INK = dict(m01_tap=lambda t: 1. if t >= 39.5 else 0.)
+FLOOR = dict(m03_two=(1060, 1300, .46), m04_dhol=(1060, 1300, .46))

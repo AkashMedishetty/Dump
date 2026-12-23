@@ -23,9 +23,9 @@ def build(F):
     # the ring the skin throws: a thin hoop of light in the air
     for j, h in enumerate((H1, H2)):
         if any(0 <= T_(f)-h < 12 for f in FR):
-            m = glow('md-ring%d' % j, '#BFD6FF', FR, lambda f, h=h: 7*max(0, 1-(T_(f)-h)/9.) if T_(f) >= h else 0.); o = empty('r', (45.5, 0, 0), d); a = np.linspace(0, 2*math.pi, 121); P = np.stack([0*a, np.cos(a), np.sin(a)], 1)
+            m = glow('md-ring%d' % j, '#BFD6FF', FR, lambda f, h=h: 9*max(0, 1-(T_(f)-h)/4.) if T_(f) >= h else 0.); o = empty('r', (45.5, 0, 0), d); a = np.linspace(0, 2*math.pi, 121); P = np.stack([0*a, np.cos(a), np.sin(a)], 1)
             def rg(f, h=h): k = max(0., T_(f)-h); r = 4+34*k; w = .9*max(.02, 1-k/9.); return np.vstack([P*(r-w)+[k*14, 0, 0], P*(r+w)+[k*14, 0, 0]])
-            q = mesh_obj('ring', rg(FR[0]), [(i, i+1, 122+i, 121+i) for i in range(120)], m, False, o); shape_anim(q, FR, [rg(f) for f in FR]); q.visible_shadow = False; bake_vis(q, FR, [0 <= T_(f)-h < 9 for f in FR])
+            q = mesh_obj('ring', rg(FR[0]), [(i, i+1, 122+i, 121+i) for i in range(120)], m, False, o); shape_anim(q, FR, [rg(f) for f in FR]); q.visible_shadow = False; bake_vis(q, FR, [0 <= T_(f)-h < 4 for f in FR])
     cards(H); k = area('drum', (120, -190, 330), (-60, 50, 230), 70, 6.5e5, '#FFF3DF'); k.visible_glossy = False
     pc = path_cam([(-3, (-34, -180, 162), (-30, 0, 178), 0., 24, 5.6, (0, 0, 150)), (12, (-30, -178, 160), (-34, 0, 180), 1., 24, 5.6, (0, 20, 160)), (20, (-28, -178, 160), (-34, 0, 180), 0., 24, 5.6, (-10, 20, 170)), (30, (-26, -200, 158), (-34, 0, 176), -1., 23, 5.6, (0, 0, 155)), (62, (-28, -205, 154), (-34, 0, 172), 0., 23, 5.6, (0, 0, 155))]); Cam(cam, lambda f: pc(T_(f)), FR)
     return None, lambda f: dict(bloom=.15, thr=1.1, vig=.16, contrast=1.07, ink=.03)

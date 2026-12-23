@@ -17,4 +17,4 @@ def build(F):
         o = mesh_fast('one', one(FR[0]), np.arange(4).reshape(1, 4), conf_mats()[:1], H.root); shape_anim(o, FR, [one(f) for f in FR])
     s = -1. if B else 1.; X = lambda p: (p[0]*s, p[1], p[2])
     K = [(-3, X((44, 188, 150)), X((17, -200, 142)), 0., 23, 5.6, (0, 0, 150)), (30, X((41, 172, 152)), X((15, -200, 142)), 0., 23.5, 5.6, (0, 0, 150)), (59.4, X((38, 156, 153)), X((14, -200, 142)), 0., 24, 5.6, (0, 0, 150))] if mid < 60 else [(57, X((26, 112, 158)), X((3, -100, 142)), 0., 27, 4.5, (0, 0, 156)), (122, X((24, 100, 158)), X((1, -100, 142)), 0., 28, 4.5, (0, 0, 156))] if not B else [(117, X((38, 158, 153)), X((14, -200, 142)), 0., 24, 5.6, (0, 0, 150)), (163, X((42, 176, 152)), X((15, -200, 142)), 0., 23.5, 5.6, (0, 0, 150))]
-    pc = path_cam(K); Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.13 if not B else .08, thr=1.1 if not B else 1.3, vig=.16, contrast=1.07, ink=.03)
+    pc = path_cam(K); Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.13 if not B else .08, thr=1.1 if not B else 1.3, vig=.16, contrast=1.07, ink=.03, ev=.16 if B else 0.)
