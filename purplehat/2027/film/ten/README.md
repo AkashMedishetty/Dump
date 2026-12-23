@@ -54,6 +54,17 @@ The client's words: "something very premium, story and camera motion and motion 
 
 **Good to know:** `text()` with depth d reaches from −d to +d, so a solid letter lying on a table stands at height d. Half the picture's height at distance D is D·18/lens, half its width .5625 of that. Never put scale and rotation on the same baked object (use an empty for one). `spline` with plain numbers returns one value: `float(spline(t, keys))`. Instance repeated things (one mesh, many objects); above some hundreds use one merged mesh or few objects. A frame should cost under 45 s on one core at final quality: simple materials and hard sun are cheap, `paper()`, glass and many area lamps are dear. Fast-passing things need 5 frames each, or they strobe.
 
+## Story films
+
+The story ads and the two dated films (`hi twoam miccheck lamp committee firstpaper year27 lookup`) use the same tools, look, checks and steps as the ten. What is different:
+
+- **Things act, not people.** A microphone bends, a chair leans forward, a sheet falls. Character comes only from movement and timing: no faces, no eyes, no cartoon. Hands at most, and only good ones (or their shadow).
+- **Played completely straight.** The first second is strange. Every beat goes one step further than the last, then comes silence, then the twist. Silence is a joke too: let it stand.
+- **Lines are captions,** set like good subtitles, one thought at a time: Anek Latin Expanded SemiBold, 66 to 84 px, sentence case, at most two lines of about 19 letters, x 90 to 950, last baseline y 1400; the words come in the rhythm of speech; white, or indigo on light ground. Who speaks stands above in a small blue pill (36 px). Every line stays at least .35 s a word and never less than a second.
+- **Nobody has a voice, everybody has an instrument.** A line is played on one recorded instrument, a note for a syllable, in the melody of the sentence: a muted trumpet for a client on the phone, a trombone for an angry man, a solo violin for a sad one. Never synthetic speech.
+- **Place and time** stand in the pill at the top left (x 90, y 226).
+- The film ends in its own way with the PhE mark, PurpleHat Events, We compose experiences., at least 2.5 seconds, and loops.
+
 ## Sound
 
 `ten/band.py`: drums, double bass, piano, marimba, harp, strings, brass, hand chimes and hundreds of recorded noises, all real recordings, no synthesiser. `inn/sound.py` shows how a film is scored. Tempo from the beat (`band.tempo(BEAT/4)`), a key of its own, a groove from the second scene on, a noise for every visible action exactly on its frame, silence before the big hit, a loop at the end. Loudness −14 LUFS, peak below −1 dB (`write` does this). Nobody can listen here: check with numbers and place noises by the frame.
