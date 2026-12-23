@@ -27,13 +27,13 @@ def hall_(FR, T_):
     from room.night import chords
     g = np.random.default_rng(7); fl = principled('w-hallfloor', '#0A1140', rough=.16, spec=.5); mesh_obj('hfloor', [(-3000, 40, 0), (3000, 40, 0), (3000, 3000, 0), (-3000, 3000, 0)], [(0, 1, 2, 3)], fl, False); m, ph = led(); vary(m.node_tree, ph.outputs[0].path_from_id('default_value'), FR, lambda f: T_(f)*.045)
     o = mesh_obj('led', [(-WL/2, YL, ZL), (WL/2, YL, ZL), (WL/2, YL, ZL+HL), (-WL/2, YL, ZL+HL)], [(0, 1, 2, 3)], m, False); o.visible_diffuse = False; dk = principled('w-dark', '#07103C', rough=.6); [mesh_obj('hw', [(s*1150, 40, 0), (s*1150, 2400, 0), (s*1150, 2400, 1700), (s*1150, 40, 1700)], [(0, 1, 2, 3)], dk, False) for s in (-1, 1)]; mesh_obj('hb', [(-1150, YL+60, 0), (1150, YL+60, 0), (1150, YL+60, 1700), (-1150, YL+60, 1700)], [(0, 1, 2, 3)], dk, False); mesh_obj('roof', [(-1150, 32, 1700), (1150, 32, 1700), (1150, 2400, 1700), (-1150, 2400, 1700)], [(0, 1, 2, 3)], dk, False)
-    me = bodies(((1, 'rest'), (2, 'clap'), (3, 'rest'), (4, 'clap'), (5, 'rest'), (6, 'clap'), (7, 'rest'), (8, 'rest'), (11, 'rest'), (12, 'phone')), ('#0B0E30', '#131C5E', '#07091E', '#1D2C74', '#0E1238', '#2A2A3A'))
+    principled('l-collar', '#16205C', rough=.8); me = bodies(((1, 'rest'), (3, 'rest'), (5, 'rest'), (7, 'rest'), (8, 'rest'), (11, 'rest')), ('#090C2A', '#0F174C', '#07091E', '#141F58', '#0C1032'))
     for r in range(19):
         y = 330+r*62.
         for c in range(-10, 11): o = link(bpy.data.objects.new('p', me[int(g.integers(len(me)))])); o.location = (c*56+(26 if r % 2 else 0)+g.normal(0, 7), y+g.normal(0, 10), 0); o.scale = (100*g.uniform(.95, 1.05),)*3; o.rotation_euler = (0, 0, g.normal(0, .12))
-    al = alu('l-truss', '#C9CFDC', .28, 2, .5); tr = chords((-1100, 900, 1240), (1100, 900, 1240), 34, 2.6, 1.2, 36)+chords((-1100, YL-60, 1330), (1100, YL-60, 1330), 34, 2.6, 1.2, 36); merged('truss', tr, [al]); ks = []
+    al = alu('l-truss', '#C9CFDC', .28, 2, .5); tr = chords((-1100, 900, 1240), (1100, 900, 1240), 34, 2.6, 1.2, 36)+chords((-1100, YL-60, 1610), (1100, YL-60, 1610), 34, 2.6, 1.2, 36); merged('truss', tr, [al]); ks = []
     for i, (x, tx, ty) in enumerate(((-820, -380, 300), (820, 380, 300), (-520, -40, 420), (520, 40, 420), (-260, -640, 340), (260, 640, 340), (-980, -760, 200), (980, 760, 200))):
-        ks.append(shaft((x, 900 if i > 1 else YL-70, 1215 if i > 1 else 1300), (tx, ty, 0), 10, 95, 'w-shaft%d' % (i//2), ('#CFE0FF', '#7FA6FF', '#FFD9A0', '#CFE0FF')[i//2])); q = ball('lens', 13, emission('w-lens%d' % i, '#FFFFFF', 16.), (x, 897 if i > 1 else YL-73, 1212 if i > 1 else 1297), 16)
+        ks.append(shaft((x, 900 if i > 1 else YL-70, 1215 if i > 1 else 1580), (tx, ty, 0), 10, 95, 'w-shaft%d' % (i//2), ('#CFE0FF', '#7FA6FF', '#FFD9A0', '#CFE0FF')[i//2])); q = ball('lens', 13, emission('w-lens%d' % i, '#FFFFFF', 16.), (x, 897 if i > 1 else YL-73, 1212 if i > 1 else 1577), 16)
     for k in ks: k.default_value = 2.6
     a = area('wall', (0, YL-30, ZL+HL/2), (0, 0, 200), WL, 6.5e6, '#4F86FF', HL); a.visible_glossy = False; a = area('warm', (0, 900, 1180), (0, 560, 0), 800, 6.e6, '#FFBE7A', 200); a.visible_glossy = False; [setattr(area('sd', (s*1000, 800, 500), (0, 800, 100), 240, 2.4e6, '#7FA6FF', 300), 'visible_glossy', False) for s in (-1, 1)]
 def build(F):
