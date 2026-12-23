@@ -34,7 +34,7 @@ SIZE = 3.9
 def bar_mat(k):
     im = burnt(k); A = np.asarray(im.filter(ImageFilter.GaussianBlur(1.6)), np.float32)/255; H = np.asarray(im.filter(ImageFilter.GaussianBlur(9)), np.float32)/255
     if k == 7: m = principled('v-brass-bar', '#E6B65E', rough=.2, metal=1.)
-    else: m = walnut('v-walnut%d' % k, '#B0713F', '#6E4122', axis=0, rough=.30, s=.75)
+    else: m = walnut('v-walnut%d' % k, '#A2683A', '#5E371C', axis=0, rough=.30, s=.75)
     nt = m.node_tree; b = nodes(m); N, K_ = nt.nodes.new, nt.links.new; tc, mp = N('ShaderNodeTexCoord'), N('ShaderNodeMapping'); K_(tc.outputs['Object'], mp.inputs[0]); mp.inputs['Scale'].default_value = (1/IW, 1/IH, 1); mp.inputs['Location'].default_value = ((LEN[k]/2-3.)/IW, .5, 0)
     def tex(a, n): t = N('ShaderNodeTexImage'); t.image = picture('v-%s%d' % (n, k), a); t.extension = 'CLIP'; K_(mp.outputs[0], t.inputs[0]); return t.outputs[0]
     sp = N('ShaderNodeSeparateXYZ'); K_(tc.outputs['Object'], sp.inputs[0]); up_ = N('ShaderNodeMath'); up_.operation = 'GREATER_THAN'; K_(sp.outputs[2], up_.inputs[0]); up_.inputs[1].default_value = -.4
