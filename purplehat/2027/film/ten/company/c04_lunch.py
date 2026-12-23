@@ -2,7 +2,7 @@
 from ten.company.things import *
 A = START['c04_lunch']; BOUNCES = (4, 2); DY = 52.; XP = 27.; N_ = 26; LAY = lambda k: 6.5*(k-1); JUG = 8.5*DY                              # places every DY cm; LAY: when a pair lands
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(28); deep_rays(7, 7); s = daylight(az=246, el=44, power=5.0, hex_='#FFF4E4', sky_hex='#8FB2FF', sky=.52, angle=.5); gobo(s, (0, 520, 20), 420, (3, 14), (110., 90.), 7., 40, 5, 60, (0, 0), 0)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(28); deep_rays(7, 7); s = daylight(az=246, el=44, power=5.0, hex_='#FFF4E4', sky_hex='#8FB2FF', sky=.52, angle=.5); gobo(s, (0, 520, 20), 420, (2, 5), (170., 270.), 7., 40, 5, 60, (0, 0), 0)
     ln = linen('c-linen4', crease=52., wrinkle=1.2); o = long_cloth(100., -160, 1750, 36., ln); bl = coat('c-wall4', '#1F5BEA', .7, .06, spec=.2); mesh_obj('left', [(-330, -300, -76), (-330, 2100, -76), (-330, 2100, 2400), (-330, -300, 2400)], [(0, 1, 2, 3)], bl, False); mesh_obj('right', [(330, -300, -76), (330, -300, 2400), (330, 2100, 2400), (330, 2100, -76)], [(0, 1, 2, 3)], bl, False); mesh_obj('end', [(-330, 2100, -76), (330, 2100, -76), (330, 2100, 2400), (-330, 2100, 2400)], [(0, 1, 2, 3)], bl, False)
     for w_ in ('left', 'right', 'end'): bpy.data.objects[w_].visible_shadow = False
     mesh_obj('floor', [(-330, -300, -76), (330, -300, -76), (330, 2100, -76), (-330, 2100, -76)], [(0, 1, 2, 3)], walnut('c-floor4', axis=1, s=.4), False)
@@ -18,7 +18,7 @@ def build(F):
             item(pl, (0, 0), 0); item(nap if k % 2 else wn, (0, 0), 3., 4*r(1), 40., z=.56, wob=0)
             item(fk, (-17.6, 0), 2.5, 2*r(2), slide=60.); item(kn, (17.4, 0), 3.5, 2*r(3), slide=60.); item(sn, (20.4, 0), 4.5, 2*r(4), slide=60.)
             item(sp, (-24, 13.), 1., 0, 40.); item(rl[(k+(sd > 0)) % 3], (-24, 13.), 4.5, 60*r(5), 50., z=.4, wob=0)
-            gx, gy = 13.5, 15.5
+            gx, gy = 13.5, 8.5
             if k > 14 : continue
             M = [Matrix.Translation((x, y, .02)) @ face @ Matrix.Translation((gx, gy, drop(T_(f)-t0-1.5, h=40))) for f in FR]; g = tumbler(rot=r(6), name='glass'); bake(g, FR, M, [T_(f) > t0-6.5 for f in FR]); th = throw(s); p = (Matrix.Translation((x, y, .02)) @ face) @ Vector((gx, gy, 0)); th.location = p; th.scale = (1, 1, 1); bake_vis(th, FR, [T_(f) > t0 for f in FR])
         if k < 20:
@@ -35,5 +35,5 @@ def build(F):
     st = stream(FR, way, 1.0, w); bake_vis(st, FR, [T_(f) >= 33 for f in FR]); tumbler((gx, JUG, .02), water=6.9); throw(s, (gx, JUG, .02))
     window_card((-120, JUG-150, 160), (0, JUG, 20), 120, 150, 5.); area('front', (0, 300, 300), (0, 420, 0), 300, 1.6e6, '#EAF1FF').visible_glossy = False
     global WHERE; WHERE = dict(jug=(jp, (0, 0, 20)))
-    c = path_cam([(-3, (0, -70., 52.), (0, 30., 0.), 0., 28, 14., (0, 60., 0)), (6, (0, -10., 30.), (0, 110., 0.), 0., 28, 14., (0, 90., 0)), (16, (4., 80., 18.), (0, 210., 3.), -4., 28, 14., (0, 180., 4)), (32, (3., 210., 15.), (0, 350., 4.), 3., 28, 14., (0, 310., 6)), (46, (4., 325., 14.), (1., 470., 10.), -2., 28, 14., (0, 430., 10)), (58, (6., 408., 9.5), (3., 540., 15.), 3., 28, 14., (0, 500., 14)), (68, (5., 484., 8.5), (4., 630., 13.), 1., 28, 14., (0, 580., 12)), (81, (0., 590., 14.), (0, 760., 10.), -4., 28, 14., (0, 700., 10))])
+    c = path_cam([(-3, (0, -70., 52.), (0, 30., 0.), 0., 28, 14., (0, 60., 0)), (6, (0, -10., 30.), (0, 110., 0.), 0., 28, 14., (0, 90., 0)), (16, (1., 80., 18.), (0, 210., 3.), -4., 28, 14., (0, 180., 4)), (32, (0., 210., 15.), (0, 350., 4.), 3., 28, 14., (0, 310., 6)), (46, (1., 325., 14.), (1., 470., 10.), -2., 28, 14., (0, 430., 10)), (58, (3., 408., 9.5), (3., 540., 15.), 3., 28, 14., (0, 500., 14)), (68, (1., 484., 8.5), (4., 630., 13.), 1., 28, 14., (0, 580., 12)), (81, (0., 590., 14.), (0, 760., 10.), -4., 28, 14., (0, 700., 10))])
     Cam(cam, lambda f: c(T_(f)), FR); return None, lambda f: dict(bloom=.08+.25*(1-ramp(T_(f), 0, 9)), vig=.10, contrast=1.10, sat=1.04, ev=1.5*(1-ramp(T_(f), -2, 9))**2)

@@ -7,4 +7,4 @@ WORD = dict(c02_two='two\u2019s', c03_secret='secret', c04_lunch='lunch', c05_ou
 NAME = dict(c02_two='Board dinners', c03_secret='Product launches', c04_lunch='Annual days & dinners', c05_out='Offsites', c06_gold='Awards nights', c07_good='Corporate events')
 STILL = ((0, 30), (52, 66), (120, 146), (170, 186), (640, 672), (722, 727))
 HITS = ((39, .25), (91, .7), (190, .5), (247, .35), (260, .35), (273, .35), (286, .4), (442, .5), (533, .5)); CALM = ((0, 20), (712, 728))
-INK = dict(c01_two=1, c02_two=0, c03_secret='auto', c04_lunch=1, c05_out=0, c06_gold=1, c07_good=lambda t: float(min(1, max(0, (62-t)/7))), c08_mark=0, c09_again=1)
+INK = dict(c01_two=1, c02_two=0, c03_secret=lambda t: float(min(1, max(0, (t-30)/6))), c04_lunch=1, c05_out=0, c06_gold=1, c07_good=lambda t: float(min(1, max(0, (52-t)/6))), c08_mark=0, c09_again=1)

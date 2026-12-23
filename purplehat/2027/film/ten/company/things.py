@@ -123,7 +123,7 @@ def ring_of_light(FR, z_of, k_of, hex_='#BFD6FF'):
             q = N('ShaderNodeMath'); q.operation = op; K(a, q.inputs[0])
             if c is not None: K(c, q.inputs[1]) if hasattr(c, 'links') else setattr(q.inputs[1], 'default_value', c)
             return q.outputs[0]
-        d = M('MULTIPLY', M('SUBTRACT', sp.outputs[2], v[0]), 1.5); e = M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MULTIPLY', d, d), -1.)), v[1]); b.inputs['Emission Color'].default_value = (*lin(hex_), 1); K(e, b.inputs['Emission Strength'])
+        d = M('MULTIPLY', M('SUBTRACT', sp.outputs[2], v[0]), 2.6); e = M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MULTIPLY', d, d), -1.)), v[1]); b.inputs['Emission Color'].default_value = (*lin(hex_), 1); K(e, b.inputs['Emission Strength'])
 def water_mat(name='c-water', hex_='#F2F8FF'): return principled(name, hex_, rough=0., trans=1., ior=1.333, spec=.5)
 def lime(parent=None, R=2.35, th=.42):
     """A slice of lime: real segments, pith, zest."""
