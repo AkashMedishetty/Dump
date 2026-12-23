@@ -10,7 +10,7 @@ def mid(t):
 def pose_(t): p, a = mid(t); return Matrix.Translation(p) @ Matrix.Rotation(math.radians(a), 4, 'Y')
 def mic(root):
     """A stage microphone along x, tail at -L0/2, head at +L0/2."""
-    m = empty('m', (-L0/2, 0, 0), root); bd = principled('m-body', '#1C55EE', rough=.30, coat=.6, coat_rough=.08, metal=.0, spec=.5); ch = chrome('m-chrome', '#E3E7EF', .10); o = lathe('body', [(0, 0), (.85, 0), (1.0, .15), (1.0, .9), (1.08, 1.0), (1.22, 1.6), (1.42, 7.), (1.62, 11.6), (1.72, 12.3), (0, 12.3)], bd, 72, m); o.rotation_euler = (0, math.pi/2, 0)
+    m = empty('m', (-L0/2, 0, 0), root); bd = principled('m-body', '#FBFCFE', rough=.28, coat=.6, coat_rough=.08, spec=.5); ch = chrome('m-chrome', '#E3E7EF', .10); o = lathe('body', [(0, 0), (.85, 0), (1.0, .15), (1.0, .9), (1.08, 1.0), (1.22, 1.6), (1.42, 7.), (1.62, 11.6), (1.72, 12.3), (0, 12.3)], bd, 72, m); o.rotation_euler = (0, math.pi/2, 0)
     for r, z, h in ((1.83, 12.2, .55), (2.62, 14.55, .5), (1.06, .85, .22)): o = lathe('ring', [(0, z), (r-.1, z), (r, z+.1), (r, z+h-.1), (r-.1, z+h), (0, z+h)], ch, 72, m); o.rotation_euler = (0, math.pi/2, 0)
     # the grille: a real wire net over a dark core
     prof = lambda u: (mix(1.85, 2.52, smooth(u/.42))*(1 if u < .42 else math.sqrt(max(0., 1-((u-.42)/.58)**2.3))), 12.7+4.9*u); dk = principled('m-core', '#0C1550', rough=.8); P = [prof(u) for u in np.linspace(0, 1, 40)]; o = lathe('core', [(r*.93, z-.05) for r, z in P], dk, 48, m); o.rotation_euler = (0, math.pi/2, 0); V, F = [], []; n = 44
@@ -19,13 +19,13 @@ def mic(root):
     for i in range(26):
         for k in range(n): a, b, c, d = i*n+k, i*n+(k+1) % n, (i+1)*n+k, (i+1)*n+(k+1) % n; F += [(a, b, c), (b, d, c)] if i % 2 == 0 else [(a, b, d), (a, d, c)]
     o = mesh_obj('grille', V, F, ch, True, m); o.rotation_euler = (0, math.pi/2, 0); q = o.modifiers.new('w', 'WIREFRAME'); q.thickness = .10; q.use_replace = True
-    rbox('switch', 1.9, .5, .7, .16, ch, 4, (5.4, 0, 1.36), m); return m
+    o = lathe('belt', [(1.36, 5.9), (1.47, 6.0), (1.56, 7.9), (1.46, 8.0)], gloss_blue('m-blue', '#1546E8'), 72, m); o.rotation_euler = (0, math.pi/2, 0); rbox('switch', 1.9, .5, .7, .16, ch, 4, (5.4, 0, 1.36), m); return m
 def build(F):
-    FR = list(F); w = hold(LAND+1); T_ = lambda f: f-A; S = [w(T_(f)) for f in FR]; cam = begin(35); s_ = daylight(az=238, el=40, power=4.6, hex_='#FFE0B8', sky_hex='#5E8DFF', sky=.38, angle=.5); gobo(s_, (50, 40, 40), 260, (3, 4), (58., 56.), 3., 30, 3, 40, (4, 4), 460)
+    FR = list(F); w = hold(LAND+1); T_ = lambda f: f-A; S = [w(T_(f)) for f in FR]; cam = begin(35); s_ = daylight(az=238, el=40, power=5.8, hex_='#FFE0B8', sky_hex='#5E8DFF', sky=.38, angle=.5); gobo(s_, (50, 40, 40), 260, (3, 4), (58., 56.), 3., 30, 3, 40, (4, 4), 460)
     R_ = empty('mic'); mic(R_); bake(R_, FR, [pose_(t) for t in S])
     # the curtain
-    cl = velvet('m-velvet', '#0F3FD8', '#7FA6FF'); V, Q = [], []; nx = 700; zs = (FLOOR+1, FLOOR+60, 120, 420)
-    for i in range(nx+1): x = -420+i*1.4; y = 95+7.5*math.sin(x*.155)+3.*math.sin(x*.31+1.+.6*math.sin(x*.05)); V += [(x+(1.5*math.sin(z*.03+x*.04)), y+.8*math.sin(z*.05+x*.1), z) for z in zs]
+    cl = principled('m-curtain', '#1F5BEA', rough=.62, spec=.25, sheen=.5, sheen_tint='#8FB2FF'); V, Q = [], []; nx = 700; zs = (FLOOR+1, FLOOR+60, 120, 420)
+    for i in range(nx+1): x = -420+i*1.4; y = 95+9.*math.sin(x*.21)+3.5*math.sin(x*.31+1.+.6*math.sin(x*.05)); V += [(x+(1.5*math.sin(z*.03+x*.04)), y+.8*math.sin(z*.05+x*.1), z) for z in zs]
     Q = [(i*4+j, (i+1)*4+j, (i+1)*4+j+1, i*4+j+1) for i in range(nx) for j in range(3)]; mesh_obj('curtain', V, Q, cl, True); mesh_obj('boards', [(-600, -500, FLOOR), (600, -500, FLOOR), (600, 130, FLOOR), (-600, 130, FLOOR)], [(0, 1, 2, 3)], walnut('l-walnut', axis=0, rough=.22), False)
     # stand and clip
     ch = chrome('m-chrome', '#E3E7EF', .10); x0 = CLIP.x-3.2; turned_('pole', [(0, 0), (12.5, 0), (13., .4), (13., 1.4), (11.5, 2.2), (2.2, 3.0), (1.5, 4.5), (1.05, 6.), (1.05, CLIP.z-FLOOR-9), (1.5, CLIP.z-FLOOR-8.8), (1.5, CLIP.z-FLOOR-6.2), (.7, CLIP.z-FLOOR-6), (.7, CLIP.z-FLOOR-3.4), (0, CLIP.z-FLOOR-3.4)], ch, 64, None, (x0, 0, FLOOR)); wh = principled('m-clip', '#FAFBFD', rough=.35, coat=.4, spec=.5)

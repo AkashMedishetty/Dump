@@ -7,8 +7,8 @@ E0 = (Vector((0, YB, Z0)), Vector((L0, YB, Z0)))
 MATCH = pin(*E0, el=0., lens=50.)
 def swing(f):
     """How far the leaf stands open (degrees), and how far the lever is down."""
-    if f < 300: t = f-A; o = 74*in2(ramp(t, 33, 66)); l = 36*back(ramp(t, 26, 31), 1.4)*(1-back(ramp(t, 40, 47), 1.2)); return o, l
-    t = f-B; o = 66*(1-in2(ramp(t, -6, SHUT))); k = settle(t, SHUT, 1.5, 3., 1.); return max(o+1.1*abs(k)*(t > SHUT), 0.), 30*(1-back(ramp(t, SHUT-1, SHUT+4), 1.5))*ramp(t, -4, 6)
+    if f < 300: t = f-A; o = 74*in2(ramp(t, 33, 66)); l = 5*math.sin(math.pi*ramp(t, 15, 21))+36*back(ramp(t, 26, 31), 1.4)*(1-back(ramp(t, 40, 47), 1.2)); return o, l
+    t = f-B; o = 66*(1-in2(ramp(t, -6, SHUT))); k = settle(t, SHUT, 1.5, 3., 1.); return max(o+1.1*abs(k)*(t > SHUT), 0.), 30*(1-back(ramp(t, SHUT-1, SHUT+4), 1.5))*smooth(ramp(t, 5, 12))
 def leaf(side, blue, d2):
     """One leaf, front at y = 0, 5.6 thick; its panel stands in a stepped frame."""
     W_ = HX-EDGE; root = empty('leaf', (HX, 0, 0)) if side > 0 else empty('leaf', (EDGE-.35-W_, 0, 0)); x0 = -W_ if side > 0 else 0.; b = rbox('slab', W_, 5.6, 232., .35, blue, loc=(x0+W_/2, 2.8, 118.), parent=root)
@@ -20,7 +20,8 @@ def leaf(side, blue, d2):
             F += [(b_+r*(n+1)+j, b_+r*(n+1)+j+1, b_+(r+1)*(n+1)+j+1, b_+(r+1)*(n+1)+j) for r in range(4) for j in range(n)]
     mesh_obj('reeds', V, F, blue, True, root); return root
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] >= B; cam = begin(50); s_ = daylight(az=229, el=33, power=5.4, hex_='#FFEBD0', sky_hex='#6E9BFF', sky=.45, angle=.45); gobo(s_, (10., 0., 109.), 130, (2, 3), (27., 30.), 1.7, 34, 11, 19, (12, -2), 420)
+    FR = list(F); late = FR[len(FR)//2] >= B; cam = begin(50); s_ = daylight(az=229, el=33, power=5.4, hex_='#FFEBD0', sky_hex='#6E9BFF', sky=.45, angle=.45); _, lv_ = gobo(s_, (10., 0., 109.), 130, (2, 3), (27., 30.), 1.7, 34, 11, 19, (12, -2), 420)
+    G0 = lv_.matrix_world.copy(); sw = lambda f: (lambda w: 1.5*math.sin(12*w)+.8*math.sin(29*w))(2*math.pi*f/720.); bake(lv_, FR, [G0 @ Matrix.Translation((-20, 34, 0)) @ Matrix.Rotation(math.radians(1.3*sw(f)), 4, 'Z') @ Matrix.Translation((20, -34, 0)) for f in FR])          # the branch moves in the wind, the same at 0 and 720
     bl = gloss_blue(); br = gold(); wh = principled('d-white', '#FCFCFA', rough=.38, spec=.35, coat=.25, coat_rough=.2, emit=.26); R = leaf(1, bl, None); L_ = leaf(-1, bl, None)
     st = brass('d-edge', '#D8A850', .22); rbox('strip', .5, 3.4, 232., .1, st, loc=(EDGE-HX+.18, 2.8, 118.), parent=R)
     # the lever
