@@ -23,16 +23,17 @@ const act = {
     word('looks', LX - wid('looks ', X(FS)), YU, FS, i => { const u = back(ramp(t, 52 + i * 1.6, 60 + i * 1.6), 1.6); return u <= 0 ? null : { r: 78 * (1 - u), a: Math.min(out, ramp(t, 52 + i * 1.6, 55 + i * 1.6)), dy: hop(i + 3) - 40 * (1 - out) } });
     word('up', LX, YU, FS, i => { const u = back(ramp(t, 62 + i * 2, 70 + i * 2), 2.6); return u <= 0 ? null : { dy: 90 * (1 - u) + hop(i + 8) - 40 * (1 - out), a: Math.min(out, ramp(t, 62, 65)) } }) },
   u7_all(t, n) {             // the mark is in the sky; the rest is a greeting
-    const o = 1 - smooth(ramp(t, 94, 100)); if (o <= 0) return; g.save(); g.globalAlpha = o; g.font = '92px X'; const s = 'Happy Sankranti', w = g.measureText(s).width; g.restore();
-    word(s, 540 - w / 2, 1180, 92, i => { const u = back(ramp(t, 40 + i * .9, 48 + i * .9), 2.); return u <= 0 ? null : { dy: 60 * (1 - u), a: Math.min(o, ramp(t, 40 + i * .9, 43 + i * .9)) } });
-    [['PurpleHat Events', '50px S', 1290, 58], ['We compose experiences.', '40px M', 1352, 63], ['Hyderabad', '40px M', 1408, 67]].forEach(([s, f, y, a]) => { g.save(); g.font = f; g.fillStyle = RED; g.textAlign = 'center'; g.globalAlpha = o * smooth(ramp(t, a, a + 6)); g.fillText(s, 540, y + 14 * (1 - out3(ramp(t, a, a + 7)))); g.restore() }) },
+    const o = 1 - smooth(ramp(t, 174, 180)); if (o <= 0) return; g.save(); g.globalAlpha = o; g.font = '92px X'; const s = 'Happy Sankranti', w = g.measureText(s).width; g.restore();
+    const mv = 56 * smooth(ramp(t, 92, 102)); word(s, 540 - w / 2, 1180 - mv, 92, i => { const u = back(ramp(t, 40 + i * .9, 48 + i * .9), 2.); return u <= 0 ? null : { dy: 60 * (1 - u), a: Math.min(o, ramp(t, 40 + i * .9, 43 + i * .9)) } });
+    [['PurpleHat Events', '50px S', 1290, 58], ['We compose experiences.', '40px M', 1352, 63], ['Hyderabad', '40px M', 1408, 67]].forEach(([s, f, y, a]) => { g.save(); const o = (s === 'Hyderabad' ? 1 - smooth(ramp(t, 92, 98)) : 1) * (1 - smooth(ramp(t, 174, 180))); g.font = f; g.fillStyle = RED; g.textAlign = 'center'; g.globalAlpha = o * smooth(ramp(t, a, a + 6)); g.fillText(s, 540, y - mv + 14 * (1 - out3(ramp(t, a, a + 7)))); g.restore() });
+    cta(t - 96, ['Who gets everyone', 'to look up?'], { y: 424, px: 76, yb: 1440, at: 24, press: 44, out: 84 }) },
   u8_spool(t) { stay(i => { const u = back(ramp(t, 6 + i * 2, 14 + i * 2), 2); return u <= 0 ? null : { dy: 70 * (1 - u), a: ramp(t, 6 + i * 2, 9 + i * 2) } }) },
 };
 // The pill: how high we are. Dry to the end.
 const K = [[0, 0], [16, 0], [50, 14], [66, 18], [90, 60], [115, 150], [130, 213], [172, 214], [210, 214], [239, 206], [239.9, 30], [270, 21], [300, 18], [337, 16], [346, 17], [372, 180], [388, 300]];
 const high = f => { for (let i = 1; i < K.length; i++) if (f < K[i][0]) return mix(K[i - 1][1], K[i][1], ramp(f, K[i - 1][0], K[i][0])); return 300 };
 function over(f, s, t) {
-  if (f > 455) return; const k = back(ramp(f, 14, 21), 1.6) * (1 - smooth(ramp(f, 446, 453))) * (1 + .10 * kick(f, 210, 3.5) * cos((f - 210) * .8)); if (k <= 0) return; g.font = PF; const v = high(f), str = f >= 218 && f < 344 ? ' m up, no strings' : ' m up', n = f >= 218 && f < 344 ? smooth(ramp(f, 218, 223)) * (1 - smooth(ramp(f, 338, 344))) : 0;
+  if (f > 535) return; const k = back(ramp(f, 14, 21), 1.6) * (1 - smooth(ramp(f, 526, 533))) * (1 + .10 * kick(f, 210, 3.5) * cos((f - 210) * .8)); if (k <= 0) return; g.font = PF; const v = high(f), str = f >= 218 && f < 344 ? ' m up, no strings' : ' m up', n = f >= 218 && f < 344 ? smooth(ramp(f, 218, 223)) * (1 - smooth(ramp(f, 338, 344))) : 0;
   const base = ' m up', tw = g.measureText(base).width, ex = g.measureText(', no strings').width, ga = g.globalAlpha; g.globalAlpha = 0; const full = roll(v, 0, 0); g.globalAlpha = ga;
   pill(full + tw + ex * n, k, BLU, (x, y) => { roll(v, x, y); g.fillText(base, x + full, y); if (n > .3) { g.globalAlpha = ramp(n, .3, 1); g.fillText(', no strings', x + full + tw, y); g.globalAlpha = 1 } });
 }

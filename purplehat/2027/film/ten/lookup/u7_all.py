@@ -1,4 +1,4 @@
-"""350-462: the wind has it again. Up, up, until all kites stand still for a breath: seen from below, the white ones are the strokes of the PhE mark, three blue ones its dots, ours is the last. Then the lens drops down the thread."""
+"""350-542: the wind has it again. Up, up, until all kites stand still for a breath: seen from below, the white ones are the strokes of the PhE mark, three blue ones its dots, ours is the last. Then the lens drops down the thread."""
 import json
 from ten.lookup.things import *
 from ten.lookup.u2_straight import AZ, EL
@@ -13,7 +13,8 @@ def spots(step=13.6):
 QX = at_(112., -260., 520.)                                                                 # a point of our thread; the lens goes there at the end
 def ours_at(t, home): u = smooth(ramp(t, 2, 40))**.9; w = np.array([10., 30., 235.]); e = np.array([*home, D]); q = w*(1-u)+e*u; q = q+np.array([-190*math.sin(u*math.pi)*(1-u*.4), 120*math.sin(u*math.pi), 0]); return q
 def lens(t):
-    r = float(spline(t, [(-3, -16), (10, 9), (26, -5), (38, 0), (94, 0)])); k = dict(loc=tuple(at_(0, float(spline(t, [(-3, -60), (12, -10), (30, 0)])), float(spline(t, [(-3, -20), (30, 0), (96, 60)])))), roll=r, lens=35., fstop=11., up=tuple(UP)); a = at_(0, 0, D); k['at'] = tuple(a); k['focus'] = tuple(at_(0, 0, float(spline(t, [(-3, 220), (6, 400), (30, D)]))))
+    r = float(spline(t, [(-3, -16), (10, 9), (26, -5), (38, 0), (174, 0)])); k = dict(loc=tuple(at_(0, float(spline(t, [(-3, -60), (12, -10), (30, 0)])), float(spline(t, [(-3, -20), (30, 0), (176, 60)])))), roll=r, lens=35., fstop=11., up=tuple(UP)); a = at_(0, 0, D); k['at'] = tuple(a); k['focus'] = tuple(at_(0, 0, float(spline(t, [(-3, 220), (6, 400), (30, D)]))))
+    t -= 80                                                                                 # the question and the button (ten/CTA.md) stand before the lens lets go
     if t > 92:
         u = in3(ramp(t, 92, 111.5))*.92+.08*smooth(ramp(t, 92, 111)); P0 = np.array(k['loc']); E_ = QX-np.array(V)*1.25-np.array(UP)*.0; L = P0*(1-u)+E_*u; dq = 523.*math.exp(-6.1*ramp(t, 92, 111)**1.35); u = max(0., 1-(dq-1.2)/522.); L = P0*(1-u)+E_*u; h = smooth(ramp(t, 92, 104)); aim_ = np.array(a)*(1-h)+QX*h if t < 104 else QX; dv = (aim_-L); k.update(loc=tuple(L), at=tuple(L+dv), focus=float(max(1.0, np.linalg.norm(QX-L)-.3)) if t > 100 else float(np.linalg.norm(aim_-L)), roll=70*in2(ramp(t, 94, 112)), lens=35.+15*ramp(t, 100, 112), fstop=11+8*ramp(t, 100, 112))
     return k

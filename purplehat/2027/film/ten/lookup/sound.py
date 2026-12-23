@@ -65,15 +65,18 @@ def film():
     [dot(f, k, 2) for f, k in ((380, 'D'), (385, 'A'), (390, 'F'))]
     # ------------------------------------------------ the greeting
     beat(400, 16, -5, True, False); bass(390, ((0, 'D2', 8),), -3); bass(410, ((0, 'G1', 4), (4, 'A1', 4), (8, 'B1', 4)), -3); [marh(f, m, -6) for f, m in ((400, 'F#5'), (405, 'A5'), (410, 'D6'), (420, 'B5'), (425, 'A5'), (430, 'F#5'))]; [harp(f, m, -9, p) for f, m, p in ((415, 'D5', -.3), (422.5, 'E5', 0), (435, 'A5', .3), (440, 'D5', -.2))]
-    # ------------------------------------------------ 446 down the thread, into the blue, back to the spool
-    swoosh(461, 2, .7, -3, 0, .3); whoosh(460, .6, -5, 7, 0, tail=.15); run(446, 1.25, ('D7', 'B6', 'A6', 'F#6', 'E6', 'D6', 'B5', 'A5', 'F#5', 'E5', 'D5', 'A4'), -9, harp, .2); slap(462, -5, 4); lo(462, -2); lo(470, -4)
-    for i, f in enumerate(np.arange(462, 480, .9)): put('rattle', (pick(W), f, -14, rnd(.3), -16))
-    for f in np.arange(462.5, 480, 1.25): put('click', (V('Woodblock/wood_click_mp', semis=6, cut=.03), f, -17, .15, -14))
-    [play('glock', 'A6', f, 1.4, -21, .5, -8, 'tone', .1, pan=-.4) for f in np.arange(466, 480, 2.5)]; [play('vc.spic', ('D3', 'A2')[i % 2], 470+2.5*i, 1.6, -13+i, .7, -12) for i in range(4)]
-def tame(p, top=-1.6):
+    # ------------------------------------------------ 446 the question; 470 the button; 490 it is pressed. The chord rings on
+    chord(440, 88, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'D5'), -15, 1.2, 1.2); harp(446, 'A4', -5, -.2); harp(446, 'D5', -7, .1); harp(456, 'F#5', -9, .2); pop(470, 5, -5); marh(470, 'D5', -9)
+    put('click', (K('ui/switch7', cut=.08), 490, -3, 0, -12), (K('ui/click3', cut=.05), 489.4, -6, 0, -12)); chime(491, 'A5', -7, -.1, 1.2); chime(495, 'D6', -6, .1, 1.6)
+    # ------------------------------------------------ 526 down the thread, into the blue, back to the spool
+    swoosh(541, 2, .7, -3, 0, .3); whoosh(540, .6, -5, 7, 0, tail=.15); run(526, 1.25, ('D7', 'B6', 'A6', 'F#6', 'E6', 'D6', 'B5', 'A5', 'F#5', 'E5', 'D5', 'A4'), -9, harp, .2); slap(542, -5, 4); lo(542, -2); lo(550, -4)
+    for i, f in enumerate(np.arange(542, 560, .9)): put('rattle', (pick(W), f, -14, rnd(.3), -16))
+    for f in np.arange(542.5, 560, 1.25): put('click', (V('Woodblock/wood_click_mp', semis=6, cut=.03), f, -17, .15, -14))
+    [play('glock', 'A6', f, 1.4, -21, .5, -8, 'tone', .1, pan=-.4) for f in np.arange(546, 560, 2.5)]; [play('vc.spic', ('D3', 'A2')[i % 2], 550+2.5*i, 1.6, -13+i, .7, -12) for i in range(4)]
+def tame(p, top=-2.4):
     """No peak above top dB, measured between the samples too: the level dips for a few milliseconds round a spike."""
     import soxr; from scipy.ndimage import minimum_filter1d, gaussian_filter1d
     y, sr = sf.read(p); z = np.abs(soxr.resample(y, sr, sr*4)).max(1); z = z[:len(y)*4]; z = np.pad(z, (0, len(y)*4-len(z))).reshape(-1, 4).max(1); g = np.minimum(1., db(top)/np.maximum(z, 1e-6)); g = gaussian_filter1d(minimum_filter1d(g, int(sr*.004)), sr*.0007); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
 def ramp_(f, a, b): return min(1., max(0., (f-a)/(b-a)))
-RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 1.5), (209, 6), (210, 2), (214, 1), (240, -4), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
+RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 1.5), (209, 6), (210, 2), (214, 1), (240, -4), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (525, -1), (542, 0), (560, -1))          # frame, dB
 if __name__ == '__main__': from ten.lookup.edit import END; write(film, END, RIDE); tame(sys.argv[1])

@@ -1,10 +1,10 @@
 """0-50: wind up. A wooden spool of electric-blue cotton spins on a sunlit parapet of rough blue-washed plaster, a glass of chai trembles beside it. The thread shoots away and takes the lens with it.
-462-480: out of the blue of the thread the lens falls back to the spool: the first frame again."""
+542-560: out of the blue of the thread the lens falls back to the spool: the first frame again."""
 from ten.lookup.things import *
 from ten.lookup import u2_straight as U
 from ten.lookup.u2_straight import AZ, EL
 A, B = START['u1_wind'], START['u8_spool']; BOUNCES = (6, 3); SP = np.array([1.2, -3., U.TOP]); CH = np.array([-7.4, 5.6, U.TOP]); R0 = 2.35; ZB, ZT = 1.25, 8.6          # where spool and glass stand; the wound thread: radius, from, to
-def tt(f): return f if f < 240 else f-480
+def tt(f): return f if f < 240 else f-560
 def wash_():
     """Rough plaster under many coats of blue lime wash: trowel marks, grains of sand, cracks, places where the white below looks through."""
     m, k = fresh('w-lime', '#2F6FE8', rough=.92, spec=.12); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; a, c, d, e = noise(P, .055, 8, .70, 1.4), noise(P, .35, 7, .72, .8), noise(P, 3.2, 5, .7), noise(P, 14., 3, .65)
