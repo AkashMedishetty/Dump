@@ -3,7 +3,7 @@ from ten.way.things import *
 A = START['w09_mark']; BOUNCES = (4, 2); from remember.floor import path, W, RD, DOT
 MW = 1830.; K_M = MW/840.; MY = 250.; E_T = {'h-stem': (-30, -1), 'P': (5, 27), 'h-arch': (12, 26), 'E-top': (18, 30), 'E-bowl': (20, 38)}; D_T = {'P': 33, 'h': 38.5, 'E': 44}
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s_ = daylight(az=141, el=41, power=4.7, hex_='#FFEBD2', sky_hex='#7FA6FF', angle=.5, sky=.50); g = gobo(s_, (300, 260, 0), 5200, (3, 4), (112., 122.), 7., 70, 9, 90, (4, 10), 0)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s_ = daylight(az=141, el=41, power=4.7, hex_='#FFEBD2', sky_hex='#7FA6FF', angle=.5, sky=.50); g = gobo(s_, (0, 0, 0), 5200, (3, 3), (150., 160.), 4., 70, 9, 90, (0, 0), 0)
     for o in g: o.matrix_world = o.matrix_world @ Matrix.Scale(17., 4)
     m, k = fresh('y-white9', '#F5F6FA', rough=.55, spec=.35)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeNewGeometry').outputs['Position']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); fr = lambda v: M('ABSOLUTE', M('SUBTRACT', M('FRACT', M('DIVIDE', v, 244.)), .5)); jt = M('MAXIMUM', M('GREATER_THAN', fr(sp.outputs[0]), .4975), M('GREATER_THAN', fr(sp.outputs[1]), .4975)); c = mix_(rng(noise(P, .006, 5, .6), .35, .7, 0, 1, True), '#F8F9FC', '#ECEFF6'); K_(mix_(M('MULTIPLY', jt, .5), c, '#A9B8D8'), b.inputs['Base Color']); K_(rng(noise(P, .03, 5, .6), .3, .7, .4, .66), b.inputs['Roughness'])
@@ -20,6 +20,14 @@ def build(F):
     for s, width, y, t0, st, face in (('PurpleHat Events', 1500., -300., 48, .75, 'AnekLatin-ExpandedSemiBold'), ('We compose experiences.', 1500., -500., 58, .6, 'AnekLatin-ExpandedMedium')):
         sz = width/advance(s, 1., face)
         for i, (ch, o, x, w) in enumerate(solid(s, sz, ik, 5., .8, face)): bake(o, FR, [Matrix.Translation((-width/2+x-w/2, y, -9+11*back(ramp(T_(f), t0+st*i, t0+st*i+6), 2.))) for f in FR])
+    from ten.way.w08_all import chair_                                                      # the rows of the hall, above and below
+    a, b = chair_(coat('y-shell9', PATH, .34, .05, spec=.4), chrome()); a.location = b.location = (0, 0, -900); me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get())); g_ = np.random.default_rng(8); hx = C(path('h-stem', 4.)[1][0])[0]
+    for sy in (-1, 1):
+        for r in range(17):
+            y = MY-20+sy*1330+sy*r*108-(170 if sy < 0 else 0)
+            for c in range(-24, 25):
+                x = hx+c*62+(58 if c > 0 else -58)
+                if c and abs(x) < 1600: o = link(bpy.data.objects.new('ch', me)); o.location = (x, y+g_.normal(0, 1.5), 0); o.rotation_euler = (0, 0, (math.pi if sy < 0 else 0)+g_.normal(0, .02))
     ex, ey = C(DOT['E']); hs = C(path('h-stem', 4.)[1][len(path('h-stem', 4.)[1])//2])
     pc = path_cam([(-3, (hs[0], hs[1], 2600), (hs[0], hs[1], 0), 0., 35, 11.), (0, (hs[0], hs[1]-10, 2850), (hs[0], hs[1]-10, 0), 0., 35, 11.), (12, (hs[0]*.6, 60, 3900), (hs[0]*.6, 60, 0), -7., 35, 11.), (30, (0, -40, 4850), (0, -40, 0), -2., 35, 11.), (46, (0, -60, 4950), (0, -60, 0), 0., 35, 11.), (100, (0, -60, 4720), (0, -60, 0), 0., 35, 11.), (106, (60, -50, 4350), (60, -50, 0), -1., 35, 11.), (115, (ex*.96, ey, 1500), (ex*.96, ey, 0), -10., 38, 11.), (122, (ex, ey, 175), (ex, ey, 0), -23., 50, 11.), (125, (ex, ey, 120), (ex, ey, 0), -24., 50, 11.)])
     def fn(f): k_ = pc(T_(f)); k_['up'] = (0, 1, 0); k_['focus'] = max(60., k_['loc'][2]-30); return k_
