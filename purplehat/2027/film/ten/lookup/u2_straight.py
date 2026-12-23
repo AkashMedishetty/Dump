@@ -12,17 +12,17 @@ def lens(t):
 TOP = 1386.                                                                                # the parapet on which the spool stands
 def world_(FR, eye, near=False):
     """The roof, the city round it, the thread, the washing, the trees. Shared with the first set."""
-    s_ = heaven(AZ, EL, 5.6, cover=.52)
+    s_ = heaven(AZ, EL, 5.6)
     H = city(AZ, EL, half=24, keep=lambda x, y: y > -4000 and not (abs(x) < 900 and -900 < y < 950) and not (abs(x-500) < 900 and 1700 < y < 3300)); mt = house_mats(AZ, EL); g = np.random.default_rng(21)
-    B, w, d, H0 = house(np.random.default_rng(4), Box()); HP = max(v[2] for v in B.V[8:24])-H0+7; o = B.mesh('home', mt); o.location = (0, -d/2+30, TOP-H0-HP)                                                             # the roof the thread starts from
+    B, w, d, H0 = house(np.random.default_rng(4), Box()); HP = max(v[2] for v in B.V[8:24])-H0+7; o = B.mesh('home', mt); o.location = (0, -d/2+15, TOP-H0-HP-4); o.rotation_euler = (0, 0, math.pi)                                                             # the roof the thread starts from
     B2, w2, d2, H2 = house(np.random.default_rng(12), Box()); o2 = B2.mesh('next', mt); o2.location = (330, 1050+d2/2-250, Z0-H2-200)
-    String('thread', [way(y) for y in YS if y >= (18 if near else -200)], .16+np.clip(YS[YS >= (18 if near else -200)], 0, 9000)/9000*1.4, air(cotton(pitch=.3), AZ, EL, 90000.), FR, eye, .0013)
+    String('thread', [way(y) for y in YS if y >= (100 if near else -200)], .16+np.clip(YS[YS >= (100 if near else -200)], 0, 9000)/9000*1.4, air(cotton(pitch=.3), AZ, EL, 90000.), FR, eye, .0013)
     # washing across the way
     W = Box(); y0 = 930.; zl = way(y0)[2]+175; W.box(-420, 420, y0-.4, y0+.4, zl, zl+.9, 6, True)
     for a, b, h, k in ((-330, -190, 120, 5), (-175, -48, 150, 5), (-40, 118, 186, 5), (128, 250, 130, 7), (262, 380, 150, 5)): W.cloth(a, b, y0, zl, h, k, g)
     W.box(-424, -418, y0-3, y0+3, 200, zl+8, 6); W.box(418, 424, y0-3, y0+3, 200, zl+8, 6); W.mesh('wash', mt)
     lf = air(leaf_mat(), AZ, EL); bk = air(principled('c-bark', '#5A4431', rough=.9), AZ, EL)
-    for (x, y, r, sd) in ((455, 2320, 430, 1), (660, 2900, 470, 2), (-560, 2620, 380, 3)): V, Q = crown(np.random.default_rng(sd), 26000, r, 26.); mesh_obj('mango', V+np.array([x, y, way(y)[2]-70-(0 if x > 0 else 190)]), Q, lf, False); tube('trunk', [(x, y, 0), (x+30, y, 900), (x-40, y+40, way(y)[2]-100)], 34, bk, 14, 2)
+    for (x, y, r, sd) in ((520, 2320, 560, 1), (760, 2950, 620, 2), (-640, 2660, 500, 3)): V, Q = crown(np.random.default_rng(sd), 42000, r, 27., 80); mesh_obj('mango', V+np.array([x, y, way(y)[2]-250-(0 if x > 0 else 170)]), Q, lf, False); tube('trunk', [(x, y, 0), (x+30, y, 900), (x-40, y+40, way(y)[2]-100)], 34, bk, 14, 2)
     return s_
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(24); g = np.random.default_rng(22); s_ = world_(FR, lambda f: lens(T_(f))['loc'])

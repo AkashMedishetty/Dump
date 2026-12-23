@@ -3,10 +3,10 @@ import tempfile
 from ten.kit import *
 from remember.things import shape_anim, grid
 from remember.hall import nodes
-CACHE = '/opt/phe/cache/lookup'; SUN_HEX = '#FFECCE'
+SEED, COVER = 7, .30; CACHE = '/opt/phe/cache/lookup'; SUN_HEX = '#FFECCE'
 def dir_(az, el): a, e = math.radians(az), math.radians(el); return np.array([math.cos(a)*math.cos(e), math.sin(a)*math.cos(e), math.sin(e)])
 # ------------------------------------------------------------------ the sky
-ZEN, MID, HOR, WARM = (np.array(lin(h)) for h in ('#0B45CC', '#3A8AF5', '#EDF1F4', '#FFE3B4'))
+ZEN, MID, HOR, WARM = (np.array(lin(h)) for h in ('#0B45CC', '#3A8AF5', '#EDF3F8', '#FFF0D8'))
 def clear(D, S):
     """Colour of the clear sky in the directions D (n, 3), sun towards S: electric blue above, pale and warm towards the horizon and the sun."""
     z = np.clip(D[..., 2], 0, 1)[..., None]; c = np.clip(D @ S, -1, 1)[..., None]; h = np.exp(-z/.13); m = np.exp(-z/.40); C = ZEN*.80*(1-m)+MID*.95*m; w = np.clip(.5+.5*c, 0, 1)**1.6; H = HOR*.88*(1-w)+(WARM*1.16)*w; C = C*(1-h)+H*h
@@ -20,22 +20,22 @@ def fbm(g, n, cells, gain=.55, octs=9, aniso=1.):
     return Z/t
 def sky_image(az, el, seed=4, cover=.50, kind='soft'):
     """The whole sky as one picture (direction -> colour), clouds lit by the sun: light is dimmed on its way through the cloud, edges towards the sun shine. Kept on disk."""
-    os.makedirs(CACHE, exist_ok=True); p = '%s/sky8_%g_%g_%d_%g_%s.exr' % (CACHE, az, el, seed, cover, kind)
+    os.makedirs(CACHE, exist_ok=True); p = '%s/skyB_%g_%g_%d_%g_%s.exr' % (CACHE, az, el, seed, cover, kind)
     if os.path.exists(p): return p
     import cv2, OpenEXR; S = dir_(az, el).astype(np.float32); n = 4096; R = 7.; g = np.random.default_rng(seed); rm = lambda A, x, y, bo=cv2.BORDER_REFLECT: cv2.remap(A, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=bo); I, J = np.mgrid[:n, :n].astype(np.float32); k = n*.05          # a sheet of cloud at height 1, R heights to every side
     a = rm(fbm(g, n, 9, .56, 10), J+(fbm(g, n, 6, .5, 6)-.5)*k*2, I+(fbm(g, n, 6, .5, 6)-.5)*k*2); big = fbm(g, n, 5, .5, 4); f = a*.72+big*.40; f = (f-f.mean())/f.std(); th = np.quantile(f[::8, ::8], 1-cover); D = np.clip((f-th)/1.9, 0, None)**1.25*2.1
     st = fbm(g, n, 5, .62, 9, 5.); st = (st-st.mean())/st.std(); D = D*np.clip(.8+.35*st, .15, 1.6)+.16*np.clip(st-.35, 0, 2.)*np.clip((big-.42)*6, 0, 1)
     sx, sy = S[0]/max(S[2], .35)*.10, S[1]/max(S[2], .35)*.10; px = n/(2*R); T = np.zeros_like(D); B = cv2.GaussianBlur(D, (0, 0), 2.)
     for i in range(1, 13): u = (i/12.)**1.4; T += rm(B, J+sx*u*px*2.2, I+sy*u*px*2.2)/12
-    lit = np.exp(-T*1.25).astype(np.float32); al = (1-np.exp(-D*2.4)).astype(np.float32); W, Hh = 8192, 4096; lo = ((1-(np.arange(W, dtype=np.float32)+.5)/W)*2*math.pi)[None]; out = np.zeros((Hh, W, 3), np.float16)
+    lit = np.exp(-T*1.25).astype(np.float32); al = (1-np.exp(-D*2.4)).astype(np.float32); W, Hh = 8192, 4096; lo = ((.5-(np.arange(W, dtype=np.float32)+.5)/W)*2*math.pi)[None]; out = np.zeros((Hh, W, 3), np.float16)
     for r in range(0, Hh, 512):
         la = (math.pi/2-(np.arange(r, r+512, dtype=np.float32)+.5)/Hh*math.pi)[:, None]; X = np.stack([np.cos(la)*np.cos(lo), np.cos(la)*np.sin(lo), np.broadcast_to(np.sin(la), (512, W))], -1); C = clear(X, S); z = np.maximum(X[..., 2], 1e-3)
         if r < Hh//2:
-            q = ((X[..., 0]/z)/R*.5+.5)*n, ((X[..., 1]/z)/R*.5+.5)*n; A = rm(al, *q, cv2.BORDER_CONSTANT); L_ = rm(lit, *q); A = A*np.clip((X[..., 2]-.08)/.18, 0, 1)**1.2; c = np.clip(X @ S, 0, 1)
+            q = ((X[..., 0]/z)/R*.5+.5)*n, ((X[..., 1]/z)/R*.5+.5)*n; A = rm(al, *q, cv2.BORDER_CONSTANT); L_ = rm(lit, *q); A = A*np.clip((X[..., 2]-.08)/.18, 0, 1)**1.2; c = np.clip(X @ S, 0, 1); A = A*(1-.93*np.exp(-(np.arccos(np.clip(X @ dir_(76, 61).astype(np.float32), -1, 1))/math.radians(27))**4))          # clear blue where the mark will stand
             K = np.float32([1.50, 1.38, 1.20])*(L_*(.95+.9*c**10))[..., None]+np.float32([.34, .47, .74])*(.80-.25*L_[..., None]); h = np.exp(-z/.13)[..., None]; K = K*(1-h)+C*h; C = C*(1-A[..., None])+K*A[..., None]
         out[r:r+512] = np.minimum(C, 60)
     t = '%s.%d.exr' % (p, os.getpid()); OpenEXR.File({'compression': OpenEXR.ZIPS_COMPRESSION, 'type': OpenEXR.scanlineimage}, {'RGB': out}).write(t); os.rename(t, p); return p
-def heaven(az, el, power=5.2, seed=4, cover=.5, amb=.55, angle=.55, gain=1., low='#9DB2CC'):
+def heaven(az, el, power=5.2, seed=SEED, cover=COVER, amb=.55, angle=.55, gain=1., low='#9DB2CC'):
     """Sun and sky. The lens sees the picture of the sky, everything else gets its plain light."""
     s = sun('key', -Vector(dir_(az, el)), power, SUN_HEX, angle); s['dir'] = tuple(-dir_(az, el)); w = world('#5F98F2', low, amb); nt = w.node_tree; N, K_ = nt.nodes.new, nt.links.new; bg = nt.nodes['Background']; o = next(n for n in nt.nodes if n.type == 'OUTPUT_WORLD')
     im = N('ShaderNodeTexEnvironment'); im.image = bpy.data.images.load(sky_image(az, el, seed, cover)); im.image.colorspace_settings.name = 'Non-Color'; im.interpolation = 'Cubic'; mp = N('ShaderNodeMapping'); tc = N('ShaderNodeTexCoord'); K_(tc.outputs['Generated'], mp.inputs[0]); mp.inputs['Rotation'].default_value = (0, 0, 0); K_(mp.outputs[0], im.inputs[0]); b2 = N('ShaderNodeBackground'); b2.inputs[1].default_value = gain; K_(im.outputs[0], b2.inputs[0]); lp = N('ShaderNodeLightPath'); mx = N('ShaderNodeMixShader'); K_(lp.outputs['Is Camera Ray'], mx.inputs[0]); K_(bg.outputs[0], mx.inputs[1]); K_(b2.outputs[0], mx.inputs[2]); K_(mx.outputs[0], o.inputs[0]); w.cycles.sampling_method = 'NONE'; s['mp'] = 1; return s
@@ -124,7 +124,7 @@ class Box:
         """Washing on a line along x, moved by the wind."""
         b = len(s.V); n, k = 12, 8; p = g.uniform(0, 6); s.V += [(x0+(x1-x0)*i/(n-1), y+(1-j/(k-1))*(26+9*math.sin(i*.9+p))+3*math.sin(i*1.9+p+j*.6), z1-h*(1-j/(k-1))*(.97-.05*math.sin(i*.7+p))) for i in range(n) for j in range(k)]; q = grid(n, k)+b; s.F += [tuple(f) for f in q.tolist()]; s.M += [m]*len(q)
     def mesh(s, name, mats): o = mesh_obj(name, s.V, s.F, mats, False); o.data.polygons.foreach_set('material_index', s.M); return o
-def house(g, B=None):
+def house(g, B=None, wash=True):
     """One flat-roofed house: storeys with ledges, windows under sunshades, balconies, a parapet, the stair room, a water tank, washing. Returns (Box, width, depth, height of the roof). Materials: wall, white, dark, roof, tank, white cloth, metal, blue cloth, door."""
     B = B or Box(); w, d, n = g.uniform(760, 1250), g.uniform(800, 1350), int(g.integers(2, 5)); H = n*315.; x, y = w/2, d/2; B.box(-x, x, -y, y, 0, H, 0); t = 14; ph = g.uniform(82, 108)
     for a in ((-x, x, -y, -y+t), (-x, x, y-t, y), (-x, -x+t, -y+t, y-t), (x-t, x, -y+t, y-t)): B.box(*a, H, H+ph, 0)
@@ -143,14 +143,14 @@ def house(g, B=None):
     def tank(px, py, z, r, m): B.cyl(px, py, [(r, z), (r, z+8), (r*1.03, z+12), (r, z+16), (r, z+38), (r*1.03, z+42), (r, z+46), (r, z+68), (r*1.03, z+72), (r, z+76), (r*.98, z+100), (r*.72, z+118), (r*.30, z+126), (r*.30, z+134)], m)
     tank(cx+g.uniform(-30, 30), cy+g.uniform(-60, 60), H+247, g.uniform(52, 66), 4)
     if g.random() < .6: px, py = -sx*(x-100), sy*(y-110); [B.box(px+a-6, px+a+6, py+b-6, py+b+6, H, H+120, 0) for a in (-50, 50) for b in (-50, 50)]; B.box(px-66, px+66, py-66, py+66, H+120, H+130, 1, True); tank(px, py, H+130, 58, 4 if g.random() < .5 else 1)
-    if g.random() < .7:                                                                      # washing between two poles
+    if g.random() < .7 and wash:                                                                      # washing between two poles
         y0 = -sy*y*.35; a, b = -x*.75, x*.75
         for px in (a, b): B.box(px-2.5, px+2.5, y0-2.5, y0+2.5, H, H+215, 6)
         B.box(a, b, y0-.4, y0+.4, H+208, H+208.8, 6, True); p = a+30
         while p < b-120: ww = g.uniform(70, 170); B.cloth(p, min(p+ww, b-20), y0, H+208, g.uniform(70, 150), 5 if g.random() < .75 else 7, g); p += ww+g.uniform(4, 40)
     for a, b in ((-x+7, -y+7), (x-7, -y+7), (x-7, y-7), (-x+7, y-7)):                          # iron left standing for the next storey
         if g.random() < .5: [B.box(a+i*5-.8, a+i*5+.8, b+j*5-.8, b+j*5+.8, H+ph, H+ph+g.uniform(40, 80), 6) for i in (-1, 1) for j in (-1, 1)]
-    if g.random() < .5: B.box(-sx*60-1.5, -sx*60+1.5, -1.5, 1.5, H, H+300, 6); [B.box(-sx*60-45, -sx*60+45, -1, 1, H+z, H+z+1.6, 6) for z in (250, 270, 290)]
+    if g.random() < .5 and wash: B.box(-sx*60-1.5, -sx*60+1.5, -1.5, 1.5, H, H+300, 6); [B.box(-sx*60-45, -sx*60+45, -1, 1, H+z, H+z+1.6, 6) for z in (250, 270, 290)]
     return B, w, d, H
 def house_mats(AZ, EL, far=42000.):
     A = lambda m: air(m, AZ, EL, far); return [A(plaster_('c-wall', WALLS)), A(plaster_('c-white', ('#F8F7F2',), dirt=.35)), A(principled('c-dark', '#0C1630', rough=.12, spec=.6)), A(plaster_('c-roof', ('#D9D3C6', '#C9C6BF', '#E4DFD3', '#B9C6DA'), dirt=.7)), A(principled('c-tank', '#1F55D8', rough=.45)), A(thin('c-wash', '#F1F6FF')), A(principled('c-iron', '#26304A', rough=.6)), A(thin('c-washb', '#2E6BF2')), A(principled('c-door', '#2456C8', rough=.6))]
@@ -158,7 +158,7 @@ def crown(g, n=9000, r=430., leaf=44., clumps=60):
     """The crown of a mango tree: dense heaps of long drooping leaves, each folded along its middle."""
     C = g.normal(0, 1, (clumps, 3)); C /= np.linalg.norm(C, axis=1)[:, None]; C = C*(r*g.uniform(.45, 1., (clumps, 1)))*[1, 1, .72]; c = C[g.integers(0, clumps, n)]; q = g.normal(0, 1, (n, 3)); q /= np.linalg.norm(q, axis=1)[:, None]; P = c+q*(r*.36*g.uniform(.55, 1., (n, 1))); a = np.arctan2(q[:, 1], q[:, 0])+g.normal(0, .7, n); dr = g.uniform(-1.2, .1, n); T = np.stack([np.cos(a)*np.cos(dr), np.sin(a)*np.cos(dr), np.sin(dr)], 1); S_ = np.stack([-np.sin(a), np.cos(a), np.zeros(n)], 1); up = np.cross(S_, T); l = leaf*g.uniform(.7, 1.3, (n, 1)); V = np.stack([P, P+T*l*.4+S_*l*.15+up*l*.05, P+T*l, P+T*l*.4-S_*l*.15+up*l*.05], 1).reshape(-1, 3); b = np.arange(n)[:, None]*4; return V, np.vstack([b+[0, 1, 2], b+[0, 2, 3]]).tolist()
 def leaf_mat(): 
-    m = thin('c-leaf', '#4C8F3A', .5); return m
+    m = thin('c-leaf', '#78B24A', .6); return m
 def city(AZ, EL, seed=7, half=26, cell=(1500., 1700.), keep=None, far=42000., kinds=12, z0=0., trees=.2):
     """Streets of houses round (0, 0). keep(x, y) -> False leaves a place free. Returns [(x, y, width, depth, height of the roof, turn)]."""
     g = np.random.default_rng(seed); mats = house_mats(AZ, EL, far); K = []

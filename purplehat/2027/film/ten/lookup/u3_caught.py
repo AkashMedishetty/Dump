@@ -7,7 +7,7 @@ def ka(t):
 def kb(t):
     u = out3(ramp(t, 5, 19)); p = 2*math.pi*(t-14)/46.*ramp(t, 8, 22); R = 50; q = np.array([R*math.cos(p)*.95, -34*math.sin(p), 24-16*math.sin(p*1.5)]); return np.array([330., 60, 190])*(1-u)+q*u, (.9*(1-u)-.45*math.sin(t*.22+.5), .1, 1), (-.5*(1-u)+.12*math.sin(t*.3), 1, .34)
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(40); s_ = heaven(AZ, EL, 6.4, cover=.52, amb=.62); P = papers(); g = np.random.default_rng(4)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(40); s_ = heaven(AZ, EL, 6.4, amb=.62); P = papers(); g = np.random.default_rng(4)
     r1, _ = ours('a', FR, P, n=110, seed=2, amp=1.15); r2, _ = kite('b', *P['white'], FR, n=100, seed=5, amp=1.2); M1, M2 = {f: pose(*ka(T_(f))) for f in FR}, {f: pose(*kb(T_(f))) for f in FR}; bake(r1, FR, [M1[f] for f in FR]); bake(r2, FR, [M2[f] for f in FR])
     def line_(M, foot, side):                                                                # from the kite to the crossing, round the other, and away to its roof
         def at(f): k = np.array(M[f] @ Vector((0, 0, -20))); h = smooth(ramp(T_(f), 14, 24)); x = X0+[side*(1-h)*26, 0, 0]; a = np.linspace(0, 1, 60)[:, None]; b = np.linspace(0, 1, 40)[1:, None]; e = k+np.array(foot); q = x+(np.array(foot))*1.; up_ = k*(1-a)+x*a; dn = x*(1-b)+q*b+[0, 0, 0]; w = 1.5*math.sin(f*2.1)*np.sin(a*math.pi)*(h); return np.vstack([up_+w*np.array([1, 0, 0]), dn])
