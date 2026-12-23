@@ -86,7 +86,8 @@
    "title": "You're in.",
    "folder": "inn",
    "file": "inn-youre-in",
-   "for": "On-site registration"
+   "for": "On-site registration",
+   "cover": 566
   },
   {
    "no": "Service 02",

@@ -18,6 +18,10 @@ def card():
     """The name of the graphics card Blender can use, or None."""
     if os.environ.get('CPU'): return None
     r = sp.run(PY+['-c', "import sys; sys.path.insert(0, '.'); from phe3d import core; import bpy; sc = core.reset(); core.setup(); core.gpu(sc)"], env={**os.environ, 'GPU': '1'}, capture_output=True, text=True); m = re.search(r'graphics card: (.*)', r.stdout); return m.group(1) if m else None
+def room_for_two():
+    """Two workers keep a graphics card busy, but only from about 10 GB of its own memory; with 6 or 8 GB one is safer."""
+    try: return int(sp.run(['nvidia-smi', '--query-gpu=memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.split()[0]) >= 10000
+    except (OSError, ValueError, IndexError): return False
 def label(x, kind='4K 2160x3840'): return re.sub(r'\s+', ' ', re.sub(r'[\\/:*?"<>|]', '', 'PurpleHat 2027 - %s - %s - %s - %s' % (x['no'], x['title'].rstrip('.?'), x['for'], kind))).strip()
 def env(film, gpu): return {**os.environ, 'FILM': film, 'PCT': '200', 'OUT': '2160', 'PYTHON': sys.executable, 'PYTHONUTF8': '1', 'NODE_PATH': os.environ.get('NODE_PATH', PHE+'/fonts/node_modules'), **({'GPU': '1', 'THREADS': str(max(2, NCPU//2)), 'M4': os.environ.get('M4', '1.0')} if gpu else {'THREADS': '1', 'M4': os.environ.get('M4', '.34')})}
 def at_once(cmds, e, log, tries=3):
@@ -62,7 +66,7 @@ def master(film, gpu, piece=None):
     n, need = p['n'], len(p['spp']); end = (x.get('end') or n) if x.get('reel') else int(sp.run(PY+['-c', "from ten import film; print(film.END)"], env={**e, 'PYTHONPATH': H}, capture_output=True, text=True, check=True).stdout.split()[-1]); A, B = piece or (0, end); n = min(n, B)
     have = lambda: len(glob.glob(out+'/exr/*.json'))
     for d in glob.glob(out+'/lock/*'): os.rmdir(d)                                              # left behind by workers that were switched off
-    N = int(os.environ.get('N', 2 if gpu else NCPU)); print('%s: %d of %d frames there, %d workers on %s' % (film, have(), need, N, gpu or 'the processor'), flush=True); t0, h0, t1 = time.time(), have(), 0
+    N = int(os.environ.get('N', (1+room_for_two()) if gpu else NCPU)); print('%s: %d of %d frames there, %d workers on %s' % (film, have(), need, N, gpu or 'the processor'), flush=True); t0, h0, t1 = time.time(), have(), 0
     if have() < need:
         for _ in at_once([Q+['render', reel, out]]*N, {**e, 'BLOCK': '8', 'HOURS': '96'}, out+'/render'):
             if time.time()-t1 > 60 and have() > h0: t1 = time.time(); r = (t1-t0)/(have()-h0); print('  %s %d of %d frames, %.1f s a frame, about %.0f minutes to go' % (time.strftime('%H:%M'), have(), need, r, (need-have())*r/60), flush=True)

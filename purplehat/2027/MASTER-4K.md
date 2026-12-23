@@ -71,9 +71,9 @@ python tools/master.py piece call 286 334
 python tools/master.py all
 ```
 
-It takes every film that is ready, one after the other, keeps what exists and can be stopped and started again at any time. More films become ready every hour: `git pull`, then the same command again. A film needs about 12 GB of free disk while it is being made; that is freed when it is done. Start it in the background, look at its output now and then, and report each finished film with its file name.
+It takes every film that is ready, one after the other (first the eight that are finished in 1080, then the new ones), keeps what exists and can be stopped and started again at any time. More films become ready every hour: `git pull`, then the same command again. A film needs about 12 GB of free disk while it is being made; that is freed when it is done. Start it in the background, look at its output now and then, and report each finished film with its file name.
 
-- Out of graphics memory: start it with `N=1`. Two workers are the default.
+- One worker is the default, two on a card with 10 GB or more. Out of graphics memory: start it with `N=1`.
 - The computer must not go to sleep while it renders. Ask the person to set that, do not change their power settings yourself.
 - When a film is done, look at five of its frames (cut some out with ffmpeg) before you call it finished: words readable, no black or broken frames, sound there.
 - If a film stops with an error, go on with the next and tell the person which one and why.
