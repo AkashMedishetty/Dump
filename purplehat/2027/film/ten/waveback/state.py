@@ -1,7 +1,7 @@
 """What every disc does, worked out once for the whole film (numpy only; sound.py counts the same clicks).
 The wall is unrolled: u runs along it (0 in the middle of our view, the corner begins at UA), z upwards, in cm. The wish of the wall is a picture for every frame; a disc turns when its wish changes, each a little late and at a speed of its own, hits its stop and rings."""
 import os, math, json, numpy as np, cv2
-H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback8.npz'
+H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback10.npz'
 clamp = lambda x, a=0., b=1.: max(a, min(b, x)); ramp = lambda t, a, b: clamp((t-a)/(b-a)); sm = lambda u: (lambda q: q*q*(3-2*q))(clamp(u)); out3 = lambda u: 1-(1-clamp(u))**3; in2 = lambda u: clamp(u)**2
 def back(u, s=1.7): u = clamp(u)-1; return u*u*((s+1)*u+s)+1
 def places():
@@ -39,12 +39,12 @@ def blue(f):
     if f < 239:
         x, z, s = 72., 470., 256.; g = f-12 if f < 128 else f-4 if f < 142 else f-1.5                          # it learns: a beat late, a sixth of a second, hardly at all
         w = math.sin((g-72)*2*math.pi/24.)*ramp(g, 70, 78)*(1-sm(ramp(g, 108, 114))); r = -(14*w-4+30*back(ramp(g, 130, 138), 1.2)-52*back(ramp(g, 146, 154), 1.2)+18*sm(ramp(g, 158, 166))) if f < 170 else -4.
-        F_ = list(OPEN); u = sm(ramp(f, 176, 184)); v = sm(ramp(f, 187, 196)); c = sm(ramp(f, 198, 205)); r += -22*u+44*v-22*c; x += -40*u+62*v-128*c; z -= 40*c                    # looks to the left, to the right, comes to the middle
-        for i, k in enumerate((4, 3, 2, 1)): t0 = 204+1.8*i; F_[k] = max(math.sin(math.pi*ramp(f, t0, t0+5)), math.sin(math.pi*ramp(f, t0+6.5, t0+11.5)))*.62 if f < 217 else 0
+        F_ = list(OPEN); u = sm(ramp(f, 176, 184)); v = sm(ramp(f, 185, 193)); c = sm(ramp(f, 195, 203)); r += -22*u+44*v-22*c; x += -40*u+62*v-128*c; z -= 40*c                    # looks to the left, to the right, comes to the middle
+        for i, k in enumerate((4, 3, 2, 1)): t0 = 198+1.4*i; F_[k] = max(math.sin(math.pi*ramp(f, t0, t0+4.5)), math.sin(math.pi*ramp(f, t0+5.5, t0+10)))*.62 if f < 211 else 0
         fold = tuple(F_)
-        for t0, a, b in ((217, OPEN, ROCK), (224, ROCK, OPEN), (231, OPEN, SCI)):
+        for t0, a, b in ((211, OPEN, ROCK), (223, ROCK, OPEN), (230, OPEN, SCI)):
             if f >= t0: fold = mixp(a, b, sm(ramp(f, t0, t0+1.5)))
-        if f >= 214: z += sum(24*math.sin(math.pi*ramp(f, t-3, t+1)) for t in (217, 224, 231))
+        if f >= 208: z += sum(24*math.sin(math.pi*ramp(f, t-3, t+1)) for t in (211, 223, 230))
         return x, z, s*(1+.10*c), r, fold, -1
     if f < 304:                                                                               # big, palm up, waiting; it beckons once
         F_ = (0,)+tuple(.55*math.sin(math.pi*ramp(f, 281+1.0*i, 288+1.0*i)) for i in (3, 2, 1, 0)); return 0., 372., 372., 3*math.sin(f*.2), F_, 1

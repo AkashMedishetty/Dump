@@ -28,8 +28,8 @@ def film():
     [by(f, -14, s, p) for f, s, p in ((131, 4, -.4), (135, 7, .4), (147, 2, -.4), (149, 5, .4))]; whoosh(177, .3, -13, -3, -.6, tail=.2)
     # ------------------------------------------------ 168 on its own: it looks about, drums its fingers
     pad(170, 36, (('vla.trem', 'A3'), ('vln.trem', 'E4')), -23, .8, .3); [play('vc.pizz', m, f, 2, -5, .8, -10) for f, m in ((178, 'D3'), (182, 'E3'), (189, 'A3'), (194, 'G3'))]; [chime(f, m, -11, p, .5) for f, m, p in ((180, 'A4', -.3), (191, 'D5', .4))]
-    for a in (205, 211.5): [put('chair', (V('Cajon/Cajon_hit3_mp_rr%d' % (1+i % 2), semis=2+i, cut=.07), a+1.7*i, -5, -.2+.1*i, -11)) for i in range(4)]
-    for i, (f, m) in enumerate(((217, 'D5'), (224, 'F#5'), (231, 'A5'))): snap(f, -3, i); kick(f, -5); keys(f, (D_, G_, A_)[i], 2.5, -8); marh(f, m, -5); by(f-2.5, -13, 5, 0)
+    for a in (200, 205.5): [put('chair', (V('Cajon/Cajon_hit3_mp_rr%d' % (1+i % 2), semis=2+i, cut=.07), a+1.5*i, -5, -.2+.1*i, -11)) for i in range(4)]
+    for i, (f, m) in enumerate(((211, 'D5'), (223, 'F#5'), (230, 'A5'))): snap(f, -3, i); kick(f, -5); keys(f, (D_, G_, A_)[i], 2.5, -8); marh(f, m, -5); by(f-2.5, -13, 5, 0)
     # 239 the wave: it runs
     groove(240, 8, 0, (0, 3, 6), (4,), tab=True); low = ((0, 'D2', 2), (2, 'D2', 1.5), (3, 'F#2', 2), (5, 'A2', 1.5), (6, 'B2', 2)); bass(240, low, 1); arp(240, ('D5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6', 'A6'), 8, -9, 'vln.spic'); run(240, 1.5, ('D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'E5', 'F#5', 'A5', 'B5', 'D6', 'E6', 'F#6', 'A6', 'B6', 'D7'), -7, harp, .2); swoosh(258, 0, .9, -4, .4, .4); whoosh(263, .5, -6, 4, .5, tail=.1); roll(250, 263, -24, -11, 1.5)
     # ------------------------------------------------ 264 a palm, as big as a door. It waits
