@@ -4,9 +4,9 @@ const FS = 120, STAY = '', GAP = '', XL = 90, YL = 1300, LHT = 132;
 function line(q, t, a, b, o = {}) { const { px = 120, y = YL, x = XL } = o; if (t < a || t > b) return; let n = 0; const out = i => in3(ramp(t, b - 8 + i * .8, b - 2 + i * .5));
   q.forEach((s, j) => { let X0_ = x; const yy = y + j * LHT * px / 120; for (const w of s.split(' ')) { const u = out5(ramp(t, a + n * 2.6, a + n * 2.6 + 9)), d = out(n); g.save(); g.beginPath(); g.rect(0, yy - px * 1.0, 1080, px * 1.30); g.clip(); if (o.act) o.act(w, X0_, yy, px, n, u, d); else word(w, X0_, yy + (1 - u + d) * px * 1.2, px, () => ({})); g.restore(); X0_ += wid(w + ' ', X(px)); n++ } }) }
 const act = {
-  s01_last(t) { line(['The best part', 'is over.'], t, 38, 999, { px: 112, y: 1380 }) },
+  s01_last(t) { line(['The best part', 'is over.'], t, 38, 999, { px: 98, y: 1418 }) },
   s02_down(t) {
-    if (t < 26) line(['The best part', 'is over.'], t + 60, 38, 74, { px: 112, y: 1380 });
+    if (t < 26) line(['The best part', 'is over.'], t + 60, 38, 74, { px: 98, y: 1418 });
     const f = t + 60; line(['This is', 'the other part.'], f, 142, 214, { px: 102 });
   },
   s03_empty(t) { line(['Nobody', 'will see it.'], t + 300, 346, 400) },
