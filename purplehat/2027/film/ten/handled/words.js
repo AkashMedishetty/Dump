@@ -3,9 +3,14 @@ const FS = 158, STAY = 'handled.', GAP = ' ', UP = 1254, FT = 158, H = { h02_rai
 const NAMEAT = Object.fromEntries(Object.entries(H).map(([k, v]) => [k, v + 5]));
 const top_ = (s, fn) => word(s, X1 - wid(s, X(FT)), UP, FT, fn);
 const wave_ = (d, i, a = 1) => d < 0 ? 0 : a * exp(-d / 2.6) * cos(d * 1.5 + i * .5);
+// only the outer contour of a word: the letters of this face are made of overlapping pieces, so what lies inside is cut away again
+let LC; function hollow(s, x, y, px, lw, fn) {
+  if (!LC) { LC = document.createElement('canvas'); LC.width = cv.width; LC.height = cv.height } const q = LC.getContext('2d'), K = cv.width / 1080; q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, LC.width, LC.height); q.setTransform(K, 0, 0, K, 0, 0); q.font = X(px); q.lineJoin = 'round'; q.strokeStyle = q.fillStyle = RED; q.lineWidth = 2 * lw;
+  for (const go_ of [1, 0]) { q.globalCompositeOperation = go_ ? 'source-over' : 'destination-out'; for (let i = 0; i < s.length; i++) { q.globalAlpha = go_ ? fn(i) : 1; const a = x + wid(s.slice(0, i), X(px)); go_ ? q.strokeText(s[i], a, y) : q.fillText(s[i], a, y) } }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(LC, 0, 0); g.restore() }
 // the stamp: comes down on the outline, is a little too flat for a moment, and settles
 function stamp(t, h, first) {
-  const d = t - h; if (d < -3) { const a = first ? ramp(t, 3, 9) : 1; word(STAY, LX, Y0, FS, i => ({ f: 0, o: first ? ramp(t, 2 + i * .8, 9 + i * .8) : 1, lw: 5.4 })); return }
+  const d = t - h; if (d < -3) { hollow(STAY, LX, Y0, FS, 4.6, i => first ? ramp(t, 2 + i * .9, 6 + i * .9) : 1); return }
   if (d < 0) { const u = in2((d + 3) / 3); g.save(); const cx = (LX + X1) / 2, cy = Y0 - 55; g.translate(cx, cy); g.scale(mix(1.42, 1, u), mix(1.42, 1, u)); g.rotate(mix(-5, 0, u) * PI / 180); g.translate(-cx, -cy); word(STAY, LX, Y0, FS, () => ({ a: .25 + .75 * u })); g.restore(); return }
   const s = exp(-d / 2.2) * cos(d * 1.1); g.save(); g.translate(0, Y0); g.scale(1, 1 - .20 * s); g.translate(0, -Y0); word(STAY, LX, Y0, FS, i => ({ dy: 0, r: 2.2 * s * (i % 2 ? 1 : -1) })); g.restore() }
 // a thin white line round the handle, for the moment in which the picture stands still. From ten/where.py: middle, length, thickness, angle
