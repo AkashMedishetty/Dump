@@ -182,21 +182,30 @@ async def copy_one(d, out, want, clips):
     todo = [x for x in L if not (x['path'] in have and os.path.exists(target(out, d.name, x)) and os.path.getsize(target(out, d.name, x)) == x['size'])]; al = sum(x['size'] for x in todo); free = shutil.disk_usage(out).free
     say('%s: %d files to copy, %.1f GB (%d are already here)' % (d.name, len(todo), al/1e9, len(L)-len(todo)))
     if al > free-20e9: say('%s: NOT ENOUGH ROOM: %.0f GB needed, %.0f GB free (20 GB stay free). Nothing copied from this device.' % (d.name, al/1e9, free/1e9)); return len(todo)
-    n = got = bad = 0; T = tl = time.time()
+    n = got = bad = 0; T = tl = time.time(); it = iter(todo); lock = asyncio.Lock(); line = [0]
     with open(log, 'a', newline='', encoding='utf-8') as g:
         w = csv.writer(g)
-        for x in todo:
-            to = target(out, d.name, x)
-            for k in range(6):
-                try: q = await fetch(d, x, to); w.writerow([x['path'], x['size'], x['when'], os.path.relpath(to, out).replace(os.sep, '/'), q]); g.flush(); n += 1; got += x['size']; break
-                except Exception as e:
-                    if k == 5: bad += 1; say('%s: %s could not be copied (%s)' % (d.name, x['path'], e)); break
-                    say('%s: connection lost at %s (%s). Unlock it, plug it in again; I go on by myself.' % (d.name, x['path'], type(e).__name__)); await d.close()
-                    for _ in range(int(os.environ.get('PULL_WAIT', 60))):
-                        await asyncio.sleep(5)
-                        try: nm = d.name; await asyncio.wait_for(d.open(), 60); d.name = nm; break
-                        except Exception: pass
-            if time.time()-tl > 20: tl = time.time(); v = got/(tl-T); say('  %s: %d of %d files, %.1f of %.1f GB, %.0f MB/s, about %.0f minutes to go' % (d.name, n, len(todo), got/1e9, al/1e9, v/1e6, (al-got)/max(v, 1)/60))
+        async def worker():
+            """Three of these share the list: while one waits for the disk, another one reads from the device."""
+            nonlocal n, got, bad, tl
+            for x in it:
+                to = target(out, d.name, x)
+                for k in range(6):
+                    was = line[0]
+                    try: q = await fetch(d, x, to); w.writerow([x['path'], x['size'], x['when'], os.path.relpath(to, out).replace(os.sep, '/'), q]); g.flush(); n += 1; got += x['size']; break
+                    except Exception as e:
+                        if not os.path.isdir(out): raise SystemExit('%s: the target disk is gone. Plug it in again and run copy again.' % d.name)
+                        if k == 5: bad += 1; say('%s: %s could not be copied (%s)' % (d.name, x['path'], e)); break
+                        async with lock:
+                            if line[0] == was:                                               # the first one to notice connects again, for all
+                                say('%s: connection lost at %s (%s). Unlock it, plug it in again; I go on by myself.' % (d.name, x['path'], type(e).__name__)); await d.close()
+                                for _ in range(int(os.environ.get('PULL_WAIT', 60))):
+                                    await asyncio.sleep(5)
+                                    try: nm = d.name; await asyncio.wait_for(d.open(), 60); d.name = nm; break
+                                    except Exception: d.name = nm
+                                line[0] += 1
+                if time.time()-tl > 20: tl = time.time(); v = got/(tl-T); say('  %s: %d of %d files, %.1f of %.1f GB, %.0f MB/s, about %.0f minutes to go' % (d.name, n, len(todo), got/1e9, al/1e9, v/1e6, (al-got)/max(v, 1)/60))
+        await asyncio.gather(*[worker() for _ in range(int(os.environ.get('PULL_AT_ONCE', 3)))])
     say('%s: DONE, %d files, %.1f GB in %.0f minutes%s' % (d.name, n, got/1e9, (time.time()-T)/60, ', %d FAILED: run copy again' % bad if bad else '')); return bad
 def check(out, want, clips, deep):
     tot = miss = 0; H = {}
