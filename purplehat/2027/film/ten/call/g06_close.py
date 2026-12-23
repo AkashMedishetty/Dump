@@ -7,10 +7,16 @@ def clock_(t):
     if t < HOLD[0]: u = ramp(t, TIP, HOLD[0]); return 1-(1-u)**1.7
     if t < HOLD[1]: return 1.+.05*math.sin((t-HOLD[0])*.12)
     return 1-quint(ramp(t, HOLD[1], BACK))
-def spill(u, n=44, m=26):
-    """The tea leaving the cup: a tongue along a throw, thick where it leaves, thin, and a fat drop at its end. u: 0 nothing, 1 the still."""
-    L_ = max(.02, u); s = np.linspace(0, 1, n); X = 15.5*L_*s; Z = 4.4*np.sin(s*2.4)*L_-5.2*(s*L_)**2.2; Y = 1.3*np.sin(s*4.)*s*L_; r = (2.7*(1-s)**1.25+.42+1.75*np.exp(-((s-.93)/.075)**2)+.55*np.exp(-((s-.62)/.10)**2))*np.sqrt(np.clip((1-s)*22, 0, 1)); r = r*(.35+.65*L_); P = np.stack([X, Y, Z], 1); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; B = np.array([0, 1., 0]); U = np.cross(T, B); g = np.linspace(0, 2*np.pi, m, endpoint=False); wob = 1+.13*np.sin(3*g[None]+s[:, None]*9)*np.sin(s[:, None]*np.pi)+.08*np.sin(5*g[None]-s[:, None]*14); W = 1.25-.35*s[:, None]
-    V = P[:, None]+(r[:, None]*wob*np.cos(g)[None])[..., None]*U[:, None]*.80+(r[:, None]*wob*np.sin(g)[None]*W)[..., None]*B[None, None]; return V.reshape(-1, 3), [(i*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m) for i in range(n-1) for j in range(m)]
+def spill(u, m4, n=64, m=30):
+    """The tea leaving the cup: it lies on the lower lip, runs out over it, flies in a throw, thins, and ends in a fat drop. u: 0 nothing, 1 the still; m4: where the cup is."""
+    L_ = clamp(u, 0, 1.06); ax = m4.to_3x3() @ Vector((0, 0, 1)); o = m4 @ Vector((1.45, 0, CHH)); d0 = (ax*(1-.75*L_)+Vector((.915, 0, .40))*.75*L_).normalized(); P = [m4 @ Vector((.75, 0, 4.3)), m4 @ Vector((1.2, 0, 5.9)), o]
+    for s in np.linspace(0, 1, 13)[1:]: x = 16.5*s; P.append(o+d0*x+Vector((0, 1.5*math.sin(s*4.)*s, -.043*x*x*L_)))
+    P = np.array(bez(*[tuple(q) for q in P], n=10)); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; end = 1.4+(d[-1]-1.4)*L_**1.1; q = end*(1-(1-np.linspace(0, 1, n))**1.25); P = np.stack([np.interp(q, d, P[:, i]) for i in range(3)], 1); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]+1e-9
+    B = np.array([0, 1., 0]); U = np.cross(T, B); U /= np.linalg.norm(U, axis=1)[:, None]+1e-9; e = end-q; k = np.sqrt(np.clip(1-(1-np.clip(e/1.7, 0, 1))**2, 0, 1)); fat = np.exp(-((e-1.8)/1.35)**2)*L_
+    h = (np.interp(q, [0, 3.1, 5.2, 8, 12, 20], [2.2, 2.15, 1.75, 1.22, .92, .78])*(.45+.55*L_)+.85*fat+.35*np.exp(-((e-7.2)/1.6)**2)*L_)*k; w = (np.interp(q, [0, 3.1, 5.2, 8, 12, 20], [3.2, 3.15, 2.6, 1.85, 1.2, .85])*(.45+.55*L_)+.80*fat+.45*np.exp(-((e-7.2)/1.6)**2)*L_)*k
+    g = np.linspace(0, 2*np.pi, m, endpoint=False); f_ = smooth_(np.clip((q-3.2)/3., 0, 1))[:, None]; wob = 1+f_*(.10*np.sin(3*g[None]+q[:, None]*.62)+.055*np.sin(5*g[None]-q[:, None]*.95)); V = P[:, None]+(h[:, None]*wob*np.cos(g)[None])[..., None]*U[:, None]+(w[:, None]*wob*np.sin(g)[None])[..., None]*B[None, None]
+    return V.reshape(-1, 3), [(i*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m) for i in range(n-1) for j in range(m)]
+def smooth_(x): return x*x*(3-2*x)
 DROPS = [(19.6, 1.2, -4.2, .62), (21.4, -.8, -6.8, .40), (15.2, 3.4, 2.4, .46), (17.8, -2.8, .6, .34), (10.6, -3.2, 4.0, .30), (22.6, 2.6, -8.4, .26), (12.8, 4.4, 4.8, .22), (24.0, .6, -10.2, .20), (8.2, 3.6, 5.2, .26), (20.4, 4.0, -1.8, .24)]
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(50); s_ = daylight(az=138, el=34, power=5.4, hex_='#FFE7C6', angle=.5); gobo(s_, (10, 0, 6), 150, (3, 3), (34., 38.), 2.2, 34, 4, 24, (0, 0), 600); mesh_obj('desk', [(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [(0, 1, 2, 3)], paper('g-table', '#FBFBFA', '#F3F2EF', scale=.4), False)
@@ -25,9 +31,9 @@ def build(F):
     sc = turned_('saucer', [(0, .3), (3.2, .3), (3.5, .55), (6.6, 1.35), (7.0, 1.45), (7.05, 1.3), (6.6, 1.1), (3.6, .1), (3.0, 0), (0, 0)], cp, 120, None, (CUPX.x, CUPX.y, .02)); cu = empty('cup'); turned_('cup', [(0, .35), (1.9, .35), (2.1, 0), (2.4, 0), (2.5, .5), (3.4, 1.9), (3.95, 4.2), (CR, CHH), (CR-.12, CHH+.10), (CR-.26, CHH), (3.65, 4.3), (3.1, 2.2), (2.2, 1.0), (0, .8)], cp, 120, cu); H_ = bez((-3.95, 0, 6.2), (-5.4, 0, 6.6), (-6.5, 0, 5.4), (-6.2, 0, 3.7), (-4.9, 0, 2.7), (-3.55, 0, 2.6), n=12); tube('handle', H_, .42, cp, 20, 8, cu)
     band_ = turned_('line', [(3.985, 5.7), (4.0, 5.72), (4.03, 6.1), (4.02, 6.12)], b, 120, cu); M, U_ = [], []; pv = Vector((2.4, 0, 0))                                         # it goes over its right foot edge
     for f in FR: t = T_(f); u = clock_(t); U_.append(u); a = 74*u; wob = 2.6*math.sin((t-BACK)*.9)*math.exp(-(t-BACK)/6.)*(t > BACK)+1.5*math.sin(t*1.7)*ramp(t, 4, TIP)*(t < TIP); M.append(Matrix.Translation(CUPX+Vector((-1.5*u, 0, .36+8.2*u))) @ Matrix.Translation(pv) @ Matrix.Rotation(math.radians(a+wob), 4, 'Y') @ Matrix.Translation(-pv))
-    bake(cu, FR, M); lv = turned_('tea', [(0, 0), (3.72, 0)], tea, 90, cu, (0, 0, 5.6)); Sh = [spill(u) for u in U_]; sp = mesh_obj('spill', Sh[0][0], Sh[0][1], tea, True)
+    bake(cu, FR, M); lv = turned_('tea', [(0, 0), (3.72, 0)], tea, 90, cu, (0, 0, 5.6)); Sh = [spill(u, mm) for u, mm in zip(U_, M)]; sp = mesh_obj('spill', Sh[0][0], Sh[0][1], tea, True)
     if len(FR) > 1: shape_anim(sp, FR, [q[0] for q in Sh])
-    lip = [M[i] @ Vector((CR-.9, 0, CHH-1.0)) for i in range(len(FR))]; bake(sp, FR, [Matrix.Translation(p) @ Matrix.Scale(max(.001, min(1, u*3)), 4) for p, u in zip(lip, U_)]); bake_vis(sp, FR, [u > .03 for u in U_])
+    lip = [M[i] @ Vector((CR-.9, 0, CHH-1.0)) for i in range(len(FR))]; bake_vis(sp, FR, [u > .02 for u in U_])
     for i, (x, y, z, r) in enumerate(DROPS):
         o = ball('drop', r, tea, (0, 0, 0), 28); o.scale = (1.25, 1, .9); bake(o, FR, [Matrix.Translation(p+Vector((x*u, y*u, z*u**1.5))) @ Matrix.Rotation(.3+i, 4, 'Y') @ Matrix.Diagonal((1.2, 1, .92, 1)) @ Matrix.Scale(max(.001, clamp((u-.35)*2.2)), 4) for p, u in zip(lip, U_)]); bake_vis(o, FR, [u > .36 for u in U_])
     # the cord: from the left it throws a loop round the handle and pulls
