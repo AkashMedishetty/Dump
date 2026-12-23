@@ -4,7 +4,7 @@ Frame 288 is frame 0, 19 steps further down: stair, wall, rail and shadows repea
 BEAT, BAR, END = 12, 48, 288
 CUTS = (('d01_stair', 0, 288),)
 WORD, NAME = {}, {}
-STILL = ((204, 234),)
+STILL = ()                                          # the leaves sway: every frame is rendered
 HITS = (); CALM = ((-60, 360),)                     # no hand on the camera: it would not loop
 INK = dict(d01_stair=1)
 LOOK = dict(clean=1.)
