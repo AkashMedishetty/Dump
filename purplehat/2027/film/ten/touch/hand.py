@@ -47,7 +47,7 @@ def base(level):
     P = _round(P, F, 3)
     for i in range(level): P, W, F = _sub(P, W, F); P = _round(P, F, 5 if i < 2 else 3); L = _lap(len(P), F); W = L @ W if i < 3 else W
     # the rim of the wrist is open: take it a little further into the cuff
-    N = normals(P, F); n = len(P); D = np.zeros(n); crease, fp, pad, red, dark = np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n); g = np.random.default_rng(5); nails = []; carve = np.zeros((n, 3)); palmar = st(-N[:, 2], -.25, .45)
+    N = normals(P, F); n = len(P); D = np.zeros(n); crease, fp, pad, red, dark = np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n), np.zeros(n); g = np.random.default_rng(5); nails = []; later = []; carve = np.zeros((n, 3)); palmar = st(-N[:, 2], -.25, .45)
     for k, a in dict(FI, T=0).items():
         if k == 'T': ids = [1, 2, 3, 4]
         else: ids = [a+1, a+2, a+3, a+4]
@@ -70,14 +70,7 @@ def base(level):
         end = (S[(w > .8)]).max(); red += w*st(S, end-1.5, end-.2)*.8                          # the fingertips are rosier
         # prints on the last pad: a loop
         b_, a_ = S-(end-1.25), x_+.0; a2 = a_+.45*np.minimum(b_, 0)*(.6+.4*np.sin(a)); ph = np.hypot(a2*1.0, np.maximum(b_, 0)*.92)+.10*np.sin(a_*2.1+b_*1.7+a)+.05*np.sin(b_*5+a); m = (w > .5) & (S > s2-.1); fp[m] = ph[m]; pad = np.maximum(pad, w*pal*st(S, s2+.05, s2+.4)); m2 = (w > .5) & (S <= s2-.1); fp[m2] = (S+.22*np.sin(x_*2.5))[m2]; pad = np.maximum(pad, .55*w*pal*st(S, .8, 1.4))
-        # the nail: its own plate, let into the skin
-        nw, nl = NAIL[k]; l = ids[2]; ex, ey, ez = JR[l][:, 0], JR[l][:, 1], -JR[l][:, 2]; ez = seg[2]/ln[2]; ey = ey-ez*(ey @ ez); ey /= np.linalg.norm(ey); ex = np.cross(ez, ey)*1.; ex *= np.sign(ex @ JR[l][:, 0]); top_ = end-.015; t0 = top_-nl; c0 = C[2]+ez*(t0-s2); mm = (w > .7) & (S > s2-.2); Q = P[mm]-c0; near_ = np.abs(Q @ ez-nl*.5) < nl*.4; c0 = c0+ex*((Q[near_] @ ex).max()+(Q[near_] @ ex).min())/2; Q = P[mm]-c0; qx, qy, qz = Q @ ex, Q @ ey, Q @ ez
-        U, V = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 45)); half = nw/2*(np.where(V < .34, np.sqrt(np.clip(1-np.clip((.34-V)/.34, 0, 1)**2.6, 0, 1))**.9*.98+.02, 1.))*np.where(V > .84, np.sqrt(np.clip(1-np.clip((V-.84)/.23, 0, 1)**2.5, 0, 1)), 1.); PX = U*half; PZ = V*nl
-        from scipy.interpolate import griddata
-        dd = qy > 0; H = griddata(np.c_[qx[dd], qz[dd]], qy[dd], (np.zeros(45), np.clip(np.linspace(0, nl, 45), None, nl-.18)), 'linear'); z_ = np.linspace(0, 1, 45); co = np.polyfit(z_[:38], H[:38], 2); ridge = np.polyval(co, z_)-.045*st(z_, .72, 1.)-.022+.03*(1-st(z_, 0, .22))*-1; R_ = nw*.60; PY = ridge[:, None]-(R_-np.sqrt(np.maximum(R_**2-PX**2, 1e-4)))*1.0; O = c0+PX[..., None]*ex+PY[..., None]*ey+PZ[..., None]*ez; nv = O.reshape(-1, 3); nf = [(i*41+j, i*41+j+1, (i+1)*41+j+1, (i+1)*41+j) for i in range(44) for j in range(40)]
-        nails.append((k, nv, nf, np.c_[U.ravel(), V.ravel()], l, ey))
-        v = np.clip(qz/nl, 0, 1); hh = nw/2*np.where(v < .34, np.sqrt(np.clip(1-np.clip((.34-v)/.34, 0, 1)**2.6, 0, 1)), 1.)*np.where(v > .84, np.sqrt(np.clip(1-np.clip((v-.84)/.23, 0, 1)**2.5, 0, 1)), 1.); ed = np.where(qz < 0, -np.hypot(qx/1.0, qz), 0); ed = np.where(qz >= 0, hh-np.abs(qx), ed); ed = np.where((qz >= 0) & (qz < .34*nl), np.minimum(ed, (hh-np.abs(qx))*.8+0), ed); py = np.interp(np.clip(qz, 0, nl), np.linspace(0, nl, 45), ridge)-(R_-np.sqrt(np.maximum(R_**2-np.clip(qx, -nw/2, nw/2)**2, 1e-4))); ins = st(ed, .0, .05)*(qy > 0)*st(nl*.97-qz, 0, .10); fold = gs(ed+.075, .085)*(qy > -.1)*st(nl*.93-qz, 0, .25)*st(qz, -.35, -.1)
-        idx = np.nonzero(mm)[0]; carve[idx] += (ey*((np.minimum(py-.022-qy, 0)*ins)[:, None]))+ey*(np.clip(py+.035-qy, 0, .06)*np.minimum(fold, 1)*st(nw/2+.16-np.abs(qx), 0, .1)*.8)[:, None]; crease[idx] += .55*gs(ed+.0, .035)*(qy > 0)*st(nl*.95-qz, 0, .1); red[idx] += .5*gs(ed+.09, .10)*(qy > 0)
+        later.append((k, w, S, s2, end, ids, C, seg, ln))
         if k != 'T':                                                                             # knuckle and tendon on the back of the hand
             kp = C[0]; back_ = st(N[:, 2], .1, .7); wr = np.array([kp[0]*.33+.25, -6.2, 0]); q2 = P[:, :2]; D += back_*(.10 if k in 'IM' else .075)*gs(np.linalg.norm(q2-kp[:2]-[0, .05], axis=1), .72); red += back_*gs(np.linalg.norm(q2-kp[:2], axis=1), .8)*.8; t = np.clip((q2[:, 1]-kp[1])/(wr[1]-kp[1]), 0, 1); D += back_*.050*gs(poly_dist(q2, [kp[:2], wr[:2]]), .17)*st(t, .08, .3)*(1-.7*t)
             for o in (-.28, -.10, .10, .28): v = gs(q2[:, 1]-kp[1]-o-.05*np.sin(q2[:, 0]*6+a+o*9), .035)*gs(q2[:, 0]-kp[0], .55)*back_; D -= .014*v; crease += .35*v
@@ -86,7 +79,17 @@ def base(level):
     pm = st(-N[:, 2], .0, .55); warp = P[:, :2]+.05*np.stack([np.sin(P[:, 1]*5), np.sin(P[:, 0]*4+1)], 1)
     for K, A in (([(3.9, .9), (2.6, 1.5), (1.0, 1.9), (-.4, 2.6), (-.9, 3.1)], 1.), ([(3.6, -.9), (2.0, .3), (.2, .9), (-1.6, 1.2), (-2.6, 1.5)], .9), ([(-2.6, 1.4), (-1.4, .7), (-.5, -.7), (-.2, -2.4), (-.5, -4.2)], 1.), ([(1.0, -4.4), (1.1, -2.6), (.9, -1.2)], .45), ([(2.2, -4.6), (0., -4.9), (-1.8, -4.6)], .7), ([(2.3, -5.1), (0., -5.4), (-1.8, -5.0)], .6)): d = poly_dist(warp, K); v = gs(d, .05)*pm*A; D += -.045*v-.022*A*pm*gs(d, .25); crease += .55*v
     pad = np.maximum(pad, .4*pm*(1-st(np.maximum(crease, 0), .1, .6))); m = (fp == 0); fp[m] = (P[:, 1]+.25*np.sin(P[:, 0]*1.3)+.35*P[:, 0]*np.sin(P[:, 1]*.6))[m]
-    P2 = P+N*D[:, None]+carve; att = dict(crease=np.clip(crease, 0, 1), fp=fp, pad=np.clip(pad, 0, 1), red=np.clip(red, 0, 1), palm=palmar); return P2, W, F, att, nails, JP, JR
+    P0 = P; P = P+N*D[:, None]                                                               # the nails: plates of their own, let into the finished skin
+    for k, w, S, s2, end, ids, C, seg, ln in later:
+        nw, nl = NAIL[k]; l = ids[2]; ex, ey, ez = JR[l][:, 0], JR[l][:, 1], -JR[l][:, 2]; ez = seg[2]/ln[2]; ey = ey-ez*(ey @ ez); ey /= np.linalg.norm(ey); ex = np.cross(ez, ey)*1.; ex *= np.sign(ex @ JR[l][:, 0]); top_ = end-.015; t0 = top_-nl; c0 = C[2]+ez*(t0-s2); mm = (w > .7) & (S > s2-.2); Q = P[mm]-c0; near_ = np.abs(Q @ ez-nl*.5) < nl*.4; c0 = c0+ex*((Q[near_] @ ex).max()+(Q[near_] @ ex).min())/2; Q = P[mm]-c0; qx, qy, qz = Q @ ex, Q @ ey, Q @ ez
+        U, V = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 45)); half = nw/2*(np.where(V < .34, np.sqrt(np.clip(1-np.clip((.34-V)/.34, 0, 1)**2.6, 0, 1))**.9*.98+.02, 1.))*np.where(V > .84, np.sqrt(np.clip(1-np.clip((V-.84)/.23, 0, 1)**2.5, 0, 1)), 1.); PX = U*half; PZ = V*nl
+        from scipy.interpolate import griddata
+        dd = qy > 0; H = griddata(np.c_[qx[dd], qz[dd]], qy[dd], (np.zeros(45), np.clip(np.linspace(0, nl, 45), None, nl-.18)), 'linear'); z_ = np.linspace(0, 1, 45); co = np.polyfit(z_[:38], H[:38], 2); ridge = np.polyval(co, z_)-.045*st(z_, .72, 1.)-.022+.03*(1-st(z_, 0, .22))*-1; R_ = nw*.60; PY = ridge[:, None]-(R_-np.sqrt(np.maximum(R_**2-PX**2, 1e-4)))*1.0; O = c0+PX[..., None]*ex+PY[..., None]*ey+PZ[..., None]*ez; nv = O.reshape(-1, 3); nf = [(i*41+j, i*41+j+1, (i+1)*41+j+1, (i+1)*41+j) for i in range(44) for j in range(40)]
+        stiff = (st(S, t0-.55, t0-.12)*st(w, .5, .8))[:, None]; hot = np.zeros(25); hot[l] = 1; W = W*(1-stiff)+hot*stiff                          # the skin round the nail does not bend
+        nails.append((k, nv, nf, np.c_[U.ravel(), V.ravel()], l, ey))
+        v = np.clip(qz/nl, 0, 1); hh = nw/2*np.where(v < .34, np.sqrt(np.clip(1-np.clip((.34-v)/.34, 0, 1)**2.6, 0, 1)), 1.)*np.where(v > .84, np.sqrt(np.clip(1-np.clip((v-.84)/.23, 0, 1)**2.5, 0, 1)), 1.); ed = np.where(qz < 0, -np.hypot(qx/1.0, qz), 0); ed = np.where(qz >= 0, hh-np.abs(qx), ed); ed = np.where((qz >= 0) & (qz < .34*nl), np.minimum(ed, (hh-np.abs(qx))*.8+0), ed); py = np.interp(np.clip(qz, 0, nl), np.linspace(0, nl, 45), ridge)-(R_-np.sqrt(np.maximum(R_**2-np.clip(qx, -nw/2, nw/2)**2, 1e-4))); ins = st(ed, -.015, .035)*(qy > 0)*st(nl*.97-qz, 0, .10); fold = gs(ed+.075, .085)*(qy > -.1)*st(nl*.93-qz, 0, .25)*st(qz, -.35, -.1)
+        idx = np.nonzero(mm)[0]; carve[idx] += (ey*((np.minimum(py-.030-qy, 0)*ins)[:, None]))+ey*(np.clip(py+.030-qy, 0, .07)*np.minimum(fold, 1)*st(nw/2+.16-np.abs(qx), 0, .1)*.9)[:, None]; crease[idx] += .55*gs(ed+.0, .035)*(qy > 0)*st(nl*.95-qz, 0, .1); red[idx] += .5*gs(ed+.09, .10)*(qy > 0)
+    P2, P = P+carve, P0; slim = st(-P[:, 1], 3.7, 5.3)[:, None]*np.array([.15, 0, .20]); P2 = P2-(P2-np.array([.75, 0, -.55]))*slim; att = dict(crease=np.clip(crease, 0, 1), fp=fp, pad=np.clip(pad, 0, 1), red=np.clip(red, 0, 1), palm=palmar); return P2, W, F, att, nails, JP, JR
 
 def frames_(p):
     """The movement of every joint for a pose, as 4 x 4 matrices that act on points at rest; and the forearm."""
@@ -123,7 +126,7 @@ def nail_mat(name='t-nail'):
     m, k = fresh(name, '#E0A48C', rough=.30, spec=.5, coat=.35, coat_rough=.16, sss=.5, sss_radius=(1., .45, .3))
     if not k: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; b.inputs['Subsurface Scale'].default_value = .05; s = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeUVMap').outputs[0], s.inputs[0]); u, v = s.outputs[0], s.outputs[1]; uu = M('MULTIPLY', u, u)
-    lun = rng(M('SUBTRACT', M('ADD', .20, M('MULTIPLY', uu, -.26)), v), -.02, .05, 0, 1, True); free = rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .895, .925, 0, 1, True); c = mix_(M('MULTIPLY', lun, .55), '#D9957C', '#F0CDBD'); c = mix_(M('MULTIPLY', rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .80, .90, 0, 1, True), .35), c, '#C97A62'); c = mix_(M('MULTIPLY', free, .75), c, '#EBCDB9'); K_(c, b.inputs['Base Color']); K_(bump(M('SINE', M('MULTIPLY', M('ADD', u, M('MULTIPLY', noise(N('ShaderNodeUVMap').outputs[0], 3., 2), .1)), 60.)), .05, .01), b.inputs['Normal']); return m
+    lun = rng(M('SUBTRACT', M('ADD', .20, M('MULTIPLY', uu, -.26)), v), -.02, .05, 0, 1, True); free = rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .895, .925, 0, 1, True); c = mix_(M('MULTIPLY', lun, .28), '#D9957C', '#F0CDBD'); c = mix_(M('MULTIPLY', rng(M('ADD', v, M('MULTIPLY', uu, -.055)), .80, .90, 0, 1, True), .35), c, '#C97A62'); c = mix_(M('MULTIPLY', free, .75), c, '#EBCDB9'); K_(c, b.inputs['Base Color']); K_(bump(M('SINE', M('MULTIPLY', M('ADD', u, M('MULTIPLY', noise(N('ShaderNodeUVMap').outputs[0], 3., 2), .1)), 60.)), .05, .01), b.inputs['Normal']); return m
 def cloth(name='t-shirt', hex_='#F7F8FA'):
     m, k = fresh(name, hex_, rough=.82, spec=.18, sheen=.2, sheen_tint='#FFFFFF', sss=.0)
     if not k: return m
