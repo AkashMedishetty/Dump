@@ -39,7 +39,7 @@ def build(F):
         for f in FR:
             t = T_(f); u = 1-out3(ramp(t, -6, HIT)) if t < HIT else 0; gap = 4.2*(1-in2(ramp(t, -8, HIT)))+.9*out3(ramp(t, HIT, 60))+.10*amp(t)*math.sin((t-HIT)*1.5); th = TH-5*(1-in2(ramp(t, -8, HIT)))-4*smooth(ramp(t, HIT, 58))+1.1*amp(t)*math.sin((t-HIT)*1.1); M.append(Matrix.Translation((sd*(BX+gap), 0, ZT-1.2*u)) @ Matrix.Rotation(-sd*math.radians(th), 4, 'Y') @ Matrix.Rotation(.2*sd, 4, 'Z'))
         bake(g, FR, M); G.append(g); throw(s, (sd*BX+5.2, 3.2, 0), lift=0.)
-    ring_of_light(FR, lambda f: 10.5-(T_(f)-HIT)*.62, lambda f: 5.*math.exp(-(T_(f)-HIT)/9.) if T_(f) >= HIT else 0.)
+    ring_of_light(FR, lambda f: 10.5-(T_(f)-HIT)*.62, lambda f: 3.*math.exp(-(T_(f)-HIT)/9.) if T_(f) >= HIT else 0.)
     D = drops(); w = water_mat(); blob = mesh_obj('splash', [(0, 0, -50), (1, 0, -50), (0, 1, -50)], [(0, 1, 2)], w, True); blob.visible_shadow = False
     def each(f):
         q = liquid(sec(T_(f)), D); old = blob.data; me = bpy.data.meshes.new('splash')
