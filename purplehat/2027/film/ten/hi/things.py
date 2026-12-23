@@ -45,12 +45,14 @@ def leaf(name, outer, holes=(), th=.07, mat=None, parent=None, rim=None):
     from mathutils.geometry import delaunay_2d_cdt as cdt
     L_ = [np.asarray(outer, float)]+[np.asarray(h, float) for h in holes]; V = [Vector(p) for q in L_ for p in q]; F, b = [], 0
     for q in L_: F.append(tuple(range(b, b+len(q)))); b += len(q)
-    v, _, f, *_ = cdt(V, [], F, 3, 1e-5); v = np.array([p[:] for p in v]); n = len(v); A2 = lambda t: sum(v[t[i]][0]*v[t[(i+1) % 3]][1]-v[t[(i+1) % 3]][0]*v[t[i]][1] for i in range(3)); f = [tuple(t) if A2(t) > 0 else tuple(t)[::-1] for t in f]; E = {(t[i], t[(i+1) % 3]) for t in f for i in range(3)}
+    v, _, f, *_ = cdt(V, [], F, 3, 1e-5); v = np.array([p[:] for p in v]); n = len(v); A2 = lambda t: sum(v[t[i]][0]*v[t[(i+1) % 3]][1]-v[t[(i+1) % 3]][0]*v[t[i]][1] for i in range(3)); f = [tuple(t) if A2(t) > 0 else tuple(t)[::-1] for t in f]; f = [t for t in f if not any(_in(h, v[list(t)].mean(0)) for h in L_[1:])]; E = {(t[i], t[(i+1) % 3]) for t in f for i in range(3)}
     P = [(x, y, 0.) for x, y in v]+[(x, y, s*th/2) for s in (1, -1) for x, y in v]; Q = list(f)+[(i+n, j+n, j+2*n, i+2*n)[::-1] for i, j in E if (j, i) not in E]; o = mesh_obj(name, P, Q, [mat or white()], False, parent); return o
+def _in(H_, p):
+    a = np.asarray(H_); b = np.roll(a, -1, 0); c = (a[:, 1] > p[1]) != (b[:, 1] > p[1]); d = np.where(c, b[:, 1]-a[:, 1], 1.); return bool((c & (p[0] < (b[:, 0]-a[:, 0])*(p[1]-a[:, 1])/d+a[:, 0])).sum() % 2)
 def rect(x0, x1, y0, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 def archp(x, w, h, y0=.0, n=14, r=None):
     """An opening with a round top, standing on y0, clockwise or not does not matter."""
-    r = w/2 if r is None else r; return [(x-w/2, y0), (x+w/2, y0)]+[(x+w/2-r+r*math.cos(a), y0+h-r+r*math.sin(a)) for a in np.linspace(0, math.pi/2, n)]+[(x-w/2+r-r*math.sin(a), y0+h-r+r*math.cos(a)) for a in np.linspace(0, math.pi/2, n)]
+    r = w/2 if r is None else r; return [(x-w/2, y0), (x+w/2, y0)]+[(x+w/2-r+r*math.cos(a), y0+h-r+r*math.sin(a)) for a in np.linspace(0, math.pi/2, n)]+[(x-w/2+r-r*math.sin(a), y0+h-r+r*math.cos(a)) for a in np.linspace(.01, math.pi/2, n)]
 def hinge(x, y, z, yaw, ang): return Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(ang), 4, 'X')          # a sheet that reaches along its own +y, turned up round its lower edge
 def mapuv(o, fn):
     u = o.data.uv_layers.new(name='uv') if not o.data.uv_layers else o.data.uv_layers[0]; co = np.array([fn(*v.co) for v in o.data.vertices]); u.data.foreach_set('uv', co[[l.vertex_index for l in o.data.loops]].ravel().astype(np.float32)); return o
@@ -92,7 +94,7 @@ def tumbler():
     m = glass_('h-tumbler'); nt = m.node_tree; next(n for n in nt.nodes if n.type == 'BSDF_TRANSPARENT').inputs[0].default_value = (.90, .95, .97, 1); return m
 def chai_(FR, ring=None, lift=None, level=0., steam=True, flag=None):
     """Chai with steam. ring(f): how strongly the tea rings (0..1) and since when; lift(f): height; flag(f): 0..1, a paper flag stands up at the rim."""
-    root = chai((0, 0, 0)); root.location = (*CHAI, 0); g_ = next(o for o in root.children if o.name.startswith('glass')); g_.data.materials[0] = tumbler(); te = next(o for o in root.children if o.name.startswith('tea')); te.data.materials[0] = principled('h-tea', '#A85E2C', rough=.2, sss=.3, sss_radius=(1., .45, .2), spec=.5, emit=.07, emit_hex='#C8651E')
+    root = chai((0, 0, 0)); root.location = (*CHAI, 0); g_ = next(o for o in root.children if o.name.startswith('glass')); g_.data.materials[0] = tumbler(); te = next(o for o in root.children if o.name.startswith('tea')); te.data.materials[0] = principled('h-tea', '#93502A', rough=.2, sss=.3, sss_radius=(1., .45, .2), spec=.5, emit=.07, emit_hex='#C8651E')
     if lift: put_(root, FR, lambda f: Matrix.Translation((*CHAI, 0)) @ lift(f))
     if ring:
         n, m = 40, 72; r = np.linspace(0, 2.80, n); a = np.linspace(0, 2*math.pi, m, endpoint=False); R, A_ = np.meshgrid(r, a, indexing='ij'); q = [((i)*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m) for i in range(n-1) for j in range(m)]
@@ -213,7 +215,7 @@ def chair_(FR, x, y, up, m, tag=None, me={}):
     def get(n, mk):
         if n in me: return link(bpy.data.objects.new(n, me[n]))
         o = mk(); me[n] = o.data; return o
-    leg = lambda: leaf('leg', rect(-w/2, w/2, 0, L), [archp(0, w-1.0, L-.65, .02, 8, .5)], .10, m); seat = lambda: leaf('seat', [(a, b) for a, b in rounded(w, 3.0, .18, 5)], (), .12, m); bk = lambda: leaf('back', [(a, b) for a, b in rounded(w, 3.7, .9, 8)], [[(a, b+2.55) for a, b in rounded(1.5, .5, .24, 5)]], .12, m); A_ = [get('leg', leg), get('leg', leg), get('seat', seat), get('back', bk)]
+    leg = lambda: leaf('leg', rect(-w/2, w/2, 0, L), [archp(0, w-1.0, L-.65, .02, 8, .5)], .10, m); seat = lambda: leaf('seat', [(a, b) for a, b in rounded(w, 3.0, .18, 5)], (), .12, m); bk = lambda: leaf('back', [(a, b) for a, b in rounded(w, 3.7, .9, 8)], [[(a, b+2.75) for a, b in rounded(1.5, .42, .20, 5)]], .12, m); A_ = [get('leg', leg), get('leg', leg), get('seat', seat), get('back', bk)]
     def pose(k):
         def fn(f):
             u = up(f)
@@ -224,7 +226,7 @@ def chair_(FR, x, y, up, m, tag=None, me={}):
             return Matrix.Translation((x, y-1.5+dy, dz+.16)) @ Matrix.Rotation(math.radians(100*clamp(u*1.0, 0, 1.15)), 4, 'X')
         return fn
     for k, o in enumerate(A_): put_(o, FR, pose(k))
-    if tag: t = text(tag, .47/TYPE_K, principled('h-wink', '#FFFFFF', rough=.6, spec=.2), (0, 1.35, .09), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', 0., 'CENTER', A_[3])
+    if tag: t = text(tag, .47/TYPE_K, principled('h-wink', '#FFFFFF', rough=.6, spec=.2), (0, 1.85, .09), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', 0., 'CENTER', A_[3])
     return A_
 CH_ = {}
 def _live(k):

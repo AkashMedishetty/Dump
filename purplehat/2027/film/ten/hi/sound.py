@@ -40,7 +40,7 @@ def film():
         for c in range(8):
             if rr == 3 and c == 3: continue
             f = 156+34+7*rr+.55*abs(c-3.5)+3.6+.3*(c % 3); flap(f, -10+rr, -3+rr+c % 3, .12*(c-3.5), c); c % 2 == 0 and mar(f, SC[min(8, rr*2+c//2)], -9+rr)
-    flap(225, 1, 5, 0, 2); chime(225, 'A5', -2, 0, 1.6); chime(226.5, 'C#6', -6, .2, 1.4); [marh(f, m, -6) for f, m in ((221, 'E5'), (226, 'A5'))]; whoosh(254, .5, -5, 3, 0, tail=.15); by(246, -10, 4, -.4); fill(253.5, 2, -14, 2)
+    flap(225, 1, 5, 0, 2); chime(225, 'A5', -2, 0, 1.6); chime(226.5, 'C#6', -6, .2, 1.4); [marh(f, m, -6) for f, m in ((216, 'E5'), (221, 'A5'))]; whoosh(254, .5, -5, 3, 0, tail=.15); by(246, -10, 4, -.4); fill(253.5, 2, -14, 2)
     # 260 the map: eight folds on the eighths, and the walls
     paper_kit(260, 32, 0); bass(260, ((0, 'D2', 4), (3, 'D2', 2), (6, 'F#2', 3), (8, 'A1', 4), (11, 'C#2', 2), (14, 'E2', 2), (16, 'B1', 4), (19, 'D2', 2), (22, 'F#2', 2), (24, 'E2', 4), (27, 'E2', 2), (30, 'G#2', 2)), 0)
     for k in range(8): f = 263+E8*k; flap(f, 1, -2+k, .3*(-1)**k, k); slide(f-4, 5, -8, k, .3*(-1)**k, k); [flap(f+5+j*.8, -7, 5+k+j, .4*(-1)**j, j) for j in range(2)]; marh(f, ('D5', 'F#5', 'A5', 'B5', 'A5', 'C#6', 'D6', 'E6')[k], -5)
