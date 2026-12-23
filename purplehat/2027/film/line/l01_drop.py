@@ -29,4 +29,4 @@ def build(F):
     def fn(f):
         k = pc(f); e = smooth(ramp(f, 22, 36)); a = Vector((0, 1, 0)); d = (Vector(k['at'])-Vector(k['loc'])).normalized(); k['up'] = tuple((a-d*a.dot(d)).normalized().lerp(Vector((0, 0, 1)), e)) if e < 1 else (0, 0, 1); return whip(k, 125*in3(ramp(f, 54.5, 61)))
     br1 = branch(bez((-9, 2.5, 0), (-3.5, .8, .4), (1.2, -.2, 0), (5., -1.4, -.3), n=24), 20, 3, 1.25, leaves=12); before_lens(br1, FR, fn, lambda f: (mix(-1.9, -.62, smooth(ramp(f, 24, 34)))-1.6*smooth(ramp(f, 40, 50)), mix(.30, .86, ramp(f, 24, 48)), 19., -28+f*.5))
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10+.05*ramp(f, 22, 34), thr=1.6, vig=.10+.16*ramp(f, 20, 34), contrast=1.08, sat=1.0)
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.15*ramp(f, 21, 34), thr=1.6, vig=.10+.16*ramp(f, 20, 34), contrast=1.08, sat=1.0)

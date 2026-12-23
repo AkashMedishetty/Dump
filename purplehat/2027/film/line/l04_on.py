@@ -8,8 +8,14 @@ def ui_card(name, pics, w, r=.34, th=.13, edge='#F4F7FF'):
     root = empty(name); i0 = Image.open(UI+pics[0]); h = w*i0.height/i0.width; P = np.array([(x, y-h/2) for x, y in rounded(w, h, r, 10)]); body = empty('b', (0, 0, 0), root); body.rotation_euler = (math.pi/2, 0, 0); slab(P, -th, 0, .03, coat('l-card'+edge, edge, .35, .04), 'plate', body); fs = []
     for i, p in enumerate(pics): q = mesh_obj('face', [(x*.992, y*.992, .004+.0005*i) for x, y in P], [tuple(range(len(P)))], face_mat(name+str(i), p), False, body); uvs(q, np.array([(x/w+.5, y/h+.5) for x, y in P])); fs.append(q)
     return root, fs, h
+def sky_(low, mid, high, k):
+    """Electric blue below the horizon (the words stand there), pale in the middle, blue again above."""
+    w = bpy.context.scene.world or bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); g, sp, r, bg, o = (nt.nodes.new(n) for n in ('ShaderNodeTexCoord', 'ShaderNodeSeparateXYZ', 'ShaderNodeValToRGB', 'ShaderNodeBackground', 'ShaderNodeOutputWorld')); mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value, mr.inputs[2].default_value = -.5, 1.; nt.links.new(g.outputs['Generated'], sp.inputs[0]); nt.links.new(sp.outputs[2], mr.inputs[0]); nt.links.new(mr.outputs[0], r.inputs[0]); e = r.color_ramp; e.interpolation = 'B_SPLINE'; P = [(.16, low), (.27, low), (.36, mid), (.50, mid), (.72, high)]
+    while len(e.elements) < len(P): e.elements.new(.5)
+    for q, (x, c) in zip(e.elements, P): q.position = x; q.color = (*lin(c), 1)
+    nt.links.new(r.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = k; nt.links.new(bg.outputs[0], o.inputs[0])
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(40); world('#2E74F2', '#E6F0FF', .95); g = np.random.default_rng(12)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(40); sky_('#2563EB', '#E9F2FF', '#3F86F6', .95); g = np.random.default_rng(12)
     ph, _ = phone(UI+'home.npy'); fl = lambda t: math.sin(t*.11)*.12; bake(ph, FR, [Matrix.Translation((0, .82, fl(T_(f)))) @ Matrix.Rotation(math.radians(2.5*math.sin(T_(f)*.09)), 4, 'Z') @ Matrix.Rotation(math.pi/2, 4, 'X') for f in FR])
     def lift(o, t0, a, b, ra=0., rb=0., d=8., spin=0., extra=None):
         """From the screen (a) out to its place (b); ra, rb: turn about the upright axis."""
@@ -29,5 +35,6 @@ def build(F):
     # studio: blue, with light panels far out of focus
     for i in range(34): b = ball('bk', g.uniform(1.2, 3.2), emission('l-bk4%d' % (i % 3), ('#FFFFFF', '#FFD9A0', '#FFFFFF')[i % 3], (3.0, 3.4, 2.4)[i % 3]), (g.uniform(-60, 60), g.uniform(70, 130), g.uniform(-60, 75)), 16); b.visible_diffuse = b.visible_shadow = False
     area('key', (-34, -46, 44), (0, 0, 0), 22, 36000., '#FFF4E2'); area('gold', (46, 20, 8), (0, 0, 0), 24, 34000., '#FFB55E'); area('low', (10, -40, -50), (0, 0, 0), 40, 9000., '#6F9BFF'); area('strip', (-40, -10, 0), (0, 0, 0), 4, 5200., '#FFFFFF', 70)
-    S_ = lambda x, z: (x, -.02, z); K = [(-3, (DOT_[0], -2.2, DOT_[1]), S_(*DOT_), -22.5, 46, 6.3), (3, (DOT_[0]-.1, -5.4, DOT_[1]-.2), S_(DOT_[0]-.1, DOT_[1]-.15), -17., 44, 6.3), (10, (-.8, -24., 1.6), (0, -.5, .6), -4., 40, 6.3), (17, (-13.5, -21., 5.0), (-.6, -2.4, 1.5), 7., 38, 6.3), (25, (-5., -25., -2.4), (.4, -3.0, .6), 2., 37, 6.3), (33, (13., -25., 1.0), (1.0, -2.4, 2.2), -7., 37, 6.3), (40, (13.0, -22., 5.6), (4.0, 1., 9.4), -4., 34, 6.3), (46, (17., -17., 9.), (10.5, 6., 21.), 7., 27, 6.3), (53, (19., -6., 16.), (8., 34., 56.), 12., 24, 6.3)]; fk = [(-3, 2.2), (3, 5.4), (10, 23.), (17, 19.), (22, 20.), (27, 17.), (33, 20.), (41, 22.), (47, 24.), (53, 24.)]; pc = path_cam(K); Cam(cam, lambda f: dict(pc(T_(f)), focus=float(spline(T_(f), fk))), FR)
+    D_ = (DOT_[0], -.02, DOT_[1]); PH_ = (0, -1., 0.)                                        # K: when, from where, at what, roll, lens, stop, what is sharp. The phone hangs high: the words have the blue below it to themselves
+    K = [(-3, (DOT_[0], -2.2, DOT_[1]), D_, -22.5, 46, 6.3, D_), (3, (DOT_[0]-.1, -6.4, DOT_[1]-.3), (DOT_[0]-.2, -.02, DOT_[1]-.5), -16., 44, 6.3, D_), (10, (-3., -35., 1.2), (0, -.5, -2.6), -4., 40, 5.6, PH_), (17, (-19., -30., 3.2), (-.8, -2., -2.4), 6., 39, 5.6, (-1.9, -5.4, 3.4)), (24, (-6., -36., -4.), (0., -2.6, -3.0), 1., 39, 5.6, (.9, -3.6, -2.4)), (31, (15., -34., -1.5), (.6, -2.4, -2.6), -6., 39, 5.6, (2.5, -8.4, 0.)), (37, (17., -31., 2.4), (2.6, -.5, 1.4), -5., 37, 5.6, (2.8, -4., 2.)), (44, (19., -23., 6.), (9., 6., 15.), 5., 29, 5.6, (6., 4., 9.)), (52, (20., -9., 14.), (8., 34., 48.), 11., 25, 5.6, (10., 12., 28.))]; pc = path_cam(K); Cam(cam, lambda f: pc(T_(f)), FR)
     return None, lambda f: dict(bloom=.10, thr=1.4, vig=.14, contrast=1.08, sat=1.02)
