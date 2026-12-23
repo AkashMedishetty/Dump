@@ -10,4 +10,6 @@ def picture(A, s, t, P=None):
     if 154 <= f < 304:                                                                       # the tragedy gets the format of a great film
         k = out3(ramp(f, 154, 170))*(1-out3(ramp(f, 292, 302)))
         if k > .002: hh = 960-215*k; A = bars(A, lambda q_: (960, 960-215*(out3(ramp(f+q_-t, 154, 170))*(1-out3(ramp(f+q_-t, 292, 302)))), 0.), t, NIGHT*.35)
+    if s == 'f_list':                                                                        # the list goes down into the half-dark, and the words stand there
+        h = A.shape[0]; y = (np.arange(h, dtype=np.float32)+.5)/h*1920; k = np.clip((y-900)/460, 0, 1); k = (k*k*(3-2*k)*.90)[:, None, None]; A = A.astype(np.float32); A = A*(1-k)+(A*np.float32([.10, .14, .34])+np.float32([5, 13, 52]))*k
     return A

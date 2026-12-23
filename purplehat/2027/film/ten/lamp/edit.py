@@ -7,5 +7,4 @@ WORD, NAME = {}, {}
 STILL = ((24, 46), (300, 330), (470, 516), (640, 755))
 HITS = ((4, .25), (8, .5), (62, .3), (136, .25), (217, .35), (350, .25), (371, .35), (393, .3), (412, .4), (462, .25)); CALM = ((640, 760),)
 INK = {s: 0 for s, a, b in CUTS}
-FLOOR = dict(f_list=(1120, 1330, .80))          # under the words the list goes into the dark
 LOOK = dict(clean=1., desat=.05)          # flames keep their gold

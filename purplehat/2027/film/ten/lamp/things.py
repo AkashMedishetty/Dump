@@ -106,6 +106,19 @@ def bloom_mesh(name, mat, R=2.5, rings=9, seed=1, frill=.35, width=.62, cup=.55,
         F += [(b+i*nv+j, b+(i+1)*nv+j, b+(i+1)*nv+j+1, b+i*nv+j+1) for i in range(nu-1) for j in range(nv-1)]
     o = mesh_obj(name, V, F, mat, True); at_ = o.data.attributes.new('tip', 'FLOAT', 'POINT'); at_.data.foreach_set('value', np.array(T, np.float32)); return link_out(o)
 def marigolds(): return [bloom_mesh('mari%d' % i, petal_mat('p-mari%d' % (i % 2), ('#FF9A0A', '#FFB91C')[i % 2], ('#C24A02', '#E07A06')[i % 2]), 2.6, seed=i+1, count=120) for i in range(4)]
+def pompons():
+    """Marigolds for a string: full all round, a hundred and fifty ruffled petals each."""
+    out = []
+    for q in range(3):
+        g = np.random.default_rng(70+q); V, F, T = [], [], []; n, nu, nv = 150, 4, 5
+        for i in range(n):
+            z = 1-2*(i+.5)/n; r = math.sqrt(1-z*z); a = i*2.39996; d = np.array([r*math.cos(a), r*math.sin(a), z]); d += g.normal(0, .10, 3); d /= np.linalg.norm(d); up_ = np.array([0, 0, 1.])*(1 if z >= 0 else -1); t = up_-d*(up_ @ d); t = t/(np.linalg.norm(t)+1e-6); w = np.cross(d, t); L_ = g.uniform(1.85, 2.25); p1, p2 = g.uniform(0, 6.28, 2); b = len(V)
+            for j in range(nu):
+                x = j/(nu-1); rr = L_*(.45+.55*x)
+                for k in range(nv): y = (k/(nv-1)-.5)*2; ww = (.30+.42*x)*(1-.12*(x > .9)); V.append(d*(rr-.16*y*y*x+.10*x*math.sin(6*y+p1))+w*(y*ww)+t*(-.45*x*x+.16*x*math.sin(5*y+p2))); T.append(x)
+            F += [(b+j*nv+k, b+(j+1)*nv+k, b+(j+1)*nv+k+1, b+j*nv+k+1) for j in range(nu-1) for k in range(nv-1)]
+        o = mesh_obj('pompon', np.array(V)*np.array([1, 1, .86]), F, petal_mat('p-mari%d' % (q % 2), ('#FF9A0A', '#FFB91C')[q % 2], ('#C24A02', '#E07A06')[q % 2]), True); at_ = o.data.attributes.new('tip', 'FLOAT', 'POINT'); at_.data.foreach_set('value', np.clip(np.array(T, np.float32)*1.25, 0, 1)); out.append(link_out(o))
+    return out
 def strew(M_, P, parent=None, seed=5, size=(.85, 1.15), up=None):
     """Flowers at the points P, each looking its own way (up: list of directions)."""
     g = np.random.default_rng(seed); out = []
@@ -189,11 +202,10 @@ def cards(k=1., c=(0, 0, 80)):
     for l, w, h, e, hx in (((-120, -90, 95), 46, 190, 3.4, '#FFF1DC'), ((95, -130, 120), 16, 200, 4.2, '#FFFFFF'), ((150, 30, 100), 60, 170, 2.6, '#FFC98A'), ((-60, 60, 230), 130, 60, 2.6, '#9CC0FF'), ((-20, -170, 20), 90, 26, 1.2, '#6FA0FF')): mirror(P, l, c, w, h, e*k, hx)
 def strings(F=None, wind=None, xs=((-31., 34.), (33., 30.), (-58., 50.), (62., 52.)), top=236., n=44, low=112.):
     """Marigolds on strings, hanging from above on both sides of the lamp. wind(f, u): sideways push at the height u (0 top, 1 end)."""
-    M_ = marigolds(); g = np.random.default_rng(3); th = principled('p-thread', '#F3E9D0', rough=.8)
+    M_ = pompons(); g = np.random.default_rng(3); th = principled('p-thread', '#F3E9D0', rough=.8)
     for k, (x, y) in enumerate(xs):
-        N = (n-4*(k > 1))*2; st = (top-low-(8 if k % 2 else 0))/N*2; P0 = np.array([(x, y, top-(i//2)*st) for i in range(N)]); u = np.linspace(0, 1, N); W_ = lambda f: (np.array([wind(f, v) for v in u]) if wind else np.zeros(N))*(1 if k % 2 else .85); T_ = [(g.normal(0, .35), g.normal(0, .35)) for _ in range(N)]
-        for i, o in enumerate(strew(M_, P0, seed=20+k, size=(.84, 1.02), up=[(T_[q//2][0], T_[q//2][1], 1) if q % 2 else (-T_[q//2][0], -T_[q//2][1], -1) for q in range(N)])):
-            o.matrix_basis = o.matrix_basis @ Matrix.Diagonal((1, 1, 1.75, 1))
+        N = int((top-low-(8 if k % 2 else 0))/3.35); P0 = np.array([(x+g.normal(0, .12), y, top-i*3.35) for i in range(N)]); u = np.linspace(0, 1, N); W_ = lambda f, u=u: (np.array([wind(f, v) for v in u]) if wind else np.zeros(N))*(1 if k % 2 else .85)
+        for i, o in enumerate(strew(M_, P0, seed=20+k, size=(.90, 1.06), up=[(g.normal(0, .25), g.normal(0, .25), 1) for _ in range(N)])):
             if wind: B = o.matrix_basis.copy(); bake(o, F, [Matrix.Translation((W_(f)[i], -.35*W_(f)[i], abs(W_(f)[i])*.12)) @ B for f in F])
 def chairs(FR, y0, lean=None, seat=None, rows=15, cols=20, x0=0., gap=54., deep=78., aisle=0., skip=None):
     """Three hundred folding chairs that look towards +y. lean(f, i, j): degrees forward; seat(f, i, j): degrees the seat is lifted."""
@@ -221,7 +233,7 @@ def cards(k=1., c=(0, 0, 80)):
     for l, w, h, e, hx in (((-120, -90, 95), 46, 190, 3.4, '#FFF1DC'), ((95, -130, 120), 16, 200, 4.2, '#FFFFFF'), ((150, 30, 100), 60, 170, 2.6, '#FFC98A'), ((-60, 60, 230), 130, 60, 2.6, '#9CC0FF'), ((-20, -170, 20), 90, 26, 1.2, '#6FA0FF')): mirror(P, l, c, w, h, e*k, hx)
 def strings(F=None, wind=None, xs=((-31., 34.), (33., 30.), (-58., 50.), (62., 52.)), top=236., n=44, low=112.):
     """Marigolds on strings, hanging from above on both sides of the lamp. wind(f, u): sideways push at the height u (0 top, 1 end)."""
-    M_ = marigolds(); g = np.random.default_rng(3); th = principled('p-thread', '#F3E9D0', rough=.8)
+    M_ = pompons(); g = np.random.default_rng(3); th = principled('p-thread', '#F3E9D0', rough=.8)
     for k, (x, y) in enumerate(xs):
         N = n-4*(k > 1); st = (top-low-(8 if k % 2 else 0))/N; P0 = np.array([(x, y, top-i*st) for i in range(N)]); u = np.linspace(0, 1, N); W_ = lambda f: (np.array([wind(f, v) for v in u]) if wind else np.zeros(N))*(1 if k % 2 else .85)
         for i, o in enumerate(strew(M_, P0, seed=20+k, size=(.74, .92), up=[(g.normal(0, .3), g.normal(-.15, .3), 1 if (q % 5) else -1) for q in range(N)])):
