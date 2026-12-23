@@ -26,4 +26,4 @@ def build(F):
     def each(f): a = np.ones((2340, 1080, 4), np.float32); p = face(T_(f)); a[..., :3] = (np.where(p <= .04045, p/12.92, ((p+.055)/1.055)**2.4)*1.05)[::-1]; im.pixels.foreach_set(a.ravel()); im.update()
     zc = (1170-(190+960))/PXC                                                                  # the middle of the picture on the screen
     pc = path_cam([(-3, (10., -36., 5.), (.4, 0, -4.4), 4., 40, 5.), (0, (9.4, -35.5, 4.8), (.4, 0, -4.4), 4., 40, 5.), (40, (5., -34., 2.8), (.3, 0, -4.0), 1.5, 42, 5.), (66, (2.0, -29., .8), (.1, 0, -1.6), 0., 45, 5.6), (84, (.15, -15.4, zc+.1), (0, 0, zc), 0., 48, 9.), (96, (0, -11.85, zc), (0, 0, zc), 0., 48, 11.), (99, (0, -11.5, zc), (0, 0, zc), 0., 48, 11.)])
-    Cam(cam, lambda f: pc(T_(f)), FR); return each, lambda f: dict(bloom=.10, vig=.18*(1-ramp(T_(f), 80, 94)), contrast=1.06)
+    Cam(cam, lambda f: pc(T_(f)), FR); return each, lambda f: dict(bloom=.10, vig=.18*(1-ramp(T_(f), 80, 94)), contrast=1.06, ev=.35*(1-ramp(T_(f), 80, 94)))
