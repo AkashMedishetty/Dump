@@ -6,7 +6,7 @@ BIG, SEMI, MED = 'AnekLatin-ExpandedExtraBold', 'AnekLatin-ExpandedSemiBold', 'A
 def clear_bounces(n=10): c = bpy.context.scene.cycles; c.transmission_bounces = n; c.transparent_max_bounces = 14; c.volume_bounces = 0; c.max_bounces = max(c.max_bounces, n); c.caustics_reflective = c.caustics_refractive = False
 
 # ------------------------------------------------------------------ jelly
-def jelly_mat(name='k-jelly', col=(.10, .42, 1.), density=.15, rough=.025, shade=(.72, .85, 1.), milk=.10, milk_hex='#4C8AFF'):
+def jelly_mat(name='k-jelly', col=(.10, .42, 1.), density=.19, rough=.02, shade=(.88, .95, 1.), milk=.10, milk_hex='#4C8AFF'):
     """Clear gelatine: bends light, swallows red and green on the way, lets the sun through (tinted) and has a little cloud in it."""
     m = bpy.data.materials.get(name)
     if m: return m
