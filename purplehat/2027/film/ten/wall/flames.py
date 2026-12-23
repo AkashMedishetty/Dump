@@ -46,8 +46,10 @@ def fire():
     z = np.load(P); return z['h'], z['a']
 def colour(h, a, tip=26., gain=1.):
     """Heat and age -> light (n, n, 3) and cover (n, n): electric blue, white where it is hottest, gold at the tips."""
-    T = h.astype(np.float32)/255*1.3; A = a.astype(np.float32)/6; d = np.clip(T/.95, 0, 1); g = sm(A, tip*.55, tip*1.25)*sm(T, .04, .30); b = d[..., None]**1.6*np.array([.02, .115, 1.5], np.float32)*1.15+(np.clip(T-.62, 0, 1)**1.3*(1-sm(A, 1.5, 9)))[..., None]*np.array([2.4, 3.4, 4.2], np.float32)*1.25; o = (d**1.15)[..., None]*np.array([3.7, 1.95, .16], np.float32)*.62
-    return (b*((1-g)**2)[..., None]+o*(g**2)[..., None])*gain, np.clip(d*1.1, 0, 1)*.55
+    import cv2
+    T = h.astype(np.float32)/255*1.3; A = a.astype(np.float32)/6; B = lambda q, r: cv2.GaussianBlur(q, (0, 0), r); T = B(T, 1.1); A = (B(A*T, 5.)+1e-3)/(B(T, 5.)+1e-3); d = np.clip(T/1.05, 0, 1); f = np.clip(.42+1.5*(T-B(T, 5.))+1.1*(T-B(T, 14.)), .10, 1.5)          # age of what burns, not of the air beside it; f: filaments
+    g = sm(A, tip*.42, tip*1.0); b = (d**2.1*f)[..., None]*np.array([.012, .125, 1.9], np.float32)*1.1+(np.clip(T-.62, 0, 1)**1.5*np.clip(f-.35, 0, 1)*(1-sm(A, 2, 14)))[..., None]*np.array([2.2, 3.3, 4.2], np.float32)*.42; o = (d**1.5*f)[..., None]*np.array([3.6, 1.95, .10], np.float32)*.68
+    return (b*((1-g)**1.5)[..., None]+o*(g**1.5)[..., None])*gain, np.clip(d**1.6, 0, 1)*.30
 if __name__ == '__main__':
     import time, cv2; t = time.time(); h, a = fire(); print(h.shape, h.mean((1, 2, 3)) if h.ndim == 4 else '', time.time()-t); R = []
     for f in (4, 20, 36, 50, 62, 74): x = colour(h[0, f], a[0, f])[0]+colour(h[1, f], a[1, f])[0]; R.append(np.uint8(np.clip(1-np.exp(-x*1.2), 0, 1)**.45*255)[::-1, :, ::-1])

@@ -21,7 +21,7 @@ def mark_blocks():
         z += H
     return S, C
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); M = plasters(); s = day(214, 41, 6.4, sky=1.05); vary(s.data, 'energy', FR, lambda f: 6.4+2.6*ramp(f, B8, B8+2)); G_ = gobo(s, (40, BACK, 640), 1700, (2, 3), (560., 470.), 22, 46, 5, 420, (190, -70), 4200)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(35); M = plasters(); s = day(214, 41, 6.4, sky=1.05); vary(s.data, 'energy', FR, lambda f: 6.4+2.6*ramp(f, B8, B8+2)); G_ = gobo(s, (40, BACK, 640), 1700, (2, 3), (560., 470.), 22, 46, 5, 420, (190, -115), 4200)
     for o in G_:
         if o: bake_vis(o, FR, [f >= B8 for f in FR])
     blue = plaster_('w-behind', '#1F5BEA', '#1A50D6', 0, .7, spec=.08); mesh_obj('behind', [(-2600, BACK, -60), (2600, BACK, -60), (2600, BACK, 2600), (-2600, BACK, 2600)], [(0, 1, 2, 3)], blue, False); ground()

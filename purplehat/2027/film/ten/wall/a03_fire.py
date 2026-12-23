@@ -21,11 +21,12 @@ def build(F):
     H, G = FL.fire(); lum = H.astype(float).mean((2, 3)); lum = lum/lum[:, 30:60].mean(1)[:, None]; at_ = lambda l, t: float(np.interp(t, np.arange(FL.FR), np.convolve(np.pad(lum[l], 1, 'edge'), [.25, .5, .25], 'valid')))*(1. if t < OUT else math.exp(-(t-OUT)/1.0))
     for nme, loc, to, sz, e, hx, l in (('in', (0, 60, 190), (0, 100, 420), 130, 1.3e6, '#2F74FF', 0), ('gold', (0, 40, 330), (0, 140, 480), 90, 4.5e5, '#FFC050', 0), ('front', (0, -190, 360), (0, 0, 420), 260, 1.4e6, '#2F74FF', 1), ('corn', (0, -150, 850), (0, 0, 740), 420, .9e6, '#3D7DFF', 1), ('amber', (-190, -120, 520), (-150, 0, 560), 70, 2.2e5, '#FFC050', 1), ('amber2', (190, -120, 480), (150, 0, 560), 70, 2.2e5, '#FFC050', 1)):
         a = area(nme, loc, to, sz, 1., hx); a.visible_glossy = False; a.visible_camera = False; j = sum(map(ord, nme)); vary(a.data, 'energy', FR, lambda f: e*.42*at_(l, T_(f))*(1+.10*math.sin(f*1.3+j)+.07*math.sin(f*2.3+2*j)))
+    X_ = np.abs((np.arange(FL.N)+.5)/FL.N-.5)*FL.W; EDGE = (1-FL.sm(X_, 62, 100)).astype(np.float32)[None, :, None]                      # the layer deep in the niche must not touch its round back
     I = [layer('fire-in', 26., 1.0), layer('fire-in2', 95., .8), layer('fire-front', -30., 1.0), layer('fire-front2', -66., .8)]
     def each(f):
         t = T_(f); i = int(clamp(t, 0, FL.FR-1)); up = 1. if t < OUT else max(0., 1-(t-OUT)/4.)
         for im, l, fl, sh in ((I[0], 0, 1, 0), (I[1], 0, -1, 3), (I[2], 1, 1, 0), (I[3], 1, -1, 5)):
-            c, a = FL.colour(H[l, max(0, i-sh)], G[l, max(0, i-sh)], 26. if l == 0 else 21.); q = np.dstack([c, a]).astype(np.float32)[:, ::fl]*up; q[:2] = q[-2:] = 0
+            c, a = FL.colour(H[l, max(0, i-sh)], G[l, max(0, i-sh)], 26. if l == 0 else 21.); q = np.dstack([c, a]).astype(np.float32)[:, ::fl]*up; q = q*EDGE if sh == 3 else q; q[:2] = q[-2:] = 0
             if t >= OUT: s = int((t-OUT)*42); q = np.roll(q, s, 0); q[:s] = 0                                          # blown upwards
             im.pixels.foreach_set(np.ascontiguousarray(q).ravel()); im.update()
     pc = path_cam([(-4, (44., -850., 252.), (0, 0, 324.), 0., 35, 11.), pose(0, P150), (22, (56., -800., 215.), (4., 0., 330.), 1.5, 34, 11.), (48, (-44., -745., 195.), (-4., 0., 342.), -1.5, 33, 11.), (OUT, (-46., -700., 235.), (0., 0., 336.), -1., 34, 11.), pose(75, P225), (79, (-28., -682., 292.), (0, 0, 331.), 1.7, 35, 11.)])
