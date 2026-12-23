@@ -1,7 +1,7 @@
 """600-744: the lens shoots sideways through the walls. Hall after hall, every one in another light, in every one the same microphone at the same place in the picture. The last is calm: a wall of light with the mark. Then on through one more wall."""
 from ten.miccheck.things import *
 from ten.miccheck.m01_tap import LOOK
-A = START['m10_through']; BOUNCES = (3, 2); TREE = True; TH = 56.; DRAWN = (68, 126); YF_, YB_, H_ = -128., 900., 900.
+A = START['m10_through']; BOUNCES = (3, 2); TREE = False; TH = 56.; DRAWN = (68, 126); YF_, YB_, H_ = -128., 900., 900.
 _V = [(0, 14.), (10, 80.), (50, 80.), (66, .35), (128, .2), (144, 85.)]
 _v = np.array([float(np.interp(t, [k[0] for k in _V], [k[1] for k in _V])) for t in np.arange(-4, 150, .05)]); _x = np.cumsum(_v)*.05; _x -= np.interp(0, np.arange(-4, 150, .05), _x)
 def xc(t): return float(np.interp(t, np.arange(-4, 150, .05), _x))

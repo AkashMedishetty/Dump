@@ -1,6 +1,6 @@
 """240-270: "Check," haze rolls in, forty moving lights wake up and sweep. 270-300: "check." A heavy marigold garland drops round the microphone's neck and swings."""
 from ten.miccheck.things import *
-A = START['m05_haze']; BOUNCES = (3, 1); TREE = True; G = 38
+A = START['m05_haze']; BOUNCES = (3, 1); TREE = False; G = 38
 def aim_(f, i, n, y):
     t = f-A; w = smooth(ramp(t, 3, 13)); u = (i-(n-1)/2)/n; r = {-420: 0, 120: 1, 640: 2, 1080: 3}[int(y)]; s = math.sin((t-8)*.075+i*.55+r*1.3); return 90*(1 if u > 0 else -1)*(1-.0*w)+30*math.sin(r+t*.04), mix(4, (18+26*s if y > 0 else 12+20*s)*(1 if u > 0 else 1), w)
 def on(f, g): t = f-A; h = 2+g*1.25; return 0. if t < h else (.75+.55*math.exp(-(t-h)/3.))

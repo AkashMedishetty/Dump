@@ -1,6 +1,6 @@
 """440-500: silence, everything hangs in the air. Far behind, a door opens a crack and daylight falls across the floor up to the stand. 500-560: the microphone turns round to the door. 560-600: the other hall. White where this one is blue, and the same show, on its mark."""
 from ten.miccheck.things import *
-A = START['m07_hush']; BOUNCES = (4, 2); TREE = True; HIT = 130
+A = START['m07_hush']; BOUNCES = (4, 2); TREE = False; HIT = 130
 def turn(t): return 180-172*float(spline(t, [(66, 0.), (72, .10), (75, .115), (84, .52), (88, .545), (97, .97), (100, 1.0), (104, .985), (120, .985)]))
 def build(F):
     FR = list(F); T_ = lambda f: f-A; bpy.context.scene.cycles.transparent_max_bounces = 40; cam = begin(24); mid = T_(FR[len(FR)//2]); B = mid >= 120; al = lambda f, i, n, y: (90*(1 if i > n/2 else -1)+25*math.sin(i*1.7), 20+22*math.sin(i*.9+y*.01)+(3*math.sin((f-570)*.3+i) if B and f > 570 else 0)); time = lambda f: max(0., T_(f)-HIT)*1.3 if B else 0.

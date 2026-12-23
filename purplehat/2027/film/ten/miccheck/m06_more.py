@@ -1,6 +1,6 @@
 """300-440: a shot every two beats. Bubbles, velvet, a mirror ball, two hundred chairs, a carpet, sparks, a banner. The microphone does nothing."""
 from ten.miccheck.things import *
-BOUNCES = (4, 2); TREE = True
+BOUNCES = (4, 2); TREE = False
 def which(F): f = sorted(F)[len(F)//2]; return next((s, a) for s, a, b in CUTS if a <= f < b)
 def snap(t, d, k):
     """A chair that lies on its back jumps up, opens and stands; the wave runs out from the microphone."""
