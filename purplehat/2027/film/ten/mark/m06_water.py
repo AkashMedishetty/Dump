@@ -1,6 +1,7 @@
 """352-432: a sheet is lifted out of still blue water against the sun. From its lit side it is only white; the lens goes round its edge, and there it stands, inside the paper: the bowl of the E, brighter than the sheet, with the shadow of leaves behind it."""
 from ten.mark.things import *
 A = START['m06_water']; BOUNCES = (5, 3); SW, SH_ = 14.8, 21.; K = .0880; MID = 13.6
+LEAF = (-10.5, 5.5, 1, .42)
 def rise(t): return -SH_*.93+ (SH_*.93+3.2)*smooth(ramp(t, -8, 24))**.92+.22*math.sin(max(0, t-22)*.24)*math.exp(-max(0, t-22)/30.)          # height of the lower edge over the water
 def sheet_mat():
     """Laid paper: fine lines from the mould, chain lines across, clouds of fibre; where the wire was, the sheet is thin and lets more light through."""
@@ -12,6 +13,7 @@ def sheet_mat():
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(40); s_ = daylight(az=70, el=33, power=9.5, hex_='#FFE3B8', sky_hex='#5E93FF', sky=.55, angle=.5)
     _, lv = gobo(s_, (0, 0, 15.), 34, (1, 1), (14., 18.), .01, 46, 21, 20, (-3, 5), 0)
+    d_ = Vector(s_['dir']); lv.matrix_world = Matrix.Translation(Vector((0, 0, 14.))-d_*34) @ d_.to_track_quat('-Z', 'Y').to_matrix().to_4x4() @ Matrix.Translation((LEAF[0], LEAF[1], 0)) @ Matrix.Diagonal((LEAF[2]*LEAF[3], LEAF[3], LEAF[3], 1))
     # the sheet: it hangs in two brass clips, bends a little, sways as it comes up
     n, m = 40, 56; u, v = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m)); mt = sheet_mat(); g = np.random.default_rng(7); ed = lambda q, k: .05*np.sin(q*31+k)+.03*np.sin(q*67+2*k)
     def shape(t): sw = .9*math.exp(-max(0, t-20)/22.); y = (.55*np.sin(u*3.0+t*.10+v*1.3)+.35*np.sin(v*4.5-t*.16+u))*(.25+.75*(1-v))*(.45+sw)+1.3*sw*math.sin(t*.22)*(1-v)**1.5+.35*np.cos((u-.5)*2*math.pi)*v**3; x = (u-.5)*(SW+2*ed(v, 1.)); z = v*SH_+ed(u, 2.)*((v < .01)*1.); return np.stack([x, y, z], -1).reshape(-1, 3)
