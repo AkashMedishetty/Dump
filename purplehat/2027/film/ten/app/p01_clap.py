@@ -1,5 +1,5 @@
 """0-72: "There's an app in applause." White tiles with single letters stand on a sunlit blue floor, a run of blank ones leads to them. It falls, and they fall; three of blue glass jump, become one tile and come down on the lens.
-690-720: at a late clap they all stand up again."""
+762-792: at a late clap they all stand up again."""
 from ten.app.things import *
 BOUNCES = (8, 2); PITCH_ = 5.75; ROW = 11.6; TH_ = 1.7
 LINES = ((("T", "h", "e", "r", "e", "'s", None, "a", "n"), 1), (("a", "p", "p", None, "i", "n"), 0), (("*a", "*p", "*p", "l", "a", "u", "s", "e."), -1))
@@ -22,7 +22,7 @@ def fall(u, end=90., T=6.5):
 def rise(u, end=90., T=10.):
     return end*(1-back(clamp(u/T), 1.25)) if u < T else 0.
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] >= 360; Tt = (lambda f: f-720.) if late else (lambda f: float(f)); cam = begin(50); s_ = daylight(az=146, el=38, power=5.6, hex_='#FFE6C2', angle=.5); gobo(s_, (2, 4, 0), 130, (2, 3), (36., 36.), 2.0, 34, 6, 22, (6, 4), 420)
+    FR = list(F); late = FR[len(FR)//2] >= 360; Tt = (lambda f: f-792.) if late else (lambda f: float(f)); cam = begin(50); s_ = daylight(az=146, el=38, power=5.6, hex_='#FFE6C2', angle=.5); gobo(s_, (2, 4, 0), 130, (2, 3), (36., 36.), 2.0, 34, 6, 22, (6, 4), 420)
     fl = plane_('floor', -500, 500, -400, 500, floor_blue())
     # the run of blank tiles: in from the front, out at the back
     A_ = run_(((-30, -96), (-21, -76), (-3, -62), (13, -50), (12, -36), (1.5, -26), (0, -18.6))); B_ = run_(((0, 25), (-4, 37), (-20, 47), (-24, 62), (-2, 74), (24, 84), (30, 104), (8, 124), (-24, 140)))
