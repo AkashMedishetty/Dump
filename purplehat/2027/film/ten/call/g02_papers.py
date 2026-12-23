@@ -48,4 +48,4 @@ def build(F):
     area('strip', (-60, 60, 90), (0, 0, 0), 20, 30000., '#FFFFFF', 140)
     pc = path_cam([(CUT-3, (-40, -120, 64), (0, 4, 6), -16., 28, 6.3), (CUT+6, (-22, -84, 112), (0, 1, 3), -8., 30, 6.3), (STAMP-2, (-4, -30, 118), (0, -6., 3.), -2., 36, 6.3), (STAMP+10, (2, -22, 104), (0, -5.0, 3.), 2., 38, 6.3), (81, (8, -10, 60), (0, 3.0, 3.), 10., 38, 6.3)])
     def fn(f): k = pc(T_(f)); d = (Vector(k['at'])-Vector(k['loc'])).normalized(); u = Vector((0, 1, 0)); k['up'] = tuple((u-d*u.dot(d)).normalized()); return k
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.08, sat=1.02)
+    Cam(cam, fn, FR); lift(cam, FR, lambda f: .06+.06*smooth(ramp(T_(f), CUT, 78))); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.08, sat=1.02)

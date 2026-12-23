@@ -15,7 +15,7 @@ def written(hs):
 def pulled(hs, sag=0.):
     p = np.array((-10.4, -7.5, 1.2)); q = np.array(hs); u = np.linspace(0, 1, 30)[:, None]; P = p+(q-p)*u; P[:, 0] += -7*np.sin(np.pi*u[:, 0])*(1-.4*u[:, 0]); P[:, 2] += -sag*np.sin(np.pi*u[:, 0]); return [tuple(x) for x in P]
 def way(P, n=520): P = bez(*P, n=20); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; q = np.linspace(0, d[-1], n); return np.stack([np.interp(q, d, P[:, i]) for i in range(3)], 1)
-RINGS = ((1, 9), (13, 21))
+RINGS = ((1, 9), (13, 21)); LIFT = [float(spline(t, [(0, .06), (14, .14), (LAND, .177), (44, .17), (62, .16), (121, .16), (145, .05), (163, 0.), (208, 0.)])) if t < 163 else 0. for t in range(209)]
 def ringing(t):
     e = max((smooth(ramp(t, a, a+1.5))*(1-smooth(ramp(t, b-1.5, b))) for a, b in RINGS)); return e
 def build(F):
@@ -57,7 +57,9 @@ def build(F):
         def fn(f):
             t = f-A; i = FR.index(f); ear = H_[i] @ Vector((-8.55, 0, -2.4)); k = quint(ramp(t, 26, 62)); d_ = H_[i].to_3x3() @ Vector((0, 0, -1)); far = ear+d_*mix(26., 7.5, smooth(ramp(t, 44, 80))); loc = V0.lerp(far, k); at = Vector((0, 0, 0)).lerp(ear, smooth(ramp(t, 24, 52))); return dict(loc=tuple(loc), at=tuple(at), roll=-10*math.sin(math.pi*ramp(t, 24, 70)), lens=50, fstop=mix(9., 8., k), focus=tuple(at))
     else:
-        p1 = dl+n_*46; pc = path_cam([(-3, (-20, -60, 52), tuple(PH+Vector((3, 0, 16))), 10., 44, 8.), (10, (-12, -58, 50), tuple(PH+Vector((1, 0, 12))), 5., 45, 8.), (LAND, (-4, -54, 46), tuple(PH+Vector((0, 0, 9.))), 1., 46, 8.), (44, tuple(p1+Vector((3, -10, 6))), tuple(dl+Vector((0, -1.0, 2.))), -3., 48, 9.), (62, tuple(dl+n_*31), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (112, tuple(dl+n_*28.5), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (134, tuple(dl+n_*40+Vector((-3, -6, 14))), tuple(dl+Vector((0, 4, 0))), 4., 50, 9.), (164, c0, (0, 0, 0), 0., 50, 9.), (188, c0, (0, 0, 0), 0., 50, 9.), (211, c0, (0, 0, 0), 0., 50, 9.)])
+        p1 = dl+n_*46; pc = path_cam([(-3, (-20, -60, 52), tuple(PH+Vector((3, 0, 16))), 10., 44, 8.), (10, (-15.3, -69.6, 59.5), tuple(PH+Vector((1, 0, 12))), 5., 45, 8.), (LAND, (-5.3, -68., 58.2), tuple(PH+Vector((0, 0, 9.))), 1., 46, 8.), (44, tuple(p1+Vector((3, -10, 6))), tuple(dl+Vector((0, -1.0, 2.))), -3., 48, 9.), (62, tuple(dl+n_*34.5), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (121, tuple(dl+n_*31.3), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (141, tuple(dl+n_*40+Vector((-3, -6, 14))), tuple(dl+Vector((0, 4, 0))), 4., 50, 9.), (164, c0, (0, 0, 0), 0., 50, 9.), (188, c0, (0, 0, 0), 0., 50, 9.), (211, c0, (0, 0, 0), 0., 50, 9.)])
         def fn(f): k = pc(f-B); d = (Vector(k['at'])-Vector(k['loc'])).normalized(); u = Vector((0, 1, 0)); k['up'] = tuple((u-d*u.dot(d)).normalized()); return k
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.08, sat=1.02)
+    Cam(cam, fn, FR)
+    if late: lift(cam, FR, lambda f: float(np.interp(f-B, np.arange(0, 209), LIFT)))
+    return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.08, sat=1.02)
 def kick_(t, h, d): return math.exp(-(t-h)/d) if t >= h else 0.
