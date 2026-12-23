@@ -9,7 +9,11 @@ def lens(A, t):
     h, w = A.shape[:2]; M, halo = print_(h, w); k = min(1., t/2.); wipe = 1.
     if t > 12: x = np.arange(w, dtype=np.float32)/w*1080; y = np.arange(h, dtype=np.float32)[:, None]/w*1080; f = 1180-(t-12)*150.; wipe = np.clip((f-(x[None]+.45*(y-700)))/70., 0, 1)
     m = (M*k*wipe)[..., None]; s = (halo*k*.55*wipe)[..., None]; q = w/1080; B = cv2.GaussianBlur(A.astype(np.float32), (0, 0), 9*q); A = A*(1-s)+(B*.97+8)*s; return A*(1-.62*m)+(B*.55+np.float32([214, 226, 250])*.45)*.62*m
+def shade(A, k):
+    """Blue shade on the sequins where the words stand."""
+    h, w = A.shape[:2]; q = w/1080; X, Y = np.meshgrid(np.arange(w, dtype=np.float32)/q, np.arange(h, dtype=np.float32)/q); m = np.exp(-(np.maximum(np.abs(X-720)-230, 0)/170)**2-(np.maximum(np.abs(Y-1310)-110, 0)/150)**2)*.88*k; return A*(1-m[..., None]*(1-np.float32([.20, .47, .93])))
 def picture(A, s, t, P=None):
+    if s == 't02_soft': return shade(A, .6+.4*smooth(ramp(t, 0, 9)))
     if s == 't03_human' and t >= 78: return lens(A, t-78)
     if s == 't04_magic' and t < 16: return lens(A, t+6)
     if s == 't05_down' and 14 <= t < 27: d = t-14; return wave(A, 520, 830, 70+115*d, 95+5*d, 34*np.exp(-d/8.), .10*np.exp(-d/6.))

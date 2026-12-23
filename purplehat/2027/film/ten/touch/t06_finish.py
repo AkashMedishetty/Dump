@@ -8,10 +8,10 @@ RUN = [('E-bowl', -1), ('E-top', -1), ('h-arch', -1), ('h', 0), ('h-stem', -1), 
 HOLE = px([(d['x'], d['y']) for d in LOGO['dots'] if d['id'] == 'E'][0]); RD_ = LOGO['rd']*K
 def shine(name, hex_, FR, L_, base=0.):
     """White enamel; the light has come as far as L_(f) along the attribute u."""
-    m, k = fresh(name, hex_, rough=.26, spec=.5, coat=.5, coat_rough=.05); b, N, K_, M, rng, noise, mix_, *_ = k; q = N('ShaderNodeAttribute'); q.attribute_name = 'u'; v = N('ShaderNodeValue'); bake_value(m.node_tree, v.outputs[0].path_from_id('default_value'), FR, [L_(f) for f in FR]); d = M('SUBTRACT', v.outputs[0], q.outputs['Fac']); e = M('MULTIPLY', M('GREATER_THAN', d, 0.), M('ADD', M('MULTIPLY', M('EXPONENT', M('MULTIPLY', d, -.42)), 7.), .34)); K_(e, b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value = (*lin('#E9F1FF'), 1); return m
+    m, k = fresh(name, hex_, rough=.26, spec=.5, coat=.5, coat_rough=.05); b, N, K_, M, rng, noise, mix_, *_ = k; q = N('ShaderNodeAttribute'); q.attribute_name = 'u'; v = N('ShaderNodeValue'); bake_value(m.node_tree, v.outputs[0].path_from_id('default_value'), FR, [L_(f) for f in FR]); d = M('SUBTRACT', v.outputs[0], q.outputs['Fac']); e = M('MULTIPLY', M('GREATER_THAN', d, 0.), M('ADD', M('MULTIPLY', M('EXPONENT', M('MULTIPLY', d, -.42)), 7.), .34)); K_(e, b.inputs['Emission Strength']); b.inputs['Emission Color'].default_value = (*lin('#E9F1FF'), 1); K_(mix_(rng(d, -.1, .6, 0, 1, True), '#4F7BE6', hex_), b.inputs['Base Color']); return m
 def run_u(o, u): a = o.data.attributes.new('u', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.asarray(u, np.float32))
 def mark_(par, FR):
-    br = goldish(.12); r = LOGO['w']/2*K; L_ = lambda f: -1. if f < A+SET_ else .9*(f-A-SET_); en = shine('t-white', '#F8FAFF', FR, L_); s0 = .4
+    br = goldish(.12); r = LOGO['w']/2*K; L_ = lambda f: -1. if f < A+SET_ else .64*(f-A-SET_); en = shine('t-white', '#F8FAFF', FR, L_); s0 = .4
     for id_, way in RUN:
         if way:
             p = np.array([px(q) for q in stroke(id_)['pts']], float)[::way]; p, u = along(p, .04); P = np.c_[p[:, 0], 0*u, p[:, 1]]
@@ -22,8 +22,8 @@ def mark_(par, FR):
         else:
             c = px([(d['x'], d['y']) for d in LOGO['dots'] if d['id'] == id_][0]); [setattr(o, 'scale', (1, h, 1)) for o, h in ((ball('rimd', RD_+.055, br, (c[0], 0, c[1]), 48, par), .20),)]; o = ball('dot', RD_, en, (c[0], 0, c[1]), 48, par); o.scale = (1, .36, 1); run_u(o, [s0]*len(o.data.vertices)); s0 += .8
     tg = turned_('hole', [(RD_+.10, 0), (RD_+.09, .055), (RD_+.05, .075), (RD_+.012, .055), (RD_+.01, -.0)], br, 64, par, (HOLE[0], 0, HOLE[1])); tg.rotation_euler = (math.pi/2, 0, 0); h = mesh_obj('deep', [((RD_+.03)*math.cos(a), -.004, (RD_+.03)*math.sin(a)) for a in np.linspace(0, 2*math.pi, 49)[:-1]], [tuple(range(48))], principled('t-deep', '#050B2E', rough=.6), False, par); h.location = (HOLE[0], 0, HOLE[1])
-    ink = principled('t-white2', '#FFFFFF', rough=.4, spec=.3)
-    for s, sz, y, face in (('PurpleHat Events', .98, -2.45, 'AnekLatin-ExpandedSemiBold'), ('We compose experiences.', .78, -3.85, 'AnekLatin-ExpandedMedium')): text(s, sz/TYPE_K, ink, (0, -.012, y), (math.pi/2, 0, 0), face, .008, 'CENTER', par)
+    ink, k = fresh('t-white2', '#FFFFFF', rough=.4, spec=.3); b, N, K_, M, rng, noise, mix_, *_ = k; v = N('ShaderNodeValue'); bake_value(ink.node_tree, v.outputs[0].path_from_id('default_value'), FR, [smooth(ramp(f, B-2, B+9)) for f in FR]); K_(mix_(v.outputs[0], '#1748DC', '#FFFFFF'), b.inputs['Base Color'])          # the name comes up when the words have gone
+    for s, sz, y, face in (('PurpleHat Events', .98, -2.45, 'AnekLatin-ExpandedSemiBold'), ('We compose experiences.', .78, -3.85, 'AnekLatin-ExpandedMedium')): text(s, sz/TYPE_K, ink, (0, -.012, y), (math.pi/2, 0, 0), face, .008, 'CENTER', par); bake_vis(bpy.context.scene.collection.objects[-1], FR, [f >= B-2 for f in FR])
 def turn_(f):
     t = f-B; return 180+180*back(ramp(t, FLIP-1, FLIP+13), 1.25)
 DOWN = math.radians

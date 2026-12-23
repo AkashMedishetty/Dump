@@ -13,7 +13,7 @@ def film():
     for i, m in enumerate(L): f = 28+1.6*i; marh(f, m, -4+.2*i); pop(f, 6-2*i, -4, .3-.15*i); put('chair', (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=2-2*i, cut=.10), f+5.4, -7, .3-.15*i, -10))
     kick(28, -5); whoosh(41.5, .16, -10, 6, 0, tail=.06); clack(42, 0, 3); hitall(42, 'D#2', 'A#4', -3); put('click', (K('metalClick', semis=2, cut=.10), 42, -3, 0, -9))
     groove(42, 12, -2, (0, 6, 10), (4,), tab=False, back=snap); bass(42, ((0, 'D#2', 3), (3, 'A#1', 2), (6, 'C2', 2), (8, 'D2', 2), (10, 'A#1', 2)), -1); stabs(42, EB, (3,), -9)
-    [put('chair', (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=4-i % 2*2, cut=.07), f, -11-i, -.3, -11)) for i, f in enumerate((46, 50, 54, 57.6))]; whoosh(76, .6, -7, 1, -.2, tail=.3); by(66, -9, -2, -.3); fill(77, 2, -13, 2.4)
+    [put('chair', (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=4-i % 2*2, cut=.07), f, -11-i, -.3, -11)) for i, f in enumerate((46, 50, 54, 58, 61))]; whoosh(76, .6, -7, 1, -.2, tail=.3); by(66, -9, -2, -.3); fill(77, 2, -13, 2.4)
     # ------------------------------------------------ 84 soft: sequins
     put('drum', (K('cloth3', semis=-5, cut=.4, fade=.2), 87, 0, .1, -9)); put('chair', (K('bookPlace1', semis=-2, cut=.2, fade=.1), 87, -3, .1, -9)); riffle([(87+.45*k**.9, rnd(.5), 60.) for k in range(34)], -11, 4., 60., 'cards', -13, SEQ)
     groove(84, 16, -1, (0, 6, 10), back=snap, tab=False); bass(84, ((0, 'D#2', 4), (4, 'D#2', 2), (6, 'G2', 2), (8, 'A#1', 3), (11, 'C2', 2), (14, 'D2', 2)), -1); stabs(84, EB, (3, 6, 11), -10); groove(140, 8, -1, (0, 3, 6), (4,), back=snap, tab=False); bass(140, ((0, 'G#1', 3), (3, 'C2', 2), (6, 'D#2', 2)), -1); stabs(140, AB, (3, 6), -9)
@@ -48,4 +48,10 @@ def film():
     [(pop(673+1.2*i, 2+i, -5, .4*(-1)**i), mar(673+1.2*i, m, -8)) for i, m in enumerate(('A#4', 'C5', 'D#5', 'F5', 'G5', 'A#5', 'C6'))]; clack(686, -3, -1); put('chair', (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=-3, cut=.14), 686, -4, 0, -9)); [pop(691+1.1*i, -2, -13) for i in range(4)]; chord(686, 38, ('A#1', 'F3', 'D4', 'G#4'), -16, .4, .8); bass(686, ((0, 'A#1', 6),), -4)
     [put('rattle', (K('cardSlide%d' % (1+i % 5), semis=2+i, cut=.20, fade=.1, hp=900), 695+4.*i, -10+i, .7-.17*i, -13)) for i in range(4)]; [pop(698+3.2*i, 1+2*i, -7, .5-.15*i) for i in range(4)]; clack(712, -3, 2); pop(712, 9, -3); marh(712, 'A#5', -8); put('rattle', (K('cloth1', semis=4, cut=.4, fade=.2, hp=700), 716, -17, .4, -12))
 RIDE = ((0, 0), (27, 0), (28, 1), (83, 1), (84, 1.5), (167, 1.5), (168, 1.5), (194, 0), (196, 2.5), (250, 1), (252, 1.5), (293, 2), (296, 0), (307, 0), (308, 2), (336, 1), (348, 0), (350, 3), (390, 1), (392, 1.5), (433, 1), (434, 2.5), (503, 1.5), (504, 1), (600, -.5), (616, 0), (690, -.5), (728, 0))
-if __name__ == '__main__': from ten.touch.edit import END; write(film, END, RIDE, loud=-14.25)
+def tame(p, top=-3., loud=-14.):
+    """The highest peaks a little lower, so that they stay below -1 dB after encoding."""
+    import pyloudnorm as pyln; from scipy.ndimage import minimum_filter1d, uniform_filter1d
+    y, sr = sf.read(p); m = pyln.Meter(sr); lim = 10**(top/20)
+    for _ in range(3): y = y*10**((loud-m.integrated_loudness(y))/20); up = np.abs(__import__('scipy.signal', fromlist=['x']).resample_poly(y, 4, 1, axis=0)).max(1).reshape(-1, 4).max(1); g = np.minimum(1, lim/np.maximum(up, 1e-9)); g = uniform_filter1d(minimum_filter1d(g, int(sr*.008)), int(sr*.008)); y = y*g[:, None]
+    sf.write(p, y, sr, subtype='PCM_24')
+if __name__ == '__main__': from ten.touch.edit import END; write(film, END, RIDE); tame(sys.argv[1])

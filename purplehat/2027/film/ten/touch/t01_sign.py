@@ -1,6 +1,6 @@
 """0-84: a museum label on a blue wall. "Please do not touch." A finger flicks the last letter of "not"; it knocks the others off. "touch." jumps up to its "Please". The d hangs on by the brass rim, thinks about it, and goes: the lens goes with it."""
 from ten.touch.things import *
-A = START['t01_sign']; BOUNCES = (4, 2); HIT = 28; LOOSE = {4: 28., 3: 29.6, 2: 31.2, 1: 32.8, 0: 34.4}; CLICK = 42; TIP = 60; LIFT = 58
+A = START['t01_sign']; BOUNCES = (4, 2); HIT = 28; LOOSE = {4: 28., 3: 29.6, 2: 31.2, 1: 32.8, 0: 34.4}; CLICK = 42; TIP = 63; LIFT = 62
 def dee(f):
     """The d after it has come loose: x, y of its foot, how far off the face, three turns."""
     x, y = X0, ROW[1]; t = f-LOOSE[0]; w = advance('d', SZ)
@@ -32,12 +32,12 @@ def build(F):
     if FR[0] < 50:
         def pose(f): u = smooth(ramp(f, 21, 26)); k = ramp(f, 26.6, 28.4); p = blend(POINT, FLICK, u*(1-k)); return blend(p, REST, .5*smooth(ramp(f, 31, 40)))
         def where(f):
-            u = 1-out3(ramp(f, 8, 24)); q = in2(ramp(f, 30, 44)); w = smooth(ramp(f, 24, 27))*(1-ramp(f, 27, 28.6)); return Matrix.Translation((26*u+30*q+.9*w-.5*ramp(f, 27, 28.4)*(1-q), -12*u-9*q-1.6*w, -9*u-9*q+.2*math.sin(f*.3))) @ at_tip(POINT, Matrix.Rotation(math.radians(-10*u-12*q), 4, 'Y') @ R0, T_, 'I', .55, .55)
-        Hand(FR, pose, where, 3, vis=lambda f: 7 < f < 45)
+            u = 1-out3(ramp(f, 4, 23)); q = in2(ramp(f, 30, 44)); w = smooth(ramp(f, 24, 27))*(1-ramp(f, 27, 28.6)); return Matrix.Translation((26*u+30*q+.9*w-.5*ramp(f, 27, 28.4)*(1-q), -12*u-9*q-1.6*w, -9*u-9*q+.2*math.sin(f*.3))) @ at_tip(POINT, Matrix.Rotation(math.radians(-10*u-12*q), 4, 'Y') @ R0, T_, 'I', .55, .55)
+        Hand(FR, pose, where, 3, vis=lambda f: 3 < f < 45)
     global WHERE; WHERE = dict(t0=(L[2, 0][0], (0, 0, DEP)), t1=(L[2, 4][0], (L[2, 4][3], 0, DEP)), top=(L[2, 0][0], (0, SZ*TYPE_K, DEP)), tip=(L[1, 4][0], (L[1, 4][3]*.5, 1., DEP)))
-    pc = path_cam([(-3, (-3.2, -D0+1.5, -1.8), (.1, 0, -1.9), 0., 50, 8.), (22, (-2.9, -D0+2.5, -1.7), (.1, 0, -1.8), 0., 50, 8.), (30, (-2.2, -D0+5, -1.6), (.2, 0, -1.7), -1.2, 50, 8.), (44, (-1.6, -D0+3, -1.5), (0, 0, -1.6), 0., 50, 8.), (57, (-1.4, -D0+4, -1.7), (0, 0, -1.7), 0., 50, 8.), (66, (-2.4, -27, -7.), (-3.6, 0, -6.2), -5., 46, 7.), (75, (-3.8, -17, -9.), (-3.6, -2., -11.5), -10., 40, 7.), (87, (-4.6, -13, -17.), (-3.0, -8., -33.), -16., 34, 7.)])
+    pc = path_cam([(-3, (-3.2, -D0+1.5, -1.8), (.1, 0, -1.9), 0., 50, 8.), (22, (-2.9, -D0+2.5, -1.7), (.1, 0, -1.8), 0., 50, 8.), (30, (-2.2, -D0+5, -1.6), (.2, 0, -1.7), -1.2, 50, 8.), (44, (-1.6, -D0+3, -1.5), (0, 0, -1.6), 0., 50, 8.), (61, (-1.4, -D0+4, -1.7), (0, 0, -1.7), 0., 50, 8.), (69, (-2.4, -27, -7.), (-3.6, 0, -6.2), -5., 46, 7.), (77, (-3.8, -17, -9.), (-3.6, -2., -11.5), -10., 40, 7.), (87, (-4.6, -13, -17.), (-3.0, -8., -33.), -16., 34, 7.)])
     def fn(f):
-        k = pc(f); X, Y, Z, *_ = dee(f); u = smooth(ramp(f, 60, 70)); d = np.array([X+1.1, -Z-.3, Y+.9]); a = np.array(k['at']); a = a*(1-u)+d*u; k['at'] = tuple(a); k['focus'] = tuple(np.array([0, -.2, -1])*(1-u)+d*u)
-        if u > 0: v = smooth(ramp(f, 64, 84)); q = np.array([X+1.6, -Z-9.5+3.*v, Y+1.5+6*v]); k['loc'] = tuple(np.array(k['loc'])*(1-u)+q*u)
+        k = pc(f); X, Y, Z, *_ = dee(f); u = smooth(ramp(f, 63, 72)); d = np.array([X+1.1, -Z-.3, Y+.9]); a = np.array(k['at']); a = a*(1-u)+d*u; k['at'] = tuple(a); k['focus'] = tuple(np.array([0, -.2, -1])*(1-u)+d*u)
+        if u > 0: v = smooth(ramp(f, 67, 84)); q = np.array([X+1.6, -Z-9.5+3.*v, Y+1.5+6*v]); k['loc'] = tuple(np.array(k['loc'])*(1-u)+q*u)
         return k
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.08, sat=1.02)
