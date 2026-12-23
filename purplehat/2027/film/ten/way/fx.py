@@ -1,6 +1,7 @@
 """The frame plays along: it is pulled long where the arrow points; it is water when we go in; and at "halfway" only the lower half of it is there."""
 from ten.fx import *
 import numpy as np, cv2
+from ten.way.ink import put_right
 def pull(A, k):
     """The picture stretched downwards, k 0..1: every line smears towards the way we go."""
     if k <= .01: return A
@@ -32,5 +33,6 @@ def picture(A, s, t, P=None):
     if s == 'w03_high' and t < 7: return cloud(A, 132+t)
     if s == 'w05_water' and t > 60: return sheet(A, t-66, in3(ramp(t, 60, 65.5)))
     if s == 'w06_walk' and t < 13: return sheet(A, t, (1-ramp(t, 0, 13))**1.6)
+    if s == 'w09_mark': return put_right(A, t)
     if s == 'w07_half' and t < 42: return bars(A, lambda u: ((edge(max(u, 0.))+2300)/2, (2300-edge(max(u, 0.)))/2, 0), t, WHITE, P)
     return A
