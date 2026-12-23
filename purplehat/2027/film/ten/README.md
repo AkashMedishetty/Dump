@@ -67,7 +67,7 @@ The story ads and the two dated films (`hi twoam miccheck lamp committee firstpa
 
 ## The second batch: the rest of 2027
 
-From the 52-week calendar. Each has its `TREATMENT.md`; lengths 12 to 26 seconds; same tools, look, checks and steps. Greetings are respectful and need no jokes; the studies and craft films are story films (see above).
+How to work on one of them: `HELPER.md`. From the 52-week calendar. Each has its `TREATMENT.md`; lengths 12 to 26 seconds; same tools, look, checks and steps. Greetings are respectful and need no jokes; the studies and craft films are story films (see above).
 
 | Folder | Film | For |
 |---|---|---|

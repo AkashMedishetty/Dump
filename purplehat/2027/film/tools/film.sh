@@ -18,5 +18,5 @@ words) half $2 $3;;
 plan) $P reels/quick.py half series $2 $W/f1 | head -1;;
 render) for k in $(seq 1 $N); do BLOCK=8 THREADS=1 HOURS=9 $P reels/quick.py render series $W/f1 > $W/f1/r$k.log 2>&1 & sleep .3; done; wait; echo rendered;;
 finish) parts $LAST $P reels/quick.py join series $W/f1; node ten/type/type.js $W/fw 1080 0 $END; parts $END $P ten/caps.py $W/f1/jpg $W/fw $W/fc; ls $W/fc | wc -l; $P tools/flicker.py $W/fc $END; $P ten/$FILM/sound.py $W/final.wav > /dev/null 2>&1
-  bash tools/enc.sh $W/fc $W/final.wav $W/final.mp4 20; sound $W/final.mp4; ffprobe -v error -select_streams v -count_packets -show_entries stream=width,height,nb_read_packets,pix_fmt -show_entries format=duration,size -of default=nw=1 $W/final.mp4; $P tools/sheet.py $W/fc $W/final-a.jpg 190 12 12;;
+  C=${CRF:-21}; bash tools/enc.sh $W/fc $W/final.wav $W/final.mp4 $C; while [ $(stat -c %s $W/final.mp4) -gt ${MAX:-27000000} ] && [ $C -lt 25 ]; do C=$((C+1)); bash tools/enc.sh $W/fc $W/final.wav $W/final.mp4 $C; done; echo "crf $C"; sound $W/final.mp4; ffprobe -v error -select_streams v -count_packets -show_entries stream=width,height,nb_read_packets,pix_fmt -show_entries format=duration,size -of default=nw=1 $W/final.mp4; $P tools/sheet.py $W/fc $W/final-a.jpg 190 12 12;;
 esac
