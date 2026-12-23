@@ -7,4 +7,4 @@ WORD = {}; NAME = {}
 STILL = ((390, 445),)
 HITS = ((210, 1.1), (352, .5)); CALM = ((0, 8), (384, 450), (472, 480))
 INK = dict(u1_wind=lambda t: float(t < 19), u2_straight=0, u3_caught=0, u4_saw=0, u5_snap=0, u6_down=0, u7_all=0, u8_spool=1)
-FLOOR = dict(u6_down=(1120, 1500, .20), u2_straight=(1180, 1420, .16))          # ten/caps.py: below the words the picture steps back
+FLOOR = dict(u2_straight=(1180, 1420, .16))          # ten/caps.py: below the words the picture steps back

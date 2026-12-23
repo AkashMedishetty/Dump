@@ -15,13 +15,13 @@ const act = {
   u4_saw(t) {                // both halves saw against each other, along with the threads
     const k = ramp(t, 3, 8) * (1 + ramp(t, 20, 38)), d = 9 * k * sin(PI * t / 5); pre('caught', i => ({ dx: d, dy: 2 * k * sin(t * 2.3 + i) })); stay(i => ({ dx: -d, dy: 2 * k * sin(t * 2.1 + i + 3) })) },
   u5_snap(t) {               // the word is cut as well: it drops out. Silence. Then what one shouts on every roof here
-    if (t < 9) { pre('caught', i => ({ dx: -26 * t, dy: 6 * t * t, r: -5 * t })); stay(i => ({ dx: 14 * t, dy: 4 * t * t - 10 * t, r: 4 * t })) }
-    if (t >= 11) { g.save(); g.font = '76px S'; g.fillStyle = RED; g.globalAlpha = ramp(t, 11, 13); g.textAlign = 'right'; g.fillText('Kaatey.', X1, 1392); g.restore() } },
+    if (t < 6) { pre('caught', i => ({ dx: -30 * t, dy: 20 * t * t, r: -6 * t })); stay(i => ({ dx: 16 * t, dy: 20 * t * t - 12 * t, r: 5 * t })) }
+    if (t >= 6) { g.save(); g.font = '76px S'; g.fillStyle = RED; g.globalAlpha = 1; g.textAlign = 'right'; g.fillText('Kaatey.', X1, 1392); g.restore() } },
   u6_down(t, n) {            // "everyone" rises letter by letter like the hands; "looks" turns its face upwards
-    const lx = LX, y1 = Y0 - FS * .92, hop = i => -16 * Math.abs(sin(t * .16 + i * .8)) * ramp(t, 50, 62) * (1 - ramp(t, 92, 104)), out = fade(t, n, 7);
+    const lx = LX, YU = 545, y1 = YU - FS * .92, hop = i => -16 * Math.abs(sin(t * .16 + i * .8)) * ramp(t, 50, 62) * (1 - ramp(t, 92, 104)), out = fade(t, n, 7);
     word('everyone', X1 - wid('everyone', X(FS)), y1, FS, i => { const u = back(ramp(t, 30 + i * 2.2, 40 + i * 2.2), 2); return u <= 0 ? null : { sy: Math.max(.02, u), a: out, dy: hop(i) - 40 * (1 - out) } });
-    pre('looks', i => { const u = back(ramp(t, 52 + i * 1.6, 60 + i * 1.6), 1.6); return u <= 0 ? null : { r: 78 * (1 - u), a: Math.min(out, ramp(t, 52 + i * 1.6, 55 + i * 1.6)), dy: hop(i + 3) - 40 * (1 - out) } });
-    stay(i => { const u = back(ramp(t, 62 + i * 2, 70 + i * 2), 2.6); return u <= 0 ? null : { dy: 90 * (1 - u) + hop(i + 8) - 40 * (1 - out), a: Math.min(out, ramp(t, 62, 65)) } }) },
+    word('looks', LX - wid('looks ', X(FS)), YU, FS, i => { const u = back(ramp(t, 52 + i * 1.6, 60 + i * 1.6), 1.6); return u <= 0 ? null : { r: 78 * (1 - u), a: Math.min(out, ramp(t, 52 + i * 1.6, 55 + i * 1.6)), dy: hop(i + 3) - 40 * (1 - out) } });
+    word('up', LX, YU, FS, i => { const u = back(ramp(t, 62 + i * 2, 70 + i * 2), 2.6); return u <= 0 ? null : { dy: 90 * (1 - u) + hop(i + 8) - 40 * (1 - out), a: Math.min(out, ramp(t, 62, 65)) } }) },
   u7_all(t, n) {             // the mark is in the sky; the rest is a greeting
     const o = 1 - smooth(ramp(t, 94, 100)); if (o <= 0) return; g.save(); g.globalAlpha = o; g.font = '92px X'; const s = 'Happy Sankranti', w = g.measureText(s).width; g.restore();
     word(s, 540 - w / 2, 1180, 92, i => { const u = back(ramp(t, 40 + i * .9, 48 + i * .9), 2.); return u <= 0 ? null : { dy: 60 * (1 - u), a: Math.min(o, ramp(t, 40 + i * .9, 43 + i * .9)) } });
@@ -29,7 +29,7 @@ const act = {
   u8_spool(t) { stay(i => { const u = back(ramp(t, 6 + i * 2, 14 + i * 2), 2); return u <= 0 ? null : { dy: 70 * (1 - u), a: ramp(t, 6 + i * 2, 9 + i * 2) } }) },
 };
 // The pill: how high we are. Dry to the end.
-const K = [[0, 0], [16, 0], [50, 14], [66, 18], [90, 60], [115, 150], [130, 213], [172, 214], [210, 214], [240, 206], [270, 96], [300, 34], [337, 16], [346, 17], [372, 180], [388, 300]];
+const K = [[0, 0], [16, 0], [50, 14], [66, 18], [90, 60], [115, 150], [130, 213], [172, 214], [210, 214], [239, 206], [239.9, 30], [270, 21], [300, 18], [337, 16], [346, 17], [372, 180], [388, 300]];
 const high = f => { for (let i = 1; i < K.length; i++) if (f < K[i][0]) return mix(K[i - 1][1], K[i][1], ramp(f, K[i - 1][0], K[i][0])); return 300 };
 function over(f, s, t) {
   if (f > 455) return; const k = back(ramp(f, 14, 21), 1.6) * (1 - smooth(ramp(f, 446, 453))) * (1 + .10 * kick(f, 210, 3.5) * cos((f - 210) * .8)); if (k <= 0) return; g.font = PF; const v = high(f), str = f >= 218 && f < 344 ? ' m up, no strings' : ' m up', n = f >= 218 && f < 344 ? smooth(ramp(f, 218, 223)) * (1 - smooth(ramp(f, 338, 344))) : 0;

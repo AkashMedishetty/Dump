@@ -204,13 +204,13 @@ def by_object(name, cols, rough, through=0., **k):
     return m
 def arms(AZ=None, EL=None, far=42000., n=6):
     """Raised arms as meshes: a hand (fingers towards +z), wrist at (0, 0, 0), forearm, a loose sleeve with folds down to z = -95."""
-    q = np.load(os.path.join(os.path.dirname(__file__), '..', '..', 'room', 'hand.npz')); QF = q['faces']; g = np.random.default_rng(5); out = []; sk = by_object('h-skins', SKINS, .48, spec=.4, sss=.35, sss_radius=(1, .3, .15)); sl = by_object('h-sleeve', SLEEVES, .85, .30, spec=.1)
-    nodes(sk).inputs['Subsurface Scale'].default_value = .4
-    if AZ is not None: sk, sl = air(sk, AZ, EL, far), air(sl, AZ, EL, far)
+    q = np.load(os.path.join(os.path.dirname(__file__), '..', '..', 'room', 'hand.npz')); QF = q['faces']; g = np.random.default_rng(5); out = []; sk = by_object('h-skins', SKINS, .48, spec=.4, sss=.7, sss_radius=(1, .3, .15)); sl = by_object('h-sleeve', SLEEVES, .85, .30, spec=.1)
+    nodes(sk).inputs['Subsurface Scale'].default_value = .8; bg = by_object('h-bangle', ('#D9A23A', '#2A64EE', '#F4F6FB', '#E0B04C'), .22, spec=.7)
+    if AZ is not None: sk, sl, bg = air(sk, AZ, EL, far), air(sl, AZ, EL, far), air(bg, AZ, EL, far)
     for i in range(n):
         c = (.12, .45, .0, .70, .28, .9)[i % 6]; H = (q['open']*(1-c)+q['curl']*c).astype(float); lo = H[H[:, 1] < H[:, 1].min()+1.2]; w = lo.mean(0); H = H-w; H = np.stack([H[:, 0]*(-1 if i % 2 else 1), -H[:, 2], H[:, 1]], 1); fs = QF if not i % 2 else QF[:, ::-1]; m = 28; a = np.linspace(0, 2*math.pi, m, endpoint=False); rx, ry = np.ptp(lo[:, 0])/2*.98, np.ptp(lo[:, 2])/2*.98
         def tub(z0, z1, k, fr, fold=0.): V = np.array([[(fr(u)[0]+fold*(.5*math.sin(3*t+23*u+i)*math.sin(19*u+2*i)+.35*math.sin(5*t-31*u)))*math.cos(t), (fr(u)[1]+fold*(.5*math.sin(3*t+23*u+i)*math.sin(19*u+2*i)+.35*math.sin(5*t-31*u)))*math.sin(t), z0+(z1-z0)*u+fold*.4*math.sin(2*t+20*u)] for u in np.linspace(0, 1, k) for t in a]); return V, [(j*m+t, (j+1)*m+t, (j+1)*m+(t+1) % m, j*m+(t+1) % m) for j in range(k-1) for t in range(m)]
-        f0 = g.uniform(-21, -8); A_ = tub(.8, -26, 10, lambda u: (rx+1.3*u, ry+1.6*u)); B_ = tub(f0, -95, 46, lambda u: (rx+1.6+4.2*u**.6, ry+1.8+4.0*u**.6), .9); o = merged('arm', [(H, [tuple(f) for f in fs], 0), (*A_, 0), (*B_, 1)], [sk, sl]); out.append(o.data); bpy.data.objects.remove(o)
+        f0 = g.uniform(-21, -8); A_ = tub(.8, -26, 10, lambda u: (rx+1.3*u, ry+1.6*u)); B_ = tub(f0, -95, 46, lambda u: (rx+1.6+4.2*u**.6, ry+1.8+4.0*u**.6), .9); slim = i % 2; B_ = tub(f0-(7 if slim else 0), -95, 46, lambda u: (rx+(1.0 if slim else 1.6)+4.2*u**.6, ry+(1.2 if slim else 1.8)+4.0*u**.6), .6 if slim else .9); ring_ = [tube_mesh([((rx+.75+.05*z_)*math.cos(t), (ry+.75+.05*z_)*math.sin(t), -2.6-1.05*z_+.35*math.sin(t+z_)) for t in np.linspace(0, 2*math.pi, 30)], .30, 8, 1) for z_ in range(5 if i % 4 == 1 else 3)] if slim else []; o = merged('arm', [(H, [tuple(f) for f in fs], 0), (*A_, 0), (*B_, 1)]+[(*q_, 2) for q_ in ring_], [sk, sl, bg]); out.append(o.data); bpy.data.objects.remove(o)
     return out
 def raise_(F, spots, M_, seed=2, reach=None):
     """Put arms at spots [(x, y, z of the wrist, turn, scale)], each waving a little; reach(f, i) -> cm higher."""
