@@ -4,7 +4,7 @@ from mathutils import noise as mn
 A = START['c05_out']; BOUNCES = (4, 2); Y1 = 60.; W_ = 92.
 def hills():
     """Ridge behind ridge, each a little bluer and paler than the one before."""
-    R = ((900, -260, 90, '#8C6A2C', .0), (2600, -330, 190, '#51679A', .0), (5200, -330, 420, '#3F66C4', 0), (9500, -260, 760, '#5E8AE6', 0), (16000, -100, 1300, '#8FB2F5', 0), (26000, 250, 2000, '#BFD0F5', 0))
+    R = ((900, -260, 90, '#2E58C8', .0), (2600, -330, 190, '#3868DA', .0), (5200, -330, 420, '#4F80EA', 0), (9500, -260, 760, '#7AA3F4', 0), (16000, -100, 1300, '#A9C5FA', 0), (26000, 250, 2000, '#D3E0FB', 0))
     for i, (y, z0, h, c, _) in enumerate(R):
         n = 260; w = y*2.6+2500; V = []; F = []
         for a in range(n+1): x = (a/n-.5)*w; z = z0+h*(.5+.85*mn.fractal(Vector((x/(y*.42+500)+i*9.1, i*3.7, 0)), 1., 2.1, 6)); V += [(x, y, -9000 if i > 1 else -1500), (x, y, z)]
@@ -20,7 +20,7 @@ def windcloth(FR, T_, mat):
     n, m = len(v), nx; F = [(i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j) for i in range(n-1) for j in range(m-1)]; o = mesh_obj('cloth', S(T_(FR[0])), F, mat, True); shape_anim(o, FR, [S(T_(f)) for f in FR]); md = o.modifiers.new('s', 'SUBSURF'); md.levels = md.render_levels = 1; return o
 smooth_ = lambda x: np.clip(x, 0, 1)**2*(3-2*np.clip(x, 0, 1))
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(32); deep_rays(8, 8); s = daylight(az=152, el=14, power=5.6, hex_='#FFC478', sky_hex='#4F86F5', sky=.62, angle=.6, low='#FFD9AE'); hills(); grass()
+    FR = list(F); T_ = lambda f: f-A; cam = begin(32); deep_rays(8, 8); s = daylight(az=152, el=14, power=9.5, hex_='#FFC478', sky_hex='#4F86F5', sky=.62, angle=.6, low='#FFD9AE'); evening(k=.85); hills(); grass()
     g_ = mesh_obj('ground', [(x, y, -76-(max(0, y-140)**1.25)*.28-1) for y in np.linspace(-300, 700, 40) for x in (-900, 900)], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(39)], principled('c-earth', '#8A6A2E', rough=.9, spec=.1), True)
     ln = linen('c-linen5', wrinkle=.8, crease=44., through=.22); windcloth(FR, T_, ln)
     wd = walnut('c-pole', axis=2); th = principled('c-wire', '#1A1430', rough=.6); bu = emission('c-bulb', '#FFC56B', 9.); P = []; Q = []
