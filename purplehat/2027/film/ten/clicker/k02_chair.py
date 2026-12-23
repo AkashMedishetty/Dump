@@ -11,4 +11,4 @@ def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(70); corner(S, True, 2); t0 = FOLD-A
     def fold(f): t = T_(f); return clamp(.985*in3(ramp(t, t0, t0+5)), 0, 1)-(.10*math.exp(-(t-t0-5)/2.)*abs(math.sin((t-t0-5)*1.1)) if t > t0+5 else 0)
     lean = lambda f: .05*smooth(ramp(T_(f), 8, 15))*(1-smooth(ramp(T_(f), 30, 40)))-.035*smooth(ramp(T_(f), t0-7, t0-1))*(T_(f) < t0+2); chair(FR, base(0, 0, math.radians(-90+24)), fold, lean)
-    shoulder(cam, FR, A, S, mid=.50, size=1.95, side=6., x=.50, y=.41, lens=70., snaps=((30, 1.34, .0, .16), (t0+3, 1/1.24, .0, -.12)), fstop=1.1, seed=2.2, sway=1., up=.06); return None, lambda f: dict(bloom=.10, vig=.16, contrast=1.10, sat=1.03)
+    shoulder(cam, FR, A, S, mid=.50, size=2.35, side=6., x=.50, y=.345, lens=70., snaps=((30, 1.42, .0, .10), (t0+3, 1/1.34, .0, -.08)), fstop=1.1, seed=2.2, sway=1., up=.06); return None, lambda f: dict(bloom=.10, vig=.16, contrast=1.10, sat=1.03)

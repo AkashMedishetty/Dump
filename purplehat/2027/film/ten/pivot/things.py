@@ -39,24 +39,33 @@ def yaw_at(f):
 def jam(f, more=0.):
     """Pose of the sofa between the walls."""
     k = sum(.9*c*math.exp(-(f-a)/2.)*math.cos((f-a)*2.1) for a, s, c in THUDS if f >= a); worse = 1.6*sum(1 for a, s, c in THUDS if f >= a and a >= 100); return Matrix.Translation((0, CY-92., 76.+.35*k)) @ Matrix.Rotation(math.radians(yaw_at(f)), 4, 'Z') @ Matrix.Rotation(math.radians(-(TILT+worse+.6*k)), 4, 'Y') @ Matrix.Rotation(math.radians(-9.), 4, 'X') @ Matrix.Translation((0, 0, -HT/2))
+RD, Y0 = 176., -304.                                                                         # the round platform that stands still; the upper edge of the stairs
+def slab_(name, poly, z0, z1, mat, parent=None, bevel=.5):
+    """A body from its plan (points in x, y; corners may be hollow)."""
+    P = [tuple(p) for p in poly]; n = len(P); o = mesh_obj(name, [(x, y, z0) for x, y in P]+[(x, y, z1) for x, y in P], [tuple(range(n))[::-1], tuple(range(n, 2*n))]+[(i, (i+1) % n, n+(i+1) % n, n+i) for i in range(n)], mat, False, parent); import bmesh; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(o.data); bm.free()
+    if bevel: m = o.modifiers.new('b', 'BEVEL'); m.width = bevel; m.segments = 3; m.limit_method = 'ANGLE'; m.angle_limit = math.radians(40)
+    return o
+def arc_(r, x0, x1, sgn=-1, n=40): return [(x, CY+sgn*math.sqrt(max(r*r-x*x, 0))) for x in np.linspace(x0, x1, n)]
+def step_mat(): return principled('p-step', '#F4F5F8', rough=.42, spec=.35)
+def niche(parent=None):
+    """What stays with the sofa: a round floor, the wall behind and a piece of wall on either side. The sofa hits these."""
+    pl = plaster_('p-plaster', '#F6F6F4', '#E8EBF1', .5, up=.5, spec=.2); lathe('disc', [(0, 0), (RD-1.2, 0), (RD-.3, -.5), (RD, -1.4), (RD, -14), (0, -14)], step_mat(), 160, parent, (0, CY, 0)); lathe('rim', [(RD-1.6, .02), (RD-.7, .06), (RD-.2, -.3)], brass_(), 160, parent, (0, CY, 0)); T = 14.
+    for s in (-1, 1): slab_('cheek', [(s*HW, CY)]+[(s*x, y) for x, y in arc_(RD, HW, HW+T, -1, 10)]+[(s*(HW+T), CY)], -2, 760, pl, parent)
+    rbox('back', 2*HW+1, 12, 770, .5, pl, loc=(0, CY+6, 375), parent=parent)
 def stairs(B, steps=5):
-    """White walls, white steps with a brass edge, a rail. Everything hangs on B, which turns."""
-    pl = plaster_('p-plaster', '#F6F6F4', '#E8EBF1', .5, up=.5, spec=.2); st = principled('p-step', '#F4F5F8', rough=.38, coat=.2, coat_rough=.15, spec=.4); br = brass_(); bl = principled('p-skirt', '#1C55EE', rough=.45, spec=.35); W = HW; y0 = -245.; D, H = 29., 16.5; low = -H*(steps+1); yl = y0-D*steps
-    for s in (-1, 1):
-        w = rbox('wall', 14, 330, 760, .6, pl, loc=(s*(W+7), y0+140-85, 380+low), parent=B); rbox('skirt', .8, 330-6, 12, .2, bl, loc=(s*(W-.4), y0+58-3+0, 6.), parent=B) if False else None
-    rbox('landing', 2*W, y0*-1-4, 14, .5, st, loc=(0, y0/2-2+0, -7.2), parent=B)
-    for i in range(steps+1): z = -H*i; rbox('step', 2*W, D+3, H+(1 if i else 0), .5, st, loc=(0, y0-D*(i-1)-D/2-D+0, z-H/2), parent=B) if i else None; rbox('nose', 2*W-.2, 1.5, .5, .15, br, loc=(0, y0-D*i+.9 if i else y0+1.2, z-.12), parent=B)
-    rbox('lower', 2*W, 160, 14, .5, st, loc=(0, yl-80-D+2, low-7), parent=B)
-    R = [(W-7, y0-D*.6, 88-H*.6), (W-7, y0-D*1.6, 88-H*1.6), (W-7, y0-D*steps, 88-H*steps), (W-7, yl-60, 88-H*steps)]; tube('rail', [tuple(p) for p in bez(*R, n=20)], 2.1, br, 24, 8, B); [tube('arm', [(W-7, y, z-1.5), (W-7, y, z-8), (W, y, z-9)], .7, br, 14, 4, B) for y, z in ((y0-D*1.2, 88-H*1.2), (y0-D*3.5, 88-H*3.5), (yl-30, 88-H*steps))]; return low
-def pivot_wall(parent, hex_='#F6F6F4', low='#E8EBF1', name='p-back'):
-    """The wall behind the sofa; it stands on the disc of the turntable."""
-    w = rbox('pivot', 2*HW-1.2, 10, 460, .8, plaster_(name, hex_, low, .5, up=.5, spec=.2), loc=(0, CY+5, 230), parent=parent); return w
+    """The staircase: it begins outside the round platform. White walls, white steps with a brass edge, a rail. Everything hangs on B, which turns."""
+    pl = plaster_('p-plaster', '#F6F6F4', '#E8EBF1', .5, up=.5, spec=.2); st = step_mat(); br = brass_(); W, T = HW, 14.; D, H = 29., 16.5; low = -H*(steps+1); yl = Y0-D*steps
+    for s in (-1, 1): slab_('wall', [(s*x, y) for x, y in arc_(RD+.8, W, W+T, -1, 10)]+[(s*(W+T), Y0-116), (s*W, Y0-116)], low-14, 760, pl, B)
+    slab_('landing', arc_(RD+.8, -W, W)+[(W, Y0), (-W, Y0)], -14, -.1, st, B, .2)
+    for i in range(1, steps+1): z = -H*i; rbox('step', 2*W, D+3, H+1, .5, st, loc=(0, Y0-D*i+D/2+1.5, z-H/2-.4), parent=B); rbox('nose', 2*W-.2, 1.5, .5, .15, br, loc=(0, Y0-D*i+.9, z-.1), parent=B)
+    rbox('nose', 2*W-.2, 1.5, .5, .15, br, loc=(0, Y0+.9, -.1), parent=B); rbox('lower', 2*W, 170, 14, .5, st, loc=(0, yl-84, low-7), parent=B)
+    R = [(W-7, Y0-D*.6, 88-H*.6), (W-7, Y0-D*1.6, 88-H*1.6), (W-7, Y0-D*steps, 88-H*steps), (W-7, yl-60, 88-H*steps)]; tube('rail', [tuple(p) for p in bez(*R, n=20)], 2.1, br, 24, 8, B); [tube('arm', [(W-7, y, z-1.5), (W-7, y, z-8), (W, y, z-9)], .7, br, 14, 4, B) for y, z in ((Y0-D*1.2, 88-H*1.2), (Y0-D*3.5, 88-H*3.5), (yl-30, 88-H*steps))]; return low
 def seats(B, rows=6, cols=7):
     """The hall on the other side: backs of chairs, seen from behind once the building has turned. They look at the sofa."""
     ve = velvet('p-velvet', '#1238D8', '#8FB2FF'); fr = principled('p-frame', '#F4F6FB', rough=.35, coat=.4); V, F = pillow(46., 44., 5., 0., 1, 40, 40, 5); me = link_out(mesh_obj('sb', V, F, ve, True)); fl = link_out(rbox('sh', 47., 3.4, 45., 1.6, fr)); FLOOR = -84.
     for r in range(rows):
         for c in range(cols): x = (c-(cols-1)/2)*56.+(28 if r % 2 else 0); y = 2*CY*-1*0+CY+300+88.*r; e = empty('seat', (x, y, FLOOR+66), B); a = link(bpy.data.objects.new('a', me), e); a.location = (0, -2, 0); b = link(bpy.data.objects.new('b', fl), e); b.location = (0, 2.2, 0)
-    mesh_obj('hall', [(-700, CY+150, FLOOR), (700, CY+150, FLOOR), (700, CY+1200, FLOOR), (-700, CY+1200, FLOOR)], [(0, 1, 2, 3)], principled('p-hall', '#1740C8', rough=.6, spec=.3), False, B); rbox('stage', 900, 270, 10, .6, principled('p-stage', '#F2F4F9', rough=.30, coat=.3, coat_rough=.1, spec=.4), loc=(0, CY+135+14, -5.2), parent=B); rbox('apron', 900, 4, 80, .4, principled('p-apron', '#1C55EE', rough=.5), loc=(0, CY+286, -44), parent=B)
+    mesh_obj('hall', [(-700, CY+150, FLOOR), (700, CY+150, FLOOR), (700, CY+1200, FLOOR), (-700, CY+1200, FLOOR)], [(0, 1, 2, 3)], principled('p-hall', '#1740C8', rough=.6, spec=.3), False, B); slab_('stage', [(-460, CY+2)]+[(-RD-.8, CY+2)]+arc_(RD+.8, -RD-.7, RD+.7, 1, 90)+[(RD+.8, CY+2), (460, CY+2), (460, CY+286), (-460, CY+286)], -14, -.1, step_mat(), B, .3); rbox('apron', 920, 4, 72, .4, principled('p-apron', '#1C55EE', rough=.5), loc=(0, CY+288, -48), parent=B)
 def lectern(front=True):
     """Walnut board on a white body, our mark on the front. Origin: floor under its middle; the speaker stands at +y."""
     r = empty('lectern'); wn = walnut('p-walnut', axis=0); wh = principled('p-lwhite', '#F6F7FB', rough=.34, coat=.4, coat_rough=.12, spec=.45); bl = principled('p-lblue', '#1C55EE', rough=.32, coat=.5, coat_rough=.1); rbox('body', 56, 38, 100, 2.4, bl, 6, loc=(0, 0, 53), parent=r); rbox('foot', 66, 48, 5, 1.2, wh, loc=(0, 0, 2.5), parent=r); t = rbox('top', 70, 52, 5, 1.6, wn, 6, loc=(0, 1, 109), parent=r); t.rotation_euler = (math.radians(12), 0, 0); rbox('lip', 70, 2.4, 5, .7, wn, loc=(0, -25.6, 106.5), parent=r); tube('goose', [tuple(p) for p in bez((14, 10, 112), (14, 9, 126), (12, 2, 138), (8, -7, 143), n=14)], .5, brass_(), 14, 4, r); lathe('mic', [(0, 0), (1.0, .2), (1.3, 1.6), (1.2, 4.), (0, 4.6)], rubber('p-foam', '#0A0E22', .9), 32, r, (8, -7, 141)).rotation_euler = (math.radians(60), 0, 0)
@@ -71,12 +80,14 @@ def Euler_(a): from mathutils import Euler; return Euler(tuple(a)).to_matrix().t
 def sunlight(power=6.0, az=-112., el=41., at_=(10, CY-70, 60), bars=(4, 5), pitch=(66., 88.), sky=.95, seed=3, leaves=46):
     """Late morning through a tall window on the lens's side: panes of sun over wall, sofa and steps."""
     s_ = daylight(az=az, el=el, power=power, hex_='#FFEFD6', sky_hex='#B9CCFF', sky=sky, angle=.5); w, l = gobo(s_, at_, 560, bars, pitch, 5., leaves, seed, 60., (0, 0), 900.); return s_, w, l
+def shown(root, FR, on):
+    """Everything that hangs on root is only there while on(f)."""
+    for o in [root]+list(root.children_recursive):
+        if o.type != 'EMPTY': bake(o, FR, [o.matrix_basis.copy()]*len(FR), [bool(on(f)) for f in FR])
 def set_piece(FR, t0):
-    """What a talk needs: a low table with three glasses, a floor lamp on either side, a ring of light on the wall. Each jumps up on its beat."""
+    """What a talk needs: a low table with three glasses and a ring of light on the wall. Each jumps up on its beat."""
     br = brass_(); wh = principled('p-lwhite', '#F6F7FB', rough=.34, coat=.4, coat_rough=.12, spec=.45); pop = lambda f, a: max(.015, back(ramp(f, a-5, a+2), 1.5)); X = CY-150.
     t = empty('table'); lathe('top', [(0, 36.4), (31, 36.4), (32, 36.0), (32, 34.6), (31, 34.2), (0, 34.2)], wh, 112, t); lathe('leg', [(1.6, 34.2), (1.6, 3.), (2.4, 1.6), (15, 1.0), (16, .4), (16, 0), (0, 0)], br, 72, t); g = principled('p-glass', '#FFFFFF', rough=.02, trans=1., ior=1.46, spec=.5); wa = principled('p-water', '#BFD6FF', rough=.03, trans=1., ior=1.33)
     for x, y in ((-14, 4), (3, -9), (15, 8)): lathe('glass', [(0, .8), (3.0, .8), (3.3, 11.6), (3.45, 11.6), (3.2, 0), (0, 0)], g, 48, t, (x, y, 36.4)); lathe('water', [(0, .85), (2.95, .85), (3.14, 8.), (0, 8.)], wa, 48, t, (x, y, 36.4))
-    bake(t, FR, [Matrix.Translation((0, X, .5)) @ Matrix.Diagonal((1, 1, pop(f, t0), 1)) for f in FR], [f > t0-5 for f in FR])
-    for i, x in enumerate((-1, 1)):
-        a = t0+6+4*i; l = empty('lamp'); lathe('foot', [(0, 2.2), (15, 1.6), (16, .6), (16, 0), (0, 0)], wh, 72, l); lathe('stem', [(1.0, 1.), (1.0, 150)], br, 28, l); s = glow('p-shade%d' % i, '#FFDFAE', FR, lambda f: 5.2*smooth(ramp(f, a, a+4))); lathe('shade', [(17, 146), (17.4, 146.2), (13.4, 176), (13, 176)], s, 72, l); bake(l, FR, [Matrix.Translation((x*(HW-21), CY-54., .5)) @ Matrix.Diagonal((1, 1, pop(f, a), 1)) for f in FR], [f > a-5 for f in FR])
-    r = 84.; ring = glow('p-ring', '#FFF1D8', FR, lambda f: 7.5*smooth(ramp(f, t0-6, t0+2))); P = [(r*math.cos(q), CY-2.2, 142+r*math.sin(q)) for q in np.linspace(0, 2*math.pi, 121)]; tube('halo', P, 1.7, ring, 16, 2)
+    bake(t, FR, [Matrix.Translation((0, X, .5)) @ Matrix.Diagonal((1, 1, pop(f, t0), 1)) for f in FR]); shown(t, FR, lambda f: f > t0-5)
+    r = 84.; ring = glow('p-ring', '#FFF1D8', FR, lambda f: 7.5*smooth(ramp(f, t0-6, t0+2))); P = [(r*math.cos(q), CY-1.6, 146+r*math.sin(q)) for q in np.linspace(0, 2*math.pi, 121)]; h = tube('halo', P, 1.7, ring, 16, 2); shown(h, FR, lambda f: f > t0-7)

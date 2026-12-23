@@ -30,7 +30,7 @@ def sound(f, t, out):
     else:
         c = play(f+'-chord', "chord(0, %d, %r, -8, .35, .9); keys(0, %r, %d, -14, .5, -7)" % (M+8, t['chord'], t['chord'][:3], M), M+16)[:F(M)+2*n]; c = c*min(3., rms(x[F(A)-F(14):F(A)])/rms(c[F(6):F(30)])); w = np.linspace(0, 1, n)[:, None]; c[:n] *= np.sin(w*np.pi/2); c[-n:] *= np.cos(w*np.pi/2); y = np.zeros((len(x)+F(M), 2), np.float32); y[:F(A)] = x[:F(A)]; y[F(A):F(A)+n] += x[F(A):F(A)+n]*np.cos(w*np.pi/2); y[F(A):F(A)+len(c)] += c[:len(y)-F(A)]; p = x[F(A):].copy(); p[:n] *= np.sin(w*np.pi/2); y[F(A+M):F(A+M)+len(p)] += p
     o, a, s_ = t['o'], t['ask'], t['sent']; at, pr = o['at'], o['press']; g = play(f+'-ask', "harp(0, %r, -7, -.3); harp(3, %r, -8, -.1); harp(8, %r, -8, .1); harp(11, %r, -9, .3); pop(%d, 7, -6); mar(%d, %r, -8); put('click', (K('ui/switch7', cut=.08), %d, -2, 0, -10), (K('metalClick', semis=7, cut=.06), %d, -12, .1, -10)); chime(%d, %r, -7, -.15, .9); chime(%d, %r, -5, .15, 1.2)" % (*a, at, at, a[1], pr, pr, pr+2, s_[0], pr+5, s_[1]), pr+40)
-    g *= 10**(-5/20); i = F(t['t0']); g = g[:len(y)-i]; y[i:i+len(g)] += g; y *= 10**(min(1.5, -14.1-loud(y))/20); sf.write(out, y, SR, subtype='FLOAT')                          # enc.sh limits the peaks; return int(round(len(y)/SR*24))
+    g *= 10**(-5/20); i = F(t['t0']); g = g[:len(y)-i]; y[i:i+len(g)] += g; y *= 10**(min(1.5, -14.1-loud(y))/20); sf.write(out, y, SR, subtype='FLOAT'); return int(round(len(y)/SR*24))                          # enc.sh limits the peaks
 def main(f, look=False):
     import cv2; t = T[f]; D = W+f+'/'; [os.makedirs(D+k, exist_ok=True) for k in ('src', 'new', 'out')]; mp4 = READY+t['file']+'.mp4'; n = int(run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', mp4]).strip().strip(','))
     keep = W+'before/'+t['file']+'.mp4'; os.makedirs(W+'before', exist_ok=True); os.path.exists(keep) or shutil.copy(mp4, keep)          # always start from the film as it was
@@ -69,7 +69,7 @@ def main(f, look=False):
                 d = px*sm((i-a0)/up)*(1-sm((i-(total-back))/(back-1))); q = D+'new/%04d.jpg' % i
                 if d < .3: continue
                 a = cv2.imread(q).astype(np.float32); a = cv2.warpAffine(a, np.float32([[1, 0, 0], [0, 1, -d]]), (1080, 1920), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101); os.remove(q); cv2.imwrite(q, np.uint8(np.clip(a, 0, 255)+.5), [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])
-        env = words('ending', e, t0, end, D+'w', t.get('ink', 0), t.get('halo', 1)); lay(D+'new', D+'w', D+'out', t0, end, env)
+        env = words('ending', e, t0, end, D+'w', t.get('ink', 0), t.get('halo', 1)); lay(D+'new', D+'w', D+'out', t0, end, dict(env, RAW='1'))
         for i in range(total): os.path.exists(O(i)) or link(D+'new/%04d.jpg' % i, O(i))
     assert len(glob.glob(D+'out/*.jpg')) == total, (len(glob.glob(D+'out/*.jpg')), total); m = sound(f, t, D+'s.wav'); assert m == total, (m, total)
     F = np.linspace(total-104 if 'cut' in t else t['t0']-6, total-1, 9).astype(int); I = [cv2.resize(cv2.imread(O(i)), (270, 480), interpolation=cv2.INTER_AREA) for i in F]; cv2.imwrite(W+f+'.jpg', np.hstack(I), [cv2.IMWRITE_JPEG_QUALITY, 90]); print(f, total, 'frames, sound', round(loud(__import__('soundfile').read(D+'s.wav')[0]), 1), 'LUFS')
