@@ -158,3 +158,92 @@ class Heads:
 def pose_lamp(l, FR, pan, tilt):
     """pan(f), tilt(f) in radians; tilt 0 hangs straight down."""
     bake(l.pan, FR, [Matrix.Rotation(pan(f), 4, 'Z') for f in FR]); bake(l.head, FR, [Matrix.Translation((0, 0, -3.45)) @ Matrix.Rotation(math.pi-tilt(f), 4, 'X') for f in FR])
+# ------------------------------------------------------------------ the wall of light: tiles of 50 cm
+GOLD_, WHT_, BLU_ = np.array([1.02, .47, .045], np.float32), np.array([1.55, 1.55, 1.6], np.float32), np.array([.040, .115, .90], np.float32)
+class Wall:
+    """An LED wall: nx x nz tiles of 50 cm, every tile an object with its own piece of the picture. Its face looks along -y. The picture is redrawn for every frame by each(f)."""
+    def __init__(s, nx, nz, y, z0, FR, pic, px=20, dots=True, gain=1., q=24.9):
+        s.nx, s.nz, s.y, s.z0, s.pic, s.W, s.H = nx, nz, y, z0, pic, nx*50., nz*50.; w, h = nx*px, nz*px; s.size = (w, h); s.im = bpy.data.images.new('led', w, h, alpha=False, float_buffer=True, is_data=True)
+        m = bpy.data.materials.new('a-led'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; uv = N('ShaderNodeUVMap'); tx = N('ShaderNodeTexImage'); tx.image = s.im; tx.interpolation = 'Linear'; tx.extension = 'EXTEND'; K(uv.outputs[0], tx.inputs[0]); e = N('ShaderNodeEmission'); at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = gain; K(at.outputs['Fac'], mu.inputs[0]); K(tx.outputs[0], e.inputs[0]); K(mu.outputs[0], e.inputs[1]); gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .35; gl.inputs[0].default_value = (.035, .04, .06, 1); ad = N('ShaderNodeAddShader'); K(e.outputs[0], ad.inputs[0]); K(gl.outputs[0], ad.inputs[1]); o = N('ShaderNodeOutputMaterial')
+        if dots:                                                                              # single diodes, only seen from near
+            geo = N('ShaderNodeNewGeometry'); sp = N('ShaderNodeSeparateXYZ'); tc = N('ShaderNodeTexCoord'); K(tc.outputs['Object'], sp.inputs[0]); cd = N('ShaderNodeCameraData')
+            def M(op, *a): q = N('ShaderNodeMath'); q.operation = op; [K(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate(a)]; return q.outputs[0]
+            def R(x, a, b, c, d): r = N('ShaderNodeMapRange'); r.inputs[1].default_value, r.inputs[2].default_value, r.inputs[3].default_value, r.inputs[4].default_value = a, b, c, d; K(x, r.inputs[0]); return r.outputs[0]
+            pi_ = .78125; fx, fz = (M('SUBTRACT', M('FRACT', M('DIVIDE', sp.outputs[i], pi_)), .5) for i in (0, 2)); d = M('SQRT', M('ADD', M('MULTIPLY', fx, fx), M('MULTIPLY', fz, fz))); dot = R(d, .26, .36, 3.4, .10); near = R(cd.outputs['View Z Depth'], 16., 44., 1., 0.); f = M('ADD', M('MULTIPLY', dot, near), M('SUBTRACT', 1., near)); K(M('MULTIPLY', mu.outputs[0], f), e.inputs[1])
+        K(ad.outputs[0], o.inputs[0]); nolight(m); bk = principled('a-tileback', '#10184E', rough=.5, spec=.4); eg = alu('a-edge', '#D3D8E2', .28, 0, .4); s.tiles = []; s.m = m
+        for j in range(nz):
+            for i in range(nx):
+                V = [(-q, 0, -q), (q, 0, -q), (q, 0, q), (-q, 0, q), (-q, 7, -q), (q, 7, -q), (q, 7, q), (-q, 7, q)]; o = mesh_obj('tile', V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], [m, bk, eg], False); o.data.polygons.foreach_set('material_index', [0, 1, 2, 2, 2, 2]); u = o.data.uv_layers.new(name='UVMap'); U = np.zeros((24, 2)); U[:4] = [(i/nx, j/nz), ((i+1)/nx, j/nz), ((i+1)/nx, (j+1)/nz), (i/nx, (j+1)/nz)]; u.data.foreach_set('uv', U.ravel()); o['on'] = 1.; o.location = (-s.W/2+50*i+25, y, z0+50*j+25); o.visible_diffuse = False; s.tiles.append((i, j, o))
+    def home(s, i, j): return Matrix.Translation((-s.W/2+50*i+25, s.y, s.z0+50*j+25))
+    def each(s, f): a = np.ones((s.size[1], s.size[0], 4), np.float32); a[..., :3] = s.pic(f, *s.size)[::-1]; s.im.pixels.foreach_set(a.ravel()); s.im.update()
+def sun_pic(w, h, rise, cx=.5, r=.36, blue=.0, grain=7.):
+    """A huge sun in halftone on blue: white-gold on top, its lower half sinking into dots. rise 0..1: from below the edge to its place. Returns (h, w, 3), first row on top."""
+    X, Y = np.meshgrid((np.arange(w)+.5)/w, (np.arange(h)+.5)/w); H_ = h/w; cy = H_*(1.42-.86*rise) if blue is not None else 0; R = r; d = np.hypot(X-cx, Y-cy); disc = np.clip((R-d)*w/1.2+.5, 0, 1); v = np.clip((Y-cy)/R*.5+.5, 0, 1)                      # v: 0 top of the sun, 1 its foot
+    a = math.radians(45); g = grain/w; u1, u2 = (X*math.cos(a)+Y*math.sin(a))/g, (-X*math.sin(a)+Y*math.cos(a))/g; c = np.hypot(u1-np.floor(u1)-.5, u2-np.floor(u2)-.5); cover = np.clip(1.02-(v-.42)*1.75, .0, 1.02); dots = np.clip((np.sqrt(cover)*.74-c)*g*w/1.1+.5, 0, 1); dots = np.where(v < .40, 1, dots); k = disc*dots; col = GOLD_[None, None]*(v[..., None]**.9)+np.array([1.25, .92, .42])*(1-v[..., None]**.9)
+    ground = BLU_*(1.0+.5*np.exp(-((d-R)/.22)**2)*(d > R)[..., None].squeeze(-1))[..., None]; return (ground*(1-k[..., None])+col*k[..., None]).astype(np.float32)
+
+def neutral_floor(H):
+    """The floor mirrors gold as gold."""
+    b = next(n for n in H['floor'].data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Specular Tint'].default_value = (1, .96, .9, 1)
+# ------------------------------------------------------------------ beams that are cheap: one material, the strength of each in its own property "on"
+def beam_kit(hex_='#CFE0FF', L_=62., r0=.86, r1=5.2):
+    m = bpy.data.materials.new('a-beam'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new
+    def M(op, *a): q = N('ShaderNodeMath'); q.operation = op; [K(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate(a)]; return q.outputs[0]
+    g = N('ShaderNodeNewGeometry'); d = N('ShaderNodeVectorMath'); d.operation = 'DOT_PRODUCT'; K(g.outputs['Normal'], d.inputs[0]); K(g.outputs['Incoming'], d.inputs[1]); f = M('POWER', M('ABSOLUTE', d.outputs['Value']), 2.2); uv = N('ShaderNodeTexCoord'); sp = N('ShaderNodeSeparateXYZ'); K(uv.outputs['UV'], sp.inputs[0]); v = sp.outputs[1]; fall = M('MULTIPLY', M('POWER', M('ADD', M('MULTIPLY', v, 4.), 1.), -.85), M('POWER', M('SUBTRACT', 1., v), .7)); at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; e = N('ShaderNodeEmission'); e.inputs[0].default_value = (*lin(hex_), 1); K(M('MULTIPLY', M('MULTIPLY', f, fall), at.outputs['Fac']), e.inputs[1]); t, ad, o = N('ShaderNodeBsdfTransparent'), N('ShaderNodeAddShader'), N('ShaderNodeOutputMaterial'); K(t.outputs[0], ad.inputs[0]); K(e.outputs[0], ad.inputs[1]); K(ad.outputs[0], o.inputs[0]); nolight(m)
+    n, s_ = 10, 40; V, U = [], []
+    for i in range(n+1):
+        for j in range(s_+1): q = i/n; a = 2*math.pi*j/s_; r = r0+(r1-r0)*q; V.append((r*math.cos(a), r*math.sin(a), 1.95+L_*q)); U.append((j/s_, q))
+    o = mesh_obj('beam', V, [(i*(s_+1)+j, i*(s_+1)+j+1, (i+1)*(s_+1)+j+1, (i+1)*(s_+1)+j) for i in range(n) for j in range(s_)], m, True); uvs(o, np.array(U)); return link_out(o)
+def eye_kit(hex_='#EAF2FF'):
+    m = bpy.data.materials.new('a-eye'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; e, g, a, o = N('ShaderNodeEmission'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeAddShader'), N('ShaderNodeOutputMaterial'); e.inputs[0].default_value = (*lin(hex_), 1); g.inputs[0].default_value = (.12, .14, .22, 1); g.inputs[1].default_value = .08; K(at.outputs['Fac'], e.inputs[1]); K(e.outputs[0], a.inputs[0]); K(g.outputs[0], a.inputs[1]); K(a.outputs[0], o.inputs[0]); nolight(m)
+    q = [(.93*math.sin(t)/math.sin(.6), 1.60+.25*(math.cos(t)-math.cos(.6))/(1-math.cos(.6))) for t in np.linspace(.6, 0, 9)]; return link_out(lathe('eye', q, m, 40))
+def light_up(l, BK, EK, FR, on, beam=1., eye=14.):
+    """Give a lamp its eye and its beam; on(f) 0..1+."""
+    for me, k in ((BK, beam), (EK, eye)):
+        if me is None: continue
+        o = put(me, l.head, None, 'lit'); o.visible_shadow = o.visible_diffuse = False; v = [float(k*on(f)) for f in FR]; o['on'] = v[0]
+        if me is BK: o.visible_glossy = True; bake_vis(o, FR, [q > 1e-3 for q in v])
+        bake_value(o, '["on"]', FR, v)
+# ------------------------------------------------------------------ chairs, tables
+def chair_mesh():
+    """A conference chair, 85 cm high: white shell back, blue cushion, chrome legs. The sitter looks along +y; the middle of the seat over 0."""
+    ch, bl, wh = chrome(), principled('a-seat', '#1C55EE', rough=.75, spec=.2, sheen=.3, sheen_tint='#9DBDFF'), coat('a-shell2', '#F6F7FB', .32, .04); P = []
+    def pad(w, d, h, bulge, n=14, m=14, e=4.):
+        u = np.linspace(-1, 1, n); V = []
+        for s in (1, -1):
+            for a in u:
+                for b in np.linspace(-1, 1, m): k = 1-max(abs(a), abs(b))**8; x = a*(w/2)*(1-.045*b*b); y = b*(d/2)*(1-.045*a*a); V.append((x, y, s*(h/2*k**.4+bulge*(1-a*a)*(1-b*b)*(s > 0))))
+        F = [(s*n*m+i*m+j, s*n*m+(i+1)*m+j, s*n*m+(i+1)*m+j+1, s*n*m+i*m+j+1)[::(1 if s == 0 else -1)] for s in (0, 1) for i in range(n-1) for j in range(m-1)]; return np.array(V), F
+    V, F = pad(46, 45, 6.5, 2.); P.append((V+[0, 1, 45.], F, 1)); V, F = pad(45, 40, 2.6, .0); y = V[:, 0]**2*.010; V = np.stack([V[:, 0], -22.-V[:, 2]+y-(V[:, 1]+20)*.13, 65.5+V[:, 1]*.98], 1); P.append((V, [q[::-1] for q in F], 2)); V2, F2 = pad(39, 33, 3.0, .8); V2 = np.stack([V2[:, 0], -20.2+V2[:, 2]+V2[:, 0]**2*.010-(V2[:, 1]+20)*.13, 65.5+V2[:, 1]*.98], 1); P.append((V2, F2, 1))
+    for sx in (-1, 1):
+        x = sx*20.5; P.append((*tube_mesh(bez((x, 21.5, .9), (x, 19.5, 40), (x, 14, 41.6), (x, -16, 41.6), (x, -21.5, 46.), (sx*17, -26.5, 80), n=8), 1.1, 12, 2), 0)); P.append((*tube_mesh([(x, -15, 41), (x, -25, .9)], 1.1, 12, 2), 0))
+        for y_ in (21.5, -25): P.append((*tube_part((x, y_, 0), (x, y_, 3), 1.6, 12), 0))
+    P.append((*tube_part((-20.5, 14, 40.5), (20.5, 14, 40.5), .9, 12), 0)); return link_out(merged('chair', P, [ch, bl, wh]))
+def table_mesh(R=86., h=75.):
+    """A round table under a white cloth that falls to the floor in folds; on it a small lamp and glasses."""
+    cl = principled('a-cloth', '#F7F8FB', rough=.85, spec=.15, sheen=.3); n, m = 288, 12; a = np.linspace(0, 2*math.pi, n+1)[:-1]; V = [(0, 0, h)]; F = []
+    prof = [(R*.6, h, 0), (R*.95, h, 0), (R*.995, h-.6, 0), (R+.4, h-3, .15)]+[(R+1+7*u, h-3-(h-3.8)*u, .15+u*.95) for u in np.linspace(.1, 1, m)]
+    for r, z, k in prof: w = r+k*3.6*np.sin(a*24+.8*np.sin(a*5))+k*1.4*np.sin(a*11+1); V += list(zip(w*np.cos(a), w*np.sin(a), np.full(n, z)))
+    F += [(0, 1+i, 1+(i+1) % n) for i in range(n)]+[(1+j*n+i, 1+(j+1)*n+i, 1+(j+1)*n+(i+1) % n, 1+j*n+(i+1) % n) for j in range(len(prof)-1) for i in range(n)]; P = [(V, F, 0)]
+    br, gl, em = brass(), principled('a-glass', '#DCE6F5', rough=.05, spec=.8, metal=.6), nolight(emission('a-tlamp', '#FFC670', 5.)); P += [(*tube_part((0, 0, h), (0, 0, h+1.2), 7, 32), 1), (*tube_part((0, 0, h+1.2), (0, 0, h+1.21), 7, 32, .1), 1), (*tube_part((0, 0, h+1), (0, 0, h+24), .8, 14), 1), (*ball_part((0, 0, h+30), 8.5, (1, 1, 1), 16, 24), 3)]
+    for i in range(8): q = 2*math.pi*i/8; c = (58*math.cos(q), 58*math.sin(q)); P += [(*tube_part((*c, h), (*c, h+.6), 3.2, 16), 2), (*tube_part((*c, h), (*c, h+9), .4, 8), 2), (*tube_part((*c, h+9), (*c, h+18), 2.2, 16, 3.6), 2)]
+    return link_out(merged('table', P, [cl, br, gl, em]))
+# ------------------------------------------------------------------ the mark on the wall, drawn from the brand's own data
+def mark_pic(w, h, W, cx, cy, draw=1., dots=1., ss=2):
+    """The PhE mark, W wide, its middle at cx, cy (pixels). draw 0..1: how far the strokes are; dots: how many of the dots, as a part. Returns 0..1."""
+    k = W/LOGO['width']*ss; im = Image.new('L', (w*ss, h*ss), 0); d = ImageDraw.Draw(im); T = lambda x, y: (cx*ss+(x-LOGO['width']/2)*k, cy*ss+(y-LOGO['height']/2)*k); r = LOGO['w']/2*k; S_ = LOGO['strokes']; n = len(S_)
+    for i, s in enumerate(S_):
+        u = smooth(clamp(draw*(1+.55*(n-1)/n)-.55*i/n)/1.) if draw < 1 else 1.
+        if u <= 0: continue
+        p = np.array(s['pts'], float); q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; g = np.arange(0, q[-1]*u+.01, .8); X = np.stack([np.interp(g, q, p[:, 0]), np.interp(g, q, p[:, 1])], 1)
+        for x, y in X: x, y = T(x, y); d.ellipse([x-r, y-r, x+r, y+r], fill=255)
+    for i, o in enumerate(LOGO['dots']):
+        u = back(clamp(dots*len(LOGO['dots'])-i), 1.8); 
+        if u > 0: x, y = T(o['x'], o['y']); R = LOGO['rd']*k*u; d.ellipse([x-R, y-R, x+R, y+R], fill=255)
+    return np.asarray(im.resize((w, h), Image.BOX), np.float32)/255
+def type_pic(a, s, px, cx, y, face='ExpandedSemiBold', n=99., ss=2):
+    """A line of type, centred, letter by letter (n may be a fraction), laid over a (0..1)."""
+    from PIL import ImageFont
+    f = ImageFont.truetype('/opt/phe/ttf/AnekLatin-%s.ttf' % face, px*ss); h, w = a.shape; im = Image.new('L', (w*ss, h*ss), 0); d = ImageDraw.Draw(im); x = cx*ss-f.getlength(s)/2
+    for i, c in enumerate(s): u = clamp(n-i); d.text((x, y*ss+(1-out3(u))*px*.5*ss), c, font=f, fill=int(255*u), anchor='ls'); x += f.getlength(s[:i+1])-f.getlength(s[:i])
+    return np.maximum(a, np.asarray(im.resize((w, h), Image.BOX), np.float32)/255)

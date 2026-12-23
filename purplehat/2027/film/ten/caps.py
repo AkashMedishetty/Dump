@@ -24,7 +24,7 @@ def lay(A, T, f, M=None):
     if m is not None:                                                                                                    # a little step back of the picture right behind the words
         to = 255.*m
         if s in G('FLOOR'): y0, y1, k = G('FLOOR')[s]; y = np.arange(h, dtype=np.float32)/q; k = (sm((y-y0)/(y1-y0))*k)[:, None, None]; A = A*(1-k)+to*k
-        k = np.minimum(cv2.GaussianBlur(np.maximum(r, g), (0, 0), 26*q)*1.25, 1)[..., None]*(.36 if m < .5 else .30); A = A*(1-k)+to*k
+        k = np.minimum(cv2.GaussianBlur(np.maximum(r, g), (0, 0), 26*q)*1.25, 1)[..., None]*(.36 if m < .5 else .30)*G('HALO', 1.); A = A*(1-k)+to*k
     for c, x in ((b, BLUE), (i, INDIGO), (g, c2), (r, c1), (n, WHITE)): c = c[..., None]; A = A*(1-c)+x*c
     return np.clip(A, 0, 255)
 def main(src, words, out, a=0, b=END, step=1):

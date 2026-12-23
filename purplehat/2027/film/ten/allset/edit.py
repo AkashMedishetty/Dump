@@ -6,5 +6,7 @@ SET = dict(s07_all='s06_re', s08_mark='s06_re', s09_home='s01_empty')          #
 WORD = dict(s02_up='up', s03_head='head', s04_sun='sun', s05_light='alight', s06_re='re', s07_all='all')
 NAME = dict(s02_up='Rigging', s03_head='Crew', s04_sun='LED walls', s05_light='Lighting', s06_re='Changeovers', s07_all='Stage & production')
 STILL = ((0, 20), (126, 143), (180, 203), (268, 287), (326, 340), (524, 539), (610, 668))          # reels/quick.py: here the final may compute more frames
-HITS = ((24, .5), (36, .9), (54, .5), (84, .5), (96, .35), (102, .45), (156, .4), (252, .6), (360, .9), (372, .8), (408, .9), (516, .5), (528, .6)); CALM = ((0, 18), (700, 720))
-INK = dict(s01_empty=0, s02_up=0, s03_head=0, s04_sun=0, s05_light=0, s06_re=0, s07_all=0, s08_mark=0, s09_home=0)          # ten/caps.py
+HITS = ((24, .5), (36, .9), (54, .5), (84, .5), (96, .35), (102, .45), (156, .4), (252, .6), (360, .9), (372, .7), (395, .5), (408, .9), (516, .5), (528, .6)); CALM = ((0, 18), (700, 720))
+_r = lambda t, a, b: float(min(1, max(0, (t-a)/(b-a))))
+INK = dict(s01_empty=0, s02_up=0, s03_head=0, s04_sun=0, s05_light=lambda t: _r(t, 50, 55), s06_re=lambda t: 1-_r(t, 5, 10), s07_all=0, s08_mark=0, s09_home=0)          # ten/caps.py
+FLOOR = dict(s05_light=(1130, 1330, .42))

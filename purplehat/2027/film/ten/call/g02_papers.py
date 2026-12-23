@@ -22,7 +22,7 @@ def build(F):
     if first:                                                                                                                                     # out of the earpiece
         s_ = daylight(az=236, el=40, power=5.2, hex_='#FFF0DC', angle=.5); mesh_obj('wall', [(-900, 46, -500), (900, 46, -500), (900, 46, 700), (-900, 46, 700)], [(0, 1, 2, 3)], paper('l-bluecard', '#1F5BEA', '#1A50D6', scale=.2), False); hd, cups = handset(blue(), principled('g-hole', '#0A0830', rough=.6)); hd.matrix_world = Matrix.Translation((3, 0, -4)) @ Matrix.Rotation(math.radians(-24), 4, 'Y') @ Matrix.Rotation(math.radians(-104), 4, 'X') @ Matrix.Translation((8.55, 0, 0)) @ Matrix.Scale(1., 4); bpy.context.view_layer.update(); ear = cups[0].matrix_world @ Vector((0, 0, -2.7)); out = (cups[0].matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized()
         q = out.to_track_quat('Y', 'Z').to_matrix().to_4x4()
-        for n in range(30):
+        for n in [q_ for q_ in range(30) if q_ not in (5, 8, 14, 16)]:                                                                                   # these four crossed the picture between others: it would flash
             t0 = -9+n*1.42; r = lambda k: hash1(n, k)-.5; dirx = Vector((r(1)*2.3, -.9-.4*hash1(n, 2), r(3)*1.7+.10)).normalized(); o = mesh_obj('page', bent(1., 0, 0), fq, pm, True); uvs(o, UV); Sh, M = [], []
             for f in FR:
                 u = T_(f)-t0; a = clamp(u/9.); e = smooth(ramp(u, 3, 13)); Sh.append(bent(1-e, 1.8*e, u*.35+n)); sc_ = .16+.84*smooth(ramp(u, 0, 8)); d = 1.7*u+.26*u*u; p = ear+out*(-4+min(d, 14.))+dirx*max(0, d-14.)*1.0; tw = Matrix.Rotation(math.radians(r(4)*300*e+u*r(5)*9), 4, 'Y') @ Matrix.Rotation(math.radians(r(6)*150*e+u*r(7)*10), 4, 'X'); M.append(Matrix.Translation(p) @ q @ tw @ Matrix.Scale(sc_, 4))
@@ -48,4 +48,4 @@ def build(F):
     area('strip', (-60, 60, 90), (0, 0, 0), 20, 30000., '#FFFFFF', 140)
     pc = path_cam([(CUT-3, (-40, -120, 64), (0, 4, 6), -16., 28, 6.3), (CUT+6, (-22, -84, 112), (0, 1, 3), -8., 30, 6.3), (STAMP-2, (-4, -30, 118), (0, -6., 3.), -2., 36, 6.3), (STAMP+10, (2, -22, 104), (0, -5.0, 3.), 2., 38, 6.3), (81, (8, -10, 60), (0, 3.0, 3.), 10., 38, 6.3)])
     def fn(f): k = pc(T_(f)); d = (Vector(k['at'])-Vector(k['loc'])).normalized(); u = Vector((0, 1, 0)); k['up'] = tuple((u-d*u.dot(d)).normalized()); return k
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.08, sat=1.02)
+    Cam(cam, fn, FR); lift(cam, FR, lambda f: .06+.06*smooth(ramp(T_(f), CUT, 78))); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.08, sat=1.02)

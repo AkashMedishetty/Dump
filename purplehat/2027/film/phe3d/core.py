@@ -222,6 +222,21 @@ def setup(w=1080, h=1920, samples=24, pct=100, blur=True, fps=30, view='Standard
     r.image_settings.file_format = 'PNG'; r.film_transparent = False
     return sc
 
+def gpu(sc):
+    """GPU=1: Cycles on the graphics card (NVIDIA through OptiX first, then the others). Stops if there is none, instead of quietly using the processor."""
+    P = bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('OPTIX', 'CUDA', 'HIP', 'METAL', 'ONEAPI'):
+        try: P.compute_device_type = kind; P.get_devices_for_type(kind) if hasattr(P, 'get_devices_for_type') else P.get_devices()
+        except (TypeError, ValueError): continue
+        D = [d for d in P.devices if d.type == kind]
+        if D:
+            for d in P.devices: d.use = d.type == kind
+            c = sc.cycles; c.device = 'GPU'; c.denoiser = 'OPENIMAGEDENOISE'
+            if hasattr(c, 'denoising_use_gpu'): c.denoising_use_gpu = True
+            if not getattr(gpu, 'said', 0): print('graphics card:', kind, [d.name for d in D], flush=True); gpu.said = 1
+            return
+    raise SystemExit('GPU=1, but Blender finds no graphics card it can use')
+
 def shoot(path, z=False):
     sc = bpy.context.scene; r = sc.render; im = r.image_settings
     if path.endswith('.exr'):
