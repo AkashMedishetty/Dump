@@ -1,6 +1,8 @@
 # Make your mark.: where it stands
 
-Branch `claude/film-mark-make-your-mark`. Sheet of all sets: `look/sets1.jpg` (first draft frames, a few newer test pictures among them).
+Finished: `ready-to-post/mark-make-your-mark.mp4` and its cover. Branch `claude/film-mark-make-your-mark`. Sheets: `look/final.jpg` (the finished film), `look/draft.jpg`, `look/sets1.jpg`.
+
+**Measured:** 704 frames, 24 fps, 29.33 s, 1080 x 1920, 42.2 MB · -14.3 LUFS, peak -1.9 dB · at most 3.0 flashes a second (limit 3.0, from frame 535) · last frame to first: no shift (0.04 pixel). 620 frames rendered, 84 computed in calm holds.
 
 **Which shot makes which part of the logo** (true middle lines from `logo.json`): ink drop = dot of the P · ink stroke = P (the question mark is the P mirrored) · pencil line = upright of the h · silk ribbon = bar of the E · struck brass = arch and dot of the h · watermark = bowl of the E · roof ball = dot of the E.
 
