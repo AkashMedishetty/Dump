@@ -162,7 +162,7 @@ def pose_lamp(l, FR, pan, tilt):
 GOLD_, WHT_, BLU_ = np.array([1.02, .47, .045], np.float32), np.array([1.55, 1.55, 1.6], np.float32), np.array([.040, .115, .90], np.float32)
 class Wall:
     """An LED wall: nx x nz tiles of 50 cm, every tile an object with its own piece of the picture. Its face looks along -y. The picture is redrawn for every frame by each(f)."""
-    def __init__(s, nx, nz, y, z0, FR, pic, px=20, dots=True, gain=1., frame_=True):
+    def __init__(s, nx, nz, y, z0, FR, pic, px=20, dots=True, gain=1., q=24.9):
         s.nx, s.nz, s.y, s.z0, s.pic, s.W, s.H = nx, nz, y, z0, pic, nx*50., nz*50.; w, h = nx*px, nz*px; s.size = (w, h); s.im = bpy.data.images.new('led', w, h, alpha=False, float_buffer=True, is_data=True)
         m = bpy.data.materials.new('a-led'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; uv = N('ShaderNodeUVMap'); tx = N('ShaderNodeTexImage'); tx.image = s.im; tx.interpolation = 'Linear'; tx.extension = 'EXTEND'; K(uv.outputs[0], tx.inputs[0]); e = N('ShaderNodeEmission'); at = N('ShaderNodeAttribute'); at.attribute_type = 'OBJECT'; at.attribute_name = 'on'; mu = N('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = gain; K(at.outputs['Fac'], mu.inputs[0]); K(tx.outputs[0], e.inputs[0]); K(mu.outputs[0], e.inputs[1]); gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = .35; gl.inputs[0].default_value = (.035, .04, .06, 1); ad = N('ShaderNodeAddShader'); K(e.outputs[0], ad.inputs[0]); K(gl.outputs[0], ad.inputs[1]); o = N('ShaderNodeOutputMaterial')
         if dots:                                                                              # single diodes, only seen from near
@@ -173,7 +173,7 @@ class Wall:
         K(ad.outputs[0], o.inputs[0]); nolight(m); bk = principled('a-tileback', '#10184E', rough=.5, spec=.4); eg = alu('a-edge', '#D3D8E2', .28, 0, .4); s.tiles = []; s.m = m
         for j in range(nz):
             for i in range(nx):
-                q = 24.9; V = [(-q, 0, -q), (q, 0, -q), (q, 0, q), (-q, 0, q), (-q, 7, -q), (q, 7, -q), (q, 7, q), (-q, 7, q)]; o = mesh_obj('tile', V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], [m, bk, eg], False); o.data.polygons.foreach_set('material_index', [0, 1, 2, 2, 2, 2]); u = o.data.uv_layers.new(name='UVMap'); U = np.zeros((24, 2)); U[:4] = [(i/nx, j/nz), ((i+1)/nx, j/nz), ((i+1)/nx, (j+1)/nz), (i/nx, (j+1)/nz)]; u.data.foreach_set('uv', U.ravel()); o['on'] = 1.; o.location = (-s.W/2+50*i+25, y, z0+50*j+25); o.visible_diffuse = False; s.tiles.append((i, j, o))
+                V = [(-q, 0, -q), (q, 0, -q), (q, 0, q), (-q, 0, q), (-q, 7, -q), (q, 7, -q), (q, 7, q), (-q, 7, q)]; o = mesh_obj('tile', V, [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], [m, bk, eg], False); o.data.polygons.foreach_set('material_index', [0, 1, 2, 2, 2, 2]); u = o.data.uv_layers.new(name='UVMap'); U = np.zeros((24, 2)); U[:4] = [(i/nx, j/nz), ((i+1)/nx, j/nz), ((i+1)/nx, (j+1)/nz), (i/nx, (j+1)/nz)]; u.data.foreach_set('uv', U.ravel()); o['on'] = 1.; o.location = (-s.W/2+50*i+25, y, z0+50*j+25); o.visible_diffuse = False; s.tiles.append((i, j, o))
     def home(s, i, j): return Matrix.Translation((-s.W/2+50*i+25, s.y, s.z0+50*j+25))
     def each(s, f): a = np.ones((s.size[1], s.size[0], 4), np.float32); a[..., :3] = s.pic(f, *s.size)[::-1]; s.im.pixels.foreach_set(a.ravel()); s.im.update()
 def sun_pic(w, h, rise, cx=.5, r=.36, blue=.0, grain=7.):
