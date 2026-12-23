@@ -12,7 +12,7 @@ function lines(f) {
 const PLACE = [[0, 'Hall A, 10:58'], [96, 'Hall A, 10:59'], [192, 'Hall A, 11:00'], [304, 'Hall A, 11:04'], [400, 'Hall A, 11:09'], [512, 'Hall A, 11:12'], [704, 'Hall A, 11:15'], [800, 'Backstage, 11:16'], [894, null], [1072, 'Hall A, 10:58']];
 function over(f, s, t) {
   lines(f); let i = PLACE.length - 1; while (f < PLACE[i][0]) i--; const p = PLACE[i][1];
-  if (p) { g.font = PF; const w = q => g.measureText(q).width, prev = i ? PLACE[i - 1][1] : null, u = prev ? out3(ramp(f, PLACE[i][0], PLACE[i][0] + 8)) : 1, W = mix(prev ? w(prev) : w(p), w(p), u), k = s === 'p15_again' ? back(ramp(f, 1074, 1082), 1.3) : s === 'p09_lap' ? 1 - smooth(ramp(t, 4, 12)) : 1; let m = 0; while (prev && m < p.length && p[m] === prev[m]) m++;
+  if (p) { g.font = PF; const w = q => g.measureText(q).width, prev = i ? PLACE[i - 1][1] : null, u = prev ? out3(ramp(f, PLACE[i][0], PLACE[i][0] + 8)) : 1, W = mix(prev ? w(prev) : w(p), w(p), u), k = s === 'p15_again' ? back(ramp(f, 1079, 1086), 1.3) : s === 'p08_flight' ? 1 - smooth(ramp(t, 66, 74)) : s === 'p09_lap' ? 0 : 1; let m = 0; while (prev && m < p.length && p[m] === prev[m]) m++;
     pill(W, k, BLU, (x, y) => { g.fillText(p.slice(0, m), x, y); const x1 = x + w(p.slice(0, m)); if (prev && u < 1) g.fillText(prev.slice(m), x1, y - 64 * u); g.fillText(p.slice(m), x1, y + (prev ? 64 * (1 - u) : 0)) }) }
   const T = 980, o = 1 - smooth(ramp(f, 1056, 1063)); if (f >= T && o > 0) { g.save(); g.globalAlpha = o;          // the seats have become the mark: the clean one comes through them
     const a = smooth(ramp(f, T, T + 12)); g.globalAlpha = o * a; mark(99, MX_, MY_, MK_); g.fillStyle = RED;
