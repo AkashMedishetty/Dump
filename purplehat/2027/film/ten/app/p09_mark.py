@@ -1,6 +1,6 @@
-"""594-690: they all stop at once, turned to one side: the wall of tiles is the mark, white on blue. One late clap at 684, and they turn over again."""
+"""594-762: they all stop at once, turned to one side: the wall of tiles is the mark, white on blue. One late clap at 756, and they turn over again."""
 from ten.app.things import *
-A = START['p09_mark']; BOUNCES = (4, 2); P_ = 15.1; NX, NY = 11, 19; CLAP = 90.; MWID = 79.; MY = 22.8
+A = START['p09_mark']; BOUNCES = (4, 2); P_ = 15.1; NX, NY = 11, 19; CLAP = 162.; MWID = 79.; MY = 22.8
 def sheet():
     """The mark, white on blue, as a picture (from the kit's own geometry). Returns the image and the width it covers, in cm."""
     import cv2
@@ -26,5 +26,5 @@ def build(F):
             bake(o, FR, M)
     global WHERE; WHERE = dict(m=(bpy.data.objects['wall'], (0, 0, 0)))
     area('strip', (-140, -130, 60), (0, 0, 20), 16, 2.6e5, '#FFFFFF', 260); area('front', (60, -260, -40), (0, 0, 0), 120, 1.6e5, '#BFD2FF').visible_glossy = False; D = 268.
-    pc = path_cam([(-4, (-46., -62., 60.), (8., 0., 22.), 12., 30, 8.), (10, (-58., -120., 10.), (4., 0., 18.), 8., 32, 8.), (18, (-30., -232., -12.), (0., 0., 6.), 2.5, 44, 8.), (28, (-4., -D, -2.), (0, 0, 0.), 0., 50, 8.), (88, (4., -D+12, 2.), (0, 0, 0.6), 0., 50, 8.), (99, (0., -D+50, 40.), (0, 0, 0.), 0., 50, 8.)])
+    pc = path_cam([(-4, (-46., -62., 60.), (8., 0., 22.), 12., 30, 8.), (10, (-58., -120., 10.), (4., 0., 18.), 8., 32, 8.), (18, (-30., -232., -12.), (0., 0., 6.), 2.5, 44, 8.), (28, (-4., -D, -2.), (0, 0, 0.), 0., 50, 8.), (160, (4., -D+12, 2.), (0, 0, 0.6), 0., 50, 8.), (171, (0., -D+50, 40.), (0, 0, 0.), 0., 50, 8.)])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.07, vig=.12, contrast=1.08, sat=1.02)

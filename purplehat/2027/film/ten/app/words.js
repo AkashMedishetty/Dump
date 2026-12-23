@@ -26,12 +26,12 @@ const act = {
     app(i => ({ dy: b(i + 1) })); const h = hop(2), y = hop(6.5); if (h) letter('h', AX - wid('happy', X(FS)) + wid('appy', X(FS)), Y0, FS, { dy: h.dy + b(0), r: -26 * (1 - ramp(t, 2, 11)) }); if (y) letter('y', px_(''), Y0, FS, { dy: y.dy + b(4), r: 26 * (1 - ramp(t, 6.5, 15.5)) }) },
   p08_applause(t) {          // two halves that clap: every letter is squeezed on the beat
     const go = in3(ramp(t, 93, 99)); if (go >= 1) return; const c = claps.reduce((a, h) => Math.max(a, kick(t, h, 2.2) * (t >= h)), 0), w = ramp(t, 14, 18), sq = i => ({ sx: 1 - .20 * c * cos(t * 1.1 + i), sy: 1 + .16 * c, dy: -16 * c * Math.abs(sin(t * .9 + i * 1.3)), a: 1 - go }); app(sq); post('lause', i => { const u = ramp(t, 11 + i * 2.4, 18 + i * 2.4); return u <= 0 ? null : { ...sq(i + 3), sx: back(u, 2.4) * sq(i + 3).sx, dx: 300 * (1 - u) * (1 - u), r: 20 * (1 - u) } }) },
-  p09_mark(t) { say('PurpleHat Events', 'S', 72, 1010, t, 18, 92); say('We compose experiences.', 'M', 46, 1090, t, 23, 92); say('purplehatevents.in', 'S', 42, 1392, t, 32, 92) },
+  p09_mark(t) { say('PurpleHat Events', 'S', 72, 1010, t, 18, 164); say('We compose experiences.', 'M', 46, 1090, t, 23, 164); cta(t - 54, ['Who builds', 'your event app?'], { y: 404, px: 86, at: 18, press: 45, out: 108 }) },
 };
 // The pill: a small update. It hangs at 99 per cent for a while, as they do.
 const TXT = [[78, 'Version 1.0', 0], [146, 'Update ready', 0], [200, 'Updating', 1], [504, 'Version 2.0', 0], [600, 'Up to date', 2]], BLUEP = { p02_apply: BLU, p05_appetite: BLU };
 function over(f, s, t) {
-  if (f < 76 || f > 688) return; const n = TXT.filter(q => f >= q[0]).length - 1; if (n < 0) return; const [a, tx, kind] = TXT[n], old = n ? TXT[n - 1] : null, k = back(ramp(f, 78, 85), 1.6) * (1 - smooth(ramp(f, 680, 687))) * (1 + .09 * kick(f, a, 3) * cos((f - a) * .8)), e = smooth(ramp(f, a, a + 5)); g.font = PF;
+  if (f < 76 || f > 760) return; const n = TXT.filter(q => f >= q[0]).length - 1; if (n < 0) return; const [a, tx, kind] = TXT[n], old = n ? TXT[n - 1] : null, k = back(ramp(f, 78, 85), 1.6) * (1 - smooth(ramp(f, 752, 759))) * (1 + .09 * kick(f, a, 3) * cos((f - a) * .8)), e = smooth(ramp(f, a, a + 5)); g.font = PF;
   const W = q => g.measureText(q[1]).width + (q[2] === 1 ? 172 : q[2] === 2 ? 58 : 0), w = old ? mix(W(old), W(TXT[n]), e) : W(TXT[n]);
   pill(w, k, s === 'p08_applause' || s === 'p04_appear' || s === 'p09_mark' ? IND : BLUEP[s] || BLU, (x, y) => {
     if (old && e < 1) g.fillText(old[1], x, y - 76 * e); g.fillText(tx, x, y + (old ? 76 * (1 - e) : 0)); const tw = g.measureText(tx).width + 22;

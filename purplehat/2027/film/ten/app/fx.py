@@ -32,6 +32,6 @@ def picture(A, s, t, P=None):
     if s == 'p06_approach' and t >= 67: return turn(A, t-72+.01, WHITE)
     if s == 'p07_happy' and t < 7: return turn(A, t+.01, WHITE)
     if s == 'p08_applause' and 18 <= t < 29: d = t-18; return wave(A, 540, 700, 80+120*d, 100+5*d, 28*np.exp(-d/7.), .16*np.exp(-d/5.))
-    if s == 'p09_mark' and t >= 90: d = t-90; return wave(A, 540, 740, 60+120*d, 100+5*d, 30*np.exp(-d/8.), .18*np.exp(-d/6.))
+    if s == 'p09_mark' and t >= 162: d = t-162; return wave(A, 540, 740, 60+120*d, 100+5*d, 30*np.exp(-d/8.), .18*np.exp(-d/6.))
     if s == 'p10_again' and t < 6: d = t+6; return wave(A, 540, 740, 60+120*d, 100+5*d, 30*np.exp(-d/8.), .18*np.exp(-d/6.))
     return A
