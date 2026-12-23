@@ -27,7 +27,7 @@ def award(i, x):
     if k == 5: tube('stem', [(0, 0, 3), (0, 0, 8.2)], .7, br, 24, 4, r); ball('globe', 6.6, cg, (0, 0, 15.6), 96, r); [tube('orbit', [(7.4*math.cos(t), 7.4*math.sin(t)*math.cos(b), 15.6+7.4*math.sin(t)*math.sin(b)) for t in np.linspace(0, 2*math.pi, 80)], .34, br, 16, 2, r) for b in (.35, 1.9)]
     return r
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(38); deep_rays(9, 9); world('#0E2690', '#050A30', .16); long_c = linen('c-linen6', '#F4F5FB', '#E2E4EE', crease=52., wrinkle=.8)
+    FR = list(F); T_ = lambda f: f-A; bpy.context.scene.render.motion_blur_shutter = 0.26; cam = begin(38); deep_rays(9, 9); world('#0E2690', '#050A30', .16); long_c = linen('c-linen6', '#F4F5FB', '#E2E4EE', crease=52., wrinkle=.8)
     o = mesh_obj('top', [(-200, -46, 0), (420, -46, 0), (420, 30, 0), (-200, 30, 0)], [(0, 1, 2, 3)], long_c, False); mesh_obj('wall', [(-500, WALL, -120), (800, WALL, -120), (800, WALL, 400), (-500, WALL, 400)], [(0, 1, 2, 3)], coat('c-wall6', '#1240D2', .55, .06, spec=.25), False)
     lx = lambda f: -DX*1.1+DX*(T_(f)-PASS(-1.1))/7. if T_(f) < HIT-3 else LAST+0*f; on = lambda i, f: (lambda d: smooth(ramp(d, -6, 3))*(.80+.22*math.exp(-max(0, d-3)/12.)))(T_(f)-PASS(i))
     for i in range(N_): award(i, i*DX); thrown(fan(20+i), i*DX, FR, lambda f, i=i: .62*on(i, f))
@@ -39,5 +39,5 @@ def build(F):
     s = area('runner', (0, -20, 58), (0, 0, 12), 9, 3.0e4, '#FFE3B4', 26); bake(s, FR, [Matrix.Translation((lx(f), -16, 60)) @ Matrix.Rotation(math.radians(16), 4, 'X') for f in FR]); s.data.spread = math.radians(80)
     area('cold', (60, -130, 80), (60, 0, 5), 90, 1.1e4, '#7FA6FF', 60); area('back', (70, 36, 74), (70, 0, 8), 260, 1.0e4, '#FFD08A', 6); strip = window_card((60, -90, 52), (60, 0, 10), 330, 12, 1.8, '#FFF1DA', (14, 1), .4); warm = window_card((60, -100, 6), (60, 0, 14), 360, 60, .75, '#FFC06A', (9, 1), .10); wash = area('wash', (70, 20, 90), (70, WALL, 30), 330, 3.4e4, '#3F74FF', 8)
     global WHERE; WHERE = dict(glass=(g, (0, 0, 9.6)))
-    q = DX/27.; c = path_cam([(-3, (-34.*q, -34., 15.), (6.*q, 0, 7.), -8., 32, 9.), (10, (-12.*q, -46., 15.), (18.*q, 0, 6.), -4., 32, 9.), (26, (52.*q, -52., 16.), (68.*q, 0, 5.5), 2., 32, 9.), (40, (108.*q, -54., 16.), (118.*q, 0, 5.), 3., 33, 9.), (52, (LAST-9, -52., 15.), (LAST-2, 0, 3.), 0., 36, 9.), (66, (LAST-2, -47., 14.), (LAST, 0, 2.5), 0., 38, 9.), (81, (LAST+3, -30., 12.), (LAST, 0, 3.), -2., 40, 9.)])
+    q = DX/27.; c = path_cam([(-3, (-34.*q, -34., 15.), (6.*q, 0, 2.2), -8., 32, 9.), (10, (-12.*q, -46., 15.), (18.*q, 0, 2.6), -4., 32, 9.), (26, (52.*q, -52., 16.), (68.*q, 0, 3.4), 2., 32, 9.), (40, (108.*q, -54., 16.), (118.*q, 0, 3.4), 3., 33, 9.), (52, (LAST-9, -52., 15.), (LAST-2, 0, 3.), 0., 36, 9.), (66, (LAST-2, -47., 14.), (LAST, 0, 2.5), 0., 38, 9.), (81, (LAST+3, -30., 12.), (LAST, 0, 3.), -2., 40, 9.)])
     Cam(cam, lambda f: c(T_(f)), FR); return None, lambda f: dict(bloom=.16, thr=1.0, vig=.18, contrast=1.10, sat=1.05)

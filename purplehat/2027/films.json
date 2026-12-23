@@ -94,7 +94,8 @@
    "title": "Give us a call.",
    "folder": "call",
    "file": "call-give-us-a-call",
-   "for": "Conferences and PCO"
+   "for": "Conferences and PCO",
+   "cover": 20
   },
   {
    "no": "Service 03",
@@ -216,7 +217,8 @@
    "folder": "dot1",
    "file": "2027-01-29-dot-study-1-staircase",
    "date": "2027-01-29",
-   "for": "Dot studies"
+   "for": "Dot studies",
+   "cover": 214
   },
   {
    "no": "Year 2027-02-05",

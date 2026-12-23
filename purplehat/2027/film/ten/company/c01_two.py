@@ -1,5 +1,5 @@
 """0-78: a table for two in the morning sun. A card, one blue glass, two chairs, nobody. On the third beat the second glass comes sliding in.
-704-728: the same table again. The lens comes down out of the white linen and is where it was."""
+756-780: the same table again. The lens comes down out of the white linen and is where it was."""
 from ten.company.things import *
 A, B = START['c01_two'], START['c09_again']; BOUNCES = (4, 2); G1, G2 = (7.9, -3.6), (17.0, -5.0); SLIDE = (30, 41); CARD = (-4.0, 1.5); WALL = 118.
 def build(F):

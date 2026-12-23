@@ -20,12 +20,12 @@ const act = {
     comp(() => ({})); const st = [15, 21.5, 28], n = st.reduce((a, h) => a + smooth(ramp(t, h, h + 4)), 0), k = [1.42, 1.27, 1.13, 1], a = Math.min(2, Math.floor(n)), s = mix(k[a], k[a + 1], n - a), v = back(ramp(t, 3, 10), 1.3); if (v <= 0) return;
     const px = 124 * s, w = wid('retreat', X(px)), hop = st.reduce((q, h) => q + sin(PI * ramp(t, h, h + 4)), 0); word('retreat', X1 - w, YD - 6 + (1 - v) * 160 - 14 * hop, px, i => ({ a: ramp(t, 3, 6), r: (n < 3 ? 2.4 * sin(PI * (n % 1)) * (i % 2 ? 1 : -1) : 0) })) },
   c06_gold(t) {              // gilded from left to right: first a drawn outline, then the light fills it
-    comp(() => ({})); const H = 52; down('gold', i => { const a = 14 + i * 8, u = ramp(t, a, a + 10); return { o: ramp(t, 3 + i * 2, 13 + i * 2), lw: 4, f: 0 } });
+    comp(() => ({})); const H = 52; if (t < 48) down('gold', i => { const a = 14 + i * 8, u = ramp(t, a, a + 10); return { o: ramp(t, 3 + i * 2, 13 + i * 2), lw: 4, f: 0 } });
     const x0 = R('gold'), e = ramp(t, 14, 48); g.save(); g.beginPath(); g.rect(x0 - 20, YD - 170, (X1 - x0 + 40) * e, 240); g.clip(); down('gold', i => ({ dy: chime(t, H, i, 18) })); g.restore(); },
   c07_good(t) {              // raised like a glass, and a wave goes through both words
     SMALLY = 1345; const H = 40, v = i => back(ramp(t, 26 + i * 2, 36 + i * 2), 1.8), wave = (t, i) => -34 * Math.pow(Math.max(0, sin(PI * ramp(t, H + 8 + i * 2.2, H + 20 + i * 2.2))), 2), o = 1 - smooth(ramp(t, 100, 109));
     comp(i => ({ dy: wave(t, i), a: o })); up('good', i => { const u = v(i); return u <= 0 ? null : { dy: 150 * (1 - u) + wave(t, i + 1), a: clamp(u * 2) * o } }) },
-  c08_mark(t) { say('PurpleHat Events', 'S', 64, 1010, t, 44, 98, WHI); say('We compose experiences.', 'M', 46, 1086, t, 54, 100, WHI) }
+  c08_mark(t) { say('PurpleHat Events', 'S', 64, 1064, t, 40, 144, WHI); say('We compose experiences.', 'M', 46, 1138, t, 50, 144, WHI); cta(t - 83, ['Who plans', 'your annual day?'], { px: 84, yb: 1330, at: 13, press: 39, out: 61 }) }
 };
 // how many are here
 const K = [[0, 1], [38, 1], [41, 2], [150, 2], [174, 2], [177, 3], [234, 3], [241, 5], [247, 7], [300, 24], [312, 24], [330, 27], [378, 32], [390, 34], [440, 58], [468, 64], [508, 70], [562, 299]];

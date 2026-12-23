@@ -50,6 +50,8 @@ def words(x, out, A, B, n, K, cut, e):
     else: J = [node('ten/type/type.js'), [PY+['ten/caps.py', out+'/jpg', out+'/words', out+'/film', c] for c in C]]
     for i, j in enumerate(J):
         for _ in at_once(j, e, '%s/words%d' % (out, i)): pass
+    soft = [] if x.get('reel') else json.loads(sp.run(PY+['-c', "import json; from ten import film; print(json.dumps(getattr(film.E, 'SOFT', ())))"], env={**e, 'PYTHONPATH': H}, capture_output=True, text=True, check=True).stdout.split('\n')[-2])          # places that would flash too often: (first, last, strength)
+    if soft and (A, B) == (0, n): sp.run(PY+['line/calm.py', out+'/film', out+'/calm', ','.join('%d-%d' % tuple(q[:2]) for q in soft), str(max(q[2] for q in soft))], env={**e, 'WORDS': out+'/words'}, check=True); os.rename(out+'/film', out+'/raw'); os.rename(out+'/calm', out+'/film')
     if kind == 'line' and (A, B) == (0, x['end']):                                                # two places flash more than three times a second without this
         sp.run(PY+['line/calm.py', out+'/film', out+'/calm', '46-104,246-296', '.75'], env=e, check=True); os.rename(out+'/film', out+'/raw'); os.rename(out+'/calm', out+'/film')
 def master(film, gpu, piece=None):

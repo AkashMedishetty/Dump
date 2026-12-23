@@ -8,3 +8,4 @@ HITS = ((26, .5), (130, .9), (143, .5), (260, .9), (351, .5), (468, .9), (546, 1
 INK = dict(g01_ring=1, g02_papers=0, g03_roll=0, g04_wake=0, g05_conf=0, g06_close=lambda t: 1. if t < 21 else 0. if t < 54.5 else 1., g07_good=1)
 LOOK = dict(clean=1.)
 STILL = ((692, 728),)
+SOFT = ((74, 110, .5),)                          # the papers at the lens: tools/film.sh finish and tools/master.py even out their light
