@@ -48,7 +48,7 @@ def film():
     for i, f in enumerate(np.arange(172, 210, 2.5)): play('vc.spic', ('D3', 'Eb3')[i % 2], f, 1.8, -8+.35*i, .9, -14); play('vla.spic', ('A3', 'Bb3')[i % 2], f, 1.6, -10+.4*i, .9, -13); mu(f, -11+.5*i, i); put('rattle', (K('cardSlide%d' % (1+i % 4), semis=10+.4*i, cut=.09, fade=.04, hp=1800), f, -9+.3*i, .3*(-1)**i, -13))
     for i, f in enumerate((178, 183, 188, 193, 198, 200.5, 203, 205.5, 208)): pop(f, 12+i, -4+.3*i, .4*(-1)**i); play('vln.pizz' if False else 'marimba', midi('D6')+i, f, 2, -9+.5*i, .9, -8, 'tone', .2, pan=.4*(-1)**i); snap(f, -7+.6*i, i)          # one fibre, and one more
     # ------------------------------------------------ 210 snap. Nothing. Wind
-    stop(209.6, 210.2, [(0, 0), (209.7, 0), (210.4, -30), (214, -70)]); slap(210.4, 5, 7); put('chair', (V('Slapstick/slapstick_rr1', cut=.2), 210.4, 3, 0, -3), (K('metalClick', semis=12, cut=.05), 210.4, -2, 0, -6)); chime(210.6, 'D6' if False else 'D5', -13, .2, 1.4)
+    stop(209.6, 210.2, [(0, 0), (209.7, 0), (210.4, -30), (214, -70)]); slap(210.4, 3, 7); put('chair', (V('Slapstick/slapstick_rr1', cut=.2), 210.4, 3, 0, -3), (K('metalClick', semis=12, cut=.05), 210.4, -2, 0, -6)); chime(210.6, 'D6' if False else 'D5', -13, .2, 1.4)
     swoosh(222, 9, 1., -17, -.4, 1.4); whistle(212, 262, 10, -15, -.2); put('rattle', (K('cloth1', semis=5, cut=.5, fade=.3, hp=700), 219, -13, -.3, -9), (K('cloth3', semis=7, cut=.5, fade=.3, hp=700), 231, -15, -.5, -8))
     # ------------------------------------------------ 240 it rocks down: harp and one violin; the hands come, and with them the drums
     ME = ((240, 'A5', 20), (260, 'F5', 10), (270, 'G5', 10), (280, 'E5', 20), (300, 'C5', 10), (310, 'D5', 10), (320, 'F5', 15), (335, 'G5', 7), (342, 'A5', 8)); [play('vln.sus', m, f, d-.3, -10, .6, -5, rel=.2, att=.08) for f, m, d in ME]
@@ -71,5 +71,5 @@ def film():
     for f in np.arange(462.5, 480, 1.25): put('click', (V('Woodblock/wood_click_mp', semis=6, cut=.03), f, -17, .15, -14))
     [play('glock', 'A6', f, 1.4, -21, .5, -8, 'tone', .1, pan=-.4) for f in np.arange(466, 480, 2.5)]; [play('vc.spic', ('D3', 'A2')[i % 2], 470+2.5*i, 1.6, -13+i, .7, -12) for i in range(4)]
 def ramp_(f, a, b): return min(1., max(0., (f-a)/(b-a)))
-RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, -1), (209, 2.5), (210, 2), (214, 1), (240, 0), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
+RIDE = ((0, -1), (40, 0), (50, 1), (129, 2), (130, 0), (171, 1), (172, 3), (209, 8), (210, 2), (214, 1), (240, 0), (300, 1), (337, 2), (349, 1), (350, 2), (379, 2), (380, 3), (400, 0), (445, -1), (462, 0), (480, -1))          # frame, dB
 if __name__ == '__main__': from ten.lookup.edit import END; write(film, END, RIDE)
