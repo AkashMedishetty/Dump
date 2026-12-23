@@ -12,7 +12,7 @@ def hiss(f, g=-12., d=.5): put('air', (K('cloth1', semis=9, cut=d, fade=.3, hp=3
 def film():
     band.tempo(3.)
     # 0 nobody
-    noir(0, ('D1', 'D2', 'A2', 'F3'), -4); walk(0, ('D2', None, 'F2', None, 'G2', None, 'A2', 'C#2')); [snap(f, -7, i) for i, f in enumerate((12, 36))]; whoosh(8, .4, -8, 1, 0, tail=.4); talk('tpt.stac', ((2, 'A3'), (5, 'D4'), (8, 'F4'), (11, 'E4'), (14, 'D4')), -8, 2.8, 'brass'); play('vln.trem', 'A5', 18, 24, -22, .5, -6, rel=.5, att=.5); [put('cards', (K('cardSlide%d' % (1+i), semis=5, cut=.3, hp=900), 14+11*i, -19, .3*(-1)**i, -10)) for i in range(4)]
+    noir(0, ('D1', 'D2', 'A2', 'F3'), -4); walk(0, ('D2', None, 'F2', None, 'G2', None, 'A2', 'C#2')); [snap(f, -7, i) for i, f in enumerate((12, 36))]; whoosh(8, .4, -8, 1, 0, tail=.4); talk('tpt.stac', ((15, 'A3'), (18, 'D4'), (21, 'F4'), (24, 'E4'), (27, 'D4')), -8, 2.8, 'brass'); play('vln.trem', 'A5', 18, 24, -22, .5, -6, rel=.5, att=.5); [put('cards', (K('cardSlide%d' % (1+i), semis=5, cut=.3, hp=900), 14+11*i, -19, .3*(-1)**i, -10)) for i in range(4)]
     R.M.choke(42.6, 43.6, [(0, 0), (42.6, 0), (48, -16), (62, -60)]); noir(44, ('D1', 'D2', 'G#2', 'F3'), -1); timp(44, 'D', 0); put('chair', (K('creak3', semis=-2, cut=.5, fade=.2), 56, -12, .3, -7))
     # 72 the clue
     put('cards', (K('cardPlace2', semis=-2, cut=.12), 73, -6, 0, -10)); walk(72, ('D2', None, 'F2', None, 'G#2', None, 'A2', None), -2); [snap(f, -8, i) for i, f in enumerate((84, 108))]; talk('tpt.stac', ((76, 'D4'), (82, 'F4')), -9, 3, 'brass'); whoosh(95, .18, -9, 5, 0, tail=.1); [mput('tone', tone('glock', midi(m), .5, .7, .4), f, g, .15, -5) for f, m, g in ((97, 'A5', -9), (99, 'D6', -7), (101, 'G#6', -9))]
@@ -36,4 +36,4 @@ def film():
     harp(O+16, 'A4', -8, -.3); harp(O+19, 'D5', -9, -.1); harp(O+22, 'B4', -9, .1); harp(O+27, 'F#5', -10, .3); pop(O+32, 7, -6); mar(O+32, 'D5', -8); put('click', (K('ui/switch7', cut=.08), O+38, -2, 0, -10), (K('metalClick', semis=7, cut=.06), O+38, -12, .1, -10)); chime(O+40, 'A5', -7, -.15, .9); chime(O+43, 'D6', -5, .15, 1.2); harp(O+66, 'F#4', -11, -.2); harp(O+72, 'A4', -11, 0); harp(O+78, 'E5', -12, .2)
 def hash1_(i): import math; x = math.sin(i*127.1)*43758.5453; return x-math.floor(x)
 RIDE = ((0, 1), (120, 1), (192, 2), (262, 2), (264, 1.5), (322, 1), (324, -.5), (394, -.5), (398, 1), (420, 0), (478, 0), (482, -1), (576, -1))
-if __name__ == '__main__': write(film, END, RIDE)
+if __name__ == '__main__': write(film, END, RIDE, loud=-14.3)
