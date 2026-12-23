@@ -49,7 +49,7 @@ def film():
     people(894, 90, 620, -14, lambda x: x**1.25)
     for a, d, N_ in CH: chord(a, d+3, N_, -8 if a < 946 else -10 if a < 992 else -9, .15, .8); pch(a, N_[:5], -7, d, .4)
     hitlo(896, -3); [cello(f, d, m, g) for f, d, m, g in ((896, 24, 'F#4', -2), (920, 8, 'G4', -3), (928, 18, 'A4', -2), (946, 22, 'D4', -2), (968, 12, 'B3', -3), (980, 12, 'E4', -2), (992, 44, 'D4', -2))]
-    riffle([(964+24*u, rnd(.9), 45.) for u in r.random(190)], -10, 4., 45., 'cards', -9); [seat(964+24*u, -13+rnd(2), rnd(4)-3, rnd(.9)) for u in np.sort(r.random(22))]; [dot(f, k, -2) for f, k in ((993, 'D'), (996.5, 'A'), (1000, 'F'))]; [pno(f, m, -9, 34) for f, m in ((1008, 'A4'), (1016, 'D5'), (1024, 'F#5'), (1040, 'E5'), (1046, 'D5'))]
-    riffle([(1053+11*u, rnd(.8), 45.) for u in r.random(90)], -9, 4., 45., 'cards', -9); [seat(1053+12*u, -9+rnd(2), rnd(3)-4, rnd(.8)) for u in np.sort(r.random(10))]; heart(1068, -3); heart(1080-8, -40)
+    riffle([(956+24*u, rnd(.9), 45.) for u in r.random(190)], -10, 4., 45., 'cards', -9); [seat(956+24*u, -13+rnd(2), rnd(4)-3, rnd(.9)) for u in np.sort(r.random(22))]; [dot(f, k, -2) for f, k in ((982, 'D'), (985.5, 'A'), (989, 'F'))]; [pno(f, m, -9, 34) for f, m in ((1008, 'A4'), (1016, 'D5'), (1024, 'F#5'), (1040, 'E5'), (1046, 'D5'))]
+    riffle([(1056+10*u, rnd(.8), 45.) for u in r.random(90)], -9, 4., 45., 'cards', -9); [seat(1056+10*u, -9+rnd(2), rnd(3)-4, rnd(.8)) for u in np.sort(r.random(10))]; heart(1068, -3); heart(1080-8, -40)
 RIDE = ((0, 1), (95, 1), (192, 0), (270, 0), (304, 0), (400, 0), (511, 0), (512, 1), (703, 1), (728, 1), (735, 0), (736, 2), (767, 1), (768, 1.5), (799, 1), (800, 0), (895, 0), (896, 1.5), (1000, .5), (1056, 0), (1066, 2), (1088, 1))          # frame, dB
 if __name__ == '__main__': from ten.firstpaper.edit import END; write(film, END, RIDE)

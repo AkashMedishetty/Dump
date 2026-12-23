@@ -1,7 +1,7 @@
 """768-800: nine hundred seats flip up in waves: that is the applause. 896-1072: seen from high above the stage; the seats fold down again, except those that are the mark. Then those too, and the hall goes dark."""
 from ten.firstpaper.hall import *
 A = START['p14_mark']; WV = START['p12_wave']; BOUNCES = (3, 1); PX_, PY_, RK = 54., 74., 26.; NC, NR = 78, 74; R0_ = 16; NW = 48          # columns, rows; the mark begins at this row and is so many seats wide
-FORM, FOLD = 964, 1052
+FORM, FOLD = 956, 1056
 def grid():
     c, r = np.meshgrid(np.arange(NC), np.arange(NR)); return c.ravel(), r.ravel(), np.stack([(c-(NC-1)/2).ravel()*PX_, -(r.ravel()*PY_), r.ravel()*RK], 1)
 MCX, MCY, MK = 540., 800., 1.88                                                          # where the mark stands in the picture, and its size: the same numbers as in words.js
@@ -22,12 +22,12 @@ def coverage():
 def state(f, P, cov, jit):
     """0 down .. 1 up for every seat."""
     if f < 860: d = np.hypot(P[:, 0]-30, (P[:, 1]+2*PY_)*1.15); t0 = WV-3+(d/3300.)**.82*27+jit*4.5; t = f-t0; u = t/4.2; return np.where(t <= 0, 0, np.where(u < 1, u*u, 1-.085*np.abs(np.sin((t-4.2)*1.05))*np.exp(-np.maximum(t-4.2, 0)/3.2)))
-    keep = cov > .40; d = np.hypot(P[:, 0], P[:, 1]+P[:, 1].mean()*-1); t1 = FORM+(d/3600.)*15+jit*7; a = 1-np.clip((f-t1)/6., 0, 1)**2; a2 = 1-np.clip((f-(FOLD+jit*9))/6., 0, 1)**2; return np.where(keep, a2, np.minimum(a, a2))
+    keep = cov > .40; d = np.hypot(P[:, 0], P[:, 1]+P[:, 1].mean()*-1); t1 = FORM+(d/3600.)*15+jit*7; a = 1-np.clip((f-t1)/6., 0, 1)**2; a2 = 1-np.clip((f-(FOLD-1+jit*7))/6., 0, 1)**2; return np.where(keep, a2, np.minimum(a, a2))
 def lens(f):
     if f < 860: return path_cam([(WV-3, (150, 560, 250), (10, -420, 130), 5., 24, 11.), (WV, (140, 580, 270), (10, -420, 130), 4., 24, 11.), (WV+35, (20, 760, 760), (0, -900, 250), -2., 24, 11.)])(f)
-    return path_cam([(A-3, (-160, 700, 900), (0, -1000, 300), 4., 25, 11.), (A, (-155, 710, 920), (0, -1000, 300), 4., 25, 11.), (A+56, (-60, 860, 1700), (0, -1300, 470), 1.5, 25, 11.), (A+96, (0, 1060, 3000), (0, -1560, 590), 0., 24.3, 11.), (A+176, (0, 1060, 3000), (0, -1560, 590), 0., 24.3, 11.)])(f)
+    return path_cam([(A-3, (-160, 700, 900), (0, -1000, 300), 4., 25, 11.), (A, (-155, 710, 920), (0, -1000, 300), 4., 25, 11.), (A+48, (-60, 860, 1700), (0, -1300, 470), 1.5, 25, 11.), (A+84, (0, 1060, 3000), (0, -1560, 590), 0., 24.3, 11.), (A+176, (0, 1060, 3000), (0, -1560, 590), 0., 24.3, 11.)])(f)
 def build(F):
-    FR = list(F); cam = begin(25); mid = FR[len(FR)//2]; on = lambda f: 1. if f < 860 else 1-smooth(ramp(f, FOLD+2, FOLD+16)); wd = world('#1C46C0', '#081048', .30); bake_value(wd.node_tree, wd.node_tree.nodes['Background'].inputs[1].path_from_id('default_value'), FR, [.30*on(f) for f in FR]); c, r, P = grid(); jit = np.random.default_rng(5).random(len(c)); cov = coverage(); cl, wh, leg = principled('f-plushb', '#1B4FE4', rough=.8, sheen=.4, sheen_tint='#7FA6FF'), principled('f-shellb', '#FFFFFF', rough=.5, spec=.3, emit=.12), principled('f-leg', '#0E1A5A', rough=.45)
+    FR = list(F); cam = begin(25); mid = FR[len(FR)//2]; on = lambda f: 1. if f < 860 else 1-smooth(ramp(f, FOLD+1, FOLD+14)); wd = world('#1C46C0', '#081048', .30); bake_value(wd.node_tree, wd.node_tree.nodes['Background'].inputs[1].path_from_id('default_value'), FR, [.30*on(f) for f in FR]); c, r, P = grid(); jit = np.random.default_rng(5).random(len(c)); cov = coverage(); cl, wh, leg = principled('f-plushb', '#1B4FE4', rough=.8, sheen=.4, sheen_tint='#7FA6FF'), principled('f-shellb', '#FFFFFF', rough=.5, spec=.3, emit=.12), principled('f-leg', '#0E1A5A', rough=.45)
     def box(w, d, h, e=.8): x, y, z = w/2, d/2, h/2; V = [(sx*(x-e), sy*(y-e), sz*z) for sz in (-1, 1) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]+[(sx*x, sy*y, sz*(z-e)) for sz in (-1, 1) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; F_ = [(3, 2, 1, 0), (4, 5, 6, 7)]+[(8+i, 8+(i+1) % 4, 12+(i+1) % 4, 12+i) for i in range(4)]+[(i, (i+1) % 4, 8+(i+1) % 4, 8+i) for i in range(4)]+[(12+i, 12+(i+1) % 4, 4+(i+1) % 4, 4+i) for i in range(4)]; return np.array(V, float), F_
     def many(name, V, F_, mat, X): n, m = len(X), len(V); Q = (np.arange(n)[:, None, None]*m); fl = [np.array([q for q in F_])]; I = (fl[0][None]+Q).reshape(-1, 4); o = mesh_obj(name, (V[None]+X[:, None]).reshape(-1, 3), [tuple(map(int, q)) for q in I], mat, False); return o
     V, Fb = box(46, 8, 58, 2.); a = math.radians(12); V = np.c_[V[:, 0], V[:, 1]*math.cos(a)-V[:, 2]*math.sin(a), V[:, 1]*math.sin(a)+V[:, 2]*math.cos(a)]+[0, -11, 70]; many('backs', V, Fb, cl, P); V, Fb = box(4.4, 36, 60, 1.2); Pa = np.concatenate([P-[27, 0, 0], P[c == NC-1]+[27, 0, 0]]); many('arms', V+[0, 4, 33], Fb, leg, Pa)

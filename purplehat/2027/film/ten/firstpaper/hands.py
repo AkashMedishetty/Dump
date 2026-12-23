@@ -73,21 +73,25 @@ def flesh(name, back, palm, dark, age=0., nail=False):
     r_ = M('SQRT', add([M('POWER', M('MULTIPLY', tp.outputs[0], 1.25), 2.), M('POWER', M('SUBTRACT', tp.outputs[2], .15), 2.), .0004])); pr = M('SINE', M('ADD', M('MULTIPLY', r_, 125.), M('MULTIPLY', noise(R, 1.6, 2, .5), 26.))); prm = M('MULTIPLY', rng(pal, .2, .6, 0, 1, True), rng(al, 2.0, 2.25, 0, 1, True))
     h = add([M('MULTIPLY', fold, -2.6), M('MULTIPLY', wr, -1.5), M('MULTIPLY', net, .30+.12*age), M('MULTIPLY', fine, .24), M('MULTIPLY', M('MULTIPLY', pr, prm), .20)])
     if age: ridge = M('SUBTRACT', 1., M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', noise(mapping(R, (1.2, .30, 1.2)), .8, 2, .4, .6), .5)), 9.)); h = M('ADD', h, M('MULTIPLY', M('MULTIPLY', rng(ridge, 0, 1, 0, 1, True), rng(al, -.25, -.05, 1, 0, True)), M('MULTIPLY', ds, 2.6*age)))
-    K_(bump(h, .55, .018), b.inputs['Normal'])
+    K_(bump(h, .85, .018), b.inputs['Normal'])
     red = M('MULTIPLY', rng(al, 2.15, 2.9, 0, 1, True), .42); c = mix_(rng(pal, -.35, .45, 0, 1, True), back, palm); c = mix_(M('MULTIPLY', rng(noise(R, .55, 5, .62), .38, .68, 0, 1, True), .55), c, dark); c = mix_(red, c, '#C4694A'); c = mix_(M('MINIMUM', M('ADD', M('MULTIPLY', fold, .42), M('MULTIPLY', wr, .26)), .6), c, dark); K_(c, b.inputs['Base Color']); K_(rng(noise(R, 3.1, 6, .65), .3, .72, .38, .56), b.inputs['Roughness']); return m
-def nailmat(name, hex_='#C98F70', coat_=.35): return principled(name, hex_, rough=.24, coat=1., coat_rough=.06, spec=.5)
-YOUNG = ('#A26E4C', '#D09A7A', '#7C4C32'); OLD = ('#946244', '#C48D6E', '#6A3F2A')
+def nailmat(name, hex_='#C98F70', tip='#EAD6C2'):
+    """A nail: a pale half moon at its root, the skin shining through, a light free edge, fine lines along it, a clean gloss."""
+    m, k = fresh(name, hex_, rough=.26, coat=1., coat_rough=.07, spec=.5)
+    if not k: return m
+    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; a = N('ShaderNodeAttribute'); a.attribute_name = 'nv'; sp = N('ShaderNodeSeparateXYZ'); K_(a.outputs[1], sp.inputs[0]); u, v, _ = sp.outputs; w = M('ADD', v, M('MULTIPLY', M('MULTIPLY', u, u), .16)); moon = rng(M('ADD', v, M('MULTIPLY', M('MULTIPLY', u, u), .30)), .15, .24, .30, 0, True); free = rng(M('SUBTRACT', v, M('MULTIPLY', M('MULTIPLY', u, u), -.05)), .89, .93, 0, 1, True); side = rng(M('ABSOLUTE', u), .78, 1., 0, .5, True); c = mix_(moon, hex_, tip); c = mix_(side, c, '#9A5F45'); K_(mix_(free, c, tip), b.inputs['Base Color']); K_(bump(M('SINE', M('ADD', M('MULTIPLY', u, 34.), M('MULTIPLY', M('SINE', M('MULTIPLY', u, 9.)), 2.))), .05, .01), b.inputs['Normal']); return m
+YOUNG = ('#98694C', '#C8987C', '#734833'); OLD = ('#946244', '#C48D6E', '#6A3F2A')
 class Hand:
     """hand = Hand('young', F, pose(f), matrix(f)); side -1: a left hand."""
     NAILS = dict(thumb=(.68, .60, .92), index=(.52, .46, .78), middle=(.54, .48, .80), ring=(.52, .46, .76), pinky=(.42, .38, .62))          # half width, way behind the last joint, way before it
-    def __init__(s, name, FR, pose, mat=None, side=1, look=YOUNG, age=0., nail='#B07C54', long=.05, size=1., only=None):
+    def __init__(s, name, FR, pose, mat=None, side=1, look=YOUNG, age=0., nail='#BE8A70', long=.07, size=1., only=None):
         s.root = empty(name); s.side = side; sk = flesh('f-skin-'+name, *look, age=age); FR = list(FR); P = [pose(f) for f in FR]; mir = np.array([side, 1, 1.])*size; T = J0; S = [skin_(p)*mir for p in P]; F = F0 if side > 0 else [f[::-1] for f in F0]; o = s.o = mesh_obj('skin', S[0], F, sk, True, s.root); me = o.data
         for n, a in (('rest', V0), ('dig', s.digits()), ('tip', s.tips())): at_ = me.attributes.new(n, 'FLOAT_VECTOR', 'POINT'); at_.data.foreach_set('vector', a.astype(np.float32).ravel())
         md = o.modifiers.new('s', 'SUBSURF'); md.render_levels = 3; md.levels = 1; moving = len(S) > 1 and max(np.abs(x-S[0]).max() for x in S) > 1e-5
         if moving: shape_anim(o, FR, S)
         nm = nailmat('f-nail-'+name, nail); s.nails = {}; nw = principled('f-nailtip-'+name, '#CFA07E', rough=.36, spec=.5)
         for n, (hw, bk, fw) in s.NAILS.items():
-            j = DIG[n][-1]; Vn, Fn, MI = s.nail(j, hw, bk, fw, long); q = np.array(Vn)*mir; ob = mesh_obj('nail', q, Fn if side > 0 else [f[::-1] for f in Fn], [nm, nw], True, s.root); ob.data.polygons.foreach_set('material_index', MI); ob.modifiers.new('s', 'SUBSURF').render_levels = 1; Mi = np.diag([side*size, size, size, 1.]); G = [Matrix(Mi @ joints(p)[j] @ np.linalg.inv(Mi)) for p in P]; bake(ob, FR, G); s.nails[n] = ob
+            j = DIG[n][-1]; Vn, Fn, MI = s.nail(j, hw, bk, fw, long); q = np.array(Vn)*mir; ob = mesh_obj('nail', q, Fn if side > 0 else [f[::-1] for f in Fn], [nm, nw], True, s.root); ob.data.polygons.foreach_set('material_index', [0]*len(MI)); nv = ob.data.attributes.new('nv', 'FLOAT_VECTOR', 'POINT'); g_ = [(b_/6-1, a_/14, 0) for a_ in range(15) for b_ in range(13)]*2; nv.data.foreach_set('vector', np.array(g_, np.float32).ravel()); ob.modifiers.new('s', 'SUBSURF').render_levels = 1; Mi = np.diag([side*size, size, size, 1.]); G = [Matrix(Mi @ joints(p)[j] @ np.linalg.inv(Mi)) for p in P]; bake(ob, FR, G); s.nails[n] = ob
         if matrix_ := mat: bake(s.root, FR, [matrix_(f) for f in FR])
     @staticmethod
     def digits():
@@ -121,7 +125,7 @@ class Hand:
         for a in range(nv):
             v = a/(nv-1); src = min(a, last)
             for b_ in range(nu):
-                u = b_/(nu-1)*2-1; p = V[a, b_] if not np.isnan(V[a, b_]).any() else np.array([hw*.92*math.sin(u*1.02)/math.sin(1.02), np.nan, zs[a]]); arch = -.42*hw*u*u*1.05; crown = np.nanmax(V[max(0, src-5):src+1, nu//2, 1]); flat = (V[4, nu//2, 1]+(-.10*max(0, v-.35)**1.6))+arch; y = p[1] if not np.isnan(p[1]) else flat; free = smooth(ramp(v, .55, .92)); y = max(y, flat) if free > 0 and v > .5 else y; y = y*(1-free)+max(flat, y if v < .9 else flat)*free; lift = .028*smooth(ramp(v, .02, .16))-.03*(1-smooth(ramp(v, 0, .06)))-.035*smooth(ramp(abs(u), .86, 1.)); out[a, b_] = (p[0], y+lift, zs[a]-.30*hw/.52*abs(u)**2.6*(1-ramp(v, .0, .6))-long*ramp(v, .8, 1)+.34*hw*abs(u)**2.4*ramp(v, .55, 1))
+                u = b_/(nu-1)*2-1; p = V[a, b_] if not np.isnan(V[a, b_]).any() else np.array([hw*.92*math.sin(u*1.02)/math.sin(1.02), np.nan, zs[a]]); arch = -.42*hw*u*u*1.05; crown = np.nanmax(V[max(0, src-5):src+1, nu//2, 1]); flat = (V[4, nu//2, 1]+(-.10*max(0, v-.35)**1.6))+arch; y = p[1] if not np.isnan(p[1]) else flat; free = smooth(ramp(v, .55, .92)); y = max(y, flat) if free > 0 and v > .5 else y; y = y*(1-free)+max(flat, y if v < .9 else flat)*free; lift = .036*smooth(ramp(v, .02, .14))-.03*(1-smooth(ramp(v, 0, .06)))-.035*smooth(ramp(abs(u), .86, 1.)); out[a, b_] = (p[0], y+lift, zs[a]-.30*hw/.52*abs(u)**2.6*(1-ramp(v, .0, .6))-long*ramp(v, .8, 1)+.34*hw*abs(u)**2.4*ramp(v, .55, 1))
         Vt = [tuple(p) for p in out.reshape(-1, 3)]; n = nu*nv; Vt += [(x, y-.035, z) for x, y, z in Vt]; F, MI = [], []
         for a in range(nv-1):
             for b_ in range(nu-1): i = a*nu+b_; F += [(i, i+1, i+nu+1, i+nu), (n+i, n+i+nu, n+i+nu+1, n+i+1)]; MI += [int(a >= nv-3)]*2
