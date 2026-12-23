@@ -28,6 +28,8 @@ The dots in the middle are a real QR code. Pause and scan it.
 
 ## Captions
 
+- **The film, "Remember this chair."** One chair. Then badges, a carpet, cables, a queue, a sign and chai. Did you still have the chair at the end? We did.
+
 1. **Name.** 673 badges. You only had to keep one name. What was it?
 2. **Cup.** Seven cups of chai. Every move is real, so you can win this one. Top, middle or bottom?
 3. **Cable.** Nine cables, and they all look the same. Which one was it? We label them.
@@ -39,7 +41,7 @@ The answer goes into the first comment a day later, not into the caption.
 ## Posting
 
 - 1080 × 1920, 24 pictures a second, sound at -14 LUFS. Words stay clear of the buttons and the caption.
-- Finished films and their covers are in `ready-to-post/`, numbered in the order above; 0 is the services film. The words of every cover are inside the 3:4 crop of the profile grid.
+- Finished films and their covers are in `ready-to-post/`, numbered in the order above; the two films to pin have a 0, "Remember this chair." also as 15 and 6 seconds. The words of every cover are inside the 3:4 crop of the profile grid.
 - Nobody on screen is a real person: the names on the badges are made up.
 
 ## Making them again
