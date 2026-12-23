@@ -3,6 +3,11 @@ python ten/mark/sound.py <out.wav>"""
 import os, sys; sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
 from ten.band import *
 from ten import band
+def quiet_peaks(p, top=-3.2):
+    """Holds the true peaks under a ceiling, so that the coded sound stays below -1 dB as well."""
+    from scipy.ndimage import maximum_filter1d, uniform_filter1d
+    from scipy.signal import resample_poly
+    y, sr = sf.read(p); c = 10**(top/20); a = np.abs(resample_poly(np.vstack([y, y[:64]]), 4, 1, axis=0)).max(1)[:4*len(y)].reshape(-1, 4).max(1); g = np.minimum(1, c/np.maximum(a, 1e-9)); n = int(.004*sr); g = -maximum_filter1d(-g, 2*n+1, mode='wrap'); g = uniform_filter1d(g, 2*n+1, mode='wrap'); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
 def film():
     band.tempo(4.); Q = 4.; r = R.r; SCR = [K('cardSlide%d' % k, semis=16+s, cut=.09, fade=.05, hp=2600) for k in (1, 3, 5, 7) for s in (0, 2, 5)]; BR = [K('cloth%d' % k, semis=9+s, cut=.16, fade=.08, hp=900) for k in (1, 2, 3) for s in (0, 3)]; PG = [K('bookFlip%d' % k, semis=5+s, cut=.10, fade=.06, hp=700) for k in (1, 2, 3) for s in (0, 2, 4)]
     D9 = ('A3', 'D4', 'F#4', 'E5'); GM = ('B3', 'D4', 'G4', 'F#5'); BM = ('B3', 'D4', 'F#4', 'A4'); A7 = ('C#4', 'E4', 'G4', 'B4'); wet = lambda f, st=0, g=-4., pan=0.: put('click', (K('chipLay2', semis=st-7, cut=.10), f, g, pan, -7), (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=st+2, cut=.09), f, g-4, pan, -6), (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=st+11, cut=.07), f+1.3, g-8, pan, -6))
@@ -36,4 +41,4 @@ def film():
     # ------------------------------------------------ 640 and everything goes back
     put('rattle', (K('cloth3', semis=2, cut=.8, fade=.4, hp=400), 641, -12, 0, -8)); swoosh(674, 5, 1., -8, .2, .1); keys(644, ('B2', 'F#3', 'D4', 'A4'), 24, -9, .45, -6); [harp(f, m, -11, p) for f, m, p in ((652, 'F#5', .2), (660, 'D5', -.2), (668, 'B4', 0))]; wet(675, 9, -4, .2); by(681, -8, 6, .3); chord(672, 30, ('A1', 'A2', 'E3', 'C#4', 'G4'), -19, .4, .5); slap(686, -11, -5); kick(686, -7); keys(688, ('A2', 'E3', 'C#4', 'G4'), 14, -11, .42, -6)
 RIDE = ((0, 1), (30, 1), (32, 1), (79, 1), (80, 1), (287, 1.5), (288, 0), (316, 0), (320, 2.5), (351, 1.5), (352, 1), (431, 1), (432, 2), (479, 2), (480, 3), (510, 2), (512, 1), (575, 2), (576, 3), (592, 1), (640, 0), (704, 1))
-if __name__ == '__main__': from ten.mark.edit import END; write(film, END, RIDE)
+if __name__ == '__main__': from ten.mark.edit import END; write(film, END, RIDE); quiet_peaks(sys.argv[1])

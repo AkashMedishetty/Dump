@@ -8,14 +8,15 @@ def build(F):
     wd = lambda q: R0*np.interp(np.asarray(q)/L_, (0, .06, .24, .42, .60, .80, .93, 1.), (.62, .86, 1.12, .80, 1.34, 1.16, .74, .50))           # thick and thin, as a brush gives it
     box = (-4.6, 4.6, -5.0, 5.4); n = 1150; X, Y = mesh_xy(box, n); d, a = near(np.c_[P, np.zeros(len(P))][:, :2], X, Y); g = np.random.default_rng(4); br = gaussian_filter(g.normal(0, 1, X.shape), 5); br = br/br.std()*.010; d = d-wd(a)+br; dd = np.hypot(X-dot[0], Y-dot[1])-.60+br; m = dd < d; img = np.stack([np.where(m, dd, d), np.where(m, 0., a+1.0), 0*d], -1)
     head = lambda f: float(L_*spline(T_(f), [(S0, 0.), (S0+6, .13), (S0+16, .46), (S0+26, .80), (S1, 1.)])) if T_(f) >= S0 else -9.
-    ink = dict(img=img, box=box, head=lambda f: head(f)+1.0+max(0, T_(f)-S1)*.35 if T_(f) >= S0 else .9, soak=.17, slow=16., dry=9.)
+    ink = dict(img=img, box=box, head=lambda f: head(f)+.45+max(0, T_(f)-S1)*.35 if T_(f) >= S0 else .9, soak=.17, slow=16., dry=9.)
     w = np.random.default_rng(6).normal(0, 1, (400, 400)); XX, YY = mesh_xy((-13, 13, -16, 10), 400); w = gaussian_filter(w, 26); pp = cotton('m-cotton', '#FFFFFF', '#F0EEEA', ink=ink, F=FR); field('sheet', XX, YY, w/w.std()*.02, pp); lint(420, (-4.6, 4.6, -5, 6), principled('m-hair', '#FFFFFF', rough=.9), r=.0028, z=.0, seed=2)
     room_(17.); blue_far()
     im = ink_blue('m-ink', '#1546E6', .05, 1.); prof = lambda q, h: wd(q)*(.34+.66*np.exp(-np.maximum(h-q, 0)/1.1))
     # the wet body: high at the front, sinking away behind
-    n_, sg = 90, 20; aa = np.linspace(0, math.pi, sg)
+    PS = np.stack([gaussian_filter(P[:, i], 9, mode='nearest') for i in (0, 1)], 1); TS = np.stack([np.gradient(PS[:, i], u) for i in (0, 1)], 1)
+    n_, sg = 150, 28; aa = np.linspace(0, math.pi, sg)
     def body(f):
-        h = max(head(f), .02); run = 1-ramp(T_(f), S1, S1+16); ln_ = min(h, 5.2*max(run, .22)); q = h-ln_*(1-np.linspace(0, 1, n_)**.8); c = np.stack([np.interp(q, u, P[:, i]) for i in (0, 1)], 1); t = np.stack([np.interp(q, u, np.gradient(P[:, i], u)) for i in (0, 1)], 1); t /= np.linalg.norm(t, axis=1)[:, None]; nn = np.stack([-t[:, 1], t[:, 0]], 1); v = (h-q)/max(ln_, 1e-6); tip = np.sqrt(np.clip(1-np.clip(1-(h-q)/(wd(h)*1.2), 0, 1)**2, 0, 1)); W_ = wd(q)*tip*(1.0+.16*np.exp(-((h-q-.5)/.4)**2)*run); H = (.42*np.exp(-((h-q-.46)/.50)**2)*(.35+.65*run)+.10*(1-v)**.7)*tip*np.minimum(1, (1-v)/.12)
+        h = max(head(f), .02); run = 1-ramp(T_(f), S1, S1+16); ln_ = min(h, 5.2*max(run, .22)); q = h-ln_*(1-np.linspace(0, 1, n_))**1.9; c = np.stack([np.interp(q, u, PS[:, i]) for i in (0, 1)], 1); t = np.stack([np.interp(q, u, TS[:, i]) for i in (0, 1)], 1); t /= np.linalg.norm(t, axis=1)[:, None]; nn = np.stack([-t[:, 1], t[:, 0]], 1); v = (h-q)/max(ln_, 1e-6); tip = np.sqrt(np.clip(1-np.clip(1-(h-q)/(wd(h)*1.2), 0, 1)**2, 0, 1))*np.sqrt(np.clip(1-np.clip(1-(q-h+ln_)/.42, 0, 1)**2, 0, 1)); W_ = np.maximum(wd(q), .62*wd(h))*tip*(1.03+.16*np.exp(-((h-q-.5)/.4)**2)*run); H = (.42*np.exp(-((h-q-.46)/.50)**2)*(.35+.65*run)+.10*(1-v)**.7)*tip
         return np.stack([c[:, None, 0]+W_[:, None]*np.cos(aa)*nn[:, None, 0], c[:, None, 1]+W_[:, None]*np.cos(aa)*nn[:, None, 1], .004+H[:, None]*np.sin(aa)**.8], -1).reshape(-1, 3)
     S = [body(f) for f in FR]; b = mesh_obj('wet', S[0], [(i*sg+j, i*sg+j+1, (i+1)*sg+j+1, (i+1)*sg+j) for i in range(n_-1) for j in range(sg-1)], im); shape_anim(b, FR, S) if len(FR) > 1 else None; bake_vis(b, FR, [T_(f) >= S0+1 for f in FR])
     from ten.mark.m01_make import drop_shape
