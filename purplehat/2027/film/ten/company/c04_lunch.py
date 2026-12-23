@@ -1,8 +1,8 @@
 """234-312: company lunch. Noon: the cloth runs out over thirty metres, and on every beat the next two places are laid. The lens races along between the plates and ducks under a jug that pours."""
 from ten.company.things import *
-A = START['c04_lunch']; BOUNCES = (4, 2); DY = 52.; XP = 27.; N_ = 26; LAY = lambda k: 6.5*(k-1); JUG = 8.5*DY                              # places every DY cm; LAY: when a pair lands
+A = START['c04_lunch']; BOUNCES = (4, 2); DY = 52.; XP = 24.5; N_ = 26; LAY = lambda k: 6.5*(k-2); JUG = 8.5*DY                              # places every DY cm; LAY: when a pair lands
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(28); deep_rays(7, 7); s = daylight(az=246, el=44, power=5.0, hex_='#FFF4E4', sky_hex='#8FB2FF', sky=.52, angle=.5); gobo(s, (0, 520, 20), 420, (2, 5), (170., 270.), 7., 40, 5, 60, (0, 0), 0)
+    FR = list(F); T_ = lambda f: f-A; bpy.context.scene.render.motion_blur_shutter = 0.20; cam = begin(28); deep_rays(7, 7); s = daylight(az=246, el=44, power=5.0, hex_='#FFF4E4', sky_hex='#8FB2FF', sky=.52, angle=.5); gobo(s, (0, 520, 20), 420, (2, 5), (170., 270.), 7., 40, 5, 60, (0, 0), 0)
     ln = linen('c-linen4', crease=52., wrinkle=1.2); o = long_cloth(100., -160, 1750, 36., ln); bl = coat('c-wall4', '#1F5BEA', .7, .06, spec=.2); mesh_obj('left', [(-330, -300, -76), (-330, 2100, -76), (-330, 2100, 2400), (-330, -300, 2400)], [(0, 1, 2, 3)], bl, False); mesh_obj('right', [(330, -300, -76), (330, -300, 2400), (330, 2100, 2400), (330, 2100, -76)], [(0, 1, 2, 3)], bl, False); mesh_obj('end', [(-330, 2100, -76), (330, 2100, -76), (330, 2100, 2400), (-330, 2100, 2400)], [(0, 1, 2, 3)], bl, False)
     for w_ in ('left', 'right', 'end'): bpy.data.objects[w_].visible_shadow = False
     mesh_obj('floor', [(-330, -300, -76), (330, -300, -76), (330, 2100, -76), (-330, 2100, -76)], [(0, 1, 2, 3)], walnut('c-floor4', axis=1, s=.4), False)
@@ -16,7 +16,7 @@ def build(F):
                 for f in FR: dt = T_(f)-t0-delay; zz = drop(dt, h=h) if not slide else 0; sl = slide*(1-out3(ramp(dt, -7, 0))) if slide else 0; tl = (wob*math.exp(-dt/2.4)*math.cos(dt*1.8) if dt > 0 else 14*(1-ramp(dt, -7, 0))) if not slide else 0; M.append(Matrix.Translation((x, y, .02)) @ face @ Matrix.Translation((off[0], off[1]-sl, z+zz)) @ Matrix.Rotation(math.radians(rot+(26*(1-ramp(dt, -7, 0)) if not slide else 0)), 4, 'Z') @ Matrix.Rotation(math.radians(tl*.35), 4, 'X'))
                 o = put(me); bake(o, FR, M, [T_(f) > t0+delay-8 for f in FR]); return o
             item(pl, (0, 0), 0); item(nap if k % 2 else wn, (0, 0), 3., 4*r(1), 40., z=.56, wob=0)
-            item(fk, (-17.6, 0), 2.5, 2*r(2), slide=60.); item(kn, (17.4, 0), 3.5, 2*r(3), slide=60.); item(sn, (20.4, 0), 4.5, 2*r(4), slide=60.)
+            item(fk, (-17.4, 0), 1., 2*r(2), slide=60.); item(kn, (17.2, 0), 1.5, 2*r(3), slide=60.); item(sn, (20.2, 0), 2., 2*r(4), slide=60.)
             item(sp, (-24, 13.), 1., 0, 40.); item(rl[(k+(sd > 0)) % 3], (-24, 13.), 4.5, 60*r(5), 50., z=.4, wob=0)
             gx, gy = 13.5, 8.5
             if k > 14 : continue
