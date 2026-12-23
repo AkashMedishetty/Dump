@@ -65,6 +65,37 @@ The story ads and the two dated films (`hi twoam miccheck lamp committee firstpa
 - **Place and time** stand in the pill at the top left (x 90, y 226).
 - The film ends in its own way with the PhE mark, PurpleHat Events, We compose experiences., at least 2.5 seconds, and loops.
 
+## The second batch: the rest of 2027
+
+How to work on one of them: `HELPER.md`. From the 52-week calendar. Each has its `TREATMENT.md`; lengths 12 to 26 seconds; same tools, look, checks and steps. Greetings are respectful and need no jokes; the studies and craft films are story films (see above).
+
+| Folder | Film | For |
+|---|---|---|
+| `ramzan` | The first sip. | 5 March |
+| `floor` | The floor that answers. | 5 February |
+| `dots1` | Dot studies Staircase, Up, Seven (three loops) | 29 January, 30 April, 12 October |
+| `dots2` | Dot studies Orbit, Monsoon, Cradle, Count-in (four loops) | 26 February, 18 June, 6 August, 26 November |
+| `holi` | In our colours. | 19 March |
+| `ugadi` | Six tastes, one year. | 2 April |
+| `changeover` | Same room, 15 minutes later. | 9 April |
+| `meet` | Who should you meet? | 16 April |
+| `follow` | Follow your dot. | 21 May |
+| `formation` | 2 June. | 28 May |
+| `planb` | Plan B is a plan. | 25 June |
+| `waveback` | Hello, wall. | 2 July |
+| `bonalu` | Carry the light. | 16 July |
+| `independence` | Free to gather. | 13 August |
+| `ask` | Ask the room. | 20 August |
+| `ganesh` | First, this. | 3 September |
+| `bathukamma` | Flower by flower. | 1 October |
+| `dasara` | A day off for the tools. | 8 October |
+| `diwali` | It starts with one. | 29 October |
+| `strike` | Handed back. | 5 November |
+| `brief` | Five lines. | 3 December |
+| `season` | Lanyards on holiday. | 24 December |
+
+Dates that follow the moon are never written into a picture.
+
 ## Sound
 
 `ten/band.py`: drums, double bass, piano, marimba, harp, strings, brass, hand chimes and hundreds of recorded noises, all real recordings, no synthesiser. `inn/sound.py` shows how a film is scored. Tempo from the beat (`band.tempo(BEAT/4)`), a key of its own, a groove from the second scene on, a noise for every visible action exactly on its frame, silence before the big hit, a loop at the end. Loudness −14 LUFS, peak below −1 dB (`write` does this). Nobody can listen here: check with numbers and place noises by the frame.

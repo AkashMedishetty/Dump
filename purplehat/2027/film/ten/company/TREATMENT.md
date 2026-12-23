@@ -18,3 +18,5 @@ The **pill** counts, rolling: "2 guests" · "3 guests" · "24 guests" … "300 g
 
 **Frame effects:** at the clink the picture rings: a fine double image that dies in 8 frames; at the silk the letterbox opens from a slit.
 **Mind:** glass is slow to render: few glass objects near the lens, simple ones far away. Water, linen, light, silver: it should look like the most expensive dinner of the year.
+
+**As built:** "company" is too wide for one line with a second word, so it stands still at one place and the changing word stands above it (two’s, good) or below it. The hall is the mark: strokes are tables 2 m wide, dots round tables of 2.1 m, 300 glasses. The light the glass throws is traced once (`caustic.py`) and laid on the cloth. First run `sim_silk.py /opt/phe/work/sim/silk.npz`.
