@@ -35,7 +35,8 @@ def build(F):
     if late and min(g) < 0-10: tiles_(FR, T)
     area('low', (-500, -300, 260), (0, YL, 150), 260, 1.1e6, '#DCE8FF').visible_glossy = False
     pc = path_cam([(-48, (70, -628, 74), (0, YL, 248), 0., 24, 11.), (0, (38, -560, 66), (0, YL, 236), 0., 24, 11.), (24, (24, -526, 62), (0, YL, 232), 0., 24, 11.), (36, (14, -504, 60), (0, YL, 236), -.6, 24, 11.), (46, (-10, -458, 74), (-20, YL, 210), 1.5, 24, 11.), (56, (-28, -378, 92), (-10, YL+40, 150), 1., 24, 11.), (74, (-34, -248, 60), (0, YL+700, 120), -2., 22, 11.)])
-    Cam(cam, lambda f: {**pc(T[f]), 'focus': mix(63., 900., smooth(ramp(T[f], -46, -38)))} if T[f] < -30 else pc(T[f]), FR); return None, lambda f: dict(bloom=.10, vig=.10, contrast=1.10, sat=1.05)
+    def focus_on_case(t): k = pc(t); y = YL-37-2.62*max(0., t-57.2)**2; k['focus'] = mix(YL-k['loc'][1], max(45., y-k['loc'][1]), smooth(ramp(t, 52, 60))); return k
+    Cam(cam, lambda f: focus_on_case(T[f]) if T[f] > 52 else {**pc(T[f]), 'focus': mix(63., 900., smooth(ramp(T[f], -46, -38)))} if T[f] < -30 else pc(T[f]), FR); return None, lambda f: dict(bloom=.10, vig=.10, contrast=1.10, sat=1.05)
 def tiles_(FR, T):
     """The wall of the last scene stands right before the lens, with the mark on it. From the middle outwards its tiles let go, turn and fly past the lens."""
     from ten.allset import s06_re as S; D = 545.*24/26

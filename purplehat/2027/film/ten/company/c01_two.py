@@ -7,7 +7,7 @@ def build(F):
     gobo(s, (3, 20., 14.), 200, (4, 4), (40., 44.), 2.6, 30, 5, 30, (-14, 14), 700)
     mesh_obj('wall', [(-700, WALL, -80), (700, WALL, -80), (700, WALL, 700), (-700, WALL, 700)], [(0, 1, 2, 3)], coat('c-wall', '#1F5BEA', .7, .06, spec=.2), False); mesh_obj('floor', [(-700, -700, -75), (700, -700, -75), (700, WALL, -75), (-700, WALL, -75)], [(0, 1, 2, 3)], walnut('c-floor', axis=0, s=.5), False)
     round_cloth(43., 34., linen('c-linen1', crease=26., wrinkle=1.)); chair((-17, 58, -71), -64); chair((24, 62, -71), -112)
-    c = tent(size=1.92); c.location = (*CARD, 0); c.rotation_euler = (0, 0, math.radians(7))
+    c = tent(size=1.76); c.location = (*CARD, 0); c.rotation_euler = (0, 0, math.radians(7))
     global WHERE; g1 = tumbler((*G1, 0)); WHERE = dict(glass=(g1, (0, 0, 9.6)), card=(c, (0, 0, 14))); throw(s, (*G1, 0))
     t_ = lambda f: f if f < B else 0; g2 = tumbler((*G2, 0), rot=.3); th2 = throw(s, (*G2, 0)); M, M2 = [], []; vis = [SLIDE[0]-3 <= f < 300 for f in FR]
     for f in FR: u = ramp(f, *SLIDE); x = 40*(1-out3(u))**1.15+.35*math.exp(-(max(f-SLIDE[1], 0))/2.5)*math.sin(max(f-SLIDE[1], 0)*1.3); y = -7.*(1-out3(u)); M.append(Matrix.Translation((G2[0]+x, G2[1]+y, 0)) @ Matrix.Rotation(.3+1.6*(1-out3(u)), 4, 'Z')); M2.append(Matrix.Translation((G2[0]+x, G2[1]+y, 0)) @ th2.matrix_basis.to_3x3().to_4x4())

@@ -3,7 +3,7 @@
 from ten.company.things import *
 from phe3d.stage import nolight
 from phe3d.core import LOGO
-A, B = START['c07_good'], START['c08_mark']; BOUNCES = (4, 2); K = 100./12.; HW = 100.; SP = 61.; HT = 75.; P2 = lambda x, y: np.array([(x-LOGO['width']/2)*K, -(y-LOGO['height']/2)*K]); END_ = P2(426.24, 147.09)
+A, B = START['c07_good'], START['c08_mark']; BOUNCES = (4, 2); K = 100./12.; HW = 100.; SP = 60.6; HT = 75.; P2 = lambda x, y: np.array([(x-LOGO['width']/2)*K, -(y-LOGO['height']/2)*K]); END_ = P2(426.24, 147.09)
 def table(P, name, mat, g, z0=0.):
     """A long table under its cloth along a path (closed = a round one): flat top at z = 0, folds down to the floor."""
     if len(P) == 1: a = np.linspace(0, 2*math.pi, 220, endpoint=False); O = P[0]+106.*np.stack([np.cos(a), np.sin(a)], 1)
@@ -27,10 +27,10 @@ def build(F):
     fl, k = fresh('c-carpet', '#1F5BEA', rough=.85, spec=.1, sheen=.3, sheen_tint='#6E9BFF')
     if k: b, N, K_, M_, rng, noise, mix_, mapping, attr, bump, flakes = k; P_ = N('ShaderNodeNewGeometry').outputs['Position']; K_(mix_(rng(noise(P_, .0016, 3, .55), .35, .7, 0, 1, True), '#1C55E6', '#2260EE'), b.inputs['Base Color'])
     mesh_obj('floor', [(-9000, -14000, -HT), (9000, -14000, -HT), (9000, 9000, -HT), (-9000, 9000, -HT)], [(0, 1, 2, 3)], fl, False)
-    YW = 2500.; mesh_obj('far', [(-9000, YW, -HT), (9000, YW, -HT), (9000, YW, 3600), (-9000, YW, 3600)], [(0, 1, 2, 3)], coat('c-wall7', '#123CC8', .7, .05, spec=.2), False).visible_shadow = False
+    YW = 3700.; mesh_obj('far', [(-9000, YW, -HT), (9000, YW, -HT), (9000, YW, 3600), (-9000, YW, 3600)], [(0, 1, 2, 3)], coat('c-wall7', '#123CC8', .7, .05, spec=.2), False).visible_shadow = False
     from ten.company import c06_gold as G6                                                   # the gold of the awards goes on, as tall fans of light on the far wall
     w0 = G6.WALL; G6.WALL = YW-1.
-    for j in range(9): G6.thrown(G6.fan(40+j, wide=.34), (j-4)*760., FR, lambda f: .50, 1350., -HT)
+    for j in range(9): G6.thrown(G6.fan(40+j, wide=.34), (j-4)*980., FR, lambda f: .52, 1900., -HT)
     G6.WALL = w0
     ln = linen('c-linen7', crease=0, wrinkle=.0, weave_=.0); SEATS = []; CAND = []; LINES = {st['id']: along(np.array([P2(*p) for p in st['pts']]), 9.)[0] for st in LOGO['strokes']}
     def away(p, own, r):                                                                     # not inside another table
@@ -46,6 +46,7 @@ def build(F):
         c = P2(d_['x'], d_['y']); table([c], 'round', ln, g); last = np.hypot(*(c-END_)) < 5
         for i in range(8 if not last else 0): a = 2*math.pi*i/8; e = np.array([math.cos(a), math.sin(a)]); SEATS.append((c+106*e, e, np.array([-e[1], e[0]]), i))
         if not last: CAND.append(c)
+    while len(SEATS) > 298: q = next(k for k in range(len(SEATS)-1, 0, -1) if SEATS[k][3] % 2 and SEATS[k-1][3] == SEATS[k][3]-1 and SEATS[k][3] > 9); del SEATS[q-1:q+1]          # with the glass in front and the one on the last table: 300
     global COUNT; COUNT = len(SEATS); print('glasses', COUNT+2)
     me = far_glass(); ch = chair((0, 0, -9000), 0, wood=principled('c-frame', '#16258C', rough=.4, coat=.4)); kids = list(ch.children); spark = emission('c-spark', '#EAF2FF', 26.); nolight(spark); sp_ = mesh_obj('sp', *ball_part((0, 0, 0), 1., (1, 1, 1), 6, 8), spark); sme = sp_.data; bpy.data.objects.remove(sp_)
     c0 = P2(219.5, 100); WAVE = lambda p: 40+np.hypot(*(p-HOME))/46.
@@ -58,17 +59,17 @@ def build(F):
         o = put(me); o.visible_shadow = True; bake(o, FR, M)
         if i % 2 == 0:
             z = [max(1e-3, 2.6*math.exp(-max(0, T_(f)-h)/3.)*(T_(f) >= h-.5)) for f in FR]; q = put(sme); bake(q, FR, [Matrix.Translation((*mid, 34.)) @ Matrix.Scale(v, 4) for v in z], [h-1 <= T_(f) < h+14 for f in FR])
-    pool = glow_disc('#FFB55A', 1.1); wax = emission('c-flame', '#FFD08A', 14.); nolight(wax); cm = merged('candle', [(*tube_part((0, 0, 0), (0, 0, 5), 2.6, 16), 0), (*ball_part((0, 0, 6.6), 1.0, (1, 1, 1.9), 6, 8), 1)], [emission('c-votive', '#FFB865', 1.6), wax]); cme = cm.data; bpy.data.objects.remove(cm)
+    pool = glow_disc('#FFC267', .55); wax = emission('c-flame', '#FFD08A', 14.); nolight(wax); cm = merged('candle', [(*tube_part((0, 0, 0), (0, 0, 5), 2.6, 16), 0), (*ball_part((0, 0, 6.6), 1.0, (1, 1, 1.9), 6, 8), 1)], [emission('c-votive', '#FFB865', 1.6), wax]); cme = cm.data; bpy.data.objects.remove(cm)
     for p in CAND: put(cme, Matrix.Translation((*p, 0))); q = put(pool, Matrix.Translation((*p, .35)) @ Matrix.Scale(56., 4)); q.visible_shadow = q.visible_diffuse = False
     # the last table is the first one
-    ct = tent(size=1.92); ct.location = (END_[0]-4., END_[1]+1.5, 0); ct.rotation_euler = (0, 0, math.radians(7)); g1 = tumbler((END_[0]+7.9, END_[1]-3.6, 0)); throw(s, (END_[0]+7.9, END_[1]-3.6, 0), z=.2); global WHERE; hx = tumbler((HOME[0], HOME[1], 0)); throw(s, (HOME[0], HOME[1], 0), z=.2); WHERE = dict(mark0=(g1, (0, 0, 0)))
+    ct = tent(size=1.76); ct.location = (END_[0]-4., END_[1]+1.5, 0); ct.rotation_euler = (0, 0, math.radians(7)); g1 = tumbler((END_[0]+7.9, END_[1]-3.6, 0)); throw(s, (END_[0]+7.9, END_[1]-3.6, 0), z=.2); global WHERE; hx = tumbler((HOME[0], HOME[1], 0)); throw(s, (HOME[0], HOME[1], 0), z=.2); WHERE = dict(mark0=(g1, (0, 0, 0)))
     for x, y, a in ((-17, 130, -64), (24, 132, -112)):
         for q in kids: put(q.data, Matrix.Translation((END_[0]+x, END_[1]+y, -HT)) @ Matrix.Rotation(math.radians(a-90), 4, 'Z') @ q.matrix_basis)
     # target x, y, z; distance; pitch (0 along the table, 90 straight down); turn; lens
     hs = HOME; mc = np.array([0., -1600.])
-    KEY = [(-3, hs[0]+2, hs[1]+8, 7., 30., 5., 6., 40), (12, hs[0], hs[1]+16, 9., 58., 8., 3., 38), (34, hs[0]-10, hs[1]+90, 10., 230., 12., -4., 34), (62, hs[0]-30, hs[1]+330, 0., 760., 21., -7., 32), (90, 20., -120., 0., 2100., 34., -5., 32), (112, 0., -500., 0., 4300., 60., -2., 33), (132, 0., -1350., 0., 8600., 88.5, 0., 35), (142, 0., mc[1], 0., 9500., 89.9, 0., 35), (196, 0., mc[1], 0., 9150., 89.9, 0., 35), (208, END_[0]*.55, END_[1]*.8-400, 0., 5600., 89., 1., 35), (222, END_[0]+2, END_[1]-6, 0., 560., 80., 5., 36), (233, END_[0]+3.6, END_[1]-1, 0., 34., 60., 10., 40), (238, END_[0]+3.6, END_[1], 0., 12., 52., 12., 40)]
+    KEY = [(-3, hs[0]+2, hs[1]+8, 7., 30., 5., 6., 40), (12, hs[0], hs[1]+16, 9., 58., 8., 3., 38), (34, hs[0]-10, hs[1]+90, 10., 230., 12., -4., 34), (50, hs[0]-10, hs[1]+40, 0., 520., 20., -6., 33), (64, hs[0]-10, hs[1]-270, 0., 900., 27., -7., 32), (90, 40., -960., 0., 2500., 42., -5., 32), (112, 0., -1330., 0., 4900., 64., -2., 33), (132, 0., -1560., 0., 8800., 88.5, 0., 35), (142, 0., mc[1], 0., 9500., 89.9, 0., 35), (196, 0., mc[1], 0., 9150., 89.9, 0., 35), (208, END_[0]*.55, END_[1]*.8-400, 0., 5600., 89., 1., 35), (222, END_[0]+2, END_[1]-6, 0., 560., 80., 5., 36), (233, END_[0]+3.6, END_[1]-1, 0., 34., 60., 10., 40), (238, END_[0]+3.6, END_[1], 0., 12., 52., 12., 40)]
     def fn(f):
         t = T_(f); v = [float(spline(t, [(k[0], k[i]) for k in KEY])) for i in (1, 2, 3)]; D = math.exp(float(spline(t, [(k[0], math.log(k[4])) for k in KEY]))); p, y = (math.radians(float(spline(t, [(k[0], k[i]) for k in KEY]))) for i in (5, 6)); at_ = Vector(v); R = Matrix.Rotation(y, 3, 'Z'); d = R @ Vector((0, math.cos(p), -math.sin(p))); return dict(loc=tuple(at_-d*D), at=tuple(at_), up=tuple(R @ Vector((0, math.sin(p), math.cos(p)))), roll=0., lens=float(spline(t, [(k[0], k[7]) for k in KEY])), fstop=8., focus=D if t < 6 or t > 225 else D)
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.13, thr=1.05, vig=.14, contrast=1.10, sat=1.05)
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.13, thr=1.05, vig=.14, contrast=1.10, sat=1.05, ev=.12+.30*smooth(ramp(T_(f), 218, 232)))
 HOME = P2(155., 158.)+np.array([0, 40.])                                                      # where the lens leaves: near the foot of the h (set below from the mark itself)
 _h = np.array(next(q for q in LOGO['strokes'] if q['id'] == 'h-stem')['pts']); HOME = P2(*_h[np.argmax(_h[:, 1])])+np.array([0., 60.])

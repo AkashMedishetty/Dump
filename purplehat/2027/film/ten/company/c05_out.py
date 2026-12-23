@@ -20,7 +20,7 @@ def windcloth(FR, T_, mat):
     n, m = len(v), nx; F = [(i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j) for i in range(n-1) for j in range(m-1)]; o = mesh_obj('cloth', S(T_(FR[0])), F, mat, True); shape_anim(o, FR, [S(T_(f)) for f in FR]); md = o.modifiers.new('s', 'SUBSURF'); md.levels = md.render_levels = 1; return o
 smooth_ = lambda x: np.clip(x, 0, 1)**2*(3-2*np.clip(x, 0, 1))
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(32); deep_rays(8, 8); s = daylight(az=152, el=14, power=9.5, hex_='#FFC478', sky_hex='#4F86F5', sky=.62, angle=.6, low='#FFD9AE'); evening(k=.85); hills(); grass()
+    FR = list(F); T_ = lambda f: f-A; cam = begin(32); deep_rays(8, 8); s = daylight(az=152, el=14, power=9.5, hex_='#FFCE8C', sky_hex='#4F86F5', sky=.62, angle=.6, low='#FFD9AE'); evening(k=.85); hills(); grass()
     g_ = mesh_obj('ground', [(x, y, -76-(max(0, y-140)**1.25)*.28-1) for y in np.linspace(-300, 700, 40) for x in (-900, 900)], [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(39)], principled('c-earth', '#8A6A2E', rough=.9, spec=.1), True)
     ln = linen('c-linen5', wrinkle=.8, crease=44., through=.22); windcloth(FR, T_, ln)
     wd = walnut('c-pole', axis=2); th = principled('c-wire', '#1A1430', rough=.6); bu = emission('c-bulb', '#FFC56B', 9.); P = []; Q = []
@@ -30,7 +30,7 @@ def build(F):
     b = merged('bulbs', P, [bu]); b.visible_diffuse = False; merged('caps', Q, [th])
     for x, y in ((-86, 96), (92, 104)): tube('pole', [(x, y, -80), (x, y, 64)], 1.5, wd, 16, 3)
     pl, nap = plate_(14.), napkin_('#1F5BEA'); fk, kn = silver('fork'), silver('knife'); rl = [roll_(k) for k in (1, 2)]; ch = chair((0, 0, -500), 0); kids = list(ch.children); wc = window_card((-90, -60, 70), (0, 20, 5), 50, 70, 3.5, '#FFE2B0')
-    seats = [(sd*31, y, -90*sd) for y in (-24, -92, -160) for sd in (-1, 1)]+[(0, Y1-19, 180)]; gl = []
+    seats = [(sd*28, y, 90*sd) for y in (-24, -92, -160) for sd in (-1, 1)]+[(0, Y1-19, 180)]; gl = []
     for i, (x, y, a) in enumerate(seats):
         M = Matrix.Translation((x, y, .15)) @ Matrix.Rotation(math.radians(a), 4, 'Z'); put(pl, M); put(fk, M @ Matrix.Translation((-17.4, 0, 0))); put(kn, M @ Matrix.Translation((17.2, 0, 0)))
         if i < 6: put(nap, M @ Matrix.Translation((0, 0, .56)))
@@ -45,4 +45,4 @@ def build(F):
     nk = mesh_obj('napkin', S[0], [(i*nx+j, i*nx+j+1, (i+1)*nx+j+1, (i+1)*nx+j) for i in range(nx-1) for j in range(nx-1)], linen('c-nap5', '#2563EB', '#1C55EE', wrinkle=.3, through=.35), True); shape_anim(nk, FR, S); md = nk.modifiers.new('s', 'SUBSURF'); md.levels = md.render_levels = 1
     global WHERE; WHERE = dict(glass=(gl[6], (0, 0, 9.6)))
     c = path_cam([(-3, (2, -128., 20.), (0, 40, 6.), -3., 30, 9., (0, -20., 6)), (12, (8, -84., 21.), (0, 60, 8.), 2., 30, 9., (0, 34., 6)), (28, (34, -26., 22.), (2, 70, 12.), 4., 30, 9., (0, 52., 10)), (46, (66, 42., 20.), (0, 74., 12.), 1., 30, 8., (0, 58., 10)), (62, (78., 104., 17.), (-6, 62., 9.), -4., 30, 8., (6, 56., 8)), (81, (60., 160., 15.), (-4, 40., 7.), -6., 32, 8., (0, 48., 8))])
-    Cam(cam, lambda f: c(T_(f)), FR); return None, lambda f: dict(bloom=.14, vig=.14, contrast=1.10, sat=1.05, warm=.02)
+    Cam(cam, lambda f: c(T_(f)), FR); return None, lambda f: dict(bloom=.14, vig=.14, contrast=1.10, sat=1.05, warm=.01, ev=.34)
