@@ -4,6 +4,18 @@ from ten.kit import *
 from mathutils.bvhtree import BVHTree
 from scipy.optimize import least_squares
 _D = np.load(os.path.join(os.path.dirname(__file__), 'hand.npz')); V0, F0, W0, J0 = _D['V'].astype(float), [tuple(int(i) for i in f if i >= 0) for f in _D['F']], _D['W'].astype(float), _D['J'].astype(float)
+def _arm(V, F, W, L=15., n=7):
+    """The mesh ends in a flat cut behind the wrist: open it and let the forearm go on."""
+    y0 = V[:, 1].min(); cut = {i for i, v in enumerate(V) if v[1]-.354*v[2] < -1.25}; keep = [f for f in F if not all(i in cut for i in f)]; E = {}
+    for f in keep:
+        for a, b in zip(f, f[1:]+f[:1]): E[a, b] = 1
+    nxt = {b: a for a, b in E if (b, a) not in E}; s0 = next(iter(nxt)); loop = [s0]
+    while nxt[loop[-1]] != s0: loop.append(nxt[loop[-1]])
+    used = sorted({i for f in keep for i in f}); mp = {j: i for i, j in enumerate(used)}; V2 = V[used]; W2 = W[used]; F2 = [tuple(mp[i] for i in f) for f in keep]; R = V[loop]; c = R.mean(0); prev = [mp[i] for i in loop]; m = len(loop); a = np.arctan2(R[:, 2]-c[2], R[:, 0]-c[0])
+    for k in range(1, n+1):
+        u = k/n; q = u*u*(3-2*u); w, h = 2.95+1.35*q, 2.15+1.55*q; r = np.hypot(R[:, 0]-c[0], R[:, 2]-c[2]); e = w*h/np.sqrt((h*np.cos(a))**2+(w*np.sin(a))**2); rr = r*(1-smooth(u*1.6))+e*smooth(u*1.6); P = np.stack([c[0]+rr*np.cos(a), R[:, 1]*(1-u)+(y0-L)*u, c[2]+rr*np.sin(a)], 1); b = len(V2); V2 = np.vstack([V2, P]); W2 = np.vstack([W2, np.tile(np.eye(W.shape[1])[0], (m, 1))]); cur = list(range(b, b+m)); F2 += [(prev[i], prev[(i+1) % m], cur[(i+1) % m], cur[i]) for i in range(m)]; prev = cur
+    return V2, F2, W2
+V0, F0, W0 = _arm(V0, F0, W0)
 DIG = dict(thumb=(1, 2, 3, 4), index=(5, 6, 7, 8, 9), middle=(10, 11, 12, 13, 14), ring=(15, 16, 17, 18, 19), pinky=(20, 21, 22, 23, 24)); NM = tuple(DIG); PAR = {0: None}
 for q in DIG.values(): PAR.update({j: (q[i-1] if i else 0) for i, j in enumerate(q)})
 LOCAL = {j: (J0[j] if p is None else np.linalg.inv(J0[p]) @ J0[j]) for j, p in PAR.items()}; INV = np.linalg.inv(J0)
