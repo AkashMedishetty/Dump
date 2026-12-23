@@ -149,7 +149,7 @@ async def events(root, out):
         n = sum(C.values()); R[top] = sorted(k for k, v in C.items() if v >= max(2, .02*n)); say('%s: %d files, days: %s' % (top, len(F), ', '.join(R[top]) or 'not written in the files'))
     os.makedirs(out+'/_lists', exist_ok=True); json.dump(R, open(out+'/_lists/_events.json', 'w'), indent=1); return R
 def table(out):
-    P = [p for p in sorted(os.listdir(out+'/_lists')) if p.endswith('.json') and not p.startswith('_')]; S = [json.load(open(out+'/_lists/'+p)) for p in P]; E = json.load(open(out+'/_lists/_events.json')) if os.path.exists(out+'/_lists/_events.json') else {}; T = {}
+    P = [p for p in sorted(os.listdir(out+'/_lists')) if p.endswith('.json') and not p.startswith(('_', '.'))]; S = [json.load(open(out+'/_lists/'+p)) for p in P]; E = json.load(open(out+'/_lists/_events.json')) if os.path.exists(out+'/_lists/_events.json') else {}; T = {}
     for s in S:
         for x in s['files']: q = T.setdefault(x['when'][:10], {}).setdefault(s['name'], [0, 0, 0]); q[0 if ext(x['path']) in CLIP else 1] += 1; q[2] += x['size']
     say('\nDay         '+' | '.join('%-22s' % s['name'][:22] for s in S)+' | Event on the disk')
@@ -201,7 +201,7 @@ async def copy_one(d, out, want, clips):
 def check(out, want, clips, deep):
     tot = miss = 0; H = {}
     for p in sorted(os.listdir(out+'/_lists')):
-        if not p.endswith('.json') or p.startswith('_'): continue
+        if not p.endswith('.json') or p.startswith(('_', '.')): continue
         s = json.load(open(out+'/_lists/'+p)); log = '%s/_lists/%s.csv' % (out, s['name']); R = {r[0]: r for r in csv.reader(open(log, encoding='utf-8')) if len(r) == 5} if os.path.exists(log) else {}; L = [x for x in s['files'] if want(x['when'][:10]) and (not clips or ext(x['path']) in CLIP)]; bad = []
         for x in L:
             to = target(out, s['name'], x); ok = os.path.exists(to) and os.path.getsize(to) == x['size'] and x['path'] in R
@@ -220,7 +220,10 @@ async def main():
     if a.what != 'devices' and not a.target: sys.exit('Where to? python pull.py %s <target folder>' % a.what)
     if a.what == 'check': return check(a.target, want, a.clips, a.deep)
     D = [] if a.what == 'look' and a.only == 'none' else await ready()
-    if a.only and a.only != 'none': D = [d for d in D if d.name == a.only]
+    if a.only and a.only != 'none':
+        for d in D:
+            if d.name != a.only: await d.close()
+        D = [d for d in D if d.name == a.only]
     if not D and a.only != 'none': say('No device is ready.')
     r = 0
     if a.what == 'look':
