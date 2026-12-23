@@ -29,7 +29,7 @@ def build(F):
             for me, m in LF: o = link(bpy.data.objects.new('l', me), g2); o.matrix_basis = m
             a = [(-sd)*(opened(i, t) if 0 <= i < N_-1 else 88. if i < 0 else 0.) for t in S]; bake(g, FR, [Matrix.Translation((hx, 4, 0)) @ Matrix.Rotation(math.radians(q), 4, 'Z') for q in a])
     # beyond the doors: morning
-    mo = emission('c-morning', '#F4F6FF', 1.7); o = quad('morning', [(-9000, 2900, -300), (12000, 2900, -300), (12000, 2900, 3800), (-9000, 2900, 3800)], mo); o.visible_diffuse = o.visible_shadow = False
+    mo = emission('c-morning', '#FFFAF0', 2.0); o = quad('morning', [(-9000, 2900, -300), (12000, 2900, -300), (12000, 2900, 3800), (-9000, 2900, 3800)], mo); o.visible_diffuse = o.visible_shadow = False
     dk = [principled('c-p%d' % i, h, rough=.75, spec=.2, sheen=.5, sheen_tint='#FFE1B0') for i, h in enumerate(('#101E66', '#16309A', '#0B1550', '#1A2F8C', '#1C46C8'))]; ME = []
     for q in range(10): p = walker(person(3+q, ('rest', 'rest', 'rest', 'phone', 'rest')[q % 5], dk[q % 5], .020), q, FR, S); ME.append((p.data, 100. if max(p.dimensions) < 4 else 1.)); bpy.data.objects.remove(p)
     g = np.random.default_rng(12); done = []
