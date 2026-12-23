@@ -1,5 +1,5 @@
 """465-570. In front of the facade again, in daylight, no projector: and now it really comes off, block by block, and behind it everything is blue.
-570-675. On the hit the blocks fly together: the mark, four metres wide, plaster on blue."""
+570-735. On the hit the blocks fly together: the mark, four metres wide, plaster on blue."""
 from ten.wall.things import *
 A, B8 = START['a07_off'], START['a08_dark']; BACK = 215.; MZ = 640.; MW = 400.
 def blocks():
@@ -23,7 +23,7 @@ def mark_blocks():
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(35); M = plasters(); s = day(214, 41, 6.4, sky=1.05); vary(s.data, 'energy', FR, lambda f: 6.4+2.6*ramp(f, B8, B8+2)); G_ = gobo(s, (40, BACK, 640), 1700, (2, 3), (560., 470.), 22, 46, 5, 420, (190, -115), 4200)
     for o in G_:
-        if o: G0 = o.matrix_world.copy(); bake(o, FR, [G0 @ Matrix.Translation((0, 470*(1-ramp(f, B8, B8+105)), 0)) for f in FR], [f >= B8 for f in FR])          # the shadow of one bar travels over the mark while we look
+        if o: G0 = o.matrix_world.copy(); bake(o, FR, [G0 @ Matrix.Translation((0, 470*(1-ramp(f, B8, B8+165)), 0)) for f in FR], [f >= B8 for f in FR])          # the shadow of one bar travels over the mark while we look
     blue = plaster_('w-behind', '#1F5BEA', '#1A50D6', 0, .7, spec=.08); mesh_obj('behind', [(-2600, BACK, -60), (2600, BACK, -60), (2600, BACK, 2600), (-2600, BACK, 2600)], [(0, 1, 2, 3)], blue, False); ground()
     if FR[0] < B8+12:
         C, top = blocks(); S = solids(); Q = cut(S, C, 'blocks4'); g = np.random.default_rng(8)
@@ -50,9 +50,9 @@ def build(F):
                 u = clamp(u); e = u**1.55; kn = 5.*math.exp(-t/2.6)*math.cos(t*1.5) if t >= 0 else 0; K.append(Matrix.Translation(p+d*330*e+Vector((0, y0-kn*.6, 0))) @ Matrix.Rotation(math.radians(w*e), 4, ax) @ Matrix.Diagonal((.984, 1, .975, 1)) @ Matrix.Translation(-p))
             bake(o, FR, K, [f > B8-27 for f in FR])
         wh = principled('w-name', '#FFFFFF', rough=.6, spec=.2, emit=.30)
-        for s_, sz, z, face, t0 in (('PurpleHat Events', 44., MZ-196, 'AnekLatin-ExpandedSemiBold', 20), ('We compose experiences.', 32.5, MZ-255, 'AnekLatin-ExpandedMedium', 32)):
+        for s_, sz, z, face, t0 in (('PurpleHat Events', 44., MZ-190, 'AnekLatin-ExpandedSemiBold', 20), ('We compose experiences.', 32.5, MZ-241, 'AnekLatin-ExpandedMedium', 32)):
             W_ = advance(s_, sz, face); n = len(s_.replace(' ', '')); k = 0
             for ch, o, x, w in solid(s_, sz, wh, 3.5, .15, face):
                 t1 = t0+k*.75; k += 1; bake(o, FR, [Matrix.Translation((x-w/2-W_/2, BACK+4.5-7.6*back(ramp(f-B8, t1, t1+6), 1.6), z)) @ UP for f in FR], [f-B8 >= t1 for f in FR])
-    pc = path_cam([(-3, (-70., -930., 700.), (0, 0, 730.), -2., 35, 11.), (0, (-60., -940., 700.), (0, 0, 730.), -1.8, 35, 11.), (24, (-230., -900., 560.), (10., 0, 730.), -4., 33, 11.), (54, (-120., -1010., 560.), (0., 0, 700.), 0., 32, 11.), (80, (150., -960., 600.), (0., 60, 670.), 3., 32, 11.), (98, (240., -800., 560.), (0., 150, 640.), 4., 32, 11.), (105, (225., -770., 560.), (0., 190, 615.), 3., 32, 11.), (135, (60., -700., 575.), (0., 190, 590.), 0., 32, 11.), (170, (-60., -668., 590.), (0., 190, 588.), -1., 32, 11.), (210, (-130., -640., 600.), (0., 190, 588.), -1.8, 32, 11.), (214, (-134., -640., 600.), (0., 190, 588.), -1.8, 32, 11.)])
+    pc = path_cam([(-3, (-70., -930., 700.), (0, 0, 730.), -2., 35, 11.), (0, (-60., -940., 700.), (0, 0, 730.), -1.8, 35, 11.), (24, (-230., -900., 560.), (10., 0, 730.), -4., 33, 11.), (54, (-120., -1010., 560.), (0., 0, 700.), 0., 32, 11.), (80, (150., -960., 600.), (0., 60, 670.), 3., 32, 11.), (98, (240., -800., 560.), (0., 150, 640.), 4., 32, 11.), (105, (225., -770., 560.), (0., 190, 615.), 3., 32, 11.), (135, (60., -700., 538.), (0., 190, 548.), 0., 32, 11.), (180, (-50., -672., 546.), (0., 190, 545.), -1., 32, 11.), (270, (-130., -640., 556.), (0., 190, 545.), -1.8, 32, 11.), (274, (-133., -639., 556.), (0., 190, 545.), -1.8, 32, 11.)])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.07, vig=.14, contrast=1.10, clean=.5)
