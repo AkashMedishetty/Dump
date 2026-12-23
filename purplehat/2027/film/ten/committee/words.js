@@ -7,8 +7,8 @@ const TALK = [
   [155, 214, 'Dr. Fatima', ['Then I resign.'], [155, 161, 165]],
   [232, 309, 'Dr. Menon', ['My mother', 'was veg...'], [232, 240, 254, 262]],
   [323, 363, 'Dr. Kulkarni', ['And the Jain', 'delegates?'], [323, 328, 332, 340]], [366, 407, 'Dr. Kulkarni', ['Did anyone', 'think of them?'], [366, 370, 378, 384, 387]],
-  [574, 601, '', ['Both. And Jain.'], [574, 582, 585]], [602, 626, '', ['And diabetic.'], [602, 606]], [627, 663, '', ['Already counted', 'from registrations.'], [627, 632, 639, 642]],
-  [667, 692, 'Dr. Rao', ['...Who are you?'], [667, 672, 676]], [694, 720, 'PurpleHat Events', ['Your PCO.'], [694, 699]],
+  [574, 601, '', ['Both. And Jain.'], [574, 582, 585]], [602, 626, '', ['And diabetic.'], [602, 606]], [627, 660, '', ['Already counted', 'from registrations.'], [627, 632, 639, 642]],
+  [669, 694, 'Dr. Rao', ['...Who are you?'], [669, 673, 677]], [694, 720, 'PurpleHat Events', ['Your PCO.'], [694, 699]],
   [722, 763, 'PurpleHat Events', ['Leave the small', 'wars to us.'], [722, 726, 729, 736, 741, 744]]];
 const who = (s, y, k, a) => { if (!s || k <= 0) return; g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'source-over'; g.font = CF(36); const w = g.measureText(s).width; g.translate(90, y); g.scale(k, k); g.fillStyle = BLU; g.beginPath(); g.roundRect(0, -34, w + 52, 66, 33); g.fill(); g.fillStyle = WHI; g.fillText(s, 26, 12); g.restore() };
 function talk(f) {
@@ -20,7 +20,7 @@ function quarrel(f) {
   if (f < 408 || f > 512) return; const cut = f < 504 ? 1 : 0; if (!cut) return;
   for (const [a, s, px, x, y, r] of Q) { if (f < a) continue; const u = ramp(f, a, a + 4), k = mix(1.7, 1, out3(u)), j = 5 * exp(-(f - a) / 5) + (f > 480 ? 4 : 1.5), age = f - a, dim = age > 40 ? 1 - .75 * smooth((age - 40) / 14) : 1; g.save(); g.font = CF(px); const w = g.measureText(s).width; g.translate(x + w / 2 + j * sin(f * 2.3 + a), y - px * .33 + j * cos(f * 1.9 + a)); g.rotate((r + 1.2 * sin(f * .35 + a)) * PI / 180); g.scale(k, k); g.globalAlpha = clamp(u * 2) * dim; g.fillStyle = RED; g.fillText(s, -w / 2, px * .33); g.restore() } }
 // place and time, top left
-const PILL = [[48, 92, 'Committee meeting, 4:10 pm'], [312, 360, 'Committee meeting, 4:11 pm'], [512, 556, 'Committee meeting, 4:12 pm'], [722, 760, 'Next item: parking']];
+const PILL = [[48, 80, 'Committee meeting, 4:10 pm'], [312, 360, 'Committee meeting, 4:11 pm'], [512, 556, 'Committee meeting, 4:12 pm'], [722, 760, 'Next item: parking']];
 function where(f) { for (const [a, b, s] of PILL) { if (f < a || f >= b) continue; g.font = PF; const k = back(ramp(f, a, a + 7), 1.6) * (1 - smooth(ramp(f, b - 5, b))); pill(g.measureText(s).width, k, BLU, (x, y) => g.fillText(s, x, y)) } }
 // the name under the mark
 function name(f) { const o = 1 - smooth(ramp(f, 876, 881)); if (f < 815 || o <= 0) return; g.save(); g.globalAlpha = o; [['PurpleHat Events', 62, 1090, 815], ['We compose experiences.', 46, 1170, 823]].forEach(([s, px, y, a]) => { g.font = CF(px); const w = g.measureText(s).width; let x = 540 - w / 2; [...s].forEach((c, i) => { const u = out3(ramp(f, a + i * .5, a + 6 + i * .5)); g.globalAlpha = o * u; g.fillStyle = RED; g.fillText(c, 540 - w / 2 + g.measureText(s.slice(0, i)).width, y + 22 * (1 - u)) }) }); g.restore() }
