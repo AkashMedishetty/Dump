@@ -66,4 +66,7 @@ def film():
     # 639 it lies down and goes home; the finger comes back
     flap(646, 0, -3); slide(648, 13, -4, 0, 0, 5); put('click', (K('ui/switch7', semis=-4, cut=.08), 661, -4, 0, -9)); [mar(f, m, -8) for f, m in ((650, 'E5'), (653.25, 'C#5'), (656.5, 'B4'), (661, 'A4'))]; play('cb.pizz', 'E2', 650, 5, -5, .8, -12); harp(669.5, 'C#5', -13, .1); [snap(f, -13, 0) for f in (663,)]
 RIDE = ((0, -1), (12, 0), (52, 1), (78, 1), (155, 1), (182, 2), (258, 1), (260, 1), (362, 1), (390, 1), (440, -2), (445, -5), (518, -4), (520, 2), (533, 2.5), (560, 0), (640, -2), (676, -1))
-if __name__ == '__main__': from ten.hi.edit import END; write(film, END, RIDE, gains=dict(cards=2, rattle=2, slurp=3))
+if __name__ == '__main__':
+    from ten.hi.edit import END; write(film, END, RIDE, gains=dict(cards=2, rattle=2, slurp=3))
+    import subprocess; o = sys.argv[1]          # a last soft ceiling, so that the encoded film also stays below -1 dB
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', o, '-af', 'aresample=192000,alimiter=limit=0.79:attack=2:release=40:level=false:latency=true,aresample=48000', '-c:a', 'pcm_s24le', o+'.wav'], check=True); os.replace(o+'.wav', o)

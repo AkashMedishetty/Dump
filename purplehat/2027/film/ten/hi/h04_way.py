@@ -20,7 +20,7 @@ def ride(t):
     """Behind the arrow, smoothly."""
     c = LEN*clamp((t-W0-.2*E8)/(E8*NS)); q = ramp(t, 78, 97); b = at_d(c-8.6-4.4*smooth(q)); a = at_d(min(c+4.5, LEN)); return np.array([b[0], b[1], mix(4.6, 5.0, q)+5.8*sum(math.exp(-((c-k)/8.)**2) for k in (35., 55.5))]), np.array([a[0], a[1]-3.*q, mix(1.3, 4.6, smooth(q))]), at_d(c+.8)+np.array([0, 0, 1.])
 def pose(t):
-    pc = path_cam([(-3, (11.5, -.8, 6.2), (11.5, .9, 0.), 10., 30, 11.), (1, (11.3, -1.4, 7.4), (11.4, .9, 0.), 9., 30, 11.), (8, (8.8, -11., 21.), (9., 5., 0.), 6., 30, 8.), (18, (2., -14., 38.), (3.5, 16., 0.), 0., 30, 8.), (27, (7., -17., 25.), (6., 18., 0.), 3., 29, 8.), (37, (11.4, -11., 7.), (11.4, 6., 1.), 0., 27, 9.)]); k = pc(min(t, 37)); u = smooth(ramp(t, 24, 40)); L, T, Fo = ride(max(t, 24.)); m = lambda a, b: tuple(np.array(a)*(1-u)+np.array(b)*u)
+    pc = path_cam([(-3, (11.5, -.8, 6.2), (11.5, .9, 0.), 10., 30, 11.), (1, (11.3, -1.4, 7.4), (11.4, .9, 0.), 9., 30, 11.), (8, (3., -14., 46.), (2.4, 15., 0.), 3., 30, 8.), (18, (.5, -15., 52.), (1., 18., 0.), 0., 30, 8.), (28, (6.5, -17., 28.), (5.4, 19., 0.), 3., 29, 8.), (37, (11.4, -11., 7.), (11.4, 6., 1.), 0., 27, 9.)]); k = pc(min(t, 37)); u = smooth(ramp(t, 24, 40)); L, T, Fo = ride(max(t, 24.)); m = lambda a, b: tuple(np.array(a)*(1-u)+np.array(b)*u)
     return dict(loc=m(k['loc'], L), at=m(k['at'], T), roll=k['roll']*(1-u), lens=mix(k['lens'], 26, u), fstop=mix(k['fstop'], 10, u), focus=m(k['at'], Fo))
 def light(): return room(az=152, el=52, at_=(0, 18, 0), leaves=26, pitch=(36., 36.), bar=1.7, shift=(4, 2), spread=34, seed=5, dist=130, power=6.0)
 def build(F):
