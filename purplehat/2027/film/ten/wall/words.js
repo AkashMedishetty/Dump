@@ -24,13 +24,14 @@ const act = {
   a07_off(t) {                // the letters peel off the picture and drift
     if (t > 100) return; const s = 'off the'; pre(s, i => { const u = ramp(t, 4 + i * 1.5, 11 + i * 1.5); if (u <= 0) return null; const d = Math.max(0, t - 50 - i * 2.6), g_ = d * d / (d + 14); return { sy: Math.max(.02, back(u, 1.8)), dx: g_ * (hash(i, 3) - .62) * 9, dy: -g_ * (5 + 6 * hash(i, 4)), r: g_ * (hash(i, 6) - .5) * 9, sx: 1 + g_ * .009, k: .3 * smooth(d / 14), a: 1 - ramp(d, 30, 42) } });
     stay(i => { const d = Math.max(0, t - 74 - i * 2.2), g_ = d * d / (d + 12); return { dx: g_ * (i - 1) * 3.2, dy: -g_ * (6 + 4 * hash(i, 9)), r: g_ * (hash(i, 8) - .5) * 11, a: 1 - ramp(d, 15, 24) } }) },
+  a08_dark(t) { cta(t - 60, ['Who lights up', 'your wall?'], { y: 412, yb: 1408, press: 45 }) },          // the mark with the name is the answer
 };
 // The pill never changes its mind. Each time it is a little less sure.
 const PC = { a05_fourth: IND, a06_wall: IND }, SAY = 'Still the same wall';
 function over(f, s, t) {
-  if (f < 64 || f > 716) return; const ah = f >= 465 && f < 566, end = f >= 688; if (f >= 566 && !end) return;
-  const n = f < 465 ? CUTS.findIndex(c => c[0] === s) : 0, sh = f < 465 && f >= 150 ? (n - 1) * .9 : 0, txt = ah ? 'Ah.' : SAY; g.font = PF; const tw = g.measureText(txt).width, tick = end ? back(ramp(f, 695, 701), 2.2) : 0;
-  const k = f < 465 ? back(ramp(f, 64, 71), 1.6) * (1 - smooth(ramp(f, 461, 465))) : ah ? back(ramp(f, 470, 477), 2.2) * (1 - smooth(ramp(f, 560, 566))) : back(ramp(f, 688, 694), 1.6) * (1 - smooth(ramp(f, 711, 716))), hit = f >= 300 && f < 390 ? at(f, [300, 315, 330], 3) * 16 : f >= 75 && f < 300 ? kick(t, 0, 2.5) * 6 : 0, a = sh + hit * .7;
+  if (f < 64 || f > 776) return; const ah = f >= 465 && f < 566, end = f >= 748; if (f >= 566 && !end) return;
+  const n = f < 465 ? CUTS.findIndex(c => c[0] === s) : 0, sh = f < 465 && f >= 150 ? (n - 1) * .9 : 0, txt = ah ? 'Ah.' : SAY; g.font = PF; const tw = g.measureText(txt).width, tick = end ? back(ramp(f, 755, 761), 2.2) : 0;
+  const k = f < 465 ? back(ramp(f, 64, 71), 1.6) * (1 - smooth(ramp(f, 461, 465))) : ah ? back(ramp(f, 470, 477), 2.2) * (1 - smooth(ramp(f, 560, 566))) : back(ramp(f, 748, 754), 1.6) * (1 - smooth(ramp(f, 771, 776))), hit = f >= 300 && f < 390 ? at(f, [300, 315, 330], 3) * 16 : f >= 75 && f < 300 ? kick(t, 0, 2.5) * 6 : 0, a = sh + hit * .7;
   g.save(); g.translate(PX + 60, PY + PH / 2); g.rotate((a * .55 * sin(f * 1.9) + (n > 3 ? -2.2 : 0)) * PI / 180); g.translate(-PX - 60 + a * sin(f * 2.3) * .8, -PY - PH / 2 + a * cos(f * 2.7) * .8);
   pill(tw + 48 * clamp(tick), Math.max(0, k), PC[s] || BLU, (x, y) => { let q = x;[...txt].forEach((c, i) => { g.fillText(c, q, y + sh * 1.1 * sin(f * 1.4 + i * 2.1)); q += g.measureText(c).width }); if (tick > 0) { g.strokeStyle = WHI; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([60 * tick, 200]); g.beginPath(); g.moveTo(x + tw + 16, y - 14); g.lineTo(x + tw + 27, y - 3); g.lineTo(x + tw + 48, y - 28); g.stroke(); g.setLineDash([]) } }); g.restore();
 }

@@ -13,7 +13,7 @@ def clacks():
         k = np.nonzero(b == q)[0]; n = len(k); m = min(n, 12); j = g.choice(k, m, replace=False); lv = -21+7.*math.log10(max(n/m, 1)+0.)+(0 if n > 3 else 3)
         for a in j: put('cards', (SRC[int(g.integers(len(SRC)))], T[a], lv+g.normal(0, 1.8), float(np.clip(x[a], -.9, .9)), -14))
     for i, s, d, w in ev[ev[:, 0] == C0]:                                                      # the first disc, close by
-        if s < 40 or s > 430 or s > 340 and s < 350: f = s+d; put('chair', (K('metalLatch', semis=2 if w else -1, cut=.16), f, 1, 0, -9), (K('chipLay2', semis=-5 if w else -8, cut=.10), f, 2, 0, -9), (V('Woodblock/wood_click_mp', semis=-7 if w else -10, cut=.10), f, -1, 0, -9)); put('rattle', (K('metalClick', semis=9, cut=.05), f+2.3, -13, 0, -10), (K('cardSlide2', semis=5, cut=.1, hp=900), s+.5, -15, 0, -14))
+        if s < 40 or s > 478 or s > 340 and s < 350: f = s+d; put('chair', (K('metalLatch', semis=2 if w else -1, cut=.16), f, 1, 0, -9), (K('chipLay2', semis=-5 if w else -8, cut=.10), f, 2, 0, -9), (V('Woodblock/wood_click_mp', semis=-7 if w else -10, cut=.10), f, -1, 0, -9)); put('rattle', (K('metalClick', semis=9, cut=.05), f+2.3, -13, 0, -10), (K('cardSlide2', semis=5, cut=.1, hp=900), s+.5, -15, 0, -14))
 def film():
     band.tempo(3.); Q = 3.; r = R.r; D_, G_, A_, B_ = ('D4', 'F#4', 'A4', 'E5'), ('D4', 'G4', 'B4', 'F#5'), ('C#4', 'E4', 'A4', 'D5'), ('D4', 'F#4', 'B4', 'E5')
     # ------------------------------------------------ 0 one disc, in the quiet
@@ -38,8 +38,11 @@ def film():
     put('drum', *[(V('Claps/Clap_rr%d' % k, semis=s), 300+o, 4-abs(s)*.4, p, -4) for k, s, o, p in ((1, -4, 0, -.2), (3, 0, .1, .2), (5, -7, .05, 0), (2, 3, .12, 0))], (V('Cajon/Cajon_hit1_fff_rr1', cut=.3), 300, 0, 0, -7)); hitall(300, 'D2', 'F#5', 3, True); ti(300, 'D3', 3); crash(300, 2); brass(300, 22, 'F#5', -8); groove(300, 12, 1, (0, 3, 6, 10), (4, 8)); bass(300, ((0, 'D2', 4), (4, 'D2', 2), (6, 'F#2', 2), (8, 'G2', 3), (10, 'A2', 2)), 1); stabs(300, D_, (3, 6), -8); stabs(300, G_, (10,), -8); swoosh(305, 4, .15, -5, 0, 1.2); run(302, 1.4, ('D7', 'B6', 'A6', 'F#6', 'E6', 'D6', 'B5', 'A5', 'F#5', 'E5', 'D5'), -9, harp)
     # ------------------------------------------------ 336 the mark
     ti(336, 'D3', 0); kick(336, 0); keys(336, ('D2', 'A2', 'F#3', 'C#4', 'E4'), 32, -5, .7, -6); chord(336, 80, ('D2', 'A2', 'F#3', 'A3', 'E4', 'A4', 'C#5'), -13, .3, .8); bass(336, ((0, 'D2', 8), (16, 'G1', 8)), 0); [marh(f, m, -6) for f, m in ((348, 'D6'), (351, 'F#6'), (354, 'A6'))]; [harp(f, m, -10, p) for f, m, p in ((360, 'A5', -.3), (366, 'D6', 0), (372, 'F#6', .3), (396, 'E5', -.2), (402, 'A5', .2))]; keys(384, ('G1', 'D2', 'B2', 'F#3', 'A3'), 28, -8, .6, -6); [snap(f, -13, i) for i, f in enumerate((372, 396))]
-    # ------------------------------------------------ 420 back to white, down to the last one
-    pad(414, 30, (('vla.sus', 'D4'), ('vln.sus', 'A4')), -20, .6, .6); swoosh(438, -2, .8, -12, 0, .4); harp(436, 'A4', -13, .2); harp(446, 'D5', -14, -.1)
+    # 396 the question, the button, and it is pressed
+    chime(396, 'F#5', -10, -.1, 1.2); harp(396, 'D5', -11, .1); pop(412, 5, -8); put('click', (K('ui/click3', cut=.05), 432, -1, 0, -10), (K('ui/switch4', semis=3, cut=.05), 432, -4, .05, -10)); play('glock', 'A5', 432.5, 4, -9, .8, -6, 'tone', .4); play('glock', 'D6', 435.5, 6, -8, .8, -6, 'tone', .5)
+    chord(414, 52, ('D2', 'A2', 'F#3', 'A3', 'E4', 'A4'), -16, 1., 1.); bass(432, ((0, 'D2', 8),), -5)
+    # ------------------------------------------------ 468 back to white, down to the last one
+    pad(462, 30, (('vla.sus', 'D4'), ('vln.sus', 'A4')), -20, .6, .6); swoosh(486, -2, .8, -12, 0, .4); harp(484, 'A4', -13, .2); harp(494, 'D5', -14, -.1)
     clacks()          # last: a stop of the band does not stop the wall
-RIDE = ((0, -1), (24, -2), (60, 0), (110, -1), (128, 0), (168, -3), (204, -2), (216, 0), (240, 2), (263, 2.5), (264, 1), (276, -3), (298, -4), (300, 3.5), (334, 2), (348, 0), (414, -2), (456, -1))          # frame, dB
+RIDE = ((0, -1), (24, -2), (60, 0), (110, -1), (128, 0), (168, -3), (204, -2), (216, 0), (240, 2), (263, 2.5), (264, 1), (276, -3), (298, -4), (300, 3.5), (334, 2), (348, 0), (462, -2), (504, -1))          # frame, dB
 if __name__ == '__main__': from ten.waveback.edit import END; write(film, END, RIDE)

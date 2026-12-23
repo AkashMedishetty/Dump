@@ -1,7 +1,7 @@
 """What every disc does, worked out once for the whole film (numpy only; sound.py counts the same clicks).
 The wall is unrolled: u runs along it (0 in the middle of our view, the corner begins at UA), z upwards, in cm. The wish of the wall is a picture for every frame; a disc turns when its wish changes, each a little late and at a speed of its own, hits its stop and rings."""
 import os, math, json, numpy as np, cv2
-H = os.path.dirname(os.path.abspath(__file__)); END = 456; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback11.npz'
+H = os.path.dirname(os.path.abspath(__file__)); END = 504; PITCH = 7.5; RD = 3.55; ROW = PITCH*.866; U0, UA, RC, UB = -390., 690., 130., 560.; UC = UA+RC*math.pi/2; ZT = 780.; CACHE = '/opt/phe/cache/waveback12.npz'
 clamp = lambda x, a=0., b=1.: max(a, min(b, x)); ramp = lambda t, a, b: clamp((t-a)/(b-a)); sm = lambda u: (lambda q: q*q*(3-2*q))(clamp(u)); out3 = lambda u: 1-(1-clamp(u))**3; in2 = lambda u: clamp(u)**2
 def back(u, s=1.7): u = clamp(u)-1; return u*u*((s+1)*u+s)+1
 def places():
@@ -83,8 +83,8 @@ def wish(f, P, M, C0):
         for k, (d, w) in enumerate(((0, 95), (200, 60), (330, 38))): B ^= (g < R-d) & (g > R-d-w)
         B |= (g < 210-(f-300)*18) & (g > 0) & (f < 306)
     if f >= 325: g = np.hypot(u, z-470); on = g < (f-324)*22; B = np.where(on, M, B & (f < 352))
-    if f >= 420: B = M.copy()
-    if f >= 422: B &= (LATE > (f-422)/22.)
+    if f >= 468: B = M.copy()
+    if f >= 470: B &= (LATE > (f-470)/22.)
     B[C0] = f < 3 or 12 <= f < 24 or f >= 344 or bool(B[C0]) and f > 60
     return B
 def crest(f): return -60+1.05*max(f-238, 0)**2+16*max(f-238, 0)
@@ -111,7 +111,7 @@ def angle(E, side0, t):
     return a
 def gust(P, t):
     """A breath of wind over the finished mark: every disc rocks a little on its axle, one after the other. Degrees."""
-    x = t-(388+(P[0]+260+.35*(P[1]-100))/26.); return 0. if x < 0 or x > 22 else 19*math.sin(x*1.25)*math.exp(-x/5.)*min(1., x/1.5)
+    x = t-(433+(P[0]+260+.35*(P[1]-100))/26.); return 0. if x < 0 or x > 22 else 19*math.sin(x*1.25)*math.exp(-x/5.)*min(1., x/1.5)
 def picture(S, f, k=3):
     """A flat drawing of the wall at frame f, for a quick look."""
     P, side = S['P'], np.zeros(len(S['P']), bool); side[int(S['C0'])] = True
