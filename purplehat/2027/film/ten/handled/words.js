@@ -36,7 +36,7 @@ const act = {
     small('Event management', t, 35, 64);
     const h = H.h08_all, go2 = in3(ramp(t, 58, 65)), dip = (t, x) => { const u = t - h + 1 - x; return u <= 0 ? 0 : 18 * (back(u / 3, 1.6) - back((u - 5) / 6, 1.5)) }; top_('all', i => { const u = ramp(t, 4 + i * 4, 9 + i * 4); return u <= 0 ? null : { sy: Math.max(.02, back(u, 2)), r: dip(t, i * 1.2) + dip(t - 30, i * 1.2), py: 1, a: 1 - go2 } });
     if (t < h) stamp(t, h); else { const d = t - h, s = exp(-d / 2.2) * cos(d * 1.1); g.save(); g.translate(0, Y0); g.scale(1, 1 - .20 * s); g.translate(0, -Y0); word(STAY, LX, Y0, FS, i => ({ r: dip(t, 2 + i * 1.2) + dip(t - 30, 2 + i * 1.2), py: 1, a: 1 - go2 })); g.restore() } },
-  h09_mark() {},
+  h09_mark(t) { cta(t - 56, ['Who handles', 'your event?'], { y: 290, px: 80, yb: 1290, at: 16, press: 44, out: 82 }) },          // the mark under it is the answer
 };
 // The pill brings the trouble like a message, shaking; the tick comes with the stamp.
 const MSG = { h02_rain: ['Rain at 4', 4], h03_lunch: ['200 more for lunch', 5], h04_glass: ['The trophy is glass', 5], h05_sound: ['Mic 2 is dead', 5], h06_time: ['The speaker is late', 5], h07_crowd: ['Everybody is early', 5], h08_all: ['Anything else?', 7] };
