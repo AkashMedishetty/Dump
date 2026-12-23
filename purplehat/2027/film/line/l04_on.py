@@ -1,0 +1,33 @@
+"""140-190. online. The printed dots are pixels now: the same poster, on a phone. It comes apart in mid-air: a name is typed, a button gives way, a ticket spins out, a seat, a map. The line runs through all of it and leaves over the sea."""
+from line.props import *
+A = START['l04_on']; BOUNCES = (4, 2); DOT_ = (1.13, 4.1)
+def face_mat(name, pic, k=.62):
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nodes(m); t = nt.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(UI+pic); t.interpolation = 'Cubic'; nt.links.new(t.outputs[0], b.inputs['Base Color']); nt.links.new(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = k; b.inputs['Roughness'].default_value = .42; b.inputs['Coat Weight'].default_value = .5; b.inputs['Coat Roughness'].default_value = .06; return m
+def ui_card(name, pics, w, r=.34, th=.13, edge='#F4F7FF'):
+    """A plate of the interface, w cm wide, face towards -y. Several pictures lie on each other and are switched per frame."""
+    root = empty(name); i0 = Image.open(UI+pics[0]); h = w*i0.height/i0.width; P = np.array([(x, y-h/2) for x, y in rounded(w, h, r, 10)]); body = empty('b', (0, 0, 0), root); body.rotation_euler = (math.pi/2, 0, 0); slab(P, -th, 0, .03, coat('l-card'+edge, edge, .35, .04), 'plate', body); fs = []
+    for i, p in enumerate(pics): q = mesh_obj('face', [(x*.992, y*.992, .004+.0005*i) for x, y in P], [tuple(range(len(P)))], face_mat(name+str(i), p), False, body); uvs(q, np.array([(x/w+.5, y/h+.5) for x, y in P])); fs.append(q)
+    return root, fs, h
+def build(F):
+    FR = list(F); T_ = lambda f: f-A; cam = begin(40); world('#2E74F2', '#E6F0FF', .95); g = np.random.default_rng(12)
+    ph, _ = phone(UI+'home.npy'); fl = lambda t: math.sin(t*.11)*.12; bake(ph, FR, [Matrix.Translation((0, .82, fl(T_(f)))) @ Matrix.Rotation(math.radians(2.5*math.sin(T_(f)*.09)), 4, 'Z') @ Matrix.Rotation(math.pi/2, 4, 'X') for f in FR])
+    def lift(o, t0, a, b, ra=0., rb=0., d=8., spin=0., extra=None):
+        """From the screen (a) out to its place (b); ra, rb: turn about the upright axis."""
+        M_ = []
+        for f in FR:
+            t = T_(f); u = ramp(t, t0, t0+d); e = back(u, 1.5); s = smooth(ramp(t, t0-1, t0+3)); p = Vector(a).lerp(Vector(b), e)+Vector((0, 0, .16*math.sin(t*.13+a[0]*3+t0)*u)); r = mix(ra, rb, e)+spin*(1-out3(u)); x = extra(t) if extra else 0.; M_.append(Matrix.Translation(p+Vector((0, x, 0))) @ Matrix.Rotation(math.radians(r+2.*math.sin(t*.10+t0)), 4, 'Z') @ Matrix.Rotation(math.radians(1.5*math.sin(t*.12+t0*2)), 4, 'X') @ Matrix.Scale(max(.001, s), 4))
+        bake(o, FR, M_, [T_(f) >= t0-1 for f in FR])
+    fo_, ff, hf = ui_card('form', ['form0.png', 'form1.png', 'form2.png', 'form3.png', 'form.png'], 6.4); lift(fo_, 9, (0, -.1, 1.), (-1.9, -5.4, 4.3), 0, -9); [bake_vis(q, FR, [(T_(f) < 14+1.6*(i+1) if i < 4 else True) and (T_(f) >= 14+1.6*i if i else True) for f in FR]) for i, q in enumerate(ff)]
+    press = lambda t: .85*math.exp(-abs(t-22)/1.1)*(t < 26); bt, _, _ = ui_card('btn', ['btn.png'], 6.0, .7, .34, '#2563EB'); lift(bt, 12, (0, -.1, -5.), (.9, -3.6, -4.4), 0, 5, extra=press)
+    tk, _, _ = ui_card('ticket', ['ticket.png'], 5.9, .4); lift(tk, 22, (.9, -3.2, -4.0), (2.5, -8.4, -.3), 0, -16, 11., spin=-540.); st, _, _ = ui_card('seat', ['seat.png'], 5.6); lift(st, 17, (0, .4, -2), (-4.0, -2.2, -2.0), 0, -14)
+    mp, _, _ = ui_card('map', ['map.png'], 8.6, .4); MPOS = Vector((3.3, 3.2, 8.1)); MR = 12.; lift(mp, 25, (0, 2., 3.), tuple(MPOS), 0, MR)
+    # the line: from under the name, round the phone, over the map and away
+    X = Matrix.Rotation(math.radians(MR), 3, 'Z'); on_map = lambda u, v, y=-.12: MPOS+X @ Vector((u*8.6, y, v*8.6*860/1100)); un = Vector((-1.9, -5.4, 4.3))
+    P = bez(tuple(un+Vector((-2.8, -.16, -.95))), tuple(un+Vector((0, -.16, -.95))), tuple(un+Vector((2.7, -.30, -.95))), (4.6, -5.6, 1.8), (6.0, -1.0, .2), (3.4, 3.6, -1.6), (-3.2, 4.2, -1.0), (-5.8, .4, 1.8), (-3.4, -1.9, 5.6), tuple(on_map(-.42, .16, -.7)), tuple(on_map(-.36, .20)), tuple(on_map(-.12, .02, -.5)), tuple(on_map(.10, -.05, -1.0)), tuple(on_map(.33, -.16, -.5)), (9., -1., 9.6), (12., 3., 16.), (12., 14., 30.), (6., 40., 58.), n=40)
+    bl = ink_blue('l-line4', '#1C55EE', .18, .9); nodes(bl).inputs['Emission Color'].default_value = (*lin('#1C55EE'), 1); nodes(bl).inputs['Emission Strength'].default_value = .4; L0 = along(P, .1)[1][-1]; Line('line', P, .115, bl, FR, lambda f: float(spline(T_(f), [(9, 0.), (15, 3.6), (20, 5.6), (27, 17.), (34, 32.), (40, 43.), (46, 62.), (52, L0)])), step=.10, seg=14)
+    pin = principled('l-pin', '#170A52', rough=.35); [ball('pin', .26, pin, tuple(on_map(u, v, -.18)), 32) for u, v in ()]
+    # studio: blue, with light panels far out of focus
+    for i in range(34): b = ball('bk', g.uniform(1.2, 3.2), emission('l-bk4%d' % (i % 3), ('#FFFFFF', '#FFD9A0', '#FFFFFF')[i % 3], (3.0, 3.4, 2.4)[i % 3]), (g.uniform(-60, 60), g.uniform(70, 130), g.uniform(-60, 75)), 16); b.visible_diffuse = b.visible_shadow = False
+    area('key', (-34, -46, 44), (0, 0, 0), 22, 36000., '#FFF4E2'); area('gold', (46, 20, 8), (0, 0, 0), 24, 34000., '#FFB55E'); area('low', (10, -40, -50), (0, 0, 0), 40, 9000., '#6F9BFF'); area('strip', (-40, -10, 0), (0, 0, 0), 4, 5200., '#FFFFFF', 70)
+    S_ = lambda x, z: (x, -.02, z); K = [(-3, (DOT_[0], -2.2, DOT_[1]), S_(*DOT_), -22.5, 46, 6.3), (3, (DOT_[0]-.1, -5.4, DOT_[1]-.2), S_(DOT_[0]-.1, DOT_[1]-.15), -17., 44, 6.3), (10, (-.8, -24., 1.6), (0, -.5, .6), -4., 40, 6.3), (17, (-13.5, -21., 5.0), (-.6, -2.4, 1.5), 7., 38, 6.3), (25, (-5., -25., -2.4), (.4, -3.0, .6), 2., 37, 6.3), (33, (13., -25., 1.0), (1.0, -2.4, 2.2), -7., 37, 6.3), (40, (13.0, -22., 5.6), (4.0, 1., 9.4), -4., 34, 6.3), (46, (17., -17., 9.), (10.5, 6., 21.), 7., 27, 6.3), (53, (19., -6., 16.), (8., 34., 56.), 12., 24, 6.3)]; fk = [(-3, 2.2), (3, 5.4), (10, 23.), (17, 19.), (22, 20.), (27, 17.), (33, 20.), (41, 22.), (47, 24.), (53, 24.)]; pc = path_cam(K); Cam(cam, lambda f: dict(pc(T_(f)), focus=float(spline(T_(f), fk))), FR)
+    return None, lambda f: dict(bloom=.10, thr=1.4, vig=.14, contrast=1.08, sat=1.02)

@@ -1,0 +1,32 @@
+"""400-440. line-up. A long table before the panel begins. The microphones sleep, heads down, in two rows. The lens flies backwards between them, and behind it one pair after the other wakes, stands up straight and lights its ring: a guard of honour. On the last beat all of them turn and look at us."""
+from line.kit import *
+from remember.things import NAME as WHO
+from room.r04_light import glass_mat
+A = START['l10_up']; BOUNCES = (5, 2); N, PIT, LN, XM = 11, 27., 29., 15.5
+def neck(th, az, n=40):
+    """Points and directions of a gooseneck of length LN: th how far it leans, az where to."""
+    s = np.linspace(0, 1, n); a = th*np.clip((s-.18)/.82, 0, 1)**1.15; d = np.stack([np.sin(a)*math.cos(az), np.sin(a)*math.sin(az), np.cos(a)], 1); return np.vstack([[0, 0, 0], np.cumsum((d[1:]+d[:-1])/2, 0)*LN/(n-1)]), d
+K = [(-3, (.5, 268., 15), (0, 330, 13), -10., 30, 4.), (6, (-2.5, 176., 17), (0, 300, 14), 5., 27, 4.), (14, (2., 86., 21), (0, 240, 15), -4., 26, 4.), (22, (0, 6., 25.), (0, 180, 15), 2., 26, 4.), (29, (0, -37., 27.5), (0, 140, 13), 0., 27, 4.), (36, (0, -45., 28), (0, 120, 13), 0., 29, 4.), (43, (0, -36., 29), (0, 120, 15), 0., 31, 4.)]
+def build(F):
+    FR = list(F); T_ = lambda f: f-A; cam = begin(35); world('#1B3FB8', '#050C34', .30); ys = 300.-np.arange(N)*PIT; pc = path_cam(K); g = np.random.default_rng(4); tt = np.linspace(-6, 40, 900); cy = np.array([pc(t)['loc'][1] for t in tt]); wake = lambda i: float(tt[np.argmax(cy < ys[i]-17.)])
+    wh = coat('l-micw', '#F4F6FB', .30, .06); ch = chrome(); fo = principled('l-foam', '#1D55E8', rough=.95, spec=.1, sheen=.5, sheen_tint='#8FB2FF', bump=(30., .9, .05)); top = principled('l-table', '#0B1A78', rough=.07, coat=1., coat_rough=.03, spec=.5); rbox('table', 78, 900, 4, .8, top, loc=(0, 180, -2)); rbox('line', 1.5, 900, .3, .1, emission('l-edge', '#2F6BFF', 7.), loc=(0, 180, .06))
+    neck_m, k = fresh('l-neck', '#C9CFDC', rough=.22, metal=1., spec=.5)
+    if k: b, Nn, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; a_ = Nn('ShaderNodeAttribute'); a_.attribute_name = 'arc'; w = M('SINE', M('MULTIPLY', a_.outputs['Fac'], 330.)); K_(bump(w, .8, .06), b.inputs['Normal']); K_(rng(w, -1, 1, .10, .42), b.inputs['Roughness'])
+    sg = 16; aa = 2*math.pi*np.arange(sg)/sg; cardm = paper('l-tent', '#FFFFFF', '#F2F3F6', rough=.7); inkm = principled('l-tentink', '#170A52', rough=.6); gl = wt = glass_mat(); look_ = 30.
+    for i, y in enumerate(ys):
+        for sd in (-1, 1):
+            j = 2*i+(sd > 0); x = sd*XM; wk = wake(i)+.9*(sd > 0)
+            def pose(f):
+                t = T_(f); w = back(ramp(t, wk, wk+6), 2.6); th = mix(2.45, .30, w)+math.radians(settle(t, wk+6, 1.5, 5., 7.) if t > wk+6 else 0); az = (0 if sd > 0 else math.pi)+.5*sd*hash1(j, 3)-.25*sd; c = pc(t)['loc']; to = math.atan2(c[1]-y, c[0]-x); u = back(ramp(t, look_-1.+.12*(N-i), look_+4.+.12*(N-i)), 2.0); d = (to-az+math.pi) % (2*math.pi)-math.pi; return mix(th, 1.18, u), az+d*u
+            root = empty('mic', (x, y, 0)); rbox('base', 9.5, 12, 2.4, .7, wh, loc=(0, 0, 1.2), parent=root); rbox('key', 2.8, 2.2, .5, .2, principled('l-key', '#1D55E8', rough=.4), loc=(0, -3.6, 2.5), parent=root); lathe('foot', [(0, 2.3), (1.35, 2.3), (1.25, 3.2), (.62, 3.7), (.5, 3.8)], ch, 40, root); S, MM = [], []
+            for f in FR:
+                P, d = neck(*pose(f)); up_ = np.array([math.cos(1.), math.sin(1.), .02]); u1 = np.cross(d, up_); u1 /= np.linalg.norm(u1, axis=1)[:, None]; u2 = np.cross(d, u1); S.append((P[:, None]+.36*(np.cos(aa)[None, :, None]*u1[:, None]+np.sin(aa)[None, :, None]*u2[:, None])+[0, 0, 3.5]).reshape(-1, 3)); q = Vector(d[-1]).to_track_quat('Z', 'Y'); MM.append(Matrix.Translation(Vector(P[-1])+Vector((0, 0, 3.5))) @ q.to_matrix().to_4x4())
+            m = len(P); o = mesh_obj('neck', S[0], [(a*sg+c, a*sg+(c+1) % sg, (a+1)*sg+(c+1) % sg, (a+1)*sg+c) for a in range(m-1) for c in range(sg)], neck_m, True, root); at_ = o.data.attributes.new('arc', 'FLOAT', 'POINT'); at_.data.foreach_set('value', np.repeat(np.linspace(0, 1, m), sg).astype(np.float32)); shape_anim(o, FR, S); hd = empty('head', (0, 0, 0), root); bake(hd, FR, MM); lathe('stem', [(.36, -.3), (.75, 0), (.95, .5), (1.0, 2.6), (.94, 2.75)], wh, 48, hd)
+            em = emission('l-ring%d' % j, '#3E7BFF', 1.); e = next(q for q in em.node_tree.nodes if q.type == 'EMISSION'); bake_value(em.node_tree, e.inputs[1].path_from_id('default_value'), FR, [.02+(34. if T_(f) < wk+5 else 15.)*(T_(f) >= wk+2) for f in FR]); lathe('ring', [(1.0, 2.75), (2.0, 2.95), (2.42, 3.25), (2.42, 3.75), (2.0, 4.0), (1.0, 4.0)], em, 64, hd); lathe('grille', [(1.05, 3.95), (1.4, 4.1), (1.72, 4.9), (1.8, 6.4), (1.66, 7.7), (1.2, 8.6), (.55, 8.95), (0, 9.0)], fo, 64, hd)
+            tr = empty('tent', (sd*24.5, y-9., 0)); tr.rotation_euler = (0, 0, sd*math.radians(27)+g.normal(0, .04)); h, w_, a = 7.4, 18., math.radians(17); mesh_obj('card', [(-w_/2, 0, 0), (w_/2, 0, 0), (w_/2, h*math.sin(a), h*math.cos(a)), (-w_/2, h*math.sin(a), h*math.cos(a)), (w_/2, 2*h*math.sin(a), 0), (-w_/2, 2*h*math.sin(a), 0)], [(0, 1, 2, 3), (3, 2, 4, 5)], cardm, False, tr); text(WHO[(j*3+1) % len(WHO)], 4.4, inkm, (0, h*math.sin(a)*.30-.03, h*math.cos(a)*.30), (math.pi/2-a, 0, 0), 'AnekLatin-ExpandedSemiBold', parent=tr)
+            if hash1(j, 7) > .25: gr = empty('water', (sd*(8.6+1.2*hash1(j, 2)), y+9, 0)); gr.scale = (.86,)*3; lathe('glass', [(0, 0), (2.7, 0), (2.9, .2), (3.35, 11.), (3.2, 11.05), (2.75, .9), (0, .8)], gl, 64, gr); lathe('still', [(0, .82), (2.72, .92), (3.06, 7.6), (0, 7.6)], wt, 64, gr)
+    for i in range(64): b = ball('lamp', g.uniform(2.2, 4.6), emission('l-lamp%d' % (i % 3), ('#FFB458', '#FFB458', '#5C8CFF')[i % 3], 9.), (g.uniform(-330, 330), g.uniform(560, 760), g.uniform(-60, 420)), 16); b.visible_diffuse = b.visible_shadow = False
+    mesh_obj('back', [(-1500, 900, -400), (1500, 900, -400), (1500, 900, 900), (-1500, 900, 900)], [(0, 1, 2, 3)], principled('l-wall3', '#1B4BE0', rough=.9), False); area('wash', (0, 700, -120), (0, 900, 160), 900, 4.2e6, '#6E97FF', 120)
+    for sd, c, p in ((-1, '#9DBDFF', 2.0e5), (1, '#FFBE74', 3.4e5)): area('side', (sd*150, 200, 92), (0, 170, 8), 60, p, c, 420)
+    area('front', (-70, -190, 120), (0, 60, 20), 90, 3.2e5, '#F4F7FF', 90); area('top', (0, 170, 210), (0, 170, 0), 60, 1.5e5, '#FFF1DC', 420)
+    Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.14, thr=1.3, halo=.02, vig=.18, contrast=1.10, ink=.03)
