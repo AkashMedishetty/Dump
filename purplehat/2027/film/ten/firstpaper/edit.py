@@ -8,3 +8,4 @@ STILL = ((636, 700), (986, 1120))          # reels/quick.py: here the final may 
 HITS = ((272, .35), (736, .25), (768, .35)); CALM = ((0, 6), (984, 1120), (1140, 1152))
 INK = dict(p01_drive=0)          # ten/caps.py: white words everywhere
 LOOK = dict(clean=.85)          # skin keeps its red
+TURN = 16          # the finished film begins at this frame (the hand is already on its way) and the frames before it follow at its end; picture and sound, after ten/caps.py
