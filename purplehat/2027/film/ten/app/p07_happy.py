@@ -13,6 +13,7 @@ def cut_x(V, F, xs):
     for x in xs: bmesh.ops.bisect_plane(bm, geom=list(bm.verts)+list(bm.edges)+list(bm.faces), plane_co=(x, 0, 0), plane_no=(1, 0, 0))
     bm.verts.index_update(); P = np.array([v.co[:] for v in bm.verts]); G = [tuple(v.index for v in f.verts) for f in bm.faces]; bm.free(); return P, G
 def build(F):
+    bpy.context.scene.render.motion_blur_shutter = .18
     FR = list(F); T_ = lambda f: f-A; cam = begin(40); s_ = daylight(az=205, el=37, power=4.5, hex_='#FFE4BE', angle=.5); gobo(s_, (0, 60, 40), 300, (3, 4), (66., 66.), 3.2, 40, 14, 40, (4, 0), 0)
     # the stairs: one body, edges eased
     st = white_('a-stairs', '#EFF0F1', .5); pr = [(-400., STEP(N_-1)[1]-RISE)]
@@ -34,12 +35,12 @@ def build(F):
         (y0, z0), (y1, z1) = STEP(i), STEP(i+1); s = (1 if i % 2 else -1); x0, x1 = 2.6*s, -2.6*s
         if i+1 >= N_-1: x1 = 0
         if i >= N_-1: x0 = 0; e = t-LAND(N_-1); x0 = 5.*math.sin(e*.36)*math.exp(-e/11.); z = z0+BT_+BR+x0*x0*.02+3.4*abs(math.sin(e*.62))*math.exp(-e/3.); return np.array([x0, y0, z])
-        return np.array([mix(x0, x1, u), mix(y0, y1, u), mix(z0, z1, u)+BT_+BR+4*13.*u*(1-u)])
+        return np.array([mix(x0, x1, u), mix(y0, y1, u), mix(z0, z1, u)+BT_+BR+4*9.5*u*(1-u)])
     P = [bp(T_(f)) for f in FR]
     for f, p in zip(FR, P): M.append(Matrix.Translation(tuple(p)) @ Matrix.Rotation(-p[1]/BR*-1*.9, 4, 'X'))
     bake(ball_, FR, M); global WHERE; WHERE = dict(ball=(ball_, (0, 0, 0)))
     area('strip', (-90, -60, 90), (0, 40, 40), 10, 90000., '#FFFFFF', 200); area('front', (60, -200, 60), (0, 0, 20), 100, 1.0e5, '#DCE6FF').visible_glossy = False
-    pc = path_cam([(-4, (5., -46., 40.), (0., 0., 1.), 4., 44, 14.), (6, (-16., -58., 44.), (0., -4., -1.), -6., 40, 14.), (20, (-30., -82., 52.), (0., -2., 0.), -8., 36, 14.), (38, (24., -96., 50.), (0., 4., 0.), 6., 34, 14.), (54, (8., -98., 34.), (0., 12., 2.), 2., 33, 14.), (64, (-3., -94., 30.), (0., 12., 2.), 0., 34, 14.), (75, (0., -84., 28.), (0., 10., 2.), 0., 35, 14.)])
+    pc = path_cam([(-4, (5., -46., 40.), (0., 0., 1.), 4., 44, 24.), (6, (-16., -58., 44.), (0., -4., -1.), -6., 40, 24.), (20, (-30., -82., 52.), (0., -2., 0.), -8., 36, 24.), (38, (24., -96., 50.), (0., 4., 0.), 6., 34, 24.), (54, (8., -98., 34.), (0., 12., 2.), 2., 33, 24.), (64, (-3., -94., 30.), (0., 12., 2.), 0., 34, 24.), (75, (0., -84., 28.), (0., 10., 2.), 0., 35, 24.)])
     def fn(f):
-        t = T_(f); k = pc(t); u = clamp((t-LAND(0))/(LAND(N_-1)-LAND(0)))*(N_-1); y, z = STEP(u); o = np.array([0, y, z]); k['loc'] = tuple(np.array(k['loc'])+o); k['at'] = tuple(np.array(k['at'])+o); k['focus'] = tuple(np.array([0, -4, 4])+o); return k
+        t = T_(f); k = pc(t); u = clamp((t-LAND(0))/(LAND(N_-1)-LAND(0)))*(N_-1); y, z = STEP(u); o = np.array([0, y, z]); k['loc'] = tuple(np.array(k['loc'])+o); k['at'] = tuple(np.array(k['at'])+o); k['focus'] = tuple(np.array([0, -RUN*.45, 1.])+o); return k
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.08, vig=.13, contrast=1.09, sat=1.03)

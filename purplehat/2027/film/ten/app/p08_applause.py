@@ -16,6 +16,7 @@ def open_(t, ph, hold=0.):
     """How far two hands are apart, degrees: they swing out, and meet on the beat."""
     u = ((t-ph)/9.) % 1.; return 30*math.sin(math.pi*u)**.8*(1-hold)
 def build(F):
+    bpy.context.scene.render.motion_blur_shutter = .28
     FR = list(F); T_ = lambda f: f-A; cam = begin(32); s_ = daylight(az=52, el=37, power=5.4, hex_='#FFE4BE', angle=.5); S = seats(); g = np.random.default_rng(3)
     # the house: white tiers, a blue wall behind
     wt = white_('a-tier', '#F1F2F4', .5); prof = [(122., -3.)]
@@ -26,10 +27,12 @@ def build(F):
     # the crowd
     Vp, Fp = pair_mesh(); hero = np.argmin(np.hypot(S[:, 0]-HERO[0], S[:, 1]-HERO[1])); near = np.hypot(S[:, 0]-S[hero, 0], S[:, 1]-S[hero, 1]); order = np.argsort(near); start = np.full(len(S), 0.); rank = np.empty(len(S), int); rank[order] = np.arange(len(S)); wh_ = g.random(len(S)) < .13; wh_[hero] = False
     begin_ = np.where(rank == 0, 0., np.where(rank < 2, 13.5, np.where(rank < 4, 18., np.where(rank < 16, 22.5, 27.+near/34.)))); ph = np.where(rank < 4, 0., (S[:, 0]*.012+S[:, 4]*.22)*1.0+g.normal(0, .5, len(S)))
+    jit = g.normal(0, .025, len(S))
     def pose(t):
         out = []
         for i, (x, y, z, w, row) in enumerate(S):
-            e = clamp((t-begin_[i])/4.5); o = open_(t, ph[i])*e+(1-e)*4.; out.append((o, .9*abs(math.sin(math.pi*((t-ph[i])/9.)))*e))
+            e = clamp((t-begin_[i])/4.5); solo = open_(t, 0. if rank[i] < 4 else ph[i])*e+(1-e)*4.; hs = .9*abs(math.sin(math.pi*(t/9.)))*e                     # first everybody for himself
+            u = (t/18.-(w-0.)*1.15+.012*row+jit[i]) % 1.; q = math.sin(math.pi*min(u/.55, 1.))**1.2; m = smooth(ramp(t, 31, 42)); out.append((mix(solo, 2.+40.*q, m), mix(hs, 5.5*q, m)))          # then a wave runs round the house: up, open, clap
         return np.array(out)
     PS = [pose(T_(f)) for f in FR]; yaw = S[:, 3]+g.uniform(.30, .62, len(S))*np.where((np.arange(len(S))//1) % 2, -1, 1); yaw[order[:16]] += .5*np.where(np.arange(16) % 2, -1, 1)
     def crowd(idx, name, mat):
@@ -52,5 +55,5 @@ def build(F):
             bake(o, FR, M)
     hx, hy, hz = S[hero, :3]; global WHERE; WHERE = dict(mid=(bpy.data.objects['stage'], (0, 0, 9)))
     area('front', (hx+30, hy+60, hz+50), (hx, hy, hz+6), 30, 16000., '#DCE6FF').visible_glossy = False; area('strip', (hx-40, hy+30, hz+30), (hx, hy, hz+6), 5, 12000., '#FFFFFF', 60)
-    pc = path_cam([(-4, (12., -114., 26.), (0., -150., 3.), -6., 40, 9.), (9, (15., -108., 21.), (0., -151., 3.), -4., 40, 9.), (20, (22., -92., 24.), (0., -154., 4.), -2., 36, 9.), (30, (30., -46., 40.), (0., -170., 2.), 3., 27, 8.), (46, (40., 24., 90.), (0., -214., 14.), 5., 24, 8.), (64, (-34., 70., 122.), (0., -214., -2.), 2., 24, 8.), (84, (-52., 44., 124.), (-6., -220., -4.), -3., 25, 8.), (97, (-30., -90., 150.), (-6., -330., 110.), -3., 28, 8.), (111, (0., -250., 230.), (0., -460., 236.), 0., 30, 8.)])
+    pc = path_cam([(-4, (12., -114., 26.), (0., -150., 3.), -6., 40, 9.), (9, (15., -108., 21.), (0., -151., 3.), -4., 40, 9.), (20, (22., -92., 24.), (0., -154., 4.), -2., 36, 9.), (28, (28., -52., 38.), (0., -170., 4.), 3., 28, 16.), (40, (38., 14., 82.), (0., -208., 14.), 5., 25, 16.), (64, (-20., 44., 104.), (0., -212., 6.), 2., 25, 16.), (88, (-46., 30., 108.), (-4., -214., 2.), -3., 26, 16.), (99, (-24., -100., 150.), (-6., -340., 116.), -3., 28, 16.), (111, (0., -250., 230.), (0., -460., 236.), 0., 30, 16.)])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.12, vig=.16, contrast=1.10, sat=1.03)

@@ -49,9 +49,10 @@ def film():
     whoosh(341.5, .45, -8, 2, 0, tail=.12)
     # ------------------------------------------------ 342 approach: ring after ring
     groove(342, tab=True); groove(378, 14, 1, (0, 3, 6, 10), (4, 12), tab=True); bass(342, ((0, 'A1', 3), (3, 'A1', 2), (6, 'C2', 2), (8, 'D2', 3), (11, 'E2', 2), (14, 'G2', 2)), 1); bass(378, ((0, 'F1', 3), (3, 'A1', 2), (6, 'C2', 2), (8, 'G1', 3), (11, 'B1', 2), (13, 'D2', 1)), 1); arp(360, ('C5', 'E5', 'G5', 'E5'), 22, -12, 'vln.spic')
-    t = np.arange(-4, 77, 1.); v = np.array([.6 if x < 4 else .6+(x-4)*1.35 if x < 34 else 41.+(x-34)*.45 if x < 58 else max(4., 52.-(x-58)*3.6) for x in t]); s = np.cumsum(v); s = (s-s[4])*((930+800+830-480+np.pi*120-120.)/(s[-3]-s[4]))
-    for i in range(1, 23): f = 342+float(np.interp(i*104.-150, s, t)); f < 410 and (glassy(f, SCALE[(i*2) % 11 if i % 2 else (i*2+3) % 11], -8, .5*(-1)**i), put('click', (K('ui/switch%d' % (3+i % 9), semis=2, cut=.05), f, -8, .5*(-1)**i, -9)))
-    [whoosh(f, .35, -10, 6, p, tail=.3) for f, p in ((374, .4), (392, -.4))]; swoosh(412, 5, .6, -7, 0, .15); whoosh(413.5, .4, -5, 3, 0, tail=.1); fill(405, 4, -10, 2.4)
+    sm = lambda u: (lambda u: u*u*(3-2*u))(min(1., max(0., u))); t = np.arange(-4, 77, 1.); v = np.array([1.5+22.5*sm(x/16)-9.*sm((x-52)/18) for x in t]); s = np.cumsum(v); s = (s-s[4])*((700+640+640-480+np.pi*120-60.)/(s[-3]-s[4]))
+    for i in range(1, 6): f = 342+float(np.interp(i*312.-260, s, t)); f < 398 and (glassy(f, ('E5', 'G5', 'C6', 'E6', 'G6')[i-1], -5, .4*(-1)**i), put('click', (K('ui/switch%d' % (3+i), semis=2, cut=.05), f, -6, .4*(-1)**i, -9)))
+    run(344, 2.25, ('C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6'), -9); put('rattle', (K('cardSlide7', semis=-6, cut=1.4, fade=.6), 344, -14, 0, -12)); [whoosh(342+float(np.interp(d, s, t)), .35, -11, 6, p, tail=.3) for d, p in ((670, .4), (1230, -.4))]
+    put('rattle', (K('doorOpen_1', semis=-4, cut=.7, fade=.3), 392, -2, -.1, -7), (K('cardSlide6', semis=-10, cut=.6, fade=.3), 393, -5, -.3, -8)); thud(407, -4, -5, -.5); [glassy(f, m, -6, 0) for f, m in ((398, 'G6'), (400.25, 'C7'))]; swoosh(412, 5, .5, -8, 0, .15); whoosh(413.5, .4, -5, 3, 0, tail=.1); fill(405, 4, -10, 2.4)
     # ------------------------------------------------ 414 happy: twelve steps, twelve bars
     kick(414, -2)
     for i in range(12): f = 418.5+4.5*i; marh(f, SCALE[i], -1+.12*i, 7); play('marimba', midi(SCALE[i])-12, f, 5, -7, .85, -8, 'tone', .4); put('click', (V('Woodblock/wood_click_mp', semis=-3+.6*i, cut=.08), f, -10, .3*(-1)**i, -10)); hat(f+2.25, -13)

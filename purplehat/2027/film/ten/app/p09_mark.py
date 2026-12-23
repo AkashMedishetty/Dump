@@ -20,11 +20,11 @@ def build(F):
                 fc = mesh_obj('f', [(-x, y, -.905) for x, y in fq], [tuple(range(len(fq)))], m, False, o); u = fc.data.uv_layers.new(name='uv'); idx = [l.vertex_index for l in fc.data.loops]; u.data.foreach_set('uv', np.array([((fq[k][0]+cx+W_/2)/W_, (fq[k][1]+cy+H_/2)/H_) for k in idx], np.float32).ravel())
             else: fc = None
             if white: w = mesh_obj('w', [(x, y, .905) for x, y in fq], [tuple(range(len(fq)))], white_(), False, o)
-            t0 = 1.+math.hypot(cx+50, (cy-60)*.8)*.10+1.2*g.random(); t1 = CLAP-.5+math.hypot(cx, cy-MY)*.035; M = []
+            t0 = 1.+math.hypot(cx+50, (cy-60)*.8)*.075+1.2*g.random(); t1 = CLAP-.5+math.hypot(cx, cy-MY)*.035; M = []
             for f in FR:
                 T = T_(f); a = 180*back(ramp(T, t0, t0+10), 1.5); a2 = 180*smooth(ramp(T, t1, t1+7)); pre = 16*math.sin(T*.7+cx*.05+cy*.08)*(1-ramp(T, t0-1, t0+6)); lift = 5.*math.sin(math.pi*ramp(T, t0, t0+10))+3.*math.sin(math.pi*ramp(T, t1, t1+7)); M.append(Matrix.Translation((cx, -lift, cy)) @ Matrix.Rotation(math.radians(a+a2+pre), 4, 'Z') @ up)
             bake(o, FR, M)
     global WHERE; WHERE = dict(m=(bpy.data.objects['wall'], (0, 0, 0)))
     area('strip', (-140, -130, 60), (0, 0, 20), 16, 2.6e5, '#FFFFFF', 260); area('front', (60, -260, -40), (0, 0, 0), 120, 1.6e5, '#BFD2FF').visible_glossy = False; D = 268.
-    pc = path_cam([(-4, (-46., -62., 60.), (8., 0., 22.), 12., 30, 8.), (10, (-58., -120., 10.), (4., 0., 18.), 8., 32, 8.), (26, (-34., -224., -14.), (0., 0., 8.), 3., 42, 8.), (42, (-4., -D, -2.), (0, 0, 0.), 0., 50, 8.), (88, (4., -D+12, 2.), (0, 0, 0.6), 0., 50, 8.), (99, (0., -D+50, 40.), (0, 0, 0.), 0., 50, 8.)])
+    pc = path_cam([(-4, (-46., -62., 60.), (8., 0., 22.), 12., 30, 8.), (10, (-58., -120., 10.), (4., 0., 18.), 8., 32, 8.), (18, (-30., -232., -12.), (0., 0., 6.), 2.5, 44, 8.), (28, (-4., -D, -2.), (0, 0, 0.), 0., 50, 8.), (88, (4., -D+12, 2.), (0, 0, 0.6), 0., 50, 8.), (99, (0., -D+50, 40.), (0, 0, 0.), 0., 50, 8.)])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.07, vig=.12, contrast=1.08, sat=1.02)

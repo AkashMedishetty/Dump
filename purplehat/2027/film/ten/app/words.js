@@ -1,7 +1,7 @@
 // "There's an app in applause." Here "app" stands left, at a fixed place, and the word goes on to the right.
 const FS = 138, STAY = 'app', GAP = '', AX = 190, NAMEAT = { p02_apply: 20, p03_approve: 18, p04_appear: 26, p05_appetite: 12, p06_approach: 14, p07_happy: 12, p08_applause: 40 };
 const px_ = s => AX + wid('app' + s, X(FS)) , post = (s, fn) => { for (let i = 0; i < s.length; i++) { const p = fn(i); if (p) letter(s[i], px_(s.slice(0, i)), Y0, FS, p) } }, app = fn => word('app', AX, Y0, FS, fn || (() => ({})));
-function small(s, t, t0, t1, y = 1462) { if (s === 'Registration sites' || s === 'Abstract portals') return; label(s, t, t0, s === 'Websites & apps' ? 96 : t1, y, GRN) }
+function small(s, t, t0, t1, y = 1462) { if (s === 'Registration sites' || s === 'Abstract portals') return; label(s, t, t0, s === 'Websites & apps' ? 99 : t1, y, GRN) }
 function label(s, t, t0, t1, y, col) { const n = Math.floor(clamp((t - t0) * 1.6, 0, s.length)), out = smooth(ramp(t, t1 - 4, t1)); if (n <= 0 || out >= 1) return; g.save(); g.font = '46px S'; g.fillStyle = col; g.globalAlpha = 1 - out; g.fillText(s.slice(0, n), AX + 4, y); g.restore() }
 const claps = [18, 27, 36, 45, 54, 63, 72, 81, 90, 99];
 const act = {
@@ -25,8 +25,8 @@ const act = {
     const b = i => { let v = 0; for (let k = 0; k < 12; k++) { const u = (t - (4.5 + 4.5 * k) - i * .7) / 4.5; if (u > 0 && u < 1) v = 4 * u * (1 - u) } return -20 * v * (t < 60 ? 1 : 0) }, hop = t0 => { const u = ramp(t, t0, t0 + 9); return u <= 0 ? null : { dy: 560 * (1 - u) * (1 - u) - 150 * sin(PI * u) , r: 0 } };
     app(i => ({ dy: b(i + 1) })); const h = hop(2), y = hop(6.5); if (h) letter('h', AX - wid('happy', X(FS)) + wid('appy', X(FS)), Y0, FS, { dy: h.dy + b(0), r: -26 * (1 - ramp(t, 2, 11)) }); if (y) letter('y', px_(''), Y0, FS, { dy: y.dy + b(4), r: 26 * (1 - ramp(t, 6.5, 15.5)) }) },
   p08_applause(t) {          // two halves that clap: every letter is squeezed on the beat
-    const go = in3(ramp(t, 90, 97)); if (go >= 1) return; const c = claps.reduce((a, h) => Math.max(a, kick(t, h, 2.2) * (t >= h)), 0), w = ramp(t, 14, 18), sq = i => ({ sx: 1 - .20 * c * cos(t * 1.1 + i), sy: 1 + .16 * c, dy: -16 * c * Math.abs(sin(t * .9 + i * 1.3)), a: 1 - go }); app(sq); post('lause', i => { const u = ramp(t, 11 + i * 2.4, 18 + i * 2.4); return u <= 0 ? null : { ...sq(i + 3), sx: back(u, 2.4) * sq(i + 3).sx, dx: 300 * (1 - u) * (1 - u), r: 20 * (1 - u) } }) },
-  p09_mark(t) { say('PurpleHat Events', 'S', 72, 1010, t, 34, 92); say('We compose experiences.', 'M', 46, 1090, t, 42, 92); say('purplehatevents.in', 'S', 42, 1392, t, 52, 92) },
+    const go = in3(ramp(t, 93, 99)); if (go >= 1) return; const c = claps.reduce((a, h) => Math.max(a, kick(t, h, 2.2) * (t >= h)), 0), w = ramp(t, 14, 18), sq = i => ({ sx: 1 - .20 * c * cos(t * 1.1 + i), sy: 1 + .16 * c, dy: -16 * c * Math.abs(sin(t * .9 + i * 1.3)), a: 1 - go }); app(sq); post('lause', i => { const u = ramp(t, 11 + i * 2.4, 18 + i * 2.4); return u <= 0 ? null : { ...sq(i + 3), sx: back(u, 2.4) * sq(i + 3).sx, dx: 300 * (1 - u) * (1 - u), r: 20 * (1 - u) } }) },
+  p09_mark(t) { say('PurpleHat Events', 'S', 72, 1010, t, 18, 92); say('We compose experiences.', 'M', 46, 1090, t, 23, 92); say('purplehatevents.in', 'S', 42, 1392, t, 32, 92) },
 };
 // The pill: a small update. It hangs at 99 per cent for a while, as they do.
 const TXT = [[78, 'Version 1.0', 0], [146, 'Update ready', 0], [200, 'Updating', 1], [504, 'Version 2.0', 0], [600, 'Up to date', 2]], BLUEP = { p02_apply: BLU, p05_appetite: BLU };
