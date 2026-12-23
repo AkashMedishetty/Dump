@@ -8,5 +8,6 @@ YEAR = int(os.environ.get('YEAR', '2027'))                                      
 NAME = dict(year=str(YEAR), next=str(YEAR+1))                                                  # no scenes: words.js reads the two years here
 STILL = ((380, 478),)
 HITS = ((58, .7), (66, .4), (351, .35)); CALM = ((0, 1), (519, 520))
+SOFT = ((46, 100, .75), (474, 519, .75))                                                       # evened out: the rush and the way into the box would flash more than three times a second
 INK = {k: 0 for k, _, _ in CUTS}
 TIP, ON, GO, HOPS = 58, 250, 325, 6                                                           # the box lies down; the bulbs light up from here; the dot jumps; in so many hops, a third of a beat each
