@@ -1,5 +1,5 @@
 """0-60: "Handled." stands on a thick blue double door in the morning sun. The brass lever goes down, clack, and the door takes the lens with it into the light.
-580-720: the same door falls shut. It carries the mark, whose last dot is the brass key plate; then the letters of the title come out of the door again: first frame."""
+580-720: the same door falls shut. It carries the mark, all in white; then the letters of the title come out of the door again: first frame."""
 from ten.handled.things import *
 A, B = START['h01_door'], START['h09_mark']; BOUNCES = (4, 2); L0 = 13.2; YB = -6.2; Z0 = 105.; HX = 95.; EDGE = -8.9          # length of the lever's grip, how far it stands off the door, its height, the hinge, the leaf's free edge
 SHUT = 20; FS_ = 172
@@ -51,7 +51,6 @@ def mark_(R, wh, br, FR):
     for j, (V, F, kind) in enumerate(flat_mark(W, 0, 0)):
         S = empty('s', (c.x-HX, 0, c.z), root)
         o = mesh_obj('mk', [(x, 0, z) for x, z in V], [tuple(q) for q in F], wh, False, S); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = th; m.offset = -1 if False else 1
-        if j == 3 or (kind == 'dot' and j == len(flat_mark(W, 0, 0))-1): o.data.materials[0] = principled('d-dot', '#F0B850', rough=.3, metal=.55, emit=.3)
         bake(S, FR, [Matrix.Translation((c.x-HX, 0, c.z)) @ M for M in sink(j)])
     for i, (s, sz, y, face) in enumerate((('PurpleHat Events', 62, 1010, 'AnekLatin-ExpandedSemiBold'), ('We compose experiences.', 46, 1098, 'AnekLatin-ExpandedMedium'))):
         p = on_plane(k_, 540, y, 0.); px = (on_plane(k_, 541, y, 0.)-p).length; S = empty('s', (0, 0, 0), root); text(s, sz*px/TYPE_K, wh, (p.x-HX, 0, p.z), (math.pi/2, 0, 0), face, .10, 'CENTER', S, .01); bake(S, FR, [Matrix.Translation((0, .14-.2*out3(ramp(f-B, 38+7*i, 46+7*i))+.3*gone(f, 2+i), 0)) for f in FR])
