@@ -28,7 +28,7 @@ def build(F):
             for dy in (-155, 155):
                 yy = y0+dy; S_.append((*X(5, 6), yy-6, yy+6, 150, 178)); K1 += [(*X(1.6, 2.8), yy-62, yy+62, z, z+2.2) for z in (22, 74)]+[(*X(1.6, 2.8), yy+a-1.1, yy+a+1.1, 22, 76) for a in (-62, 62)]
                 q = empty('sc', (sx*(W2-9), yy, 0)); lathe('shade', [(6.6, 152), (8.2, 178), (7.9, 178), (6.3, 152)], sc, 24, q).visible_diffuse = False; tube('arm', [(sx*9, 0, 148), (0, 0, 144), (0, 0, 153)], 1., br, 12, 4, q); lathe('plate', [(0, 0), (4, 0), (4, 1), (0, 1.2)], br, 24, q, (sx*8.6, 0, 148)).rotation_euler = (0, -sx*math.pi/2, 0)
-    boxes(K1, wh, 'frames'); boxes(D_, dm, 'doors'); lt = boxes([(sx*(W2-16)-3, sx*(W2-16)+3, -1200, L_, H_-3, H_-2) for sx in (-1, 1)], emission('y-cove', '#FFF0D4', 5.), 'cove'); lt.visible_diffuse = False
+    sp_ = emission('y-spot', '#FFF6E6', 9.); [(setattr(o, 'visible_diffuse', False)) for o in [boxes([(-7+0, 7, y-7, y+7, H_-1.6, H_-1) for y in np.arange(-900, L_-100, 310)], sp_, 'spots')]]; boxes([(-13, 13, y-13, y+13, H_-1., H_-.4) for y in np.arange(-900, L_-100, 310)], br, 'spotr'); boxes(K1, wh, 'frames'); boxes(D_, dm, 'doors'); lt = boxes([(sx*(W2-16)-3, sx*(W2-16)+3, -1200, L_, H_-3, H_-2) for sx in (-1, 1)], emission('y-cove', '#FFF0D4', 5.), 'cove'); lt.visible_diffuse = False
     y_ = Y(T_(FR[len(FR)//2]))
     for y in np.arange(-600, L_, 700):
         if -900 < y-y_ < 5200: a = area('ceil', (0, y, H_-6), (0, y, 0), 200, 4.6e5, '#FFF2E0', 640); a.visible_glossy = False

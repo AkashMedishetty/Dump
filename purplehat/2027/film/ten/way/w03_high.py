@@ -56,7 +56,7 @@ def build(F):
         A_, B_ = arch(r0), arch(r1); V = [(x, y, z) for x, z in A_]+[(x, y, z) for x, z in B_]; n = len(A_); mesh_obj('ring', V, [(i, i+1, n+i+1, n+i) for i in range(n-1)], m, False, g)
     ringed(735, 860, -160, bl); ringed(860, 1100, -120, cn); V = [(x, y, z) for y in (-160, -118) for x, z in arch(860)]; n = 48; mesh_obj('lip', V, [(i, i+1, n+i+1, n+i) for i in range(n-1)], bl, True, g)
     F_ = [(-9000, -3000), (-1090, -3000)]; mesh_obj('hill', [(-14000, -100, -3000), (14000, -100, -3000), (14000, -100, 2600), (-14000, -100, 2600)], [(0, 1, 2, 3)], cn, False, g) if False else None
-    out = [(x*1.0, z) for x, z in arch(1095)]; big = [(-9000, -3000), (-9000, 1900), (-5200, 2300), (0, 2500), (5200, 2300), (9000, 1900), (9000, -3000)]; cut_sheet('face', np.array([(-9000, -3000), (9000, -3000), (9000, 1900), (5200, 2300), (0, 2500), (-5200, 2300), (-9000, 1900)]), [np.array(out)], 60, [cn, cn], 1, g).location = (0, -100, 0)
+    out = [(x*1.0, z) for x, z in arch(1095)]; big = [(-9000, -3000), (-9000, 1900), (-5200, 2300), (0, 2500), (5200, 2300), (9000, 1900), (9000, -3000)]; cut_sheet('face', np.array([(-9000, -3000), (9000, -3000), (9000, 1900), (5200, 2300), (0, 2500), (-5200, 2300), (-9000, 1900)]), [np.array(out)[::-1]], 60, [cn, cn], 1, g).location = (0, -100, 0)
     L_ = 16000; sec = arch(735); V = [on(MOUTH+y-160, x, z) for y in np.arange(0, L_, 200.) for x, z in sec]; k = len(range(0, L_, 200)); mesh_obj('tube', V, [(i*n+j, i*n+j+1, (i+1)*n+j+1, (i+1)*n+j) for i in range(k-1) for j in range(n-1)], tm, True)
     lm = emission('y-tl', '#FFF4E0', 17.); lb = emission('y-tb', '#3F7DFF', 7.); V, Fc = [], []
     for y in np.arange(150, L_-300, 620):

@@ -44,5 +44,5 @@ def build(F):
     haze(2500, 14000, '#E3EDFF', 1., .55)
     hop = lambda t: 3.2*abs(math.sin(math.pi*t/11.))*ramp(t, 4, 12)
     def fn(f):
-        t = T_(f); x = float(spline(t, XK)); y = Y(t); v = float(spline(t+4, XK))-x; e = smooth(ramp(t, 55, 64)); z = float(spline(t, [(-3, -20.), (0, 30.), (5, 118.), (54, 128.), (60, 92.), (66, 34.), (69, 24.)]))+hop(t)*(1-e); return dict(loc=(x, y, z), at=(x*.25+v*3.2, y+mix(900., 60., e), mix(250., -10., e)+hop(t)*(1-e)), roll=float(-.17*v), lens=float(spline(t, [(-3, 17.), (8, 20.), (55, 20.), (69, 22.)])), fstop=11., focus=mix(700., 60., e))
+        t = T_(f); x = float(spline(t, XK)); y = Y(t); v = float(spline(t+4, XK))-x; e = smooth(ramp(t, 55, 64)); z = float(spline(t, [(-3, -20.), (0, 30.), (5, 118.), (54, 128.), (60, 92.), (66, 34.), (69, 24.)]))+hop(t)*(1-e); return dict(loc=(x, y, z), at=(x*.25+v*3.2, y+mix(900., 60., e), mix(250., -10., e)+hop(t)*(1-e)), roll=float(-.09*v), lens=float(spline(t, [(-3, 17.), (8, 20.), (55, 20.), (69, 22.)])), fstop=11., focus=mix(700., 60., e))
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10, vig=.13, contrast=1.09, sat=1.04, ev=.5*(1-ramp(T_(f), 0, 6)))

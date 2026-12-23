@@ -25,7 +25,7 @@ def jet():
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(22); cam.data.clip_end = 6e6; s_ = daylight(az=82, el=10.5, power=4.6, hex_='#FFD3A0', angle=.5); d = Vector(s_['dir']); sky(((-.5, '#9CC0FF'), (-.02, '#F6E9D6'), (.03, '#F3EBDD'), (.16, '#A9CCFF'), (.45, '#3F7DF0'), (1., '#1C55EE')), d, .95, .62, '#FFEBCB', (4., 46.), (.42, 9.))
     ap = asphalt('y-asphalt', '#2B303E', '#565E72', .95, .8); cn = asphalt('y-apron', '#8FA0C0', '#B7C5DE', 0., 0., .2); quad(-2.2e6, 2.2e6, -6000, 4e6, -4, cn); quad(-2300, 2300, -3000, 3.2e5, 0, ap)
-    bp = road_paint('y-path', PATH, '#22367A', .30, rough=.62, spec=.10); wp = road_paint('y-white', '#F1F3F7', '#545A68', .55, rough=.45); quad(-46, 46, -3000, 3.2e5, .45, bp)
+    bp = road_paint('y-path', PATH, '#22367A', .30, rough=.62, spec=.10, lit=.30); wp = road_paint('y-white', '#F1F3F7', '#545A68', .55, rough=.45); quad(-46, 46, -3000, 3.2e5, .45, bp)
     B = [(sx*(70+i*165)-0, sx*(70+i*165)+sx*92) for sx in (-1, 1) for i in range(1, 11)]; V = [(min(a, b), max(a, b), 1900, 5200, 0, .5) for a, b in B]+[(min(a, b), max(a, b), 60000, 63000, 0, .5) for a, b in B]
     for i in range(24): y = 7600+i*5200; V += [(sx*620-130, sx*620+130, y, y+2300, 0, .5) for sx in (-1, 1)]+[(sx*170-9, sx*170+9, y-1300, y+3300, 0, .5) for sx in (-1, 1)]
     V += [(sx*2100-45, sx*2100+45, -3000, 3.2e5, 0, .5) for sx in (-1, 1)]; boxes(V, wp, 'stripes')

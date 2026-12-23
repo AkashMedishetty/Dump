@@ -33,7 +33,7 @@ def build(F):
     if max(hd)-min(hd) > 1e-3: shape_anim(o, FR, [wound(x) for x in hd])
     bake_vis(o, FR, [T_(f) < 43 for f in FR]); core = turned_('core', [(1.9, -H+2), (3., -H+2), (3., H-2), (1.9, H-2), (1.9, -H+2)], paper('y-core', '#C9A77C', '#A98558'), 32, None, (0, 0, 0), 'x'); bake(core, FR, [Matrix.Translation((0, x, radius(x)+.3)) @ Matrix.Rotation(math.pi/2, 4, 'Y') for x in hd])
     # chairs
-    a, b = chair_(coat('y-shell', '#FBFCFE', .28, .05, spec=.5), chrome()); ma, mb = a.data, b.data; a.location = b.location = (0, 0, -900)
+    a, b = chair_(coat('y-shell', PATH, .34, .05, spec=.5), chrome()); ma, mb = a.data, b.data; a.location = b.location = (0, 0, -900)
     dg = bpy.context.evaluated_depsgraph_get(); ma = bpy.data.meshes.new_from_object(a.evaluated_get(dg)); g = np.random.default_rng(3)
     for r in range(62):
         y = 520+r*106.
@@ -42,13 +42,19 @@ def build(F):
                 x = sx*(158+c*56); rz = g.normal(0, .015)
                 for me in (ma, mb)[:2 if c < 5 else 1]: o = link(bpy.data.objects.new('ch', me)); o.location = (x, y+g.normal(0, 1), 0); o.rotation_euler = (0, 0, math.pi+rz)
     # hall: tall windows left, white ribs, a blue wall behind the stage
-    hh = 1150.; boxes([(sx*1000-20*(sx < 0), sx*1000+20*(sx > 0), y-55, y+55, 0, hh) if sx < 0 else (1000, 1030, y-260, y+260, 0, hh) for y in range(-2400, 9000, 520) for sx in (-1, 1)]+[(-1020, 1020, y-22, y+22, hh, hh+70) for y in range(-2400, 9000, 520)]+[(x-10, x+10, -2500, 9000, hh+66, hh+90) for x in range(-1000, 1001, 250)]+[(-1022, -1004, -2500, 9000, z-7, z+7) for z in (300, 620, 940)], wh, 'ribs')
+    hh = 1150.; boxes([(sx*1000-20*(sx < 0), sx*1000+20*(sx > 0), y-55, y+55, 0, hh) if sx < 0 else (1000, 1030, y-260, y+260, 0, hh) for y in range(-2400, 9000, 520) for sx in (-1, 1)]+[(-1020, 1020, y-22, y+22, hh, hh+70) for y in range(-2400, 9000, 520)]+[(x-10, x+10, -2500, 9000, hh+66, hh+90) for x in range(-875, 1001, 250)]+[(-1022, -1004, -2500, 9000, z-7, z+7) for z in (300, 620, 940)], wh, 'ribs')
     pleats('curtain', -1000, 1000, STG+1480, 0, hh, velvet('y-velvet', '#1C55EE', '#7FA6FF'), 34, 14., 4); lectern(wh, bl)
     # stage: three steps, a white deck; the path goes on up and over it
     sw = coat('y-deck8', '#F9FAFC', .30, .05, spec=.4); boxes([(-900, 900, STG+i*SD, STG+1500, i*SH, (i+1)*SH) for i in range(3)], sw, 'steps'); pt = [(STG-70, TK), (STG-1.2, TK)]
     for i in range(3): pt += [(STG+i*SD-1.2, (i+1)*SH+1.2), (STG+(i+1)*SD-1.2, (i+1)*SH+1.2)]
     pt[-1] = (STG+1500, 3*SH+1.2); V = [(x, y, z) for y, z in pt for x in (-H, H)]; up_ = carpet('y-carp8b', half=H, rim=(60., 65.)); mesh_obj('runner', V, [(2*i, 2*i+1, 2*i+3, 2*i+2) for i in range(len(pt)-1)], up_, False)
     for i in range(3): ln = boxes([(-900, 900, STG+i*SD-1., STG+i*SD-.2, (i+1)*SH-4, (i+1)*SH-1.6)], glow('y-st%d' % i, '#FFE9C4', FR, lambda f, i=i: 1.+13.*math.exp(-max(T_(f)-44-11*i, 0)/6.)*(T_(f) >= 44+11*i)), 'edge')
+    # three white arches at the end of the path, light along their inner edge, a round morning behind them
+    for i, (y, w, h) in enumerate(((STG+980, 330., 520.), (STG+1160, 262., 440.), (STG+1330, 200., 366.))):
+        ar = lambda r, z1, n=40: [(-r, 0)]+[(r*math.cos(a), z1-r+r*math.sin(a)) for a in np.linspace(math.pi, 0, n)]+[(r, 0)]; A_, B_ = ar(w, h), ar(w+64, h+64); g_ = empty('arch', (0, y, 3*SH)); n = len(A_); V = [(x, yy, z) for yy in (0, 60) for q in (A_, B_) for x, z in q]; Fq = []
+        for j in range(n-1): Fq += [(j, j+1, n+j+1, n+j), (2*n+j+1, 2*n+j, 3*n+j, 3*n+j+1), (j+1, j, 2*n+j, 2*n+j+1), (n+j, n+j+1, 3*n+j+1, 3*n+j)]
+        mesh_obj('arch', V, Fq, wh, False, g_); e = tube('edge', [(x, -1, z) for x, z in ar(w+4, h+4)], 3.2, emission('y-edge%d' % i, '#FFF3DE', 7.), 10, 2, g_); e.visible_diffuse = False
+    dsk = mesh_obj('morning', [(168*math.cos(a), STG+1440, 3*SH+178+168*math.sin(a)) for a in np.linspace(0, 2*math.pi, 65)[:-1]], [tuple(range(64))], emission('y-morn', '#FFF1DA', 3.2), False)
     # lamps over the stage: a white truss, warm lenses
     al = alu('y-truss', '#D5DAE6', .28, 0, .5); tr = []; Z1 = 3*SH+760
     for y in (STG+420, STG+700, STG+980): tr += chords((-900, y, Z1), (900, y, Z1), 34, 2.6, 1.2, 40)
