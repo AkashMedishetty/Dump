@@ -246,7 +246,7 @@ def mango_out(n=140):
 def mango_mats():
     s, k = flesh('u-mskin', '#4E9A2A', .3, (.6, 1., .2), .3, .30, .5, .5)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; sz = N('ShaderNodeSeparateXYZ'); K_(P, sz.inputs[0]); K_(mix_(rng(M('ADD', sz.outputs[2], M('MULTIPLY', noise(P, .35, 3, .5), 5.)), .5, 7., 0, 1, True), '#5FA32C', '#9CC23C'), b.inputs['Base Color']); v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 3.2; K_(P, v.inputs['Vector']); d = rng(v.outputs['Distance'], .05, .09, 1, 0, True); K_(bump(M('ADD', noise(P, 7., 3, .6), M('MULTIPLY', d, .4)), .10, .05), b.inputs['Normal'])
-    f, k = flesh('u-mflesh', '#EFF0B4', .8, (.9, 1., .35), .5, .16, .8, .5)
+    f, k = flesh('u-mflesh', '#EFF0B4', .8, (.9, 1., .35), .5, .12, 1., .55)
     if k:
         b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; e = attr('edge'); fib = noise(mapping(P, (5., 1., .5)), 1.6, 5, .65); c = mix_(rng(fib, .40, .68, 0, 1, True), '#E6E88E', '#BFD658'); c = mix_(rng(e, 0., .09, 1, 0, True), c, '#8EC23A'); c = mix_(rng(e, .09, .22, .8, 0, True), c, '#D3E27C'); c = mix_(rng(M('ADD', e, M('MULTIPLY', noise(P, 1.1, 3, .5), .10)), .70, .73, 0, .9, True), c, '#F7F3D2'); c = mix_(M('MULTIPLY', rng(M('ABSOLUTE', M('SUBTRACT', M('ADD', e, M('MULTIPLY', noise(P, 1.1, 3, .5), .10)), .71)), .0, .022, 1, 0, True), .7), c, '#B9A94A'); K_(c, b.inputs['Base Color']); K_(rng(noise(P, 1.3, 5, .65), .35, .65, .07, .30), b.inputs['Roughness']); K_(bump(M('ADD', M('MULTIPLY', fib, .8), M('MULTIPLY', noise(P, 9., 3, .6), .3)), .30, .04), b.inputs['Normal'])
     return [f, s]
