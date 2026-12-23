@@ -2,13 +2,13 @@
 from ten.bathukamma.things import *
 A = START['b04_water']; BOUNCES = (4, 2); TREE = True
 def lamp_(c, p, e):
-    l = bpy.data.lights.new('glow', 'POINT'); l.energy = e; l.color = lin('#FFA64E'); l.shadow_soft_size = 2.; o = bpy.data.objects.new('glow', l); c.objects.link(o); o.location = p; o.visible_glossy = False
+    l = bpy.data.lights.new('glow', 'POINT'); l.energy = e; l.color = lin('#FFC84E'); l.shadow_soft_size = 2.; o = bpy.data.objects.new('glow', l); c.objects.link(o); o.location = p; o.visible_glossy = False
 def build(F):
     FR = list(F); cam = begin(40); world('#0E2FA8', '#4C86FF', .55); K = kinds(); fm = flame('b-flame', 30.); br = brass('b-brass', '#E8B04A', .22); T = []
     for i in range(3):
         c = tower('float%d' % i, K, 11+i*3); b = tray(31., br); bpy.context.scene.collection.objects.unlink(b); c.objects.link(b)
-        for j in range(3): a = 2*math.pi*j/3+.5; diya(c, 1.35, (29.6*math.cos(a), 29.6*math.sin(a), 1.2), (br, fm)); lamp_(c, (34*math.cos(a), 34*math.sin(a), 8.), 30000.)
-        diya(c, 1.3, (0, 0, 36.2), (br, fm)); lamp_(c, (0, 0, 46.), 52000.); T.append(c)
+        for j in range(3): a = 2*math.pi*j/3+.5; diya(c, 1.35, (29.6*math.cos(a), 29.6*math.sin(a), 1.2), (br, fm)); lamp_(c, (34*math.cos(a), 34*math.sin(a), 8.), 17000.)
+        diya(c, 1.3, (0, 0, 36.2), (br, fm)); lamp_(c, (0, 0, 46.), 34000.); T.append(c)
     water('b-water', FR); g = np.random.default_rng(8); P = [(-20, 40, 1.0), (52, 118, .92), (-74, 150, .85), (14, 232, 1.05), (104, 262, .9), (-128, 292, 1.), (-36, 372, .85), (72, 412, 1.), (178, 440, .95), (-190, 470, .9), (-92, 540, 1.), (24, 600, .9), (140, 640, 1.), (-250, 700, .9), (260, 730, 1.), (-30, 800, .9), (90, 900, 1.), (-160, 930, .95), (300, 980, .9), (-340, 1040, 1.), (0, 1120, .9), (190, 1180, 1.), (-220, 1260, .9), (420, 1300, 1.), (-60, 1400, 1.), (110, 1520, .9), (-420, 1500, 1.), (330, 1640, .95), (-250, 1720, 1.), (40, 1850, 1.)]
     for i, (x, y, s) in enumerate(P):
         ph = g.uniform(0, 6.28); sp = .30+.12*g.random(); e = empty('boat'); turn = g.uniform(-1, 1)*.004
