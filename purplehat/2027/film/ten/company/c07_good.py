@@ -23,7 +23,7 @@ def far_glass():
 def glow_disc(col, k, n=64):
     a = np.linspace(0, 2*math.pi, 25)[:-1]; m = bpy.data.materials.new('c-pool'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, L_ = nt.nodes.new, nt.links.new; tc, gr, mp, e, tr, ad, o, pw = (N('ShaderNode'+q) for q in ('TexCoord', 'TexGradient', 'Mapping', 'Emission', 'BsdfTransparent', 'AddShader', 'OutputMaterial', 'Math')); gr.gradient_type = 'SPHERICAL'; pw.operation = 'MULTIPLY'; L_(tc.outputs['Object'], gr.inputs[0]); L_(gr.outputs[1], pw.inputs[0]); L_(gr.outputs[1], pw.inputs[1]); ml = N('ShaderNodeMath'); ml.operation = 'MULTIPLY'; ml.inputs[1].default_value = k; L_(pw.outputs[0], ml.inputs[0]); e.inputs[0].default_value = (*lin(col), 1); L_(ml.outputs[0], e.inputs[1]); L_(e.outputs[0], ad.inputs[0]); L_(tr.outputs[0], ad.inputs[1]); L_(ad.outputs[0], o.inputs[0]); q = mesh_obj('pool', [(math.cos(t), math.sin(t), 0) for t in a], [tuple(range(24))], nolight(m), False); me = q.data; bpy.data.objects.remove(q); return me
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(34); deep_rays(8, 8); world('#3A67F0', '#1A3FC4', .42); g = np.random.default_rng(6); s = daylight(az=118, el=52, power=5.4, hex_='#FFEFD8', sky_hex='#4F7DF5', sky=.40, angle=1.2)
+    FR = list(F); T_ = lambda f: f-A; cam = begin(34); deep_rays(8, 8);  g = np.random.default_rng(6); s = daylight(az=118, el=39, power=5.4, hex_='#FFF3DC', sky_hex='#5E8CFF', sky=.40, angle=.8); lift_ = lambda f: smooth(ramp(T_(f), 26, 74)); bake_value(s.data, 'energy', FR, [mix(2.5, 5.4, lift_(f)) for f in FR]); bg = bpy.context.scene.world.node_tree; bake_value(bg, bg.nodes['Background'].inputs[1].path_from_id('default_value'), FR, [mix(.22, .40, lift_(f)) for f in FR])
     fl, k = fresh('c-carpet', '#1F5BEA', rough=.85, spec=.1, sheen=.3, sheen_tint='#6E9BFF')
     if k: b, N, K_, M_, rng, noise, mix_, mapping, attr, bump, flakes = k; P_ = N('ShaderNodeNewGeometry').outputs['Position']; K_(mix_(rng(noise(P_, .0016, 3, .55), .35, .7, 0, 1, True), '#1C55E6', '#2260EE'), b.inputs['Base Color'])
     mesh_obj('floor', [(-9000, -14000, -HT), (9000, -14000, -HT), (9000, 9000, -HT), (-9000, 9000, -HT)], [(0, 1, 2, 3)], fl, False)
@@ -32,7 +32,7 @@ def build(F):
     w0 = G6.WALL; G6.WALL = YW-1.
     for j in range(9): G6.thrown(G6.fan(40+j, wide=.34), (j-4)*980., FR, lambda f: .52, 1900., -HT)
     G6.WALL = w0
-    ln = linen('c-linen7', crease=0, wrinkle=.0, weave_=.0); SEATS = []; CAND = []; LINES = {st['id']: along(np.array([P2(*p) for p in st['pts']]), 9.)[0] for st in LOGO['strokes']}
+    ln = linen('c-linen7', crease=66., wrinkle=1.1, weave_=.8); SEATS = []; CAND = []; LINES = {st['id']: along(np.array([P2(*p) for p in st['pts']]), 9.)[0] for st in LOGO['strokes']}
     def away(p, own, r):                                                                     # not inside another table
         return all(np.hypot(*(L-p).T).min() > r for k_, L in LINES.items() if k_ != own) and all(own == 'dot' or np.hypot(*(P2(q['x'], q['y'])-p)) > r+6 for q in LOGO['dots'])
     for ii, st in enumerate(LOGO['strokes']):
@@ -59,7 +59,7 @@ def build(F):
         o = put(me); o.visible_shadow = True; bake(o, FR, M)
         if i % 2 == 0:
             z = [max(1e-3, 2.6*math.exp(-max(0, T_(f)-h)/3.)*(T_(f) >= h-.5)) for f in FR]; q = put(sme); bake(q, FR, [Matrix.Translation((*mid, 34.)) @ Matrix.Scale(v, 4) for v in z], [h-1 <= T_(f) < h+14 for f in FR])
-    pool = glow_disc('#FFC267', .55); wax = emission('c-flame', '#FFD08A', 14.); nolight(wax); cm = merged('candle', [(*tube_part((0, 0, 0), (0, 0, 5), 2.6, 16), 0), (*ball_part((0, 0, 6.6), 1.0, (1, 1, 1.9), 6, 8), 1)], [emission('c-votive', '#FFB865', 1.6), wax]); cme = cm.data; bpy.data.objects.remove(cm)
+    pool = glow_disc('#FFBE55', .42); wax = emission('c-flame', '#FFD08A', 14.); nolight(wax); cm = merged('candle', [(*tube_part((0, 0, 0), (0, 0, 5), 2.6, 16), 0), (*ball_part((0, 0, 6.6), 1.0, (1, 1, 1.9), 6, 8), 1)], [emission('c-votive', '#FFB865', 1.6), wax]); cme = cm.data; bpy.data.objects.remove(cm)
     for p in CAND: put(cme, Matrix.Translation((*p, 0))); q = put(pool, Matrix.Translation((*p, .35)) @ Matrix.Scale(56., 4)); q.visible_shadow = q.visible_diffuse = False
     # the last table is the first one
     ct = tent(size=1.76); ct.location = (END_[0]-4., END_[1]+1.5, 0); ct.rotation_euler = (0, 0, math.radians(7)); g1 = tumbler((END_[0]+7.9, END_[1]-3.6, 0)); throw(s, (END_[0]+7.9, END_[1]-3.6, 0), z=.2); global WHERE; hx = tumbler((HOME[0], HOME[1], 0)); throw(s, (HOME[0], HOME[1], 0), z=.2); WHERE = dict(mark0=(g1, (0, 0, 0)))
