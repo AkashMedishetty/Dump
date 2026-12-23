@@ -54,13 +54,14 @@ def beaten(name='u-brass', hex_='#E8B04C', rough=.16, cell=1.05, depth=.05):
     if not k: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; v = N('ShaderNodeTexVoronoi'); v.feature = 'SMOOTH_F1'; v.inputs['Smoothness'].default_value = .35; v.inputs['Scale'].default_value = 1/cell; K_(P, v.inputs['Vector']); h = M('MULTIPLY', v.outputs['Distance'], v.outputs['Distance'])
     big = noise(P, .5, 6, .65); scr = noise(mapping(P, (.6, .6, 9.)), 3., 4, .7); K_(mix_(rng(big, .45, .72, 0, 1, True), hex_, '#B9772A'), b.inputs['Base Color']); K_(M('ADD', rng(big, .35, .7, rough-.05, rough+.16), M('MULTIPLY', scr, .05)), b.inputs['Roughness']); K_(bump(M('ADD', M('MULTIPLY', h, 1.), M('MULTIPLY', scr, .03)), .9, depth), b.inputs['Normal']); return m
-def jaggery_mat(name='u-jag', a='#D9942A', b_='#A8650F'):
-    """Raw cane sugar: honey with sun in it, a moist crust of tiny crystals that glint."""
-    m, k = flesh(name, a, .9, (1., .58, .12), .8, .40, .45, .5)
+def jaggery_mat(name='u-jag'):
+    """Raw cane sugar: dark honey inside, pressed out of grains; the sun stands in its thin edges and flashes on single crystals."""
+    m, k = flesh(name, '#C9781C', .9, (1., .64, .13), .8, .4, .5, .6)
     if not k: return m
-    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; big, mid = noise(P, .55, 5, .6), noise(P, 3.2, 5, .7); v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 13.; K_(P, v.inputs['Vector']); vc = N('ShaderNodeSeparateColor'); K_(v.outputs['Color'], vc.inputs[0])
-    K_(mix_(rng(M('ADD', M('MULTIPLY', big, .6), M('MULTIPLY', mid, .4)), .38, .62, 0, 1, True), b_, a), b.inputs['Base Color']); K_(M('ADD', M('MULTIPLY', vc.outputs[0], .45), .14), b.inputs['Roughness']); K_(bump(M('ADD', M('ADD', M('MULTIPLY', vc.outputs[1], .55), M('MULTIPLY', v.outputs['Distance'], -.8)), M('MULTIPLY', mid, 1.6)), .55, .045), b.inputs['Normal']); return m
-
+    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; big, mid = noise(P, .6, 5, .62), noise(P, 3.4, 6, .74)
+    def cells(sc): v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = sc; K_(P, v.inputs['Vector']); c = N('ShaderNodeSeparateColor'); K_(v.outputs['Color'], c.inputs[0]); return v.outputs['Distance'], c
+    d1, c1 = cells(10.); d2, c2 = cells(22.); c = mix_(rng(M('ADD', M('MULTIPLY', big, .5), M('MULTIPLY', mid, .5)), .36, .62, 0, 1, True), '#B4690F', '#EBAE33'); c = mix_(M('MULTIPLY', rng(c1.outputs[0], .55, 1., 0, 1), .5), c, '#FFD27A'); c = mix_(M('MULTIPLY', rng(d1, .35, .75, 0, 1, True), .30), c, '#8E4A0C'); K_(c, b.inputs['Base Color'])
+    K_(M('ADD', M('MULTIPLY', c2.outputs[0], .5), .08), b.inputs['Roughness']); b.inputs['Coat Roughness'].default_value = .12; h = M('ADD', M('ADD', M('MULTIPLY', d1, -1.), M('MULTIPLY', c1.outputs[1], .35)), M('ADD', M('MULTIPLY', d2, -.35), M('MULTIPLY', mid, .9))); K_(bump(h, .75, .06), b.inputs['Normal']); return m
 def golden(k=.75, hex_='#FFD08A', low='#6A3A12', thru=True):
     """What brass and liquid mirror is not the blue room but a warm one: a large gold reflector, as on a food set. Only mirrors see it."""
     nt = bpy.context.scene.world.node_tree; N, K = nt.nodes.new, nt.links.new; o = next(n for n in nt.nodes if n.type == 'OUTPUT_WORLD'); old = o.inputs['Surface'].links[0].from_socket; bg, lp, mx, tc, sp, mr, c = N('ShaderNodeBackground'), N('ShaderNodeLightPath'), N('ShaderNodeMixShader'), N('ShaderNodeTexCoord'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeMapRange'), N('ShaderNodeMix'); c.data_type = 'RGBA'; K(tc.outputs['Generated'], sp.inputs[0]); K(sp.outputs[2], mr.inputs[0]); mr.inputs[1].default_value = .02; mr.inputs[2].default_value = .75; K(mr.outputs[0], c.inputs['Factor']); c.inputs[6].default_value = (*lin(hex_), 1); c.inputs[7].default_value = (*lin(low), 1); K(c.outputs[2], bg.inputs[0]); bg.inputs[1].default_value = k; nm = N('ShaderNodeMath'); nm.operation = 'SUBTRACT'; nm.use_clamp = True; K(lp.outputs['Is Glossy Ray'], nm.inputs[0]); nm.inputs[1].default_value = 0.; thru or K(lp.outputs['Is Transmission Ray'], nm.inputs[1]); K(nm.outputs[0], mx.inputs[0]); K(old, mx.inputs[1]); K(bg.outputs[0], mx.inputs[2]); K(mx.outputs[0], o.inputs['Surface'])
@@ -115,11 +116,17 @@ def g_scale(i, j): return .82+.3*hash1(i, j)
 def link_mesh(V, Q, mat): me = bpy.data.meshes.new('m'); fill(me, np.asarray(V, np.float32), np.asarray(Q, np.int32)); me.materials.append(mat); return me
 def marigold(R=1.55, seed=5):
     """A marigold head: rings of ruffled petals, tight in the middle."""
-    g = np.random.default_rng(seed); parts = []; Q = grid_faces(5, 5)
-    for ring in range(8):
-        r = R*(1-ring/8.5); n = max(5, int(17*(1-ring/9.5))); el = .10+ring*.165
-        for i in range(n): a = 2*math.pi*(i+g.uniform(-.3, .3))/n+ring*.4; L_ = r*g.uniform(.85, 1.1); w = .42*g.uniform(.8, 1.2); s, v = np.meshgrid(np.linspace(.1, 1, 5), np.linspace(-1, 1, 5), indexing='ij'); e = el+.35*s; X = L_*s*np.cos(e); Z = L_*s*np.sin(e)+.10*np.sin(v*6+i)*s**2; Y = v*w*np.sqrt(s)*(1-.12*(s > .95)*np.abs(np.sin(v*5))); parts.append((np.stack([X*math.cos(a)-Y*math.sin(a), X*math.sin(a)+Y*math.cos(a), Z], -1).reshape(-1, 3), Q))
-    V = np.concatenate([p for p, _ in parts]); Q = np.concatenate([q+i*25 for i, (_, q) in enumerate(parts)]); m, k = flesh('u-marigold', '#F59A0A', .35, (1., .5, .1), .15, .5, 0.); return link_mesh(V, Q, m)
+    g = np.random.default_rng(seed); parts = []; n_ = 9; Q = grid_faces(n_, n_)
+    for ring in range(10):
+        r = R*(1-ring/11.); n = max(6, int(19*(1-ring/12.))); el = .02+ring*.145
+        for i in range(n): a = 2*math.pi*(i+g.uniform(-.3, .3))/n+ring*.4; L_ = r*g.uniform(.88, 1.08); w = .40*g.uniform(.85, 1.2); s, v = np.meshgrid(np.linspace(.08, 1, n_), np.linspace(-1, 1, n_), indexing='ij'); e = el+.55*s**2+.18*v*v; s2 = s*(1-.16*v*v); q = g.uniform(0, 6); X = L_*s2*np.cos(e); Z = L_*s2*np.sin(e)+.09*np.sin(v*5+q)*s**3; Y = v*w*np.sin(np.clip(s*1.25, 0, 1)*math.pi/2)**.8; parts.append((np.stack([X*math.cos(a)-Y*math.sin(a), X*math.sin(a)+Y*math.cos(a), Z], -1).reshape(-1, 3), Q))
+    V = np.concatenate([p for p, _ in parts]); Q = np.concatenate([q+i*n_*n_ for i, (_, q) in enumerate(parts)]); m, k = flesh('u-marigold', '#E87A00', .05, (1., .6, .1), .12, .8, 0., .08); return link_mesh(V, Q, m)
+def sheen(loc, to, w, h, k=5., hex_='#FFF0D0'):
+    """A window that only shiny things see: a soft bright shape for the liquid and the brass to mirror."""
+    m = bpy.data.materials.new('u-sheen'); m.use_nodes = True; nt, N, K = tree(m); nt.nodes.clear(); tc, sp, e, o = N('ShaderNodeTexCoord'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeEmission'), N('ShaderNodeOutputMaterial'); K(tc.outputs['Object'], sp.inputs[0]); E = []
+    for ax, half in ((0, w/2), (1, h/2)): ab, mr = N('ShaderNodeMath'), N('ShaderNodeMapRange'); ab.operation = 'ABSOLUTE'; K(sp.outputs[ax], ab.inputs[0]); mr.interpolation_type = 'SMOOTHSTEP'; mr.inputs[1].default_value = half; mr.inputs[2].default_value = half*.6; K(ab.outputs[0], mr.inputs[0]); E.append(mr.outputs[0])
+    mu, tr, mx = N('ShaderNodeMath'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'); mu.operation = 'MULTIPLY'; K(E[0], mu.inputs[0]); K(E[1], mu.inputs[1]); e.inputs[0].default_value = (*lin(hex_), 1); e.inputs[1].default_value = k; K(mu.outputs[0], mx.inputs[0]); K(tr.outputs[0], mx.inputs[1]); K(e.outputs[0], mx.inputs[2]); K(mx.outputs[0], o.inputs[0])
+    q = mesh_obj('sheen', [(-w/2, -h/2, 0), (w/2, -h/2, 0), (w/2, h/2, 0), (-w/2, h/2, 0)], [(0, 1, 2, 3)], m, False); q.location = loc; aim(q, to); q.visible_camera = q.visible_diffuse = q.visible_shadow = False; return q
 def leaf_gobo(s, at_, dist=60., seed=8, rows=((14, 3.), (8, -2.)), L_=13., k=1., sway=None, F=None, T=None):
     """Shadows of the garland: leaves hanging in the way of the sun. rows: (height over the lit point, shift)."""
     d = Vector(s['dir']); g = np.random.default_rng(seed); m = principled('gobo', '#000000'); me = link_mesh(*mango_leaf(seed=1, L_=L_), m); c = Vector(at_)-d*dist; out = []; side = Vector((-d.y, d.x, 0)).normalized(); fwd = Matrix.Rotation(math.atan2(side.y, side.x), 4, 'Z')
@@ -137,7 +144,7 @@ def noise3(shape, res, scales, seed=1):
 def skin(D, org, res, level=0.):
     from skimage.measure import marching_cubes
     V, Q, *_ = marching_cubes(D, level, spacing=(res,)*3); return (V+np.asarray(org)).astype(np.float32), Q[:, ::-1].astype(np.int32)
-def broken(size, n, res=.07, seed=3, r=.35, rough_=((1.4, .10), (.35, .045), (.12, .016)), centre=None, pull=0.):
+def broken(size, n, res=.07, seed=3, r=.35, rough_=((1.3, .12), (.42, .075), (.16, .042)), centre=None, pull=0.):
     """A block of size (x, y, z) broken into n pieces: [(points round their own middle, faces, middle), ...]. The faces of a break are as rough as sugar."""
     def make():
         S = np.array(size, float); h = S/2; pad = .5; ax = [np.arange(-a-pad, a+pad, res) for a in h]; X = np.stack(np.meshgrid(*ax, indexing='ij'), -1).astype(np.float32); g = np.random.default_rng(seed); C = g.uniform(-h, h, (n, 3))*.92
@@ -150,7 +157,7 @@ def broken(size, n, res=.07, seed=3, r=.35, rough_=((1.4, .10), (.35, .045), (.1
             if (f < 0).sum() < 30: d['V%d' % i] = np.zeros((0, 3)); d['Q%d' % i] = np.zeros((0, 3), int); d['c%d' % i] = C[i]; continue
             f[0], f[-1], f[:, 0], f[:, -1], f[:, :, 0], f[:, :, -1] = (1.,)*6; V, Q = skin(f, [a[0] for a in ax], res); c = V.mean(0); d['V%d' % i] = V-c; d['Q%d' % i] = Q; d['c%d' % i] = c
         return d
-    d = cached('broken_%s_%d_%g_%d' % ('_'.join('%g' % s for s in size), n, res, seed), make); return [(d['V%d' % i], d['Q%d' % i], d['c%d' % i]) for i in range(n) if len(d['V%d' % i])]
+    d = cached('broken3_%s_%d_%g_%d' % ('_'.join('%g' % s for s in size), n, res, seed), make); return [(d['V%d' % i], d['Q%d' % i], d['c%d' % i]) for i in range(n) if len(d['V%d' % i])]
 
 # ------------------------------------------------------------------ the ingredients
 def juice(name='u-juice', hex_='#8A3408', trans=.35, sss=.9, scale=.5):
@@ -209,7 +216,7 @@ def cream(F, T, wound, width=11.6, height=None, lev=LEV, rise=None, y0=0., there
         q = ((np.asarray(P)[:, :2]*[1, -1]+R)/(2*R)*n*16).astype(np.int32)
         for f in Q: cv2.fillPoly(img, [q[list(f)]], 255, cv2.LINE_AA, 4)
     a = img.astype(np.float32)/255; soft = cv2.GaussianBlur(a, (0, 0), 7); im = bpy.data.images.new('cream', n, n, float_buffer=True, is_data=True); px = np.ones((n, n, 4), np.float32); px[..., 0] = cv2.GaussianBlur(a, (0, 0), .8)[::-1]; px[..., 1] = soft[::-1]; px[..., 2] = 0; im.pixels.foreach_set(px.ravel()); im.update()
-    m, k = flesh('u-cream', '#FFFDF6', .4, (1., .85, .7), .1, .18, .6); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; t = N('ShaderNodeTexImage'); t.image = im; t.interpolation = 'Cubic'; K_(N('ShaderNodeUVMap').outputs[0], t.inputs[0]); s = N('ShaderNodeSeparateColor'); K_(t.outputs[0], s.inputs[0]); fd = N('ShaderNodeMath'); fd.operation = 'MULTIPLY'; fd.inputs[1].default_value = 1.; K_(s.outputs[0], fd.inputs[0]); K_(fd.outputs[0], b.inputs['Alpha']); there and bake_value(m.node_tree, fd.inputs[1].path_from_id('default_value'), F, [float(there(T(f))) for f in F]); K_(bump(s.outputs[1], .7, .10), b.inputs['Normal']); b.inputs['Emission Color'].default_value = (1, .97, .9, 1); b.inputs['Emission Strength'].default_value = .16
+    m, k = flesh('u-cream', '#FFFDF6', .4, (1., .85, .7), .1, .18, .6); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; t = N('ShaderNodeTexImage'); t.image = im; t.interpolation = 'Cubic'; K_(N('ShaderNodeUVMap').outputs[0], t.inputs[0]); s = N('ShaderNodeSeparateColor'); K_(t.outputs[0], s.inputs[0]); fd = N('ShaderNodeMath'); fd.operation = 'MULTIPLY'; fd.inputs[1].default_value = 1.; K_(s.outputs[0], fd.inputs[0]); K_(fd.outputs[0], b.inputs['Alpha']); there and bake_value(m.node_tree, fd.inputs[1].path_from_id('default_value'), F, [float(there(T(f))) for f in F]); K_(bump(s.outputs[1], .7, .10), b.inputs['Normal']); b.inputs['Emission Color'].default_value = (1, .97, .9, 1); b.inputs['Emission Strength'].default_value = .40
     nr, na = 130, 300; r = np.linspace(1e-3, 9.6, nr); A_, R_ = np.meshgrid(2*math.pi*np.arange(na)/na, r); U, W_ = R_*np.cos(A_), R_*np.sin(A_)
     def shape(t): w, turn = wound(t); A2 = A_+swirl_uv(R_, w)+turn; X, Y = R_*np.cos(A2), R_*np.sin(A2); return np.stack([X, Y, lev+.035+(rise(t) if rise else 0.)+(height(X, Y, t) if height else 0*X)], -1).reshape(-1, 3)
     S = [shape(T(f)) for f in F]; o = fast('cream', S[0], grid_faces(nr, na, True)[:, ::-1], m); u = o.data.uv_layers.new(name='u'); vi = np.empty(len(o.data.loops), np.int32); o.data.loops.foreach_get('vertex_index', vi); uv = np.stack([U, W_], -1).reshape(-1, 2)/(2*R)+.5; u.data.foreach_set('uv', uv[vi].astype(np.float32).ravel()); shape_anim(o, F, S) if len(S) > 1 else None; o.visible_shadow = False
@@ -234,7 +241,7 @@ def chilli_half(tip, L_=6.2, R=.92, seed=1, seg=96):
     O = [ring(s, r, 1.) for s, r in zip(x, R_)]; O[-1][:, 1:] = O[-1][:, 1:]*.02+[0, bend(1.)*.98]; th = .15; lip = [ring(0, R_[0]-.03, 1.)+[-.035, 0, 0], ring(0, R_[0]-th*.5, 1.)+[-.05+0, 0, 0], ring(0, R_[0]-th+.02, 1.)+[-.03, 0, 0]]; I = [ring(s, max(.02, r-th), 1.) for s, r in zip(x[:50], R_[:50])]; I[-1][:, 1:] *= .05
     fast('skin', np.concatenate(O), grid_faces(60, seg, True), chilli_skin(), True, root); fast('wall', np.concatenate([O[0]]+lip+I), grid_faces(1+len(lip)+len(I), seg, True)[:, ::-1], chilli_in(), True, root)
     core = np.array([(.42+u*L_*.75, .10*math.sin(u*9+seed), bend(u*.8)+.05*math.sin(u*13)) for u in np.linspace(0, 1, 40)]); rr = np.linspace(.27, .10, 40)*(1+.30*np.sin(np.linspace(0, 34, 40)+seed))*np.r_[[.30, .55, .8], np.ones(37)]; fast('rib', *rope(core, rr, 20), flesh('u-rib', '#F0F2CE', .7, (1., 1., .5), .25, .14, .9)[0], True, root)
-    for q in (-1, 1): mesh = [(u*L_*.7, q*(.2+v*.62*R), bend(u*.7)+.10*q*math.sin(u*8)) for u in np.linspace(-.01, 1, 14) for v in np.linspace(0, 1, 4)]; w = fast('web', np.array(mesh), grid_faces(14, 4), flesh('u-web', '#E4EDBE', .7, (1., 1., .5), .2, .16, .9)[0], True, root); sd = w.modifiers.new('s', 'SOLIDIFY'); sd.thickness = .07
+    for q in (-1, 1): mesh = [(u*L_*.7, q*(.2+v*.62*R), bend(u*.7)+.10*q*math.sin(u*8)) for u in np.linspace(.13, 1, 14) for v in np.linspace(0, 1, 4)]; w = fast('web', np.array(mesh), grid_faces(14, 4), flesh('u-web', '#E4EDBE', .7, (1., 1., .5), .2, .16, .9)[0], True, root); sd = w.modifiers.new('s', 'SOLIDIFY'); sd.thickness = .07
     sm = seed_mesh()
     for i in range(34): u = .01+.55*(i/34)**1.1; t = g.uniform(0, 2*math.pi); r = .33+g.uniform(0, .08); o = inst_of('seed', sm, root); o.matrix_basis = Matrix.Translation((u*L_, r*math.cos(t), r*math.sin(t)+bend(u))) @ Matrix.Rotation(t, 4, 'X') @ Matrix.Rotation(g.uniform(.2, 1.2), 4, 'Z') @ Matrix.Rotation(math.pi/2+g.normal(0, .5), 4, 'Y')
     if not tip:

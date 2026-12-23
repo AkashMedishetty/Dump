@@ -1,10 +1,13 @@
 """348-432: reset. Out of the white: the finished room, a catwalk between two rows of chairs. Thump: everything flies back out, like a tape. Thump: round tables. Thump: three hundred chairs in rows. The same camera, the same light.
 432-540: all set. The lens rises over the full hall, it gets evening, the lamps come on. One chair is missing. It slides in.
-540-672: the sun on the wall shrinks to the dot of the mark, the rest draws itself; the lens goes straight at it."""
+540-720: the sun on the wall shrinks to the dot of the mark, the rest draws itself; the lens goes straight at it."""
 from ten.allset.things import *
 A, C_, D_ = START['s06_re'], START['s07_all'], START['s08_mark']; BOUNCES = (4, 2)
 NX, NZ, YW, ZW, YS_ = 18, 16, 1960., 80., 1500.; OUT, TAB, TOUT, ROW = 12, 24, 47, 58; LASTC = 516                          # local frames: rewind, tables, tables out, the first row; the last chair (film)
-MARKW = 300.; MCZ = 60.                                                                      # the mark on the wall: cm wide, above the middle of the wall
+MARKW = 264.; MCZ = 60.                                                                      # the mark on the wall: cm wide, above the middle of the wall
+def lines(a, s_, cx, cy, n=99., m=99.):
+    """Name and line below the mark."""
+    a = type_pic(a, 'PurpleHat Events', int(24*s_), cx, cy+102*s_, 'ExpandedSemiBold', n); return type_pic(a, 'We compose experiences.', int(18.2*s_), cx, cy+136*s_, 'ExpandedMedium', m)
 def layouts():
     P0 = [(sx*(205+82*r), 470+68*i, 90*sx) for r in range(2) for sx in (-1, 1) for i in range(15)]; T = [(x, y) for y, xs in ((560, (-560, 0, 560)), (850, (-300, 300)), (850, (-840+90, 840-90)), (1140, (-560, 0, 560))) for x in xs]; P1 = [(x+118*math.cos(a), y+118*math.sin(a), math.degrees(a)+90) for x, y in T for a in (np.arange(8)+.5)*math.pi/4]
     P2 = [(sx*(92+56*i), 430+92*r, 0.) for r in range(11) for sx in (-1, 1) for i in range(13)]; return P0, T, P1, P2
@@ -30,10 +33,11 @@ def build(F):
         a = mark_pic(w, h, mw, cx, cy, ramp(t, 15, 40), 1.); n = len(LOGO['dots']); 
         if t < 40:                                                                            # the other dots come when the strokes are there
             b = mark_pic(w, h, mw, cx, cy, ramp(t, 15, 40), ramp(t, 30, 40)*(n-1)/n+1e-6); Y_, X_ = np.mgrid[0:h, 0:w].astype(np.float32); a = np.maximum(b, np.clip(dr-np.hypot(X_-dx, Y_-dy)+.5, 0, 1))
-        if t > 38: a = type_pic(a, 'PurpleHat Events', int(27*s_), cx, cy+116*s_, 'ExpandedSemiBold', (t-38)*1.3)
-        if t > 48: a = type_pic(a, 'We compose experiences.', int(20.5*s_), cx, cy+154*s_, 'ExpandedMedium', (t-48)*1.6)
-        return (BLU_*(1-a[..., None])+WHT_*a[..., None]).astype(np.float32)
-    w = Wall(NX, NZ, YW, ZW, FR, pic, px=PX, dots=False); dk = principled('a-ink', '#142A9C', rough=.35, coat=.4, coat_rough=.1); wt = coat('a-deck', '#F4F6FB', .22, .03, spec=.5)
+        if t > 38: a = lines(a, s_, cx, cy, (t-38)*1.3, (t-46)*1.7)
+        Y_, X_ = np.mgrid[0:h, 0:w].astype(np.float32); X_, Y_ = X_/s_-450, Y_/s_-h/s_/2; b = 0.                                                      # light runs over the wall, twice
+        for t0, sp_ in ((52, 14.), (100, 14.)): d = (X_*.80+Y_*.60)-(-560+sp_*(t-t0)); b = b+np.exp(-(d/95.)**2)
+        g = BLU_*(1+.55*b[..., None])+np.float32([.02, .10, 0.])*b[..., None]; return (g*(1-a[..., None])+WHT_*a[..., None]).astype(np.float32)
+    w = Wall(NX, NZ, YW, ZW, FR, pic, px=PX, dots=False, grid_=hi > D_-3); dk = principled('a-ink', '#142A9C', rough=.35, coat=.4, coat_rough=.1); wt = coat('a-deck', '#F4F6FB', .22, .03, spec=.5)
     near = lo > D_+60                                                                         # from here on the wall fills the picture
     if near: [bpy.data.objects.remove(o) for i, j, o in w.tiles if not (3 <= i <= 14)] ; w.tiles = [q for q in w.tiles if 3 <= q[0] <= 14]
     # stage, edge of light, towers
@@ -46,7 +50,7 @@ def build(F):
             for c, x in enumerate((-560., -400., -240., 240., 400., 560.) if r < 2 else (-640., -420., -200., 200., 420., 640.)):
                 l = H_.add(None, (x, y, BZ+(25 if r == 0 else 45))); sg = 1 if x < 0 else -1; k = r*7+c; o_ = c % 2; t0 = C_+10+7*(3-r)+2*abs(c-2.5)
                 on = lambda f, t0=t0: (.0 if f < t0 else 1.+1.2*math.exp(-(f-t0)/3.))*(1-smooth(ramp(f, D_+2+5*(3-r), D_+9+5*(3-r))))
-                pan = lambda f, k=k, sg=sg, o_=o_: sg*(1.35 if o_ else -1.15)+.35*math.sin(f*.035+k*1.7); tilt = lambda f, k=k, o_=o_: (.45+.25*hash1(k, 3))+.14*math.sin(f*.05+k)
+                fan = lambda f: back(ramp(f, 520, 528), 1.6); pan = lambda f, k=k, sg=sg, o_=o_: mix(sg*(1.35 if o_ else -1.15)+.75*math.sin(f*.085+k*1.7), -sg*1.05, fan(f)); tilt = lambda f, k=k, x=x: mix((.45+.2*hash1(k, 3))+.26*math.sin(f*.11+k), .22+abs(x)/640*.42, fan(f))
                 pose_lamp(l, FR, pan, tilt)
                 if hi > C_: light_up(l, GB if k % 5 == 2 else BK, EK, FR, on, .62, 14.)
     # chairs
@@ -76,6 +80,6 @@ def build(F):
     sunk = lambda f: 1-smooth(ramp(f, D_, D_+14))
     for l, fn in ((a, lambda f: (.35+.65*eve(f))*2.6e7*sunk(f)), (b, lambda f: (.5+.5*eve(f))*1.3e7+1.2e7*(1-sunk(f))), (c, lambda f: 3.2e6*eve(f)), (c2, lambda f: 9.5e6*eve(f)*sunk(f))): l.visible_glossy = False; bake_value(l.data, 'energy', FR, [fn(f)+1. for f in FR])
     ZM = ZW+400+MCZ-34
-    pc = path_cam([(-3, (0, -640, 318), (0, 900, 268), 0., 23, 11.), (12, (0, -628, 322), (0, 900, 266), 0., 23, 11.), (84, (0, -600, 336), (0, 900, 262), 0., 23, 11.), (93, (0, -330, 215), (0, 900, 262), 1.2, 22, 11.), (102, (0, 190, 118), (0, 1300, 250), -1.5, 21, 11.), (110, (0, 330, 122), (0, 1400, 290), 0., 21, 11.), (124, (0, 40, 330), (0, 1200, 262), 1., 22, 11.), (142, (0, -420, 560), (0, 900, 222), .3, 23, 11.), (160, (0, -520, 610), (0, 900, 210), 0., 23, 11.), (192, (0, -500, 624), (0, 900, 206), 0., 23, 11.), (206, (0, -330, 612), (0, 1300, 380), 0., 24, 11.), (232, (0, 900, 520), (0, YW, ZM), 0., 26, 11.), (252, (0, YW-590, ZM), (0, YW, ZM), 0., 26, 11.), (326, (0, YW-545, ZM), (0, YW, ZM), 0., 26, 11.)])
+    pc = path_cam([(-3, (0, -640, 318), (0, 900, 268), 0., 23, 11.), (12, (0, -628, 322), (0, 900, 266), 0., 23, 11.), (84, (0, -600, 336), (0, 900, 262), 0., 23, 11.), (93, (0, -330, 215), (0, 900, 262), 1.2, 22, 11.), (102, (0, 190, 118), (0, 1300, 250), -1.5, 21, 11.), (110, (0, 330, 122), (0, 1400, 290), 0., 21, 11.), (124, (0, 40, 330), (0, 1200, 262), 1., 22, 11.), (142, (0, -420, 560), (0, 900, 222), .3, 23, 11.), (160, (0, -520, 610), (0, 900, 210), 0., 23, 11.), (192, (0, -500, 624), (0, 900, 206), 0., 23, 11.), (206, (0, -330, 612), (0, 1300, 380), 0., 24, 11.), (232, (0, 900, 520), (0, YW, ZM), 0., 26, 11.), (252, (0, YW-590, ZM), (0, YW, ZM), 0., 26, 11.), (372, (0, YW-505, ZM), (0, YW, ZM), 0., 26, 11.)])
     Cam(cam, lambda f: pc(T_(f)), FR); fl = lambda f: 1-ramp(T_(f), 0, 9)
     return w.each if (lo > D_-3 or True) else None, lambda f: dict(bloom=.12+.35*fl(f), thr=1.05, vig=.14*(1-ramp(f, D_+24, D_+44)), contrast=1.10, sat=1.05, clean=1., ev=1.6*fl(f)**2)

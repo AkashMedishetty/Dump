@@ -18,7 +18,7 @@ def calm(A, k):
 def picture(A, s, t, P=None):
     if s == 's07_all' and t > 10: return calm(A, .85*smooth(ramp(t, 10, 34)))
     if s == 's08_mark' and t < 12: return calm(A, .85*(1-smooth(ramp(t, 0, 12))))
-    if s == 's02_up' and t >= 67: return cups(A, t-72)
+    if s == 's02_up' and t >= 73: return cups(A, t-78)
     if s == 's03_head' and t < 8: return cups(A, t)
     if s == 's04_sun' and int(t) in EASE: k, b = EASE[int(t)]; return (A*k)*(1-b)+BLUE*b                       # tiles cross the lens: their jumps in brightness are softened
     if s == 's05_light' and t > 52: k = in3(ramp(t, 52, 59.5)); return A*(1-k)+WHITE*k
