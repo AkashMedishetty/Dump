@@ -50,15 +50,16 @@ def build(F):
     FR = list(F); clap = FR[len(FR)//2] >= C; T_ = lambda f: f-(C if clap else A); cam = begin(35)
     sc = bpy.context.scene.cycles; sc.transmission_bounces = 8
     if clap: return applause(FR, T_, cam)
-    lp = stage(k=.42, wide=1300., high=1100.); strings(xs=((-31., 34.), (33., 30.)), top=330., n=62); hall_()
-    chairs(FR, -640., lean=lambda f, i, j: 23.*smooth(ramp(T_(f)-.35*i*0-3*hash1(i*20+j, 5), 2, 40))+.35*math.sin(T_(f)*.12+i+j), x0=533.)
+    lp = stage(k=.25, wide=1300., high=1100.); strings(xs=((-31., 34.), (33., 30.)), top=330., n=62); hall_()
+    chairs(FR, -640., lean=lambda f, i, j: 31.*smooth(ramp(T_(f)-3*hash1(i*20+j, 5), 5, 33))+.35*math.sin(T_(f)*.12+i+j), x0=533.)
     mc, rm, gs = mic(FR, T_), remote(FR, T_, RP), water(FR, T_)
     area('back', (560, -1000, 330), (0, -1000, 30), 1000, 5.2e6, '#8DB6FF', 200); area('gold', (-330, -560, 240), (120, -960, 40), 90, 4.6e6, '#FFCB74'); area('roof', (100, -1000, 560), (100, -1000, 0), 700, 8e5, '#5C93FF', 700); area('goldlow', (-420, -1250, 210), (100, -1200, 50), 120, 3.4e6, '#FFCB74'); area('mickey', (-90, -560, 190), tuple(MIC+np.array([0, 0, 110])), 40, 230000., '#FFE2BD'); area('micrim', (130, -430, 160), tuple(MIC+np.array([0, 0, 110])), 14, 260000., '#B4D0FF', 90); area('glassl', (-60, -190, 130), tuple(GLASS), 14, 26000., '#FFE6C4', 60); area('glassr', (50, -150, 110), tuple(GLASS+np.array([0, 0, 6])), 10, 20000., '#BFD8FF', 60); area('remkey', (-90, -460, 200), (-15, -340, 112), 40, 80000., '#FFFFFF')
     for o in bpy.context.scene.objects:
-        if o.type == 'LIGHT': o.visible_glossy = o.name in ('keyw', 'rim', 'stripl')
+        if o.type == 'LIGHT': o.visible_glossy = False
+    for nm, p, w, e, c, h in (('lk', (-90., -120., 170.), 40, 150000., '#FFD48A', 60), ('lr', (80., 60., 160.), 16, 210000., '#FFC868', 90), ('ls', (-60., -30., 110.), 6, 26000., '#E6EEFF', 120)): only(area(nm, p, (0, 0, 88), w, e, c, h), [lp])
     B_ = bpy.data.objects; [only(B_[n], [mc]) for n in ('mickey', 'micrim')]; [only(B_[n], [gs]) for n in ('glassl', 'glassr')]; only(B_['remkey'], [rm]); [only(o, [lp, gs]) for o in B_ if o.name.startswith('card')]
     G8 = GLASS+np.array([0, -1., 8.4]); MH = MIC+np.array([-14., 0, 104.])
-    pc = path_cam([(-3, (-128., -1390., 92.), (90., -1195., 63.), 6., 30, 9., (45, -1240., 60)), (20, (-118., -1090., 88.), (100., -890., 60.), 2.5, 30, 9., (45, -940., 60)), (34, (-96., -800., 94.), (40., -560., 86.), -1., 32, 8., (20, -640, 80)), (45, (-46., -622., 99.), (20., -505., 100.), -3., 38, 5., tuple(MH)), (56, (-31., -563., 100.), (12., -495., 101.), -2., 40, 5., tuple(MH)), (66, (-34., -468., 103.), (-36., -372., 107.), 1., 36, 5.6, tuple(RP(66))), (84, (-18., -392., 106.), (-6., -300., 111.), 3., 36, 5.6, tuple(RP(84))), (98, (-20., -284., 98.), (0., -190., 88.), 1., 37, 6.3, tuple(G8)), (112, (-10., -249., 98.), (.5, -140., 85.), 0., 38, 7., tuple(G8)), (143, (-3., -237., 97.5), (1., -140., 82.), -.8, 40, 7., tuple(G8))])
+    pc = path_cam([(-3, (-136., -1220., 84.), (90., -1050., 60.), 5., 30, 10., (45, -1100., 60)), (20, (-126., -1010., 82.), (100., -850., 58.), 2.5, 30, 10., (45, -900., 60)), (34, (-100., -800., 92.), (40., -560., 86.), -1., 32, 8., (20, -640, 80)), (45, (-46., -622., 99.), (20., -505., 100.), -3., 38, 5., tuple(MH)), (56, (-31., -563., 100.), (12., -495., 101.), -2., 40, 5., tuple(MH)), (63, (-36., -486., 102.), (-40., -386., 105.), 1., 36, 5.6, tuple(RP(63))), (84, (-18., -392., 106.), (-6., -300., 111.), 3., 36, 5.6, tuple(RP(84))), (98, (-20., -284., 98.), (0., -190., 88.), 1., 37, 6.3, tuple(G8)), (109, (-7., -225., 93.5), (.2, -190., 83.6), -1., 40, 10., tuple(G8)), (143, (-4.6, -218., 91.5), (.4, -190., 83.2), .6, 41, 10., tuple(G8))])
     fn = lambda f: pc(T_(f)); Cam(cam, fn, FR); return None, lambda f: dict(bloom=.06, vig=.20, contrast=1.10, sat=1.03)
 def applause(FR, T_, cam):
     """Golden light; every seat claps in its own time."""

@@ -17,7 +17,7 @@ def bow(FR, T_, root):
     def loop(s, t):
         q = slip(t); L_ = 9.4-1.7*q*(s > 0); a = 2*math.pi*u; e = np.sin(a/2); x = s*(.4+L_*e**1.1); y = -.9*e-2.5*np.sin(a)*e**.5; z = 1.9*e**1.2-(1.2+2.8*q*(1 if s > 0 else .5))*e**2.2-.35*np.sin(a); U = np.stack([-.22*s*np.cos(a/2)*0-.25*s*e, .30*np.cos(a), np.ones(n)], 1); return np.stack([x, y, z], 1), U, 1.7+3.4*e**.8, np.exp(-(e/.40)**2)
     def tail(s, t):
-        q = slip(t); x = s*(.4+6.0*u**1.1+.9*np.sin(u*5.2)); z = -.3-(13.5+1.5*(s < 0))*u**1.05-1.2*q*u; y = -.9-1.3*np.sin(u*4.4+s)*(1-.2*u); U = np.stack([np.cos(u*2.2*s)*1., .25+.5*np.sin(u*4.+s), .5*s*np.ones(n)], 1); return np.stack([x, y, z], 1), U, 1.7+2.6*ramp_(u, 0, .35), np.exp(-(u/.16)**2)
+        q = slip(t); x = s*(.4+6.0*u**1.1+.9*np.sin(u*5.2)); z = -.3-(13.5+1.5*(s < 0))*u**1.05-1.2*q*u; y = -.9-4.6*u**.75-.8*np.sin(u*4.4+s)*u**.5; U = np.stack([np.cos(u*2.2*s)*1., .25+.5*np.sin(u*4.+s), .5*s*np.ones(n)], 1); return np.stack([x, y, z], 1), U, 1.7+2.6*ramp_(u, 0, .35), np.exp(-(u/.16)**2)
     ramp_ = lambda x, a, b: np.clip((x-a)/(b-a), 0, 1)
     for k, (fn, s) in enumerate(((loop, -1), (loop, 1), (tail, -1), (tail, 1))):
         S_ = [band_(*fn(s, T_(f)), seed=k*1.9) for f in FR]; o = mesh_obj('bow', S_[0], Q, m, True, root); uvs(o, np.array([(j/(nv-1), i*.25) for i in range(n) for j in range(nv)])); len(FR) > 1 and shape_anim(o, FR, S_); q = o.modifiers.new('s', 'SOLIDIFY'); q.thickness = .035

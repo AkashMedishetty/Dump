@@ -72,5 +72,5 @@ def film():
     whoosh(764, .7, -5, -5, -.3, tail=1.3); air_(754, 44, -12, 1, lp=1100, att=.6, rel=1.); riffle([(761+27*x, -.9+1.8*x, 60.) for x in r.random(260)], -15, 4., 60., 'cards', -9, [K('cloth%d' % k, semis=4, cut=.09, fade=.05, hp=700) for k in (1, 2, 3)]); [play(w, m, 758, 40, -20, .4, -4, att=.7, rel=1.2) for w, m in (('vln.sus', 'A5'), ('vla.sus', 'D4'), ('vc.sus', 'D3'))]; solo('A5', 768, 12, -11, 'p', .2, .3); solo('F5', 782, 26, -11, 'p', .2, 1.)
     put('match', (K('cardSlide2', semis=4, cut=.25, fade=.1, hp=1500), 833, -10, -.3, -12))
 FC = next((os.path.basename(p)[:-4] for p in sorted(glob.glob(VC+'Finger Cymbals/*.wav'))), None); RT = next((os.path.basename(p)[:-4] for p in sorted(glob.glob(VC+'Ratchet/*.wav'))), None)
-RIDE = ((0, 1), (60, 0), (84, 1), (150, 1), (154, -1), (238, 0), (292, 1), (296, 3), (360, 4), (366, 2), (392, 1), (410, 0), (430, 0), (436, 2), (516, 2), (530, 1), (640, 0), (644, 0), (700, 0), (756, 1), (820, 1), (840, 1))
+RIDE = ((0, 1), (60, 0), (84, 1), (150, 1), (154, -1), (238, 0), (292, 1), (296, 3), (360, 4), (366, 2), (392, 1), (410, 0), (430, 0), (436, 2), (516, 2), (530, -1.5), (600, -.5), (640, 1), (644, 2.5), (676, 1.5), (700, .5), (756, 1), (820, 1), (840, 1))
 if __name__ == '__main__': from ten.lamp.edit import END; write(film, END, RIDE, gains=dict(solo=6, match=1, glass=0))
