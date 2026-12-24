@@ -45,7 +45,7 @@ def build(F):
     def what(f):
         out = []
         for i, (w, col, x, zz_, k) in enumerate(SHOTS):
-            u = w(t_(f)); r = w(t_(round(f))); neg = min(u, 0.); live = r > -.14 and t_(round(f)) >= (0, T2-7, T3-7)[i] and u < .30; out.append((c, max(u, 0.) if live else None, Matrix.Translation((x, -1.5+V0*neg, zz_+50*neg)) @ Matrix.Diagonal(((-1 if i == 1 else 1)*k, k, k, 1)) @ Matrix.Rotation(i*2.2, 4, 'Y'), {0: col}, 1-.94*smooth(ramp(t_(round(f)), (T1, T2, T3)[i]+9, (T1, T2, T3)[i]+(27, 24, 24)[i]))))
+            u = w(t_(f)); r = w(t_(round(f))); neg = min(u, 0.); live = r > -.14 and t_(round(f)) >= (0, T2-7, T3-7)[i] and u < .30; out.append((c, max(u, 0.) if live else None, Matrix.Translation((x, -1.5+V0*neg, zz_+50*neg)) @ Matrix.Diagonal(((-1 if i == 1 else 1)*k, k, k, 1)) @ Matrix.Rotation(i*2.2, 4, 'Y'), {0: col}, *thinner(1-.97*smooth(ramp(t_(round(f)), (T1, T2, T3)[i]+9, (T1, T2, T3)[i]+(27, 24, 24)[i])))))
         return out
     du = Dust(cam, s_, what, body=2.4); last = {}
     G_ = np.stack(np.meshgrid((np.arange(RES)+.5)/RES*(HI[0]-LO[0])+LO[0], (np.arange(RES)+.5)/RES*(HI[1]-LO[1])+LO[1]), -1)
@@ -57,6 +57,6 @@ def build(F):
             if u <= .03: continue
             st = stain(c, u, [0, 2], (-60, -60), (60, 60), 500, k=1.5, blur=1.5); a = i*2.2; q = (G_-np.array([x, zz_]))/k*((-1 if i == 1 else 1), 1); xx, yy = q[..., 0]*math.cos(a)-q[..., 1]*math.sin(a), q[..., 0]*math.sin(a)+q[..., 1]*math.cos(a); cv = map_coordinates(st, [(yy+60)/120*500, (xx+60)/120*500], order=1); R = R*(1-cv[..., None])+PAL[col]*cv[..., None]; Al = 1-(1-Al)*(1-cv)
         im.pixels.foreach_set(np.dstack([R/np.maximum(Al, 1e-3)[..., None], Al]).astype(np.float32).ravel()); im.update()
-    cam_ = path_cam([(-3, (26, -92, -4), (2, 0, 8), 8., 50, 18.), (5, (10, -128, -6), (0, 0, 0), 3., 50, 18.), (12, (5, -122, -5), (0, 0, -2), 1., 50, 18.), (30, (-10, -108, -7), (0, 0, -3), -2., 50, 18.), (42, (-22, -112, -8), (0, 0, -3), -4., 50, 18.), (58, (6, -120, -6), (0, 0, -3), 2., 50, 18.), (78, (20, -104, -2), (0, 0, -1), 4., 50, 18.), (91, (28, -58, 2), (4, 0, 2), 9., 50, 18.)])
+    cam_ = path_cam([(-3, (26, -92, -4), (2, 0, 8), 8., 50, 40.), (5, (10, -128, -6), (0, 0, 0), 3., 50, 40.), (12, (5, -122, -5), (0, 0, -2), 1., 50, 40.), (30, (-10, -108, -7), (0, 0, -3), -2., 50, 40.), (42, (-22, -112, -8), (0, 0, -3), -4., 50, 40.), (58, (6, -120, -6), (0, 0, -3), 2., 50, 40.), (78, (20, -104, -2), (0, 0, -1), 4., 50, 40.), (91, (28, -58, 2), (4, 0, 2), 9., 50, 40.)])
     def fn(f): t = t_(f); return whip(cam_(t), -34*in3(ramp(t, 83, 89)))
     Cam(cam, fn, FR); return each, lambda f: dict(bloom=.06, vig=.12, contrast=1.08, sat=1.04)

@@ -21,11 +21,11 @@ def build(F):
     def what(f):
         out = []
         for i, (b, col, _) in enumerate(BEATS):
-            u = tt(f)-b; g = tt(round(f))-b; out.append((c, u*RATE+.004 if 0 <= g < 30 else None, K[i], {0: col}, max(0., 1-max(0, g-14)/16.)))
-        if tt(round(f)) < -5: out.append((sims.get('wall'), .11+.004*(tt(f)+24), Matrix.Translation((-8, 6, 34)) @ Matrix.Scale(.85, 4), {0: BLU}, 1-smooth(ramp(tt(round(f)), -23, -13))))
+            u = tt(f)-b; g = tt(round(f))-b; out.append((c, u*RATE+.004 if 0 <= g < 30 else None, K[i], {0: col}, *thinner(1-smooth(ramp(g, 9, 24) if i else ramp(g, 14, 30)))))
+        if tt(round(f)) < -5: out.append((sims.get('wall'), .11+.004*(tt(f)+24), Matrix.Translation((-8, 6, 34)) @ Matrix.Scale(.85, 4), {0: BLU}, *thinner(1-smooth(ramp(tt(round(f)), -23, -13)))))
         return out
     du = Dust(cam, s_, what, body=2.6, floor=.3)
     def fn(f):
         t = tt(f)
-        return path_cam([(-24, (-8, -34, 30), (0, 0, 30), -10., 40, 20.), (-19, (-10, -44, 30), (0, 0, 29), -9., 40, 20.), (-8, (-20, -92, 24), (0, 0, 22), -5., 40, 20.), (0, (-20, -104, 20), (0, 0, 20), -3., 40, 20.), (18, (4, -102, 14), (0, 0, 20), 2., 40, 20.), (33, (16, -92, 22), (0, 0, 22), 4., 40, 20.), (44, (8, -46, 50), (0, 0, 34), 0., 40, 20.), (47, (6, -30, 56), (0, 6, 44), 0., 40, 20.)])(t)
+        return path_cam([(-24, (-8, -34, 30), (0, 0, 30), -10., 40, 64.), (-19, (-10, -44, 30), (0, 0, 29), -9., 40, 64.), (-8, (-20, -92, 24), (0, 0, 22), -5., 40, 64.), (0, (-20, -104, 20), (0, 0, 20), -3., 40, 64.), (18, (4, -102, 14), (0, 0, 20), 2., 40, 64.), (33, (16, -92, 22), (0, 0, 22), 4., 40, 64.), (44, (8, -46, 50), (0, 0, 34), 0., 40, 64.), (47, (6, -30, 56), (0, 6, 44), 0., 40, 64.)])(t)
     Cam(cam, fn, FR); return du, lambda f: dict(bloom=.06, vig=.12, contrast=1.08, sat=1.04, clean=1.)

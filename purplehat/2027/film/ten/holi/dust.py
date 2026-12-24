@@ -15,6 +15,9 @@ def _glass(name, a, b):
     K(ad.outputs[0], o.inputs['Surface']); return m
 def _put(im, A):
     h, w = A.shape[:2]; q = np.ones((h, w, 4), np.float32); q[..., :3] = A[::-1] if A.ndim == 3 else A[::-1, :, None]; im.pixels.foreach_set(q.ravel()); im.update()
+def thinner(k, least=.4):
+    """A cloud that goes: fewer grains only down to `least`, then the ones that stay get fainter. Never single flakes."""
+    k = max(k, 1e-3); n = max(k, least); return n, n/k
 class Dust:
     """what(f) -> list of (Cloud, time in s, 4 x 4 matrix or None, colours: {old: new} or None, share of the grains 0..1, how much of the cloud they stand for); rate(f): seconds of the throw that pass in one frame. split(f): the point whose depth divides front from back."""
     def __init__(s, cam, sun_, what, split=None, near=None, rate=None, body=3., shade=True, thin=1., floor=None, clear=6., **k):

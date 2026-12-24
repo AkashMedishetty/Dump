@@ -21,6 +21,6 @@ def build(F):
         for i, (col, x, yy, t0, k) in enumerate(ROW):
             u = t-t0; near = yy-y > (-8 if i < 8 else -30); out.append((c, .004+u*RATE if 0 <= r-t0 < 42 and near else None, Matrix.Translation((x, yy, 0)) @ Matrix.Rotation(i*1.7, 4, 'Z') @ Matrix.Diagonal((1.12, 1.12, k, 1)), {0: col}, *((.62, .62 if i < 8 else .34) if yy-y < 160 else (.34, .34))))
         return out
-    cam_ = path_cam([(-3, (-10, -128, 26), (4, 60, 34), -9., 28, 22.), (11, (3, -58, 28), (0, 110, 36), 3., 28, 22.), (22, (-3, 26, 30), (2, 190, 38), -4., 28, 22.), (34, (3, 142, 34), (0, 300, 42), 4., 28, 22.), (47, (0, 288, 46), (0, 430, 52), 0., 28, 22.)])
+    cam_ = path_cam([(-3, (-10, -128, 26), (4, 60, 34), -9., 28, 60.), (11, (3, -58, 28), (0, 110, 36), 3., 28, 60.), (22, (-3, 26, 30), (2, 190, 38), -4., 28, 60.), (34, (3, 142, 34), (0, 300, 42), 4., 28, 60.), (47, (0, 288, 46), (0, 430, 52), 0., 28, 60.)])
     def fn(f): t = t_(f); return whip(cam_(t), 34*(1-ramp(t, -1, 3))**3)
     du = Dust(cam, s_, what, body=2.4, near=lambda f: 13., floor=.3); Cam(cam, fn, FR); return du, lambda f: dict(bloom=.08, vig=.12, contrast=1.08, sat=1.05, clean=.45)
