@@ -35,18 +35,18 @@ def build(F):
     P, T, A_ = field(); late = np.maximum(T, 0.); near = np.hypot(P[:, 0], P[:, 1]) < 46; kinds = [link_out_join(fine_diya(s)) for s in (1, 2, 3, 4)]
     for i, (x, y, a) in enumerate(POS): put_kind(kinds[i], x, y, math.radians(a))
     for i in np.nonzero(near)[0]: put_kind(kinds[i % 4], P[i, 0], P[i, 1], A_[i])
-    pc = path_cam([(-24, (-46., -330., 70.), (0., 0., 6.), 6., 50, 5.6, tuple(lip(0))), (-8, (-13., -84., 17.), (2.2, -1.6, 3.4), 3., 66, 7., tuple(lip(0))), (0, (-6.0, -27.5, 7.6), (1.1, -1.4, 1.25), 0., 74, 13., tuple(lip(0)+[0, 0, .3])), (30, (-3.4, -27.4, 7.2), (1.4, -1.5, 1.2), 0., 74, 13., tuple(lip(0)+[0, 0, .3])), (58, (.6, -26.5, 6.8), (3.2, -1.7, 1.7), 0., 74, 13., tuple(lip(0)+[0, 0, .3])), (72, (4.6, -30., 7.6), (5.4, -2.2, 2.6), -1., 66, 12., tuple(lip(1))), (84, (9., -48., 13.), (9., -3., 1.), -3., 52, 9., tuple(lip(1))), (100, (8., -106., 26.), (6., -18., 0.), -2., 38, 8., (5, -30, 3)), (126, (2., -300., 46.), (2., -130., 4.), 1.5, 31, 8., (0, -165, 3)), (153, (0., -800., 74.), (0., -560., 14.), 0., 28, 8., (0, -640, 3))]); fn = lambda f: pc(T_(f)); Cam(cam, fn, FR); eye = lambda f: fn(f)['loc']
+    pc = path_cam([(-24, (-46., -330., 70.), (0., 0., 6.), 6., 50, 5.6, tuple(lip(0))), (-8, (-13., -84., 17.), (2.2, -1.6, 3.4), 3., 66, 7., tuple(lip(0))), (0, (-6.6, -29.5, 8.8), (.9, -1.4, 1.15), 0., 74, 7.5, tuple(lip(0)+[0, 0, .3])), (30, (-3.8, -29.0, 8.3), (1.2, -1.5, 1.1), 0., 74, 7.5, tuple(lip(0)+[0, 0, .3])), (58, (.6, -26.5, 7.4), (3.2, -1.7, 1.6), 0., 74, 8., tuple(lip(0)+[0, 0, .3])), (72, (4.6, -30., 7.6), (5.4, -2.2, 2.6), -1., 66, 12., tuple(lip(1))), (84, (9., -48., 13.), (9., -3., 1.), -3., 52, 9., tuple(lip(1))), (100, (8., -106., 26.), (6., -18., 0.), -2., 38, 8., (5, -30, 3)), (126, (2., -300., 46.), (2., -130., 4.), 1.5, 31, 8., (0, -165, 3)), (153, (0., -800., 74.), (0., -560., 14.), 0., 28, 8., (0, -640, 3))]); fn = lambda f: pc(T_(f)); Cam(cam, fn, FR); eye = lambda f: fn(f)['loc']
     level = lamps(FR, T_, P, T if not end else T+1e5, eye, turn=A_, body=False) if not end else np.zeros((len(FR), len(P))); D = diya(); n_ = 0
     for i in np.nonzero(~near)[0]: o = link(bpy.data.objects.new('l', D)); o.matrix_basis = Matrix.Translation((P[i, 0], P[i, 1], 0)) @ Matrix.Rotation(A_[i], 4, 'Z'); curve_(o, 1, FR, level[:, i])
     FL = Fires(FR, eye, T_)
     def hero(f):
-        t = T_(f); u = smooth(ramp(t, LEAN[0], LEAN[1]))*(1-smooth(ramp(t, LEAN[1]+1, LEAN[2]))); return dict(h=(.80+.20*smooth(ramp(t, 0, 16)))*(1+.03*FI.wob(0, t/24., 0, w=(1.7, 4.1, 7.)))*(1+.12*u), fat=.135, low=.45, sway=.030+.05*u, lean=.80*u+.05*math.sin(t*.13), blue=1.2)
+        t = T_(f); u = smooth(ramp(t, LEAN[0], LEAN[1]))*(1-smooth(ramp(t, LEAN[1]+1, LEAN[2]))); return dict(h=(.80+.20*smooth(ramp(t, 0, 16)))*(1+.03*FI.wob(0, t/24., 0, w=(1.7, 4.1, 7.)))*(1+.12*u), fat=.135, low=.45, tip=1., sway=.030+.05*u, lean=.80*u+.05*math.sin(t*.13), blue=1.2)
     FL.add('hero', 4.6, tuple(lip(0)+[0, -.02, -.42]), hero, 768, 1., 3000., seed=.8, r=.35)
     for i in (1, 2, 3):
         def how(f, i=i):
             d = T_(f)-TON[i]
             if d < 0 or end: return None
-            return dict(h=(.2+.8*back(ramp(d, 0, 7), 1.7))*(1+.03*FI.wob(0, f/24., i, w=(1.7, 4.1, 7.))), fat=.135, low=.45, sway=.03+.08*math.exp(-d/3.), power=1+.8*math.exp(-d/2.5), blue=1.2)
+            return dict(h=(.2+.8*back(ramp(d, 0, 7), 1.7))*(1+.03*FI.wob(0, f/24., i, w=(1.7, 4.1, 7.))), fat=.135, low=.45, tip=1., sway=.03+.08*math.exp(-d/3.), power=1+.8*math.exp(-d/2.5), blue=1.2)
         FL.add('f%d' % i, 4.6, tuple(lip(i)+[0, -.02, -.42]), how, 512, 1., 3000., seed=1.7*i, r=.35)
     glo = bpy.data.lights.new('rest', 'POINT'); glo.color = lin(FLAME); glo.shadow_soft_size = 25.; link(bpy.data.objects.new('rest', glo)).location = (6, -10, 26); bake_value(glo, 'energy', FR, [0. if end else 60000.*smooth(ramp(T_(f), 86, 100)) for f in FR]); bpy.data.objects['rest'].visible_glossy = False
     area('skyl', (-26, 16, 26), (1, 0, 1.5), 16, 5200., '#6FA2FF', 20); area('front', (-16, -34, 24), (2, 0, 1), 14, 1500., '#CFE0FF')
