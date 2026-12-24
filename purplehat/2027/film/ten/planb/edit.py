@@ -1,10 +1,10 @@
-"""The film "Plan B is a plan.": a company dinner in a garden, a cloud, and furniture that has rehearsed. One drop, one look, and everything walks into the glasshouse; one chair forgot the time.
-24 fps, a beat is 14 frames (102.9 to the minute). From 140 on it is a slow waltz: a bar is 42 frames. 728 frames = 30.3 s. The last frame is the first one."""
-BEAT, BAR, END = 14, 42, 728
-CUTS = (('p01_drop', 0, 56), ('p02_look', 56, 140), ('p03_ready', 140, 182), ('p03_march', 182, 245), ('p03_ride', 245, 287), ('p03_steps', 287, 350), ('p04_door', 350, 434), ('p05_one', 434, 518), ('p05_mat', 518, 560), ('p06_mark', 560, 704), ('p07_again', 704, 728))
-SET = dict(p07_again='p01_drop')
-NAME = {}
-STILL = ((16, 24), (612, 692))
-HITS = ((14, .10), (392, .55)); CALM = ((0, 12), (434, 470), (580, 728))
-INK = {**{s: 0 for s, a, b in CUTS}, 'p01_drop': 1}
-LOOK = dict(clean=1.)
+"""The film "Plan B is a plan.": a garden dinner, a cloud, and furniture that has rehearsed. Things act, played straight.
+24 fps, 102.9 beats a minute: a beat is 14 frames, a bar is 56. 672 frames = 28 s = 12 bars. The last frame is the first one."""
+BEAT, BAR, END = 14, 56, 672
+CUTS = (('p01_drop', 0, 70), ('p02_look', 70, 154), ('p03_hats', 154, 210), ('p04_lift', 210, 252), ('p05_ride', 252, 364), ('p06_door', 364, 434), ('p07_one', 434, 504), ('p08_mark', 504, 656), ('p09_again', 656, 672))
+SET = dict(p09_again='p01_drop')
+WORD, NAME = {}, {}
+STILL = ((30, 60), (76, 110), (560, 640))
+HITS = ((20, .10), (226, .25), (392, .45)); CALM = ((0, 18), (556, 640), (660, 672))
+INK = dict(p01_drop=1, p02_look=0, p05_ride=0, p06_door=0, p07_one=0, p08_mark=0)
+LOOK = dict(clean=.8)

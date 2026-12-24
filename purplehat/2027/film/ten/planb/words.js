@@ -1,19 +1,16 @@
-// "Plan B is a plan." Few words, set like good subtitles; the pill counts down to the rain while nobody hurries.
-const FS = 84, STAY = '', GAP = '';
-function cap(t, a, b, lines, y0 = 1400, px = 84, col = RED, step = 3.2, cx = 540) {
-  const o = 1 - smooth(ramp(t, b - 5, b)); if (t < a || o <= 0) return; g.save(); g.font = px + 'px S'; g.fillStyle = col; let k = 0;
-  lines.forEach((l, j) => { const w = g.measureText(l).width, y = y0 - (lines.length - 1 - j) * px * 1.16; let x = cx - w / 2; l.split(' ').forEach(s => { const u = out3(ramp(t, a + k * step, a + 6 + k * step)); k++; g.globalAlpha = o * u; g.fillText(s, x, y + 26 * (1 - u)); x += g.measureText(s + ' ').width }) }); g.restore() }
-const act = {
-  p01_drop(t) { cap(t, 26, 52, ['Hm.'], 500, 112, RED, 3.2, 792) },
-  p02_look(t) { cap(t, 56, 83, ['Plan B.'], 640, 104) },
-  p03_march(t) { cap(t, 8, 62, ['Plan B'], 1300, 96); cap(t, 26, 62, ['is a plan.'], 1410, 96) },
-  p04_door(t) { cap(t, 52, 82, ['Nobody got wet.'], 1490) },
-  p05_mat(t) { cap(t, 6, 40, ['Almost nobody.'], 1470) },
-  p06_mark(t) { const f = t + 560, z = 676, o = 1 - smooth(ramp(f, z - 6, z)); g.save(); g.globalAlpha = o; say('PurpleHat Events', 'S', 74, 1040, f, 594, z); say('We compose experiences.', 'M', 50, 1112, f, 600, z); g.restore(); cta(t - 54, ['Who has', 'your plan B?'], { y: 418, yb: 1330, at: 12, press: 30, out: z - 614 }) },
-};
+// Captions like good subtitles, and the pill that counts the minutes until the rain.
+const FS = 78, STAY = '', GAP = '', act = {};
+const LINES = [[34, 69, ['Hm.'], 6], [112, 152, ['Plan B.'], 6], [302, 358, ['Plan B', 'is a plan.'], 5], [398, 433, ['Nobody got wet.'], 5], [472, 504, ['Almost nobody.'], 5]];
+function lines(f) {
+  for (const [a, b, L, per] of LINES) { if (f < a || f >= b) continue; const out = 1 - smooth(ramp(f, b - 4, b)); let n = 0; g.save();
+    L.forEach((s, i) => { const y = 1400 - (L.length - 1 - i) * FS * 1.14; let x = 90; g.font = FS + 'px S'; for (const w of s.split(' ')) { const u = out3(ramp(f, a + n * per, a + n * per + 7)); g.fillStyle = RED; g.globalAlpha = u * out; g.fillText(w, x, y + 16 * (1 - u)); x += g.measureText(w + ' ').width; n++ } }); g.restore() } }
+const MIN = [[0, 20], [70, 18], [112, 14], [154, 11], [210, 7], [252, 5], [364, 1], [391, 0]];          // frame, minutes
+function mins(f) { for (let i = 1; i < MIN.length; i++) if (f < MIN[i][0]) return mix(MIN[i - 1][1], MIN[i][1], ramp(f, MIN[i - 1][0], MIN[i][0])); return 0 }
 function over(f, s, t) {
-  if (f < 3 || f > 560) return; const k = back(ramp(f, 3, 11), 1.6) * (1 - smooth(ramp(f, 553, 559))), wet = f >= 392, inn = f >= 540; g.font = PF;
-  if (inn) { const h = 'Inside since 1 min'; pill(g.measureText(h).width, k * (1 + .07 * kick(f, 540, 3) * cos((f - 540) * .8)), BLU, (x, y) => g.fillText(h, x, y)); return }
-  if (wet) { const h = 'Rain'; pill(g.measureText(h).width, k * (1 + .12 * kick(f, 392, 3) * cos((f - 392) * .8)), BLU, (x, y) => g.fillText(h, x, y)); return }
-  const v = f < 140 ? 20 : Math.max(1, 20 - 19 * ramp(f, 140, 388)), n = Math.ceil(v - 1e-6), u = f < 140 ? 0 : smooth(ramp(n - v, .55, 1)), a = 'Rain in ', b = ' min', D = g.measureText('0').width, wa = g.measureText(a).width, W1 = q => g.measureText(String(q)).width, wd = mix(W1(n), W1(Math.max(1, n - 1)), u);
-  pill(wa + wd + g.measureText(b).width, k, BLU, (x, y) => { g.fillText(a, x, y); const num = (q, dy) => { const s = String(q); g.fillText(s, x + wa + (wd - g.measureText(s).width) / 2, y + dy) }; num(n, -PH * .8 * u); if (u > 0) num(n - 1, PH * .8 * (1 - u)); g.fillText(b, x + wa + wd, y) }) }
+  lines(f); const k = f >= 656 ? back(ramp(f, 660, 668), 1.3) : f < 526 ? 1 + .10 * kick(f, 392, 3.5) * cos((f - 392) * .8) : 1 - smooth(ramp(f, 526, 533)); g.font = PF; const W = q => g.measureText(q).width;
+  if (f < 391 || f >= 656) { const q = 'Rain in ' + Math.max(1, Math.ceil((f >= 656 ? 20 : mins(f)) - .999 * (f < 656 && mins(f) % 1 < .001 ? 1 : 0) - 1e-6)) + ' min'; pill(W(q), k, BLU, (x, y) => g.fillText(q, x, y)) }
+  else if (f < 533) { const q = f < 487 ? 'Rain' : 'Inside since 1 min', u = out3(f < 487 ? 1 : ramp(f, 487, 493)); pill(f < 487 ? W('Rain') : mix(W('Rain'), W(q), u), k, BLU, (x, y) => g.fillText(q, x, y)) }
+  const T = 546, o = 1 - smooth(ramp(f, 634, 641)); if (f >= T && o > 0) { g.save(); const a = smooth(ramp(f, T, T + 12)); g.globalAlpha = o * a; mark(99, MX_, MY_, MK_); g.fillStyle = RED;
+    [['PurpleHat Events', 'S', 62, MY_ + 262, 550], ['We compose experiences.', 'M', 44, MY_ + 336, 555]].forEach(([s, F, px, y, t0]) => { g.font = px + 'px ' + F; const w = g.measureText(s).width, u = out3(ramp(f, t0, t0 + 10)); g.globalAlpha = o * u; g.fillText(s, 540 - w / 2, y + 14 * (1 - u)) }); g.restore() }
+  cta(f - 576, ['Who has', 'your plan B?'], { y: 418, at: 14, press: 40, out: 64 }) }
+const MX_ = 540, MY_ = 800, MK_ = 1.88;          // the same numbers as in p08_mark.py

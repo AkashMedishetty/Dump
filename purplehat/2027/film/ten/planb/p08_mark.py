@@ -1,0 +1,43 @@
+"""504-656: a pane, close. Drops run down it, and where they run the glass is clear: the PhE mark, the warm light of the house behind it. At the end the rain is over: through the clear glass the garden stands there in the sun, and one drop hangs (evening.jpg is frame 656 of p01_drop)."""
+from ten.planb.things import *
+A = START['p08_mark']; BOUNCES = (6, 2); T_ = lambda f: f-A; W_, D_ = 20., 49.38; Q = W_/1080.; MCX, MCY, MK = 540., 800., 1.88; w, h = 1080, 1920; END_ = 132          # cm on a pixel; the mark in pixels; the size of the pictures; when the sun comes back
+C = lambda px, py, y=0.: ((px-540)*Q, y, (960-py)*Q)
+def pics():
+    """What is behind the glass: warm (clear), fog (blue, breathed on), eve (evening after the rain)."""
+    import cv2; g = np.random.default_rng(3); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); v = Y/h; warm = np.zeros((h, w, 3), np.float32)+np.array([.95, .56, .24])*1.0; warm *= (.75+.5*np.exp(-((X-w*.5)**2/(2*(.43*w)**2)+(Y-h*.44)**2/(2*(.21*h)**2))))[..., None]
+    for _ in range(70): x, y, r = g.uniform(0, w), g.uniform(.12*h, h*.75), g.uniform(16, 40)*w/540.; k = np.clip((r-np.hypot(X-x, Y-y))/2.5+.5, 0, 1); warm += k[..., None]*np.array([1.25, .92, .55])*g.uniform(.3, 1.)
+    sc = w/540.; n = sum(cv2.resize(g.normal(0, 1, (int(h/sc/s_), int(w/sc/s_))).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC)*a for s_, a in ((3., .35), (9, .5), (70, 1.), (190, 1.3))); glow_ = sum(a*np.exp(-(((X/w-x)/sx)**2+((Y/h-y)/sy)**2)) for x, y, sx, sy, a in ((.5, .47, .42, .20, .9), (.22, .70, .20, .10, .45), (.80, .74, .22, .09, .5), (.5, .93, .8, .10, -.55), (.5, .02, .9, .16, -.45)))
+    fog = np.array([.034, .125, .86])*(.80+.42*glow_+.055*n)[..., None]+np.array([.05, .085, .10])*np.maximum(glow_, 0)[..., None]
+    for _ in range(26000):                                                                # breath on the glass: thousands of beads, dark above, light below
+        x, y, r = int(g.uniform(3, w-4)), int(g.uniform(3, h-4)), g.uniform(.8, 2.6); q = int(r+1); yy, xx = np.mgrid[-q:q+1, -q:q+1]; k = np.clip(r-np.hypot(xx, yy)+.5, 0, 1); x0, y0 = max(x-q, 0), max(y-q, 0); P = fog[y0:y+q+1, x0:x+q+1]; k = k[-P.shape[0]:, -P.shape[1]:]; yy = yy[-P.shape[0]:, -P.shape[1]:]; P *= (1+k*(.30*yy/r))[..., None]
+    p = np.asarray(Image.open(os.environ.get('EVENING', os.path.join(os.path.dirname(__file__), 'evening.jpg'))).convert('RGB').resize((w, h), Image.LANCZOS), np.float32)/255; eve = np.where(p <= .04045, p/12.92, ((p+.055)/1.055)**2.4)*1.04
+    return cv2.GaussianBlur(warm, (0, 0), 7*sc/2), fog, eve.astype(np.float32), cv2.GaussianBlur(eve.astype(np.float32), (0, 0), 26)
+def bead(name='b-bead'):
+    """A drop on glass, as one sees it: the world upside down in it, dark sky below... dark above, bright below, a hard little light."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K_ = nt.nodes.new, nt.links.new; gm, sp, r, e, g_, mx, o = N('ShaderNodeNewGeometry'), N('ShaderNodeSeparateXYZ'), N('ShaderNodeValToRGB'), N('ShaderNodeEmission'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); K_(gm.outputs['Normal'], sp.inputs[0]); mr = N('ShaderNodeMapRange'); mr.inputs[1].default_value, mr.inputs[2].default_value = 1., -1.; K_(sp.outputs[2], mr.inputs[0]); K_(mr.outputs[0], r.inputs[0]); q = r.color_ramp.elements; q[0].color = (.008, .035, .30, 1); q[1].color = (.55, .74, 1.25, 1); x = q.new(.42); x.color = (.022, .10, .74, 1); x = q.new(.68); x.color = (.07, .22, 1.0, 1); K_(r.outputs[0], e.inputs[0]); g_.inputs['Roughness'].default_value = .06; mx.inputs[0].default_value = .10; K_(e.outputs[0], mx.inputs[1]); K_(g_.outputs[0], mx.inputs[2]); K_(mx.outputs[0], o.inputs[0]); return m
+def mark_mask():
+    S = 2; im = Image.new('L', (w*S, h*S), 0); d = ImageDraw.Draw(im); k = MK/1080*w*S
+    for V, F, kind in flat_mark(439., 0, 0):
+        q = np.asarray(V, float)
+        for f in F: d.polygon([(MCX/1080*w*S+q[i][0]*k, MCY/1920*h*S-q[i][1]*k) for i in f], fill=255)
+    return np.asarray(im.resize((w, h), Image.LANCZOS), np.float32)/255
+_g = np.random.default_rng(21); NR = 30; RX = np.linspace(118, 962, NR)+_g.uniform(-9, 9, NR); RT = _g.permutation(NR)*.85+1.; RV = _g.uniform(19., 30., NR); RS = _g.uniform(150., 560., NR)
+def run_y(i, t):
+    """How far down runner i is: it stops and starts, as drops do."""
+    s = max(0., t-RT[i]); return RS[i]+RV[i]*(s+2.2*math.sin(s*.55+i)*.6+(-2.2*math.sin(i)*.6))
+def build(F):
+    import cv2; FR = list(F); cam = begin(50); world('#1A3CA8', None, .5); warm, fog, eve, evb = pics(); mk = mark_mask(); g = np.random.default_rng(5); im = bpy.data.images.new('pane', w, h, alpha=False, float_buffer=True, is_data=True); m = emission('b-paneem', '#FFFFFF', 1.); nt = m.node_tree; tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = im; tx.interpolation = 'Cubic'; tx.extension = 'EXTEND'; nt.links.new(tx.outputs[0], next(q for q in nt.nodes if q.type == 'EMISSION').inputs[0]); k = 1.12; p = mesh_obj('pane', [C(540-540*k, 960+960*k, .12), C(540+540*k, 960+960*k, .12), C(540+540*k, 960-960*k, .12), C(540-540*k, 960-960*k, .12)], [(0, 1, 2, 3)], m, False); e = (1-k)/2; uvs(p, np.array([(e, e), (1-e, e), (1-e, 1-e), (e, 1-e)], float))
+    X = (np.arange(w)+.5)/w*1080; Yp = ((np.arange(h)+.5)/h*1920)[:, None]; near = np.abs(X[:, None]-RX[None]).argmin(1); wob = 7*np.sin(X*.09)+5*np.sin(X*.23+1); wm = bead()
+    # drops that sit where the mark is not
+    P, N0 = [], 1500; x, y = g.uniform(-40, 1120, N0), g.uniform(-40, 1960, N0); r = .05+.34*g.uniform(0, 1, N0)**3.0; M_ = cv2.dilate(mk, np.ones((15, 15))); ok = np.array([M_[int(np.clip(b/1920*h, 0, h-1)), int(np.clip(a/1080*w, 0, w-1))] < .02 for a, b in zip(x, y)]); quiet = ((y > 330) & (y < 560) & (x > 130) & (x < 950)) | ((y > 990) & (y < 1420) & (x > 200) & (x < 880)); r[quiet] = np.minimum(r[quiet], .10)
+    for a, b, q in zip(x[ok], y[ok], r[ok]): P.append((*ball_part(C(a, b, 0), q, (1*g.uniform(.85, 1.1), .40, g.uniform(.95, 1.35)), 7, 12), 0))
+    still = merged('drops', P, [wm]); still.visible_shadow = False; bake(still, FR, [Matrix.Translation((0, 0, -60.*smooth(ramp(T_(f), END_-2, END_+9))**2)) for f in FR])
+    for i in range(NR): o = ball('run', .34+.10*(i % 3)/2, wm, (0, 0, 0), 28); o.visible_shadow = False; bake(o, FR, [Matrix.Translation(C(RX[i]+6*math.sin(T_(f)*.4+i), run_y(i, T_(f)), 0) if T_(f) > RT[i] and run_y(i, T_(f)) < 2100 else (0, 0, -900)) @ Matrix.Diagonal((.86, .42, 1.35, 1)) for f in FR])
+    # later ones run beside the mark, so that the pane lives
+    L = [(70, 40), (1010, 52), (46, 78), (1036, 96), (300, 60), (820, 84), (160, 104)]
+    for j, (a, t0) in enumerate(L): o = ball('late', .30, wm, (0, 0, 0), 24); o.visible_shadow = False; bake(o, FR, [Matrix.Translation(C(a+5*math.sin(T_(f)*.3+j), (1030 if 200 < a < 900 else -30)+(T_(f)-t0)*15.*(1+.4*math.sin(T_(f)*.5)), 0) if 0 < T_(f)-t0 < 140 else (0, 0, -900)) @ Matrix.Diagonal((.86, .42, 1.4, 1)) for f in FR])
+    area('key', (-14, -30, 18), (0, 0, 0), 8, 2600., '#FFFFFF', 8); area('k2', (12, -26, -6), (0, 0, 0), 4, 900., '#FFD9A8', 14)
+    def each(f):
+        t = T_(f); up = np.array([RS[i] for i in range(NR)])[near]; Yr = np.array([run_y(i, t) if t > RT[i] else -99 for i in range(NR)])[near]+wob; rev = np.clip((Yr[None]-Yp)/16, 0, 1); full = smooth(ramp(t, 26, 40)); rm = np.maximum(rev, full); dx = X[None]-RX[near][None]-5*np.sin(Yp*.021+near[None]*1.7); age = np.clip((Yr[None]-Yp)/900., 0, 1); tr = np.exp(-(dx/7.5)**4)*rev*(Yp > up[None])*(1-age)**1.5*(1-mk)*(1-smooth(ramp(t, 60, 100))*.8); edge = np.exp(-((dx-9)/2.6)**2)*rev*(Yp > up[None])*(1-age)**2*(1-mk)*(1-ramp(t, 60, 100)); s = ramp(t, END_, END_+11); s = s*s*(3-2*s); rm = rm*(1-smooth(ramp(t, END_-3, END_+6))); c = (mk*rm)[..., None]
+        glow_ = cv2.resize(cv2.GaussianBlur(cv2.resize((mk*rm).astype(np.float32), (w//4, h//4), interpolation=cv2.INTER_AREA), (0, 0), 8), (w, h))[..., None]*.26; a = fog*(1-.42*tr[..., None])*(1+.35*edge[..., None]); a = a*(1-c)+warm*1.2*c+glow_*np.array([1., .62, .28])*(1-c); sh = smooth(ramp(t, END_+7, END_+20)); a = a*(1-s)+(evb*(1-sh)+eve*sh)*s; q = np.ones((h, w, 4), np.float32); q[..., :3] = a[::-1]; im.pixels.foreach_set(q.ravel()); im.update()
+    pc = path_cam([(-3, C(540, 900, -D_*.80), C(540, 900), -3., 50, 9., C(540, 900)), (0, C(540, 900, -D_*.81), C(540, 900), -3., 50, 9., C(540, 900)), (44, C(540, 960, -D_), C(540, 960), 0., 50, 9., C(540, 960)), (155, C(540, 960, -D_), C(540, 960), 0., 50, 9., C(540, 960))]); Cam(cam, lambda f: pc(T_(f)), FR); return each, lambda f: dict(bloom=.12, vig=.12*(1-ramp(T_(f), END_, END_+8)), contrast=1.05)
