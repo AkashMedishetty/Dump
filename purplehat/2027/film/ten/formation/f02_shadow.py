@@ -42,7 +42,7 @@ def stone(u, a, b, d, e, k, mat, first=True):
             if j != nf: x += s*mn.noise(c*1.3)*1.5; w += s*mn.noise(c*1.3+Vector((9, 2, 4)))*1.6-(1.2+1.6*mn.noise(c*3))*(j < nf)
             p = x*e+(a[i]+w)*d; P.append((CX+p[0], CY+p[1], z[i]-(3. if j in (0, nf+nb) else 0)))
     n = len(U); r = len(R); F = [(j*n+i, j*n+i+1, (j+1)*n+i+1, (j+1)*n+i) for j in range(r-1) for i in range(n-1)]+[tuple(j*n for j in range(r)), tuple(j*n+n-1 for j in reversed(range(r)))]; return P, F
-def where(f): u = quint(ramp(f, 96, FIT)); return (PHI+180-34*(1-u)+.004*(f-FIT) if f < 266 else PHI+180+46*in2(ramp(f, 266, 330))), (4.2+(EL-4.2)*u if f < 266 else EL+38*in2(ramp(f, 266, 330)))
+def where(f): u = .47*smooth(ramp(f, 96, 198))**.85+.53*smooth(ramp(f, 194, FIT)); return (PHI+180-34*(1-u)+.004*(f-FIT) if f < 266 else PHI+180+46*in2(ramp(f, 266, 330))), (4.2+(EL-4.2)*u if f < 266 else EL+38*in2(ramp(f, 266, 330)))
 def field():
     S, d, e = solve(); m = granite('g-stones', streak=.45, crack=0); parts, n = [], 0
     for k, (u, a, b, fi) in enumerate(S):
