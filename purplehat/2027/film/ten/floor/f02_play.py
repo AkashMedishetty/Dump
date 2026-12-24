@@ -6,9 +6,9 @@ GR = lambda f: dict(bloom=.07, vig=.13, contrast=1.10, sat=1.02)
 def run_tracks():
     R, L_ = Track(6, -4.8), Track(-34, 5.2); L_.step(63, 52, 5.2, air=11, rise=3, lift=8, strike=-22); R.step(73, 116, -4.8, air=9, rise=5, lift=8, strike=-24); L_.step(82, 196, 5.2, air=9, rise=5, lift=11, off=58, strike=-20); R.step(88, 288, -4.8, air=9.5, rise=4, lift=15, off=62, strike=-14, land=2); L_.step(94, 386, 5.2, air=9.5, rise=4, lift=16, off=62, strike=-12, land=2); R.step(100, 486, -4.8, air=9.5, rise=4, lift=16, off=62, strike=-12, land=2); return R, L_
 def run_pose(f):
-    x = float(spline(f, [(57, -3.), (63, 14), (73, 78), (82, 176), (88, 262), (94, 360), (100, 460)])); q = smooth(ramp(f, 59, 69)); return dict(loc=(x+mix(6, 32, q), mix(-116, -122, q), mix(22, 16, q)), at=(x+mix(6, 14, q), 0, mix(4.2, 5.5, q)), lens=44, fstop=13., roll=mix(0, -2.2, q))
+    x = float(spline(f, [(57, -9.), (60, -3.), (64, 14), (73, 78), (82, 176), (88, 262), (94, 360), (100, 460)])); q = smooth(ramp(f, 59, 69)); return dict(loc=(x+mix(6, 32, q), mix(-116, -122, q), mix(23, 16, q)), at=(x+mix(6, 14, q), 0, mix(4.2, 5.5, q)), lens=44, fstop=13., roll=mix(0, -2.2, q))
 def run(FR):
-    R, L_ = run_tracks(); col, lit = from_steps([R, L_], [(0, 0, 54, 66)], 34.); cam = set_up(FR, col, lit, range(-6, 16), range(-3, 8)); a = min(FR) < 84; Shoe('trainer', R, FR, 58, q=1.); Shoe('trainer', L_, FR, 58, left=True, q=1.); k = run_pose(78); lines_(k, [('1', 1404, 63), ('It', 1404, 65), ('feels', 1404, 67), ('you.', 1404, 69)], FR, 96, 92, 90, lambda f: np.array(run_pose(f)['loc'])*[1, 0, 0]-np.array(k['loc'])*[1, 0, 0]); Cam(cam, lambda f: dict(run_pose(f), focus=(run_pose(f)['at'][0], -5, 5)), FR)
+    R, L_ = run_tracks(); col, lit = from_steps([R, L_], [(0, 0, 54, 66)], 34.); calm_ = lambda i, j, f: tuple(np.minimum(col(i, j, f), TRAIL*1.05+WAKE*.16)) if i > 0 else col(i, j, f); cam = set_up(FR, calm_, lit, range(-7, 16), range(-5, 12), free=(100, 2000)); Shoe('trainer', R, FR, 58, q=1.); Shoe('trainer', L_, FR, 58, left=True, q=1.); k = run_pose(78); lines_(k, [('1', 1404, 63), ('It', 1404, 65), ('feels', 1404, 67), ('you.', 1404, 69)], FR, 96, 92, 90, lambda f: np.array(run_pose(f)['loc'])*[1, 0, 0]-np.array(k['loc'])*[1, 0, 0]); Cam(cam, lambda f: dict(run_pose(f), focus=(run_pose(f)['at'][0], -5, 5)), FR)
 # ---- 96 at the edge
 def edge_tracks():
     lo = lambda a, b: (lambda f: dict(z=-9*(1-smooth(ramp(f, a, b)))))
@@ -38,7 +38,7 @@ def jump_tracks():
     P = [Track(-82, -46, 0), Track(-104, -38, 0)]; X = [-56, -30, -4, 22, 48, 74, 100]                         # the high heels pass in front, three steps to a beat
     for n, x in enumerate(X): P[n % 2].step(172+4*n, x+(-22 if False else 0), -46 if n % 2 == 0 else -38, 0, air=4.6, rise=2.2, lift=4.5, off=34, strike=-9, land=1.4)
     return out, P
-def jump_pose(f): return path_cam([(147, (50, -80, 17), (-3, 0, 9.), 0., 46, 13.), (156, (47, -80, 15), (-3, 0, 13.), 0., 46, 13.), (163, (47, -86, 17), (-2, 0, 20.), 0., 44, 13.), (172, (48, -106, 32), (-2, 0, 5.), 0., 40, 13.), (194, (40, -128, 44), (-2, -4, 0.), 0., 36, 13.)])(f)
+def jump_pose(f): return path_cam([(147, (50, -80, 17), (-3, 0, 9.), 0., 46, 13.), (156, (47, -80, 15), (-3, 0, 13.), 0., 46, 13.), (163, (47, -90, 17), (-2, 0, 27.), 0., 42, 13.), (172, (48, -106, 32), (-2, 0, 5.), 0., 40, 13.), (194, (40, -128, 44), (-2, -4, 0.), 0., 36, 13.)])(f)
 def ring(f): d = max(f-JUMP, 0); return (-6, 0, 10+13.5*d-.05*d*d, 11+.7*d, (3.2*math.exp(-d/15.)) if f >= JUMP-.5 else 0.)
 def ring2(f): d = max(f-JUMP-4, 0); return (-6, 0, 8+12.5*d, 7+.5*d, (1.5*math.exp(-d/12.)) if f >= JUMP+4 else 0.)
 def jump(FR):

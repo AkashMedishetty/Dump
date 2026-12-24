@@ -56,12 +56,12 @@ def film():
     for i in range(46): u = i/45; f = 358+34*u**.9; mar(f, L[min(12, int(u*12.99+rnd(.8)+.4)) if i else 0], -15+7*u); put('click', (K('ui/switch%d' % (4+i % 6), semis=2, cut=.04), f+.3, -15+2*u, rnd(.7), -10))
     bass(360, ((0, 'D2', 6), (8, 'E2', 6)), -1); [kick(f, -6+i) for i, f in enumerate((360, 372, 384))]; chord(360, 32, ('D2', 'D3', 'A3', 'F#4', 'A4'), -19, .8, .2)
     hitall(396, 'A1', 'A5', 0, True); crash(396, -1); chord(396, 92, ('A1', 'A2', 'E3', 'C#4', 'E4', 'A4', 'C#5'), -13, .1, 1.); keys(396, ('A1', 'E2', 'C#3', 'A3', 'E4'), 40, -7, .7, -6); [harp(400+3*i, m, -9, p) for i, (m, p) in enumerate((('A4', -.3), ('E5', 0), ('C#6', .3)))]
-    for n, k in enumerate(('sandal', 'trainer', 'boot', 'oxford', 'pump')): [sole(384+2.2*n+5*i+s, k, -8, -.6+.3*n) for i in (0, 1) for s in (0, 10, 20)]
+    for n, k in enumerate(('sandal', 'trainer', 'boot', 'pump', 'oxford')): [sole(384+2.2*n+5*i+s, k, -8, -.6+.3*n) for i in (0, 1) for s in (0, 10, 20)]
     for n, (k, fn) in enumerate((('sandal', lambda f: harp(f, 'C#5', -8)), ('trainer', lambda f: mar(f, 'E5', -9)), ('boot', lambda f: horn(f, 'E4', 2.5, -15)), ('oxford', lambda f: play('cb.pizz', 'A2', f, 4, -9, .7, -9)), ('pump', lambda f: heels(f, 'A5', -13)))): f = 432+3*n; sole(f, k, -9, -.6+.3*n); fn(f)
     harp(420, 'E5', -8, 0); harp(421, 'A5', -11, .1); pop(441, 5, -4); put('click', (K('ui/click3', cut=.05), 456, -1, 0, -10)); play('glock', 'E6', 456.5, 3, -8, .8, -6, 'tone', .4); play('glock', 'A6', 459.5, 5, -7, .8, -6, 'tone', .5); bass(456, ((0, 'A1', 8),), -5); [harp(f, m, -13, p) for f, m, p in ((468, 'F#5', -.3), (474, 'C#5', .2), (480, 'E5', 0))]
     # ------------------------------------------------ 488 one by one they go; the last one stays, and that is the beginning
     for i in range(30): u = i/29; f = 488+27*u**.85; mar(f, L[::-1][min(12, int(u*12.99))], -13-3*u); put('click', (K('ui/switch%d' % (4+i % 6), semis=-3, cut=.04), f, -15, rnd(.7), -10))
-    for n, k in enumerate(('sandal', 'trainer', 'boot', 'oxford', 'pump')): [sole(494+1.3*n+4*i, k, -9, -.6+.3*n) for i in (0, 1)]
+    for n, k in enumerate(('sandal', 'trainer', 'boot', 'pump', 'oxford')): [sole(494+1.3*n+4*i, k, -9, -.6+.3*n) for i in (0, 1)]
     whoosh(516, .5, -7, -2, 0, tail=.45); chime(520, 'A4', -9, 0, 1.6)
 RIDE = ((0, 0), (59, 0), (60, .5), (95, 1), (97, 0), (120, 1), (150, 0), (167, -1), (168, 2), (191, 1.5), (192, 2), (263, 2), (265, 0), (300, 0), (352, -.5), (392, .5), (396, 1.5), (430, -.5), (486, -1.5), (520, -1), (528, 0))
 if __name__ == '__main__': write(film, END, RIDE, gains=dict(tone=1), room=(-2.5, 1.3))

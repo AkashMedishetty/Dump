@@ -55,7 +55,7 @@ def boxes(B, mat, name='box', smooth_=False):
     V, F = [], []
     for x0, x1, y0, y1, z0, z1 in B: b = len(V); V += [(x, y, z) for z in (z0, z1) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]; F += [tuple(b+i for i in q) for q in ((3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))]
     return mesh_obj(name, V, F, mat, smooth_)
-def hall(day, FR, ext):
+def hall(day, FR, ext, free=None):
     """A bright room round the floor: an electric-blue wall with tall openings, white pillars and beams, a window front at the end. day(f): 1 daylight, 0 the lamps are out."""
     x0, x1, y0, y1 = ext; wall_ = paper('f-wall', '#1F5BEA', '#1A50D6', scale=.02, rough=.8); wh = paper('f-white-wall', '#F2F4F8', '#E4E8F0', scale=.02, rough=.8); con = principled('f-screed', '#C9D2E6', rough=.28, spec=.4, coat=.2); Y = 620.; H = 520.
     sky = glow('f-sky', '#A9CBFF', FR, lambda f: .05+1.05*day(f)); sky.cycles.emission_sampling = 'NONE'; sky_e = sky; ghost = lambda o: (setattr(o, 'visible_shadow', False), setattr(o, 'visible_diffuse', False), o)[2]; fr = coat('f-frame', '#F5F7FB', .4, .05)
@@ -63,6 +63,6 @@ def hall(day, FR, ext):
     B, W, G = [], [], []
     for i in range(-9, 10): cx = i*330.; a0, a1 = cx+130, cx+185; B.append((a1-330, a0, Y, Y+30, -9, H)); W += [(a0, a1, Y+2, Y+30, 430, H), (a0-5, a0+3, Y-6, Y+34, -9, 438), (a1-3, a1+5, Y-6, Y+34, -9, 438), (a0-5, a1+5, Y-6, Y+34, 430, 438), (a0, a1, Y+8, Y+14, 148, 152), (a0, a1, Y+8, Y+14, 298, 302)]; G.append((a0, a1, Y+40, Y+42, -9, 434))
     boxes(B, wall_, 'wall'); boxes(W, fr, 'frames'); ghost(boxes(G, sky, 'sky'))
-    P = [(i*330.-40-12, i*330.-40+12, 470, 494, -9, H) for i in range(-9, 10)]; boxes(P, wh, 'pillars')
+    P = [(i*330.-40-12, i*330.-40+12, 470, 494, -9, H) for i in range(-9, 10) if not free or not free[0] < i*330.-40 < free[1]]; boxes(P, wh, 'pillars')
     for X, sg in ((x0-420, 1), (x1+520, -1)):                                                    # the two ends: windows from floor to ceiling
         a = X; e = boxes([(a-sg*30, a-sg*28, -900, Y, -9, H)], sky, 'end'); ghost(e); ghost(boxes([(min(a, a+sg*7), max(a, a+sg*7), y-4, y+4, -9, H) for y in range(-900, 621, 95)]+[(min(a, a+sg*7), max(a, a+sg*7), -900, Y, z-3, z+3) for z in (333, 440)], fr, 'grid')); ghost(boxes([(a-sg*20, a+sg*10, -900, Y, -9, 330)], wall_, 'parapet'))
