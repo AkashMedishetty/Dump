@@ -5,9 +5,9 @@ from remember.floor import path, W, RD, DOT
 A = START['d05_mark']; BOUNCES = (4, 2); MW = 585.; K = MW/840.; C0 = np.array([20., 60.]); DAWN = (128, 160)                       # the mark: width, middle on the floor
 P_ = lambda p: np.array([p[0]*K, p[1]*K])+C0
 E_T = {'h-stem': (6, 18), 'P': (8, 32), 'h-arch': (14, 30), 'E-top': (12, 24), 'E-bowl': (10, 34)}; D_T = {'P': 30, 'h': 36, 'E': -9}
-NIGHT_ = 4.6e6; off = lambda t: 1-smooth(ramp(t, 126, 146)); day = lambda t: smooth(ramp(t, *DAWN))
+NIGHT_ = 4.6e6; off = lambda t: 1-smooth(ramp(t, 127, 146)); day = lambda t: smooth(ramp(t, *DAWN))
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s, fill = hall(FR); e_s, e_f = s.data.energy, fill.data.energy; k = lambda f: day(T_(f)); bake_value(s.data, 'energy', FR, [e_s*k(f)+.0 for f in FR]); bake_value(fill.data, 'energy', FR, [e_f*k(f)+1. for f in FR]); nt = bpy.context.scene.world.node_tree
+    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s, fill = hall(FR); [bake_vis(o, FR, [T_(f) > 127 for f in FR]) for o in bpy.data.objects if o.name.split('.')[0] in ('col', 'band')]; e_s, e_f = s.data.energy, fill.data.energy; k = lambda f: day(T_(f)); bake_value(s.data, 'energy', FR, [e_s*k(f)+.0 for f in FR]); bake_value(fill.data, 'energy', FR, [e_f*k(f)+1. for f in FR]); nt = bpy.context.scene.world.node_tree
     for b in [n for n in nt.nodes if n.type == 'BACKGROUND']: v = b.inputs[1].default_value; bake_value(nt, b.inputs[1].path_from_id('default_value'), FR, [v*(k(f)*.94+.06) for f in FR]) if False else None
     bs = [n for n in nt.nodes if n.type == 'BACKGROUND']; act = None
     from remember.rig import _bag, curve
@@ -26,7 +26,7 @@ def build(F):
     if T_(max(FR)) > 140: c = Case(); c.bake(FR, lambda f: D1.case(T_(f)-168), [T_(f) > 140 for f in FR])
     r = RD*K; z0 = r/.115*35/18*.5; top = path_cam([(-3, (e[0], e[1], z0*.94), (e[0], e[1], 0), 0., 35, 8.), (0, (e[0], e[1], z0), (e[0], e[1], 0), 0., 35, 8.), (8, (e[0]*.9, e[1], z0*1.45), (e[0]*.9, e[1], 0), 3., 33, 8.), (26, (C0[0]+16, C0[1]-6, 620), (C0[0]+16, C0[1]-6, 0), -3., 21, 11.), (40, (C0[0], C0[1]-14, 738), (C0[0], C0[1]-14, 0), 0., 18.2, 11.), (122, (C0[0], C0[1]-14, 706), (C0[0], C0[1]-14, 0), 0., 18.2, 11.), (171, (C0[0], C0[1]-14, 690), (C0[0], C0[1]-14, 0), 0., 18.2, 11.)])
     def fn(f):
-        t = T_(f); k_ = top(t); u = smooth(ramp(t, 124, 164)); q = D1.lens(t-168)
+        t = T_(f); k_ = top(t); u = smooth(ramp(t, 127, 165)); q = D1.lens(t-168)
         if u <= 0: k_['up'] = (0, 1, 0); return k_
-        a, b = np.array(k_['loc']), np.array(q['loc']); l = a*(1-u)+b*u; l[1] -= 260*math.sin(math.pi*u)*(1-u*.5); w = smooth(ramp(t, 122, 160)); at = np.array(k_['at'])*(1-w)+np.array(q['at'])*w; at[1] += 180*math.sin(math.pi*w); d = Vector(at-l).normalized(); up_ = Vector((0, 1, 0)).lerp(Vector((0, 0, 1)), smooth(ramp(t, 126, 156))); up_ = (up_-d*up_.dot(d)).normalized(); fo = float(np.linalg.norm(np.array(q['focus'])-np.array(q['loc']))); return dict(loc=tuple(l), at=tuple(at), up=tuple(up_), roll=q['roll']*u, lens=mix(18.2, q['lens'], u), fstop=mix(11., q['fstop'], u), focus=mix(float(np.linalg.norm(at-l)), fo, u))
+        a, b = np.array(k_['loc']), np.array(q['loc']); l = a*(1-u)+b*u; l[1] -= 260*math.sin(math.pi*u)*(1-u*.5); w = smooth(ramp(t, 127, 161)); at = np.array(k_['at'])*(1-w)+np.array(q['at'])*w; at[1] += 180*math.sin(math.pi*w); d = Vector(at-l).normalized(); up_ = Vector((0, 1, 0)).lerp(Vector((0, 0, 1)), smooth(ramp(t, 126, 156))); up_ = (up_-d*up_.dot(d)).normalized(); fo = float(np.linalg.norm(np.array(q['focus'])-np.array(q['loc']))); return dict(loc=tuple(l), at=tuple(at), up=tuple(up_), roll=q['roll']*u, lens=mix(18.2, q['lens'], u), fstop=mix(11., q['fstop'], u), focus=mix(float(np.linalg.norm(at-l)), fo, u))
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=mix(.16, .09, day(T_(f))), thr=mix(1., 1.15, day(T_(f))), vig=.13, contrast=1.09, sat=1.03, ink=mix(.03, .045, day(T_(f))))
