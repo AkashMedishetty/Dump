@@ -6,8 +6,8 @@ def build(F):
     for n in ('g-step', 'g-plinth', 'g-white'): bpy.data.materials.get(n) and wet(bpy.data.materials[n])
     K = chair_set(); wet(bpy.data.materials['g-chairblue']); vs = bpy.data.materials['c-seat']; b = nodes(vs); b.inputs['Sheen Weight'].default_value = .2; [b.id_data.links.remove(l) for l in list(b.inputs['Sheen Weight'].links)]; wet(vs, rough=.12); P0 = HEAD+Vector((0, 0, 0)); M = []
     for f in FR:
-        t = T_(f); yaw = 180-34*(back(ramp(t, 32, 38), 1.2)-back(ramp(t, 42, 50), 1.1)*1.9)-34*.9*0; yaw = 180-34*back(ramp(t, 32, 38), 1.2)+62*back(ramp(t, 41, 48), 1.2)-28*smooth(ramp(t, 52, 55)); yaw = yaw-180*back(ramp(t, 56, 66), 1.1); sh = 0; u = max(0., (t-70)/14.); n, z, p = hopped(min(u, 1.999), 12.); hop = 3.*sum(math.sin(math.pi*ramp(t, a, b_)) for a, b_ in ((32, 38), (41, 48), (56, 66)))
-        M.append(Matrix.Translation(P0+Vector((0, 60*n, z+hop))) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(-p*(t > 70)-2.5*(1-ramp(t, 56, 66))), 4, 'X'))
+        t = T_(f); yaw = 180-34*(back(ramp(t, 32, 38), 1.2)-back(ramp(t, 42, 50), 1.1)*1.9)-34*.9*0; yaw = 180-34*back(ramp(t, 32, 38), 1.2)+62*back(ramp(t, 41, 48), 1.2)-28*smooth(ramp(t, 50, 53)); yaw = yaw-180*back(ramp(t, 53, 62), 1.1); sh = 0; u = max(0., (t-61.32)/14.); n, z, p = hopped(min(u, 1.999), 12.); hop = 3.*sum(math.sin(math.pi*ramp(t, a, b_)) for a, b_ in ((32, 38), (41, 48), (53, 62)))
+        M.append(Matrix.Translation(P0+Vector((0, 60*n, z+hop))) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(-p*(t > 61.4)-2.5*(1-ramp(t, 53, 62))), 4, 'X'))
     r_ = chair_at(K, FR, M); y0 = P0.y
     rain(FR, (-330, 330, -390, 700, 0, 520), 9000, w=.12); rain(FR, (-34, 34, -470, -400, 20, 130), 70, w=.045, seed=5, name='near')
     at = lambda f: M[FR.index(f)].translation if f in FR else P0; g = np.random.default_rng(7)

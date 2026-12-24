@@ -3,7 +3,7 @@ from ten.planb.things import *
 A = START['p04_door']; BOUNCES = (6, 2); CL_ = 42
 def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(30); deep_rays(6, 5); s = golden(az=207.); k = lambda f: smooth(ramp(T_(f), CL_-2, CL_+3)); garden(FR, front=False, keep=lambda x, y: y > 420); glasshouse(FR, pane=clear('g-pane', '#F2F7FF', 1., mist=(FR, lambda f: .10*k(f), '#FFB050')), door=lambda f: 1-smooth(ramp(T_(f), 22, 38))*.93-.07*in2(ramp(T_(f), 38, CL_))); storm(s, FR, k); warm(FR, lambda f: .25+.75*k(f)); dinner(FR)
-    K = chair_set(); chair_at(K, FR, [pace(0, 802, 78., clamp((T_(f)+3)/14, 0, 3)) for f in FR], None, None)
+    K = chair_set(); chair_at(K, FR, [pace(0, 802, 78., clamp((T_(f)+8.68)/14, 0, 2.999)) for f in FR], None, None)
     for n in ('g-step', 'g-plinth', 'g-white'): bpy.data.materials.get(n) and wet(bpy.data.materials[n], FR, lambda f: .9*smooth(ramp(T_(f), CL_, CL_+10)))
     late = FR[-1] > A+CL_-3; each = None
     if late:

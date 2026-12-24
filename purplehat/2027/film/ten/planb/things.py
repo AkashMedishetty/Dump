@@ -66,9 +66,9 @@ def garden_wall():
     p = plaster(); co = plaster('g-coping', '#F6F3EC', '#CFCABD'); w = rbox('wall', 2600, 30, 224, 1.5, p, 3, (0, WALLY-15, 112))
     for i in range(-17, 18): rbox('coping', 74.6, 44, 9, 2.2, co, 4, (i*75.2, WALLY-15, 228.5+.6*hash1(i, 2)))
     for x in (-420, 420): rbox('pier', 54, 48, 262, 2, p, 3, (x, WALLY-13, 131)); rbox('cap', 68, 62, 12, 3, co, 4, (x, WALLY-13, 267)); ball('ball', 19, co, (x, WALLY-13, 290), 48)
-def cloud(FR=None, at=lambda f: (40., -1560., 60.), w=1750., k=.42):
+def cloud(FR=None, at=lambda f: (40., -1560., 60.), w=1750., k=.36):
     """The cloud on a sheet that looks along +y; at: middle of its foot."""
-    a = CL.paint(lo=(.010, .026, .125), hi=(.050, .125, .44), gold=(1.25, .60, .26), k=k); h, w_ = a.shape[:2]; im = bpy.data.images.new('cloud', w_, h, alpha=True, float_buffer=True, is_data=True); im.alpha_mode = 'STRAIGHT'; im.pixels.foreach_set(a[:, ::1].astype(np.float32).ravel()); im.update()
+    a = CL.paint(lo=(.010, .026, .125), hi=(.034, .092, .37), gold=(1.25, .60, .26), k=k); h, w_ = a.shape[:2]; im = bpy.data.images.new('cloud', w_, h, alpha=True, float_buffer=True, is_data=True); im.alpha_mode = 'STRAIGHT'; im.pixels.foreach_set(a[:, ::1].astype(np.float32).ravel()); im.update()
     m = bpy.data.materials.new('g-cloud'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; t, e, tr, x, o = (N('ShaderNode'+q) for q in ('TexImage', 'Emission', 'BsdfTransparent', 'MixShader', 'OutputMaterial')); t.image = im; t.extension = 'CLIP'; K(t.outputs[0], e.inputs[0]); K(t.outputs[1], x.inputs[0]); K(tr.outputs[0], x.inputs[1]); K(e.outputs[0], x.inputs[2]); K(x.outputs[0], o.inputs[0]); H = w*h/w_
     s = mesh_obj('cloud', [(w/2, 0, 0), (-w/2, 0, 0), (-w/2, 0, H), (w/2, 0, H)], [(0, 1, 2, 3)], m, False); u = s.data.uv_layers.new(name='uv'); u.data.foreach_set('uv', np.array([0, 0, 1, 0, 1, 1, 0, 1], np.float32)); s.visible_shadow = s.visible_diffuse = False
     if FR: bake(s, FR, [Matrix.Translation(at(f)) for f in FR])
@@ -206,7 +206,7 @@ def sag(p, q, d, n=40): u = np.linspace(0, 1, n)[:, None]; P = np.array(p, float
 def post(x, y, h=300):
     wd = walnut('g-post', '#8A5530', '#4A2A15', axis=2); turned_('post', [(0, 0), (3.6, 0), (3.4, h-4), (2.6, h), (0, h)], wd, 28, None, (x, y, 0)); ball('knob', 3.6, brass('g-brass', '#E0AE55', .16), (x, y, h+2), 32)
 # ------------------------------------------------------------------ light, and the whole garden
-def golden(sky=.62, k=1., az=AZ, top='#3E78F0', mid='#BFD3FA', low='#FFD08C'):
+def golden(sky=.62, k=1., az=AZ, top='#5B90F6', mid='#FFE6C4', low='#FFC078'):
     s = daylight(az=az, el=EL, power=7.4*k, hex_='#FFD092', sky_hex='#4F86F5', sky=sky, angle=.6, low='#FFD9AE'); evening(top=top, mid=mid, low=low, k=.86, clouds=.8); return s
 def garden(FR, front=True, back_=True, keep=None, trees=True, sides=(-1, 1)):
     """front: the side with the wall and the cloud; back_: the side of the glasshouse."""
