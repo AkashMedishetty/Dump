@@ -11,7 +11,7 @@ def build(F):
     for i in range(NS):
         y = seat(i)
         if y < y0-60: continue
-        w = when(y, 2, 60); pl = when(y, 24, 88); s = lambda f, w=w: (lambda t: 0. if t <= 0 else out3(t/12.)*(1+.05*math.exp(-t/6.)*math.sin(t*.9)))(T_(f)-w)
+        w = when(y, 9, 64); pl = when(y, 24, 88); s = lambda f, w=w: (lambda t: 0. if t <= 0 else out3(t/12.)*(1+.05*math.exp(-t/6.)*math.sin(t*.9)))(T_(f)-w)
         for sd in (-1, 1):
             inst(G['glass'], (sd*GX, y, .17), 'glass', i*1.3); quiet(inst(G['thrown'], (sd*GX, y, .24), 'thrown')) if y < 2400 else None; o = inst(G['water'], (sd*GX, y, 1.22), 'water')
             if t0 < w+16: sc = lambda q: Matrix.Translation((sd*GX, y, 1.22)) @ Matrix.Diagonal((.90+.10*q, .90+.10*q, max(q, .01), 1)); bake(o, FR, [sc(s(f)) for f in FR], [s(f) > .02 for f in FR])
