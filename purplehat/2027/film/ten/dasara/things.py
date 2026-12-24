@@ -132,9 +132,9 @@ def case(FR, open_, latch=None):
     def shell(p, z0, z1, dy, dz, low):
         [rbox('wall', *s, .12, lam, 2, (x, y+dy, z+dz), p) for s, (x, y, z) in (((CW, T, z1-z0), (0, -D+T/2, (z0+z1)/2)), ((CW, T, z1-z0), (0, D-T/2, (z0+z1)/2)), ((T, CD-.2, z1-z0), (-W+T/2, 0, (z0+z1)/2)), ((T, CD-.2, z1-z0), (W-T/2, 0, (z0+z1)/2)), ((CW-.2, CD-.2, T), (0, 0, z0+T/2 if low else z1-T/2)))]
         e = 2.3
-        for z in (z0, z1): s_ = 1 if z == z0 else -1; [rbox('edge', CW+.7, e, .35, .1, al, 2, (0, sy*(D-e/2+.35)+dy, z-.12*s_+dz), p) for sy in (-1, 1)]; [rbox('edge', CW+.7, .3, e, .1, al, 2, (0, sy*(D+.2)+dy, z+s_*e/2+dz), p) for sy in (-1, 1)]; [rbox('edge', .3, CD+.7, e, .1, al, 2, (sx*(W+.2), dy, z+s_*e/2+dz), p) for sx in (-1, 1)]; [rbox('edge', e, CD+.7, .35, .1, al, 2, (sx*(W-e/2+.35), dy, z-.12*s_+dz), p) for sx in (-1, 1)]
+        for z in (z0, z1): s_ = 1 if z == z0 else -1; [rbox('edge', CW+.7, e, .35, .1, al, 2, (0, sy*(D-e/2+.35)+dy, z-.12*s_+dz), p) for sy in (-1, 1)]; [rbox('edge', CW+.7, .3, e, .1, al, 2, (0, sy*(D+.2)+dy, z+s_*e/2+dz), p) for sy in (-1, 1)]; [rbox('edge', .3, CD+.62, e-.06, .1, al, 2, (sx*(W+.23), dy, z+s_*e/2+dz), p) for sx in (-1, 1)]; [rbox('edge', e, CD+.62, .35, .1, al, 2, (sx*(W-e/2+.32), dy, z-.15*s_+dz), p) for sx in (-1, 1)]
         for sx in (-1, 1):
-            for sy in (-1, 1): rbox('post', .3, e, z1-z0, .1, al, 2, (sx*(W+.2), sy*(D-e/2+.3)+dy, (z0+z1)/2+dz), p); rbox('post', e, .3, z1-z0, .1, al, 2, (sx*(W-e/2+.3), sy*(D+.2)+dy, (z0+z1)/2+dz), p); b = ball('corner', 3.0, st, (sx*(W-.9), sy*(D-.9)+dy, (z0+.9 if low else z1-.9)+dz), 28, p)
+            for sy in (-1, 1): rbox('post', .3, e, z1-z0-.1, .1, al, 2, (sx*(W+.26), sy*(D-e/2+.27)+dy, (z0+z1)/2+dz), p); rbox('post', e, .3, z1-z0-.1, .1, al, 2, (sx*(W-e/2+.27), sy*(D+.25)+dy, (z0+z1)/2+dz), p); b = ball('corner', 3.0, st, (sx*(W-.9), sy*(D-.9)+dy, (z0+.9 if low else z1-.9)+dz), 28, p)
     shell(g, ZB, ZR, 0, 0, True); shell(lid, ZR, ZR+LIDH, -D, -ZR, False)
     # latches: two butterfly plates in front
     for sx in (-1, 1):
@@ -194,12 +194,12 @@ def tilak(p, n=(0, 0, 1), r=.62, FR=None, t0=None):
     d = turned_('tilak', [(r*1.02, 0), (r, .05), (r*.86, .11), (r*.6, .085), (r*.3, .10), (0, .13)], sandal(), 32); d.matrix_basis = stance(p, n)
     if t0 is not None: bake_vis(d, FR, [f >= t0 for f in FR])
     return d
-TILAK = dict(spanner=((S1[0], S1[1]-1.2, .56), (0, 0, 1)), drill=((DRILL[0]+3., DRILL[1]+4.0, 4.33), (0, 0, 1)), roll=((ROLL[0]+4.65, ROLL[1]-.3, 2.52), (0, 0, 1)), mic=((MIC[0]-1.2, MIC[1], 1.58), (0, 0, 1)), torch=((TORCH[0]+5.6, TORCH[1], 2.27), (0, 0, 1)), walkie=((WT[0], WT[1]-1.87, 7.05), (0, -1, 0)), measure=((MEAS[0], MEAS[1]+.9, 6.42), (0, 0, 1)))
+TILAK = dict(spanner=((S1[0], S1[1]-1.2, .56), (0, 0, 1)), drill=((DRILL[0]+.5, DRILL[1]+4.0, 4.33), (0, 0, 1)), mic=((MIC[0]-1.2, MIC[1], 1.58), (0, 0, 1)), torch=((TORCH[0]+5.6, TORCH[1], 2.27), (0, 0, 1)), walkie=((WT[0], WT[1]-1.87, 7.05), (0, -1, 0)), measure=((MEAS[0], MEAS[1]+.9, 6.42), (0, 0, 1)))
 
 # ------------------------------------------------------------------ morning
-def morning(at_=(0, 0, 0), az=212., el=44., power=6.4, dist=150., leaves=64, seed=4, sky=.46, sway=None, FR=None, win=(2, 3)):
+def morning(at_=(0, 0, 0), az=212., el=44., power=6.4, dist=150., leaves=64, seed=4, sky=.46, sway=None, FR=None, win=(2, 3), shift=(6, 4)):
     """Hard warm sun through a window with leaves in front of it, a blue wall, a painted floor."""
-    s = daylight(az=az, el=el, power=power, hex_='#FFE2B8', sky_hex='#7FA6FF', sky=sky, angle=.5); w, l = gobo(s, at_, dist, win, (44., 48.), 2.4, leaves, seed, 60, (6, 4), 700)
+    s = daylight(az=az, el=el, power=power, hex_='#FFE2B8', sky_hex='#7FA6FF', sky=sky, angle=.5); w, l = gobo(s, at_, dist, win, (44., 48.), 2.4, leaves, seed, 60, shift, 700)
     if sway and l and FR: M = l.matrix_world.copy(); bake(l, FR, [M @ Matrix.Rotation(math.radians(sway(f)), 4, 'Z') for f in FR])
     mesh_obj('floor', [(-600, -700, ZB), (600, -700, ZB), (600, 190, ZB), (-600, 190, ZB)], [(0, 1, 2, 3)], floor_mat(), False); mesh_obj('wall', [(-600, 190, ZB), (600, 190, ZB), (600, 190, 500), (-600, 190, 500)], [(0, 1, 2, 3)], paper('d-wall', '#1F5BEA', '#1A50D6', scale=.2), False); rbox('skirt', 1200, 2, 12, .4, coat('d-skirt', '#F2F5FB', .4, .04), 3, (0, 188.6, ZB+6)); return s
 

@@ -12,7 +12,7 @@ def spots():
     return out, [(L(d['x'], d['y'])[0]*k, MY+L(d['x'], d['y'])[1]*k) for d in LOGO['dots']]
 def shut(f): return 100*(1-in2(ramp(f, 499, 518.5)))
 def build(F):
-    FR = list(F); cam = begin(38); late = FR[-1] > BACK-4; morning((0, -95, 0), FR=FR, sway=lambda f: 1.2*math.sin(f*.06), dist=190., win=(4, 4), leaves=80); case(FR, shut, lambda f: 1.); tools(FR); K = flowers_on(FR); ring_on_aerial(FR, K, lambda f: 10.4); g = np.random.default_rng(6); P, D = spots(); z = ZB+.95; r = 1.98
+    FR = list(F); cam = begin(38); late = FR[-1] > BACK-4; morning((0, -95, 0), FR=FR, sway=lambda f: 1.2*math.sin(f*.06), dist=190., win=(4, 4), leaves=80, shift=(-10, 4)); case(FR, shut, lambda f: 1.); tools(FR); K = flowers_on(FR); ring_on_aerial(FR, K, lambda f: 10.4); g = np.random.default_rng(6); P, D = spots(); z = ZB+.95; r = 1.98
     for i, (x, y, j) in enumerate(P):
         t0 = 349+36.*i/len(P); o = put_(K[int(g.integers(4))+(4 if i % 2 else 0)], Matrix(), name='flower'); q0 = Quaternion((1, 0, 0), g.uniform(-1, 1)); q1 = Vector((g.normal(0, .22), g.normal(0, .22), 1.)).to_track_quat('Z', 'Y') @ Quaternion((0, 0, 1), g.uniform(0, 6.28)); sc = r*(.96+.10*g.random()); M = []
         for f in FR: t = f-t0; v = clamp(-t/9.); e = v**1.7; M.append(Matrix.Translation((x*(1-.25*e)+6*math.sin(v*4+i*.2)*v, y+64*e, z+34*math.sin(math.pi*min(1, e*.8+.0))*1.+18*e+(.8*math.sin(math.pi*min(t/5., 1)) if 0 < t < 5 else 0))) @ q0.slerp(q1, 1-v).to_matrix().to_4x4() @ Matrix.Scale(sc, 4))
