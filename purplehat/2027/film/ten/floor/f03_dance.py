@@ -30,12 +30,12 @@ def build(F):
     if part == 2: T_.pop('oxford')
     home = {tile(*PLACE[k][:2]): i for i, k in enumerate(PLACE) if not (part == 2 and k == 'oxford')}; SR = slide_tracks()
     def col(i, j, f):
-        b = (f-A)/BT; n = int(math.floor(b)); u = b-n; on = (i+j+n) % 2 == 0; d = math.hypot(i, (j-1)*.8); e = math.exp(-u*1.7); far = math.exp(-max(d-1.2, 0)/1.6); c = SLEEP+TRAIL*(.95*e if on else .95*math.exp(-(u+1)*1.7))*far
-        if (i, j) in home: c = np.maximum(c, SLEEP+(WAKE*.62+TRAIL*.3)*(.55+.45*e))
+        b = (f-A)/BT; n = int(math.floor(b)); u = b-n; on = (i+j+n) % 2 == 0; d = math.hypot(i, (j-1)*.8); e = math.exp(-u*1.7); far = math.exp(-max(d-1.2, 0)/1.6); v = .95*e if on else .95*math.exp(-(u+1)*1.7); v = .40+.16*v if part == 1 else v; c = SLEEP+TRAIL*v*far
+        if (i, j) in home: c = np.maximum(c, SLEEP+(WAKE*.62+TRAIL*.3)*(.88+.12*e if part == 1 else .55+.45*e))          # close to the lens the plates only breathe, or the picture flashes
         if part == 2:
             c = c*(1-.75*ramp(f, 262, 266)) if (i, j) not in home else c*(1-.35*ramp(f, 262, 266)); x = SR[0].pose(f)['p'][0]
-            if j == -1:                                                                       # the light runs along under the sole and stays behind it
-                for g in np.arange(262, min(f, 284)+.1, 1.): p = SR[0].pose(g)['p'][0]; c = np.maximum(c, wake(f, g, g+1 if i != 0 else 1e4, 26.)) if tile(p-4, 0)[0] == i else c
+            if j == -1 and i <= 0:                                                            # the light runs ahead of the toe in a soft wave and dies away behind the heel: no plate jumps on under the lens
+                go = next((g for g in np.arange(258, 286, .5) if SR[0].pose(g)['p'][0] > T*i+30), 1e4); x = SR[0].pose(max(f, 262))['p'][0]; c = np.maximum(c, SLEEP+(wake(f, 200, go, 26.)-SLEEP)*smooth((x+125-T*i)/85.))
         return tuple(c)
     X, Y = range(-8, 9), range(-4, 9); lit = [(i, j) for i in range(-3, 3) for j in range(-1, 4)]; cam = set_up(FR, col, lit, X, Y, sh=100. if part == 2 else 60., most=10, gain=.40)
     Q = dict(trainer=1. if part < 2 else .7, oxford=.7, pump=1., sandal=.7, boot=.8)
