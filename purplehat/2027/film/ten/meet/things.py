@@ -63,13 +63,13 @@ def put_(name, me):
     """A new object that carries no light yet (lit() reads the red of its colour)."""
     o = link(bpy.data.objects.new(name, me)); o.color = (0, 0, 0, 1); return o
 # ------------------------------------------------------------------ light
-def moving(name, F, fn, r, mat, n=90, seg=10, eye=None, rig=None, bead=0.):
+def moving(name, F, fn, r, mat, n=90, seg=10, eye=None, rig=None, bead=0., tail=0.):
     """A thread that changes its way in every frame. fn(f) -> points (k, 3) or None (not there). eye(f): where the lens is; a thread stays fine however close it comes.
-    rig: (camera, {frame: its matrix}): the thread rides with the camera, so it stays a sharp line while the hall rushes past. bead: a drop of light at its tip."""
+    rig: (camera, {frame: its matrix}): the thread rides with the camera, so it stays a sharp line while the hall rushes past. bead: a drop of light at its tip. tail: so many cm at the tip get half of all points (for tight turns)."""
     S, vis = [], []
     for f in F:
         P = fn(f); ok = P is not None and len(P) > 1; vis.append(ok)
-        if ok: Q, u = along(np.asarray(P, float), .4); q = np.linspace(0, u[-1], n) if not bead else np.concatenate([np.linspace(0, max(u[-1]-2.2*bead, 0), n-12, endpoint=False), np.linspace(max(u[-1]-2.2*bead, 0), u[-1], 12)]); S.append(np.stack([np.interp(q, u, Q[:, i]) for i in range(3)], 1))
+        if ok: Q, u = along(np.asarray(P, float), .12 if tail else .4); q = np.concatenate([np.linspace(0, max(u[-1]-tail, 0), n-n//2, endpoint=False), np.linspace(max(u[-1]-tail, 0), u[-1], n//2)]) if tail else np.linspace(0, u[-1], n) if not bead else np.concatenate([np.linspace(0, max(u[-1]-2.2*bead, 0), n-12, endpoint=False), np.linspace(max(u[-1]-2.2*bead, 0), u[-1], 12)]); S.append(np.stack([np.interp(q, u, Q[:, i]) for i in range(3)], 1))
         else: S.append(None)
     good = next((s for s in S if s is not None), None)
     if good is None: return None

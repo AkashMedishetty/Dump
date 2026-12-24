@@ -141,4 +141,4 @@ def net(FR):
         a, b = g.integers(len(P0), size=2); a, b = P0[a], P0[b]; d = np.hypot(*(a-b))
         if d > 95 or d < 5 or (min(a[1], b[1]) < 215 and max(a[1], b[1]) > -30 and abs(a[0]+b[0]) < 120): continue
         c = (a+b)/2-[0, .1*d]; W_ = bez((a[0], -1.5, a[1]), (c[0], -2., c[1]), (b[0], -1.5, b[1]), n=16); t = A5+4+22*g.uniform(); lead.append((W_, t+8*np.linspace(0, 1, len(W_)), .55))
-    fibres('mark', out, r*.80, m); m2, (n2, g2) = light_mat('q-net2', FR, '#FFB84A', 2.6, '#2A5FE6'); bake_value(n2, g2, FR, [1-smooth(ramp(f, 484, 500)) for f in FR]); fibres('net', lead, .19, m2); front(FR, ms, hk, cm)
+    fibres('mark', out, r*.80, m); m2, (n2, g2) = light_mat('q-net2', FR, '#FFB84A', 2.6, '#2A5FE6'); bake_value(n2, g2, FR, [1-smooth(ramp(f, 484, 500)) for f in FR]); bake_vis(fibres('net', lead, .19, m2), FR, [f < 503 for f in FR]) if FR[-1] >= 503 else fibres('net', lead, .19, m2); front(FR, ms, hk, cm)
