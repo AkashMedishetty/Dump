@@ -5,7 +5,7 @@ from ten.meet import act
 from reels.kit import path, W as MW, DOT, RD
 A2, A4, A5 = START['m02_say'], START['m04_clink'], START['m05_mark']; BOUNCES = (4, 2)
 PX = 6.1; LC = 8.4; PZ = -(LC+HK)                                                           # the pegs stand at x = -PX and PX, z = 0; length of the cord; there the card hangs
-MARK = (0., 135., 150.)                                                                     # middle of the mark on the wall, its width
+MARK = (0., 131., 144.)                                                                     # middle of the mark on the wall, its width
 LIKE = 'old maps'
 def day(f):
     """1: the sun is up. 0: evening."""
@@ -29,7 +29,7 @@ def lanes(n=9):
     for c in DOT.values(): m = 5; a = np.linspace(0, m*2*math.pi, 60*m); r = RD*(1-1/(2*m))*a/a[-1]; dots.append(np.stack([c[0]+r*np.cos(a), c[1]+r*np.sin(a)], 1)*k+o)
     return out, dots, MW/n*k/2
 def light_mat(name, F, hex_='#FFE9C4', k=6., base='#7FA2F0'):
-    """A glass fibre. The vertex attribute 'at' holds the frame on which light arrives there, 'to' how bright it stays. Dark, it is only a fine pale line."""
+    """A glass fibre. The vertex attribute 'at' holds the frame on which light arrives there, 'to' how bright it stays. Dark, it is only a fine pale line. 71 frames later a second pulse runs along it."""
     m = principled(name, base, rough=.25, spec=.5, coat=.5); nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); N = nt.nodes.new; v = N('ShaderNodeValue'); bake_value(nt, v.outputs[0].path_from_id('default_value'), F, [float(f) for f in F]); at_ = N('ShaderNodeAttribute'); at_.attribute_name = 'at'; to = N('ShaderNodeAttribute'); to.attribute_name = 'to'
     def M(op, a, b_=None):
         q = N('ShaderNodeMath'); q.operation = op
@@ -38,7 +38,7 @@ def light_mat(name, F, hex_='#FFE9C4', k=6., base='#7FA2F0'):
             if isinstance(x, (int, float)): q.inputs[i].default_value = x
             else: nt.links.new(x, q.inputs[i])
         return q.outputs[0]
-    d = M('SUBTRACT', v.outputs[0], at_.outputs['Fac']); on = M('MINIMUM', M('MAXIMUM', d, 0.), 1.); fl = M('MULTIPLY', on, M('EXPONENT', M('MULTIPLY', d, -.22))); e = M('ADD', M('MULTIPLY', on, to.outputs['Fac']), M('MULTIPLY', fl, 1.6)); g = N('ShaderNodeValue'); g.label = 'gain'; s = M('MULTIPLY', M('MULTIPLY', e, k), g.outputs[0]); g.outputs[0].default_value = 1.; b.inputs['Emission Color'].default_value = (*lin(hex_), 1); nt.links.new(s, b.inputs['Emission Strength']); return m, (nt, g.outputs[0].path_from_id('default_value'))
+    d = M('SUBTRACT', v.outputs[0], at_.outputs['Fac']); on = M('MINIMUM', M('MAXIMUM', d, 0.), 1.); fl = M('MULTIPLY', on, M('EXPONENT', M('MULTIPLY', d, -.22))); pu = M('DIVIDE', M('SUBTRACT', d, 71.), 3.); pu = M('EXPONENT', M('MULTIPLY', M('MULTIPLY', pu, pu), -1.)); e = M('ADD', M('ADD', M('MULTIPLY', on, to.outputs['Fac']), M('MULTIPLY', fl, 1.6)), M('MULTIPLY', pu, .9)); g = N('ShaderNodeValue'); g.label = 'gain'; s = M('MULTIPLY', M('MULTIPLY', e, k), g.outputs[0]); g.outputs[0].default_value = 1.; b.inputs['Emission Color'].default_value = (*lin(hex_), 1); nt.links.new(s, b.inputs['Emission Strength']); return m, (nt, g.outputs[0].path_from_id('default_value'))
 def fibres(name, L_, r, mat, seg=6):
     """Many threads as one mesh. L_: [(points (n, 3), frames (n,), brightness)]."""
     V, Q, AT, TO, b = [], [], [], [], 0; a = np.linspace(0, 2*math.pi, seg, endpoint=False)
@@ -61,7 +61,7 @@ def thread(f):
     if f < 200: return cut_(WAY, WU, 0, head_(f))
     if f < A4-3 or f >= 380: return None
     a, l = ends(f); t = f-A4; c = smooth(ramp(t, 0, 20)); up_ = back(ramp(t, 41, 47), 1.6); go = in2(ramp(t, 47, 52))                             # it comes home, hangs its head, looks up, and it is only a hand's breadth away
-    tip = np.array([mix(26., 2.6, out3(ramp(t, -3, 20))), mix(-7., -4.4, c), mix(-20., -31.4, c)])+np.array([.5*math.sin(t*.24), 0, .35*math.sin(t*.19+1)])*(1-go); tip = tip+np.array([-.2, 0, 3.1])*up_*(1-go); tip = tip*(1-go)+l*go; sag = mix(3.4, 1.0, max(go, .5*up_)); lift = 1.5*(1-c)
+    tip = np.array([mix(26., 2.6, out3(ramp(t, -3, 20))), mix(-7., -4.4, c), mix(-20., -30.3, c)])+np.array([.5*math.sin(t*.24), 0, .35*math.sin(t*.19+1)])*(1-go); tip = tip+np.array([-.2, 0, 3.1])*up_*(1-go); tip = tip*(1-go)+l*go; sag = mix(3.4, 1.0, max(go, .5*up_)); lift = 1.5*(1-c)
     return bez(tuple(a), tuple(a*.72+tip*.28+[0, -.3, -sag+lift]), tuple(a*.3+tip*.7+[0, -.3, -sag*.86+lift*1.4]), tuple(tip), n=30)
 def tip_at(f): P = thread(f); return Vector(P[-1]) if P is not None else Vector((-6, -1, -21))
 def glow_(f):
@@ -89,7 +89,7 @@ def build(F):
     for w, nm, no in (('A', 'Arjun', 14), ('L', 'Leela', 15)):
         x = -PX if w == 'A' else PX; peg(x, 0); c = cord('cord', [loop_(LC)], .21, cm, 20); h = put_('hook', hk); b = put_('badge', badge_mesh(nm, '', no)); H = [hang(f, w) for f in FR]; bake(c, FR, [q[0] for q in H]); bake(h, FR, [q[1] for q in H]); bake(b, FR, [q[2] for q in H]); bake_value(b, 'color', FR, [warm(f, w) for f in FR], 0); WH[w] = b
         # what they like: written letter by letter
-        x0, y0, z0 = (lambda q: (q[0], q[2], q[1]))(where_like()); pen = principled('q-pen'+w, '#1448E0', rough=.5, spec=.3); e = next(n for n in pen.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); e.inputs['Emission Color'].default_value = (*lin('#FF9200'), 1); gl = [(smooth(ramp(f, 55, 57))*(1-smooth(ramp(f, 76, 86))) if w == 'A' else 0)+min(1., 1.6*warm(f, w)) for f in FR]; bake_value(pen.node_tree, e.inputs['Emission Strength'].path_from_id('default_value'), FR, [1.25*q for q in gl]); bl = lin('#1448E0'); x = x0
+        x0, y0, z0 = (lambda q: (q[0], q[2], q[1]))(where_like()); pen = principled('q-pen'+w, '#1448E0', rough=.5, spec=.3); e = next(n for n in pen.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); e.inputs['Emission Color'].default_value = (*lin('#FF9200'), 1); gl = [(smooth(ramp(f, 55, 57))*(1-smooth(ramp(f, 76, 86))) if w == 'A' else 0)+(0 if f < 200 else smooth(ramp(f-A4, 45, 47.5) if w == 'A' else ramp(f-A4, 51, 53.5))) for f in FR]; bake_value(pen.node_tree, e.inputs['Emission Strength'].path_from_id('default_value'), FR, [1.25*q for q in gl]); bl = lin('#1448E0'); x = x0
         for c in range(3): bake_value(pen.node_tree, e.inputs['Base Color'].path_from_id('default_value'), FR, [bl[c]*(1-min(q, 1)) for q in gl], c)
         for i, ch in enumerate(LIKE):
             wd = advance(ch, 1.62/TYPE_K, 'AnekLatin-ExpandedSemiBold')
@@ -107,8 +107,9 @@ def build(F):
     if f0 >= A5-8: net(FR)
     global WHERE; WHERE = dict(A=(WH['A'], (0, 0, -6)), L=(WH['L'], (0, 0, -6)), foot=(WH['A'], (0, 0, -13.4)))
     D = 75.
-    K1 = [(-3, (-.7, -D, -21.2), (-.7, 0, -21.2), 0., 50, 8.), (13, (.2, -D+1.5, -21.2), (.1, 0, -21.2), 0., 50, 8.), (36, (.4, -D+5, -21.), (.2, 0, -21.), 0., 50, 8.), (50, (-1.5, -D+8, -21.4), (-1., -2, -21.2), -.5, 50, 7.), (62, (-9.4, -47., -28.), (-6.0, -3.6, -24.), -5., 50, 6.3), (73, (-8.2, -45., -27.6), (-5.0, -3.6, -23.8), -4., 50, 6.3), (82, (-2.5, -46., -25.), (2.4, -2.6, -22.8), 2., 46, 6.3), (88, (6., -46., -23.), (14., -2.5, -21.4), 5., 42, 5.6), (95, (24., -42., -21.), (58., -4., -20.), 6., 36, 5.6)]
-    K4 = [(-3, (9., -64., -20.), (4., -3., -22.), 2.5, 50, 5.6), (14, (2.2, -73., -23.4), (.6, -3., -23.4), 0., 50, 5.6), (44, (.2, -71., -23.4), (.1, -3., -23.2), 0., 50, 5.6), (64, (0, -66., -23.4), (0, -3., -22.9), 0., 50, 5.6), (80, (-.3, -65., -23.4), (0, -3., -22.9), .4, 50, 5.6), (91, (0., -70., -22.), (0, -2., -20.5), 0., 48, 6.3), (100, (0., -190., 30.), (0, 0, 28.), 0., 42, 11.), (112, (0., -352., 86.), (0, 0, 86.), 0., 40, 16.), (124, (0, -372., 93.), (0, 0, 93.), 0., 40, 16.), (214, (0, -357., 93.), (0, 0, 93.), 0., 40, 16.), (222, (0, -352., 92.), (0, 0, 92.), 0., 40, 16.), (234, (0, -190., 18.), (0, 0, 17.), 0., 44, 11.), (243, (-.6, -86., -19.), (-.6, 0, -19.), 0., 49, 8.), (247, (-.7, -D-.6, -21.2), (-.7, 0, -21.2), 0., 50, 8.), (250, (-.7, -D, -21.2), (-.7, 0, -21.2), 0., 50, 8.)]
+    H_ = -22.6                                                                                # the middle of the picture: the cards stand high, the words have room below
+    K1 = [(-3, (-.7, -D, H_), (-.7, 0, H_), 0., 50, 8.), (13, (.2, -D+1.5, H_), (.1, 0, H_), 0., 50, 8.), (36, (.4, -D+5, H_), (.2, 0, H_), 0., 50, 8.), (50, (-1.5, -D+8, -23.2), (-1., -2, -23.), -.5, 50, 7.), (62, (-9.4, -49., -29.), (-6.0, -3.6, -26.4), -5., 50, 6.3), (73, (-8.2, -47., -28.8), (-5.0, -3.6, -26.2), -4., 50, 6.3), (82, (-2.5, -48., -27.), (2.4, -2.6, -25.), 2., 46, 6.3), (88, (6., -46., -23.8), (14., -2.5, -22.4), 5., 42, 5.6), (95, (24., -42., -21.), (58., -4., -20.), 6., 36, 5.6)]
+    K4 = [(-3, (9., -66., -21.), (4., -3., -23.), 2.5, 50, 5.6), (14, (2.2, -75., -24.6), (.6, -3., -24.6), 0., 50, 5.6), (42, (.2, -73., -24.4), (.1, -3., -24.4), 0., 50, 5.6), (55, (0, -86., -24.), (0, -3., -24.), 0., 50, 5.6), (66, (0, -76., -24.2), (0, -3., -24.2), 0., 50, 5.6), (80, (-.3, -70., -24.4), (0, -3., -24.4), .4, 50, 5.6), (89, (0., -72., -23.), (0, -2., -22.), 0., 48, 6.3), (100, (0., -190., 30.), (0, 0, 28.), 0., 42, 11.), (112, (0., -352., 86.), (0, 0, 86.), 0., 40, 16.), (124, (0, -372., 93.), (0, 0, 93.), 0., 40, 16.), (214, (0, -357., 93.), (0, 0, 93.), 0., 40, 16.), (222, (0, -352., 92.), (0, 0, 92.), 0., 40, 16.), (234, (0, -190., 18.), (0, 0, 17.), 0., 44, 11.), (243, (-.6, -86., -20.4), (-.6, 0, -20.4), 0., 49, 8.), (247, (-.7, -D-.6, H_), (-.7, 0, H_), 0., 50, 8.), (250, (-.7, -D, H_), (-.7, 0, H_), 0., 50, 8.)]
     c1, c4 = path_cam(K1), path_cam(K4)
     Cam(cam, lambda f: c1(f) if f < 200 else c4(f-A4), FR); return None, lambda f: dict(bloom=.07+.07*(eve(f) if f > 200 else 0), vig=.13, contrast=1.08, sat=1.02)
 def big(s):

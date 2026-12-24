@@ -26,7 +26,7 @@ def camera_(t):
     if t < 91: return path_cam(CK)(t)
     return path_cam(CM)(t-91)
 CK = cam_keys()
-CM = [(-15, (-3., 740., 0.), (0., 880., -10.), 6., 25, 5.6), (0, (-1., 893., -1.), (0., 960., -6.), 0., 30, 5.6), (13, (0., 900., -3.), (0., 960., -11.), 0., 40, 5.6), (30, (1., 903., -3.), (0., 960., -11.), 1., 41, 5.6), (40, (1., 896., 0.), (0., 960., -9.), 0., 38, 5.6), (56, (-4., 760., 16.), (0., 960., -2.), -4., 27, 8.), (74, (-10., 560., 34.), (0., 900., -8.), -5., 24, 11.), (91, (-14., 420., 44.), (0., 860., -16.), -3., 23, 11.), (94, (-14.5, 400., 45.), (0., 850., -16.), -3., 23, 11.)]
+CM = [(-15, (-3., 740., 0.), (0., 880., -10.), 6., 25, 5.6), (0, (-1., 893., -1.), (0., 960., -6.), 0., 30, 5.6), (13, (0., 900., -3.), (0., 960., -8.4), 0., 40, 5.6), (30, (1., 903., -3.), (0., 960., -8.4), 1., 41, 5.6), (40, (1., 896., 0.), (0., 960., -7.8), 0., 38, 5.6), (56, (-4., 760., 16.), (0., 960., -2.), -4., 27, 8.), (74, (-10., 560., 34.), (0., 900., -8.), -5., 24, 11.), (91, (-14., 420., 44.), (0., 860., -16.), -3., 23, 11.), (94, (-14.5, 400., 45.), (0., 850., -16.), -3., 23, 11.)]
 # ------------------------------------------------ the guests
 def guests():
     """[(x, y, z, turn, who)]: a loose grid, clear of the way of the lens and of the thread."""
@@ -38,13 +38,14 @@ def guests():
             if min(np.hypot(H[:, 0]-x, H[:, 1]-y)) < 19 or min(np.hypot(WP[::10, 0]-x, WP[::10, 1]-y)) < 8: continue
             if any(abs(x-h[0]*.6) < 15 and h[1]-48 < y < h[1] for h in H): continue                  # nobody stands in front of those who are asked
             if abs(x) < 24 and 872 < y < 985 or abs(x) < 15 and 985 <= y < 1040: continue
+            if any(abs(x-h[0]) < 26 and h[1] < y < h[1]+130 and z < -14 for h in H[:3]): continue          # nor under them, where the words are
             out.append((x, y, z, g.normal(0, 24)+(180 if g.uniform() < .10 else 0), int(g.integers(len(PEOPLE)))))
     return out
 def shake_(f, f0):
     """No: a shake of the head that dies away."""
     d = f-f0; return 0. if d < 0 else 34*math.exp(-d/6.)*math.sin(d*.92)
 def build(F):
-    FR = list(F); f0 = FR[len(FR)//2]; cam = begin(30); s_ = daylight(az=238, el=24, power=6., hex_='#FFE2B8', sky_hex='#6F9BFF', sky=.62, angle=.6); bake_value(s_.data, 'energy', FR, [6.*day(f)+1.3*(1-day(f)) for f in FR]); gold, cold = lin('#FFE2B8'), lin('#6E9BFF'); [bake_value(s_.data, 'color', FR, [mix(cold[c], gold[c], day(f)) for f in FR], c) for c in range(3)]; bg = bpy.context.scene.world.node_tree.nodes['Background']; bake_value(bpy.context.scene.world.node_tree, bg.inputs[1].path_from_id('default_value'), FR, [.62*day(f)+.66*(1-day(f)) for f in FR])
+    FR = list(F); f0 = FR[len(FR)//2]; cam = begin(30); s_ = daylight(az=238, el=24, power=6., hex_='#FFE2B8', sky_hex='#6F9BFF', sky=.62, angle=.6); bake_value(s_.data, 'energy', FR, [6.*day(f)+1.3*(1-day(f)) for f in FR]); gold, cold = lin('#FFE2B8'), lin('#6E9BFF'); [bake_value(s_.data, 'color', FR, [mix(cold[c], gold[c], day(f)) for f in FR], c) for c in range(3)]; bg = bpy.context.scene.world.node_tree.nodes['Background']; bake_value(bpy.context.scene.world.node_tree, bg.inputs[1].path_from_id('default_value'), FR, [.62*day(f)+.80*(1-day(f)) for f in FR])
     Cam(cam, lambda f: camera_(f-A2), FR); sc = bpy.context.scene; EYE = {}
     for f in FR: sc.frame_set(f); EYE[f] = cam.matrix_world.copy()
     room(s_); G = guests(); cm = cord_mat(); hk, hf = hook_mesh(False), hook_mesh(); ms = [badge_mesh(a, b, 20+i, False) for i, (a, b) in enumerate(PEOPLE)]
@@ -73,7 +74,7 @@ def build(F):
 def room(s_):
     """A hall painted in our blue, a pale polished floor, a white ceiling with rails; the sun falls in through tall windows."""
     bl = paper('l-bluecard', '#1F5BEA', '#1A50D6', scale=.12); X, Y0 = SIDE, -260.; O = [mesh_obj('walls', [(-X, Y0, FLOOR_), (-X, Y1, FLOOR_), (-X, Y1, CEIL), (-X, Y0, CEIL), (X, Y0, FLOOR_), (X, Y1, FLOOR_), (X, Y1, CEIL), (X, Y0, CEIL)], [(0, 1, 2, 3), (5, 4, 7, 6), (1, 5, 6, 2)], bl, False)]
-    m, k = fresh('q-floor', '#1F5BEA', rough=.12, spec=.5, coat=.5); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; K_(mix_(rng(noise(P, .05, 6, .6), .35, .65, 0, 1, True), '#2563EB', '#1A50D6'), b.inputs['Base Color']); K_(rng(noise(P, .03, 5, .6), .35, .65, .07, .22), b.inputs['Roughness']); O.append(mesh_obj('floor', [(-X, Y0, FLOOR_), (X, Y0, FLOOR_), (X, Y1, FLOOR_), (-X, Y1, FLOOR_)], [(0, 1, 2, 3)], m, False)); O.append(mesh_obj('ceiling', [(-X, Y0, CEIL), (X, Y0, CEIL), (X, Y1, CEIL), (-X, Y1, CEIL)], [(3, 2, 1, 0)], principled('q-ceil', '#1F5BEA', rough=.8), False)); oak = principled('q-rail', '#FFFFFF', rough=.4)
+    m, k = fresh('q-floor', '#1F5BEA', rough=.12, spec=.5, coat=.5); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; K_(mix_(rng(noise(P, .05, 6, .6), .35, .65, 0, 1, True), '#2563EB', '#1A50D6'), b.inputs['Base Color']); K_(rng(noise(P, .03, 5, .6), .35, .65, .03, .09), b.inputs['Roughness']); O.append(mesh_obj('floor', [(-X, Y0, FLOOR_), (X, Y0, FLOOR_), (X, Y1, FLOOR_), (-X, Y1, FLOOR_)], [(0, 1, 2, 3)], m, False)); O.append(mesh_obj('ceiling', [(-X, Y0, CEIL), (X, Y0, CEIL), (X, Y1, CEIL), (-X, Y1, CEIL)], [(3, 2, 1, 0)], principled('q-ceil', '#1F5BEA', rough=.8), False)); oak = principled('q-rail', '#FFFFFF', rough=.4)
     for i in range(9): O.append(rbox('rail', 2.6, Y1-Y0, 5., .5, oak, 1, loc=((i-4)*48., (Y1+Y0)/2, CEIL-9)))
     for o in O: o.visible_shadow = False
     d = Vector(s_['dir']); V, F = [], []; q = d.to_track_quat('-Z', 'Y').to_matrix().to_4x4()
@@ -113,4 +114,4 @@ def threads(FR, G, rig):
         P_ = np.array(G)[:, :3]; g = np.random.default_rng(2); L_ = []
         for a, b, t in couples(G):
             p, q = P_[a]+[0, -.4, -13.4], P_[b]+[0, -.4, -13.4]; d = np.linalg.norm(p-q); c = (p+q)/2+[g.normal(0, 5), g.normal(0, 5), -.10*d]; W_ = bez(tuple(p), tuple(c), tuple(q), n=16); L_.append((W_, t+6*np.linspace(0, 1, len(W_)), .8))
-        E_ = np.array([camera_(t)['loc'] for t in range(123, 183, 3)]); R_ = [float(np.clip(.0019*np.min(np.linalg.norm(W_[:, None]-E_[None], axis=2)), .06, .14)) for W_, _, _ in L_]; n_, _ = light_mat('q-net', FR, GOLD, 11., '#3F70EE'); fibres('net', L_, R_, n_); star = [(np.array([W_[len(W_)//2]+[0, 0, -.5], W_[len(W_)//2], W_[len(W_)//2]+[0, 0, .5]]), np.full(3, a_[-1]), 2.) for W_, a_, _ in L_]; fibres('star', star, .6, n_, 8)
+        E_ = np.array([camera_(t)['loc'] for t in range(123, 183, 3)]); R_ = [float(np.clip(.0019*np.min(np.linalg.norm(W_[:, None]-E_[None], axis=2)), .06, .14)) for W_, _, _ in L_]; n_, _ = light_mat('q-net', FR, GOLD, 11., '#3F70EE'); fibres('net', L_, R_, n_).visible_diffuse = False; star = [(np.array([W_[len(W_)//2]+[0, 0, -.5], W_[len(W_)//2], W_[len(W_)//2]+[0, 0, .5]]), np.full(3, a_[-1]), 2.) for W_, a_, _ in L_]; fibres('star', star, .6, n_, 8)
