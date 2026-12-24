@@ -90,12 +90,15 @@ def room_():
 def table(z=-CT, mat=None): return mesh_obj('table', [(-160, -160, z), (160, -160, z), (160, 160, z), (-160, 160, z)], [(0, 1, 2, 3)], mat or enamel(), False)
 def enamel():
     """The imposing stone of this shop: a slab of electric-blue enamel, scratched by a hundred years of metal."""
-    m, k = fresh('b-stone', '#1C55EE', rough=.32, spec=.5, coat=.25, coat_rough=.2)
+    m, k = fresh('b-stone', '#1C55EE', rough=.5, spec=.35, coat=.08, coat_rough=.35)
     if not k: return m
-    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(P, (1., .05, 1.)), 3., 5, .75); c = noise(mapping(P, (.06, 1., 1.)), 2.6, 5, .75); s = M('MAXIMUM', rng(a, .66, .70, 0, 1, True), rng(c, .67, .71, 0, 1, True)); h = noise(P, .25, 5, .6); K_(mix_(M('MULTIPLY', s, .35), mix_(rng(h, .35, .7, 0, 1, True), '#184BDC', '#2160F4'), '#8FB4FF'), b.inputs['Base Color']); K_(rng(h, .35, .7, .24, .44), b.inputs['Roughness']); K_(bump(M('SUBTRACT', M('MULTIPLY', h, .2), M('MULTIPLY', s, .3)), .2, .02), b.inputs['Normal']); return m
+    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; a = noise(mapping(P, (1., .05, 1.)), 3., 5, .75); c = noise(mapping(P, (.06, 1., 1.)), 2.6, 5, .75); s = M('MAXIMUM', rng(a, .66, .70, 0, 1, True), rng(c, .67, .71, 0, 1, True)); h = noise(P, .25, 5, .6); K_(mix_(M('MULTIPLY', s, .35), mix_(rng(h, .35, .7, 0, 1, True), '#184BDC', '#2160F4'), '#8FB4FF'), b.inputs['Base Color']); K_(rng(h, .35, .7, .42, .62), b.inputs['Roughness']); K_(bump(M('SUBTRACT', M('MULTIPLY', h, .2), M('MULTIPLY', s, .3)), .2, .02), b.inputs['Normal']); return m
 def glints(c=(0, 0, 1), k=1.):
     """What the metal mirrors: a warm strip where the sun is, a cool window, a deep blue wall."""
     x, y, z = c; area('warm', (x-26, y+20, z+15), c, 7, 9000.*k, '#FFC987', 40); area('cool', (x+16, y-20, z+24), c, 16, 5200.*k, '#EAF0FF'); a = area('blue', (x+30, y+10, z+10), c, 24, 7000.*k, '#2D6BFF'); return a
+def window_(c, k=1., front=1.):
+    """Two large panes of light for metal to look into: one high behind it, for all that faces up, one before it, for all that faces us."""
+    x, y, z = c; area('high', (x-8, y+34, z+30), c, 34, 20000.*k, '#FFF1DC', 22); front and area('before', (x-14, y-34, z+15), c, 26, 11000.*front, '#FFF4E4', 16)
 def steel(): return anodised('b-steel', '#C9CED8', rough=.24, wear=.10, scale=.5, metal=1., streak=(1, 1, 1), bump=.012)
 def brs(): return brass('b-brass', '#E2AE50', .18)
 
