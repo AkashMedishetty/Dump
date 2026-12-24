@@ -1,5 +1,5 @@
 """0-60: 2026 in white enamel on a blue wall in the morning sun. The 6 loses its hold, swings round on one bolt, falls out of the picture; a 7 swings in and locks.
-732-744: the same wall: 2027, and the 7 begins to tip: 2026 stands there again on frame 744 = 0."""
+780-792: the same wall: 2027, and the 7 begins to tip: 2026 stands there again on frame 792 = 0."""
 from ten.year27.things import *
 K_ = .1; DEP = 4.4; OFFW = 3.2                                                                 # cm to a px: a digit is 40 cm high; depth; how far it stands off the wall
 def enamel(): return principled('y-enamel', '#FBFBF9', rough=.16, coat=.9, coat_rough=.03, spec=.5)
@@ -21,7 +21,7 @@ def in7(t):
     if t < 25: return None
     u = ramp(t, 25, 36); a = -200*(1-in2(u)) if t < 36 else 9.5*math.exp(-(t-36)/3.4)*math.sin((t-36)*1.05); return a, 60*(1-out3(ramp(t, 25, 33))), 0.
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] >= 700; cam = begin(50); T_ = lambda f: f-744 if late else f; s_ = daylight(az=228, el=38, power=5.2, hex_='#FFF0DC', angle=.5); gobo(s_, (2., OFFW+DEP/2, 0.), 260, (2, 3), (62., 64.), 3.2, 40, 11, 42, (10, 8), 900.)
+    FR = list(F); late = FR[len(FR)//2] >= 700; cam = begin(50); T_ = lambda f: f-792 if late else f; s_ = daylight(az=228, el=38, power=5.2, hex_='#FFF0DC', angle=.5); gobo(s_, (2., OFFW+DEP/2, 0.), 260, (2, 3), (62., 64.), 3.2, 40, 11, 42, (10, 8), 900.)
     wall(OFFW+DEP/2, paper('y-bluewall', '#1F5BEA', '#1A50D6', scale=.10, rough=.8), 900)
     for ch, r, c in (('2', 0, 0), ('0', 0, 1), ('2', 1, 0)): p, h = digit(ch, r, c, 'd%d%d' % (r, c))
     s6, h6 = digit('6', 1, 1, 'six'); s7, h7 = digit('7', 1, 1, 'seven'); M6, V6, M7, V7 = [], [], [], []

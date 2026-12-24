@@ -20,7 +20,7 @@ const act = {
   y12_gala(t) { month('y12_gala', i => { const u = out3(ramp(t, i * .8, 10 + i * .8)); return u <= 0 ? null : { dy: 130 * (1 - u) - 7 * sin(t * .3 + i * 1.1) * ramp(t, 8, 16), a: u } }) },
   y13_planner(t) {           // the question, then who asks it
     const o = 1 - smooth(ramp(t, 32, 37)); if (o > 0) { g.save(); g.globalAlpha = o; const L_ = (s, y, a) => word(s, XL, y, 104, i => { const u = back(ramp(t, a + i * .55, a + 5 + i * .55), 1.5); return u <= 0 ? null : { sx: Math.max(.02, u), sy: Math.max(.02, u), py: 1, a: o } }); L_('Which week', 1330, 0); L_('is yours?', 1440, 6); g.restore() }
-    say('PurpleHat Events', 'S', 74, 1010, t, 43, 999); say('We compose experiences.', 'M', 50, 1088, t, 50, 999); say('@purplehatevents', 'S', 46, 1180, t, 58, 999) },
+    say('PurpleHat Events', 'S', 74, 1010, t, 40, 999); say('We compose experiences.', 'M', 50, 1088, t, 46, 999); cta(t - 68, ['Which week', 'is yours?'], { y: 440, yb: 1330, at: 16, press: 40, out: 74, btn: 'DM us your week' }) },
 };
 // The week: it rolls on with every cut
 const WK = [[60, 2], [108, 6], [156, 12], [204, 16], [252, 20], [300, 24], [348, 29], [396, 33], [444, 35], [492, 43], [540, 46], [588, 50], [638, 51], [648, 52]];

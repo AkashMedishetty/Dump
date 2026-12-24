@@ -15,9 +15,9 @@ def sink(m, c=.35):
     if z < LEV: m = m.copy(); m.translation.z = LEV-1.6*(1-math.exp(-(LEV-z)/2.2))
     return m
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] >= B; T_ = clock; cam = begin(50); s_ = daylight(az=28, el=38, power=7.4, hex_='#FFE2B4', sky_hex='#7FA8FF', sky=.55, angle=.6); golden(); wt = lambda f: f-B; leaf_gobo(s_, (-2, -6, 0), 62, F=FR, T=lambda f: 12*math.sin(2*math.pi*f/END), rows=((16.5, 0.),))
+    FR = list(F); late = FR[len(FR)//2] >= B; T_ = clock; cam = begin(50); s_ = daylight(az=38, el=38, power=9.0, hex_='#FFE2B4', sky_hex='#7FA8FF', sky=.55, angle=.6); golden(); wt = lambda f: f-B; leaf_gobo(s_, (-2, -6, 0), 62, F=FR, T=lambda f: 12*math.sin(2*math.pi*f/END), rows=((16.5, 0.),))
     cloth(); bowl(); curtain(); liq = wet('u-liquid', '#FFFFFF', 1.35, .0, .34, '#C9600F', '#FFE9CC'); pulp()
-    jm = jaggery_mat(); P = broken((8.6, 5.6, 5.0), 16, .06, 5); land = []
+    jm = jaggery_mat(); P = broken((8.6, 5.6, 5.0), 16, .05, 5); land = []
     for i, (V, Q, c) in enumerate(P):
         if late and FR[-1]-END < -46: continue
         o = fast('jag%d' % i, V, Q, jm); bake(o, FR, [sink(body(i, c, T_(f))) for f in FR])
@@ -37,8 +37,9 @@ def build(F):
         if math.hypot(x, y) > BR: continue
         for q in range(13): a_ = g.uniform(0, 6.28); v, vz, k = g.uniform(.08, .30), g.uniform(.45, 1.0), g.uniform(.06, .19); o = ball('dr', k, dj, seg=14); e = lambda f: max(0., T_(f)-t0); bake(o, FR, [Matrix.Translation((x+math.cos(a_)*(.7+v*e(f)), y+math.sin(a_)*(.7+v*e(f)), LEV+vz*e(f)-.052*e(f)**2)) @ Matrix.Diagonal((1, 1, 1.3, 1)) for f in FR], [T_(f) > t0 and LEV+vz*e(f)-.052*e(f)**2 > LEV-.1 for f in FR])
     # still water at the end; at the start it feels the pieces
-    if late: hf = lambda X, Y, t: .16*math.exp(-(t+176)/11.)*np.sin(np.hypot(X, Y)*1.9-(t+176)*.55)+.010*np.sin(X*.8+t*.10)*np.cos(Y*.6-t*.07)
-    else: hf = lambda X, Y, t: rings(X, Y, t, land)+.012*np.sin(X*.9+t*.2)*np.cos(Y*.7+t*.13)
+    small_ = lambda X, Y, t: .022*np.sin(X*.9+t*.2)*np.cos(Y*.7+t*.13)+.012*np.sin(X*.5-Y*1.9+t*.25); we = lambda t: smooth(ramp(t, -34, -6))
+    if late: hf = lambda X, Y, t: .16*math.exp(-(t+176)/11.)*np.sin(np.hypot(X, Y)*1.9-(t+176)*.55)+(1-we(t))*.010*np.sin(X*.8+t*.10)*np.cos(Y*.6-t*.07)+we(t)*small_(X, Y, t)
+    else: hf = lambda X, Y, t: rings(X, Y, t, land)+small_(X, Y, t)
     Pool(liq, FR, hf, T_)
     if late: cream(FR, T_, lambda t: (1-smooth(ramp(t, -177, -149))+.012*math.sin(t*.1), 2.2*(1-smooth(ramp(t, -179, -149)))), height=hf, width=12.8, y0=.55, there=lambda t: 1-smooth(ramp(t, -33, -17))); garnish(FR, lambda X, Y, f: hf(X, Y, T_(f)))
     # honey between the two largest pieces
@@ -48,13 +49,14 @@ def build(F):
             def th(t):
                 p, q = body(a_, P[a_][2], t).translation, body(b_, P[b_][2], t).translation; L_ = (q-p).length; u = np.linspace(0, 1, 40); s = tau(t, TAU); X = np.array([list(p.lerp(q, x)) for x in u]); X[:, 2] -= 4*u*(1-u)*(L_*.22+s*6); r = .05+.55*np.exp(-(u/.13)**2)+.55*np.exp(-((1-u)/.13)**2)+.10*np.exp(-((u-.5)/.07)**2); r *= max(.05, 1-ramp(t, 14, 26)); return rope(X, r, 14)
             S = [th(T_(f)) for f in FR]; o = fast('honey', *S[0], hm); shape_anim(o, FR, [s[0] for s in S]); bake_vis(o, FR, [T_(f) < 25 for f in FR])
-    a = area('fill', (-40, -50, 40), (0, 0, 8), 40, 5200., '#CFE0FF'); a.visible_glossy = False; area('strip', (-30, -10, 34), (0, 0, 8), 6, 2600., '#FFFFFF', 50); area('front', (6, -60, 12), (0, 0, 5), 26, 5200., '#FFD9A0', 9)
+    [sheen((x, 46, 40), (0, 0, LEV), w, 30, 11.) for x, w in ((-11, 6), (-5, 2.2))]
+    a = area('fill', (-40, -50, 40), (0, 0, 8), 40, 3000., '#FFF1DC'); a.visible_glossy = False; rm = area('rim', (12, 24, 27), (-2, -4, 14), 14, 3000., '#FFD45A', None, 70); rm.visible_glossy = False; rm.visible_camera = False; setattr(area('strip', (-30, -10, 34), (0, 0, 8), 6, 2600., '#FFFFFF', 50), 'visible_glossy', False); area('front', (6, -60, 12), (0, 0, 5), 26, 5200., '#FFD9A0', 9)
     H0 = (0, -46., 33.), (0, 0, 5.0)
     if late:
-        K = [(-178, (0, -1.2, 21.), (0, -.6, LEV), 62., 40, 9., (0, 0, LEV)), (-164, (0, -4., 38.), (0, -1.8, LEV), 16., 45, 9., (0, 0, LEV)), (-152, (0, -6., 50.5), (0, -3.6, LEV), 0., 50, 10., (0, 0, LEV)), (-90, (0, -6., 49.6), (0, -3.55, LEV), 0., 50, 10., (0, 0, LEV)), (-34, (0, -6., 48.6), (0, -3.5, LEV), 0., 50, 10., (0, 0, LEV)), (-20, (0, -34., 43.), (0, -.6, 7.0), 0., 49, 10., (-3, -4, 12.)), (-10, (0, -47.4, 34.), (-.3, -.2, 5.6), 0., 50, 10., (-3, -4, 12.)), (0, (0, -46., 32.), (0, 0, 5.4), 0., 50, 10., (-1.5, -3.5, 15.))]
-    else: K = [(-3, (0, -46.3, 32.4), (0, 0, 5.4), 0., 50, 10., (-1.5, -3.5, 15.)), (0, (0, -46., 32.), (0, 0, 5.4), 0., 50, 10., (-1.5, -3.5, 15.)), (12, (3.4, -43., 28.), (0, 0, 6.2), 1.5, 50, 10., (-1.5, -3.5, 16.)), (24, (6.6, -39., 23.), (0, 0, 6.6), 3., 50, 10., (0, -2, 15.)), (36, (6.8, -28., 17.), (.6, 0, 5.4), 5., 50, 10., (0, -1, 8.)), (50, (4.2, -15., 10.2), (0, .6, 4.6), 9., 48, 10., (0, 0, 5.3))]
+        K = [(-178, (0, -1.2, 21.), (0, -.6, LEV), 62., 40, 9., (0, 0, LEV)), (-164, (0, -4., 38.), (0, -1.8, LEV), 16., 45, 9., (0, 0, LEV)), (-152, (0, -6., 50.5), (0, -3.6, LEV), 0., 50, 10., (0, 0, LEV)), (-90, (0, -6., 49.6), (0, -3.55, LEV), 0., 50, 10., (0, 0, LEV)), (-34, (0, -6., 48.6), (0, -3.5, LEV), 0., 50, 10., (0, 0, LEV)), (-20, (0, -34., 43.), (0, -.6, 7.0), 0., 49, 10., (-3, -4, 12.)), (-10, (0, -47.4, 34.), (-.3, -.2, 5.6), 0., 50, 7., (-3, -4, 12.)), (0, (0, -46., 32.), (0, 0, 5.4), 0., 50, 6.3, (-1.5, -3.5, 15.))]
+    else: K = [(-3, (0, -46.3, 32.4), (0, 0, 5.4), 0., 50, 6.3, (-1.5, -3.5, 15.)), (0, (0, -46., 32.), (0, 0, 5.4), 0., 50, 6.3, (-1.5, -3.5, 15.)), (12, (3.4, -43., 28.), (0, 0, 6.2), 1.5, 50, 10., (-1.5, -3.5, 16.)), (24, (6.6, -39., 23.), (0, 0, 6.6), 3., 50, 10., (0, -2, 15.)), (36, (6.8, -28., 17.), (.6, 0, 5.4), 5., 50, 10., (0, -1, 8.)), (50, (4.2, -15., 10.2), (0, .6, 4.6), 9., 48, 10., (0, 0, 5.3))]
     global WHERE; WHERE = dict(centre=(bpy.data.objects['pool'], (0, 0, LEV)))
-    pc = path_cam(K); Cam(cam, lambda f: pc(T_(f)), FR); toran(cam, FR, lambda f: pc(T_(f)), T_, late); return None, lambda f: dict(bloom=.08, vig=.13, contrast=1.09, sat=1.03)
+    pc = path_cam(K); Cam(cam, lambda f: pc(T_(f)), FR); toran(cam, FR, lambda f: pc(T_(f)), T_, late); return None, lambda f: dict(bloom=.08-(.055*smooth(ramp(f, 352, 372))*(1-smooth(ramp(f, 496, 512))) if f >= B else 0.), vig=.13, contrast=1.09, sat=1.03)
 def toran(cam, FR, pose, T_, late):
     """The garland over the door hangs before the lens at the top of the picture."""
     root = garland(FR, lambda f: f, 0, 0, -26., 26., 5.2, 6.3, 2.0); D = 30.; M = []

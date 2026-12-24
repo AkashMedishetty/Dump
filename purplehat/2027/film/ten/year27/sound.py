@@ -50,10 +50,13 @@ def film():
     put_('click', (K('ui/click3', cut=.08), 662, -1, .1, -8), (K('chipLay2', semis=-5, cut=.1), 662, 1, .1, -8)); kick(662, 1); marh(662, 'A5', -1); chime(662.2, 'A4', -6, .1, 1.)
     [put_('chair', (K('chipLay%d' % (1+i % 3), semis=rnd(4), cut=.06), 664+9*u, -12, rnd(.8), -10)) for i, u in enumerate(np.sort(r.random(40)))]; whoosh(671, .35, -6, 4, 0, tail=.1); run(664, 1., ('A4', 'B4', 'C#5', 'E5', 'F#5', 'A5', 'B5', 'C#6'), -7, harp)
     hitall(676, 'D2', 'F#5', 0, True); timp(676, 'D', 1); crash(676, 0); slap(676, -2, -2); [dot(f, k, 0) for f, k in ((676, 'D'), (679, 'A'), (682, 'F'))]; chord(676, 52, ('D2', 'D3', 'A3', 'D4', 'F#4', 'A4', 'D5'), -12, .1, .8); brass(676, 24, 'D5', -10); keys(676, ('D2', 'A2', 'F#3', 'A3', 'D4'), 24, -7)
-    [marh(684+3*i, m, -7) for i, m in zip(RH, ('D5', 'F#5', 'A5', 'F#5', 'D6', 'A5'))]; [snap(f, -7, i) for i, f in enumerate((696, 720))]; [harp(f, m, -9) for f, m in ((702, 'B5'), (708, 'A5'), (714, 'F#5'), (720, 'E5'), (726, 'C#5'))]; bass(684, ((0, 'D2', 6), (8, 'G1', 3), (12, 'A1', 4)), -3)
-    # ------------------------------------------------ 732 the digits again; the 7 tips over, the 6 comes home
-    clack(732, 0, -2); slap(732, 0, -2, .2); kick(732, -1); marh(732, 'D6', -5); by(738, -8, 0, .3); put_('chair', (K('metalClick', semis=-2), 736, -4, .3, -8)); whoosh(743, .22, -10, 4, .3, tail=.05); put_('chair', (K('metalLatch', semis=2), 743.6, -2, .3, -8))
+    [marh(684+3*i, m, -7) for i, m in zip(RH, ('D5', 'F#5', 'A5', 'F#5', 'D6', 'A5'))]; [snap(f, -7, i) for i, f in enumerate((696, 720))]; bass(684, ((0, 'D2', 6), (8, 'G1', 3), (12, 'A1', 4)), -3)
+    # ------------------------------------------------ 704 the question, and one thing to do
+    chord(726, 52, ('G1', 'G2', 'D3', 'B3', 'D4', 'F#4', 'A4'), -13, .8, .8); keys(728, ('G2', 'D3', 'B3', 'F#4'), 26, -11, .6, -7); [harp(704+3*i, m, -8, -.3+.2*i) for i, m in enumerate(('A4', 'D5', 'F#5'))]; pop(720, 7, -6); marh(720, 'A5', -8)
+    put('click', (K('ui/switch7', cut=.08), 744, -3, 0, -10), (K('metalClick', semis=7, cut=.06), 744, -12, .1, -10)); chime(746, 'A4', -8, -.15, .9); marh(746, 'A5', -7); chime(749, 'D5', -6, .15, 1.2); marh(749, 'D6', -6); [snap(f, -9, k) for k, f in enumerate((732, 756))]; [harp(f, m, -10) for f, m in ((756, 'B5'), (762, 'A5'), (768, 'F#5'), (774, 'E5'))]
+    # ------------------------------------------------ 780 the digits again; the 7 tips over, the 6 comes home
+    clack(780, 0, -2); slap(780, 0, -2, .2); kick(780, -1); marh(780, 'D6', -5); by(786, -8, 0, .3); put_('chair', (K('metalClick', semis=-2), 784, -4, .3, -8)); whoosh(791, .22, -10, 4, .3, tail=.05); put_('chair', (K('metalLatch', semis=2), 791.6, -2, .3, -8))
 import glob
 CAB = [os.path.basename(p)[:-4] for p in sorted(glob.glob('/opt/phe/samples/vcsl/Idiophones/Struck Idiophones/Cabasa/*.wav'))[:4]]
-RIDE = ((0, -1), (24, -1), (36, 0), (59, 0), (60, -2), (204, -1.5), (348, -.5), (492, .5), (588, 1.5), (640, 1.5), (654, -1), (661, -1), (662, 2), (690, 1), (720, 0), (744, -1))          # frame, dB
+RIDE = ((0, -1), (24, -1), (36, 0), (59, 0), (60, -2), (204, -1.5), (348, -.5), (492, .5), (588, 1.5), (640, 1.5), (654, -1), (661, -1), (662, 2), (690, 1), (720, 0), (780, 0), (792, -1))          # frame, dB
 if __name__ == '__main__': from ten.year27.edit import END; write(film, END, RIDE, loud=-14.4, gains=dict(click=-4, drum=1, chair=0))

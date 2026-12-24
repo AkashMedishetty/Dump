@@ -33,10 +33,10 @@ const act = {
     const L = (s, a, b) => { const o = in3(ramp(t, b - 6, b)); put(s, i => { const u = out3(ramp(t, a + i * .8, a + 9 + i * .8)); return u <= 0 ? null : { dx: 130 * (1 - u) - 180 * o, dy: 40 * sin((1 - u) * 3 + i * .4) * (1 - u), r: 26 * (1 - u) - 16 * o, a: u * (1 - o) } }, 1400, 142) }; L('Six tastes.', 1, 29); L('One year.', 28, 60) },
   u08_mark(t) {                // the wish and the name; then the question they answer
     if (t < 26 || t > 146) return; const o = 1 - smooth(ramp(t, 138, 144)), line = (s, f, y, a, st) => { g.save(); g.font = f; const w = g.measureText(s).width; for (let i = 0; i < s.length; i++) { const u = ramp(t, a + i * st, a + 7 + i * st); if (u <= 0) continue; g.globalAlpha = o * u; g.fillStyle = RED; g.fillText(s[i], 540 - w / 2 + g.measureText(s.slice(0, i)).width, y + 24 * (1 - out3(u))) } g.restore() };
-    line('Ugadi Subhakankshalu.', '62px X', WISH, 26, .7); line('PurpleHat Events', '64px S', WISH + 80, 42, .6); line('We compose experiences.', '42px M', WISH + 136, 50, .5);
-    cta(t - 84, ['Who plans', 'your new year?'], { y: 402, px: 74, yb: 1198, at: 16, press: 44, out: 60 }) },
+    line('Ugadi Subhakankshalu', '62px X', WISH, 26, .7); line('PurpleHat Events', '64px S', WISH + 92, 42, .6); line('We compose experiences.', '42px M', WISH + 156, 50, .5);
+    cta(t - 84, ['Who plans', 'your new year?'], { y: 402, px: 74, yb: 1222, at: 16, press: 44, out: 60 }) },
 };
-const WISH = 942, N6 = ['u01_sweet', 'u02_sour', 'u03_salt', 'u04_bitter', 'u05_heat', 'u06_tang'];
+const WISH = 950, N6 = ['u01_sweet', 'u02_sour', 'u03_salt', 'u04_bitter', 'u05_heat', 'u06_tang'];
 function over(f, s, t) {        // the count: a digit rolls over each time a taste has gone in
   if (f < 6 || f > 380) return; const n = N6.indexOf(s) + 1, k = back(ramp(f, 6, 13), 1.6) * (1 - smooth(ramp(f, 366, 374))), hit = 1 + .08 * exp(-(t % 48) / 3) * cos(t * .8) * (f >= 48 && f < 300); g.save(); g.font = PF; const A = g.measureText('0 of 6').width, B = g.measureText('Stir well').width, W0 = n ? A : mix(A, B, s === 'u07_stir' ? out3(ramp(t, 0, 6)) : 1);
   pill(W0, k * hit, IND, (x, y) => { if (!n) { const u = s === 'u07_stir' ? out3(ramp(t, 0, 6)) : 1; if (u < 1) g.fillText('6 of 6', x, y - PH * u); g.fillText('Stir well', x, y + PH * (1 - u)); return } const u = n > 1 ? out3(ramp(t, 0, 5)) : 1; g.fillText(' of 6', x + g.measureText('0').width, y); if (u < 1) g.fillText(String(n - 1), x, y - PH * u); g.fillText(String(n), x, y + PH * (1 - u)) }); g.restore() }

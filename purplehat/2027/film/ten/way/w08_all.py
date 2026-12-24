@@ -26,7 +26,7 @@ def build(F):
         for x in hd: x = max(x, .5); S.append(np.array([(a, b, c) for c in (.1, TK) for a, b in ((-H, 0), (H, 0), (H, x), (-H, x))], float))
         o = boxes([(-H, H, 0, 1., .1, TK)], cp, 'new'); shape_anim(o, FR, S)
     # the roll: one long strip wound up, an open end in front; every frame as thick as what is left
-    sp = np.linspace(0, 1, 420); xs = np.array([-H, -65.2, -59.8, 59.8, 65.2, H]); nx = len(xs)
+    sp = np.r_[np.linspace(0, .9, 1300)[:-1], np.linspace(.9, 1, 330)]; xs = np.array([-H, -65.2, -59.8, 59.8, 65.2, H]); nx = len(xs)
     def wound(x):
         R = radius(x); turns = max(R-3., .3)/TK; r = 3.+(R-3.)*sp; th = 2*math.pi*turns*(1-sp); a = -math.pi/2-th-0.; y, z = r*np.cos(a), r*np.sin(a); return np.stack([np.tile(xs, len(sp)), np.repeat(y+x, nx), np.repeat(z+R+.3, nx)], 1)
     Q = [(i*nx+j, i*nx+j+1, (i+1)*nx+j+1, (i+1)*nx+j) for i in range(len(sp)-1) for j in range(nx-1)]; o = mesh_obj('roll', wound(hd[0]), Q, cp, True); m = o.modifiers.new('s', 'SOLIDIFY'); m.thickness = TK*.8; m.offset = 1
