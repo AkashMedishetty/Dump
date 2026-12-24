@@ -74,9 +74,18 @@ def closing(gpu):
     frames('card', 'series', out, gpu, e); K = min(int(os.environ.get('NF', 6)), NCPU)
     for _ in at_once([Q+['join', 'series', out, '%d-%d' % (96*i//K, 96*(i+1)//K)] for i in range(K)], e, out+'/join'): pass
     os.rename(out+'/jpg', out+'/film')
+def turned(mp4, n):
+    """A master from before "turn" was known here: its pictures n frames further on, those before them at its end; the sound was right already."""
+    part = mp4[:-4]+'.part.mp4'; sp.run([ffmpeg(), '-v', 'error', '-y', '-i', mp4, '-filter_complex', '[0:v]split[a][b];[a]trim=start_frame=%d,setpts=PTS-STARTPTS[c];[b]trim=end_frame=%d,setpts=PTS-STARTPTS[d];[c][d]concat[v]' % (n, n), '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-map_metadata', '0', '-movflags', '+faststart', part], check=True); os.replace(part, mp4)
+def small(mp4, x):
+    """The version for Instagram, out of the 4K master."""
+    ig = os.path.join(DONE, label(x, 'Instagram 1080x1920')+'.mp4'); sp.run([ffmpeg(), '-v', 'error', '-y', '-i', mp4, '-vf', 'scale=1080:1920:flags=lanczos+accurate_rnd', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-map_metadata', '0', '-movflags', '+faststart', ig], check=True)
 def master(film, gpu, piece=None):
     x = BY[film]; out = os.path.join(WORK, film+('-%d-%d' % piece if piece else '')); mp4 = os.path.join(DONE, label(x, '4K 2160x3840'+(' piece %d to %d' % piece if piece else ''))+'.mp4'); src = sound(x)
-    if os.path.exists(mp4): return print('there already:', mp4)
+    turn = x.get('turn', 0); mark = os.path.join(WORK, film+'-turned.txt')                   # the finished film begins at this frame, those before it follow at its end; its sound is made that way
+    if os.path.exists(mp4):
+        if turn and not piece and not os.path.exists(mark): turned(mp4, turn); small(mp4, x); open(mark, 'w').close(); print('sound and picture brought together:', mp4)
+        return print('there already:', mp4)
     if not ready(x): return print('not ready yet:', film, '(needs %s, and the finished film or its draft)' % plan(x))
     os.makedirs(out, exist_ok=True); os.makedirs(DONE, exist_ok=True); e = env(film, gpu); Q = PY+['reels/quick.py']; T = time.time()
     reel = x.get('reel', 'series'); prep = ('%s/prepare.py' if x.get('reel') else 'ten/%s/prepare.py') % film
@@ -88,7 +97,7 @@ def master(film, gpu, piece=None):
     n = p['n']; end = (x.get('end') or n) if x.get('reel') else int(sp.run(PY+['-c', "from ten import film; print(film.END)"], env={**e, 'PYTHONPATH': H}, capture_output=True, text=True, check=True).stdout.split()[-1]); A, B = piece or (0, end); n = min(n, B)
     frames(film, reel, out, gpu, e)
     K = min(int(os.environ.get('NF', 6)), NCPU); cut = lambda m, i: '%d-%d' % (A+(m-A)*i//K, A+(m-A)*(i+1)//K); print('  finishing, words, encoding', time.strftime('%H:%M'), flush=True)
-    if not piece: [shutil.rmtree(os.path.join(out, d), ignore_errors=True) for d in ('film', 'raw', 'calm', 'ending')]                                  # half finished work of an earlier start
+    if not piece: [shutil.rmtree(os.path.join(out, d), ignore_errors=True) for d in ('film', 'raw', 'calm', 'ending', 'turned')]                                  # half finished work of an earlier start
     if not os.path.isdir(out+'/film') or x.get('words') != 'none':
         for _ in at_once([Q+['join', reel, out, cut(n, i)] for i in range(K)], e, out+'/join'): pass
         words(x, out, A, B, n, K, cut, e)
@@ -99,12 +108,15 @@ def master(film, gpu, piece=None):
             if x['ending'] == 'own': sp.run(PY+['ten/%s/question.py' % film, out+'/film', out+'/ending'], env=e, check=True); shutil.rmtree(out+'/film'); os.rename(out+'/ending/out', out+'/film'); shutil.rmtree(out+'/ending')
             else: sp.run(PY+['tools/ending.py', film, 'frames', out], env=e, check=True)
             B = len(glob.glob(out+'/film/*.jpg'))
+    if turn and not piece: os.rename(out+'/film', out+'/turned'); os.mkdir(out+'/film'); [os.rename('%s/turned/%04d.jpg' % (out, (i+turn) % B), '%s/film/%04d.jpg' % (out, i)) for i in range(B)]; os.rmdir(out+'/turned'); open(mark, 'w').close()
     m = len(glob.glob(out+'/film/*.jpg'))
     if m != B-A: raise SystemExit('%d finished frames instead of %d, see %s' % (m, B-A, out))
+    q = [] if piece else [float(v) for v in re.findall(r'most flashes in a second: ([\d.]+)', sp.run(PY+['tools/flicker.py', out+'/film', str(B)], capture_output=True, text=True).stdout)]
+    if q: print('  at most %.1f flashes in a second%s' % (max(q), '' if max(q) <= 3 else ': TOO MANY (3 is the limit), tell the person'), flush=True)
     note = '%s. %s. 2160 x 3840, 24 pictures a second, rendered in 4K. PurpleHat Events, purplehatevents.in' % (x['for'], ('For '+x['date']) if x.get('date') else 'Any day'); part = mp4[:-4]+'.part.mp4'
-    sp.run([ffmpeg(), '-v', 'error', '-y', '-framerate', '24', '-start_number', str(A), '-i', out+'/film/%04d.jpg', '-ss', '%.5f' % (A/24), '-t', '%.5f' % ((B-A)/24), '-i', src, '-map', '0:v', '-map', '1:a', '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'medium'), '-crf', os.environ.get('CRF', '17'), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', *(['-c:a', 'aac', '-b:a', '320k'] if piece else ['-c:a', 'copy']), '-metadata', 'title='+x['title'], '-metadata', 'artist=PurpleHat Events', '-metadata', 'date='+(x.get('date') or '2027'), '-metadata', 'comment='+note, '-movflags', '+faststart', part], check=True); os.replace(part, mp4)
+    sp.run([ffmpeg(), '-v', 'error', '-y', '-framerate', '24', '-start_number', str(A), '-i', out+'/film/%04d.jpg', '-ss', '%.5f' % (max(0, A-turn)/24), '-t', '%.5f' % ((B-A)/24), '-i', src, '-map', '0:v', '-map', '1:a', '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'medium'), '-crf', os.environ.get('CRF', '17'), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', *(['-c:a', 'aac', '-b:a', '320k'] if piece else ['-c:a', 'copy']), '-metadata', 'title='+x['title'], '-metadata', 'artist=PurpleHat Events', '-metadata', 'date='+(x.get('date') or '2027'), '-metadata', 'comment='+note, '-movflags', '+faststart', part], check=True); os.replace(part, mp4)
     if piece: return print('done in %.1f minutes: %s' % ((time.time()-T)/60, mp4), flush=True)
-    ig = os.path.join(DONE, label(x, 'Instagram 1080x1920')+'.mp4'); sp.run([ffmpeg(), '-v', 'error', '-y', '-i', mp4, '-vf', 'scale=1080:1920:flags=lanczos+accurate_rnd', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-map_metadata', '0', '-movflags', '+faststart', ig], check=True)
+    small(mp4, x)
     own = '../ready-to-post/%s.jpg' % x['file']; big = 'cover' in x or not os.path.exists(own); shutil.copy(out+'/film/%04d.jpg' % x.get('cover', B//2) if big else own, os.path.join(DONE, label(x, 'cover')+'.jpg')); print('done in %.0f minutes, %.0f MB: %s' % ((time.time()-T)/60, os.path.getsize(mp4)/1e6, mp4), flush=True)
     if not os.environ.get('KEEP'): [shutil.rmtree(os.path.join(out, d)) for d in ('exr', 'jpg', 'words', 'film', 'raw', 'matte', 'pop') if os.path.basename(out) == film and os.path.isdir(os.path.join(out, d))]
 def check():

@@ -1,5 +1,5 @@
 {
- "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted. The first eight were made before the series: reel is their module in film/reels, words says how their words are laid on (none: they are part of the scene), end is the length when it differs from the plan.",
+ "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted. The first eight were made before the series: reel is their module in film/reels, words says how their words are laid on (none: they are part of the scene), end is the length when it differs from the plan. turn: the finished film begins at this frame of the scenes, and the frames before it follow at its end.",
  "films": [
   {
    "no": "Brand 1",
@@ -205,6 +205,7 @@
    "title": "First paper.",
    "folder": "firstpaper",
    "file": "story-first-paper",
+   "turn": 16,
    "for": "Conferences"
   },
   {

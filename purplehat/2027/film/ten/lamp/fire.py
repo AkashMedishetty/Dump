@@ -18,14 +18,14 @@ def _near(X, Y, cx, cy, n):
                 if d < b: b = d; bv = (k+u)/(n-1)
             V[i, j] = bv; D[i, j] = math.sqrt(b)
     return V, D
-def flame(px, t, seed=0., h=1., fat=.125, lean=0., sway=.05, rough=0., soot=1., blue=1., power=1., wick=1., light=4.6, low=0.):
+def flame(px, t, seed=0., h=1., fat=.125, lean=0., sway=.05, rough=0., soot=1., blue=1., power=1., wick=1., light=4.6, low=0., tip=0.):
     """One flame at the moment t (seconds). h: height against the full one; lean: how far the wind lays it down (1 = flat); sway: how much its tip wanders; rough: torn edges (a match that flares); soot: 0 leaves only the blue."""
     h = max(h, .02); s = SPAN/px; X, Y = np.meshgrid(((np.arange(px)+.5)*s-SPAN/2).astype(np.float32), (SPAN*(1-FOOT)-(np.arange(px)+.5)*s).astype(np.float32)); n = 34; v = np.linspace(0, 1, n)
     a = math.pi/2*(1-np.sign(lean)*min(abs(lean), 1.25)*.93*(1-np.exp(-v*(3.+3*abs(lean)))))+(sway*3.4*v**1.3*wob(v*.55, t*1.15, seed)); st = h/(n-1); cx = np.r_[0, np.cumsum(np.cos(a[1:])*st)]; cy = np.r_[0, np.cumsum(np.sin(a[1:])*st)]
     if rough: X = X+(rough*.09*ss(Y, .02, .5)*wob(Y*1.9+X*1.2, t*1.7, seed+3)).astype(np.float32); Y = Y+(rough*.06*wob(X*3.1+Y*.8, t*1.3, seed+5)).astype(np.float32)
-    V, D = _near(X, Y, cx.astype(np.float32), cy.astype(np.float32), n); F = fat*(.45+.55*h**.5)*(1+.10*sway/.05*.4*wob(V*.9, t*1.5, seed+1)+rough*.35*wob(V*1.7, t*2.1, seed+2)); w = F*2.02*(V+.06)**.44*np.maximum(1-V, 0)**1.08*(1+.20*np.exp(-((V-.15)/.16)**2))+.007; r = D/w
+    V, D = _near(X, Y, cx.astype(np.float32), cy.astype(np.float32), n); F = fat*(.45+.55*h**.5)*(1+.10*sway/.05*.4*wob(V*.9, t*1.5, seed+1)+rough*.35*wob(V*1.7, t*2.1, seed+2)); w = F*2.02*(V+.06)**.44*np.maximum(1-V, 0)**1.08*(1+.20*np.exp(-((V-.15)/.16)**2))+.007+.020*tip*ss(V, .55, .95); r = D/w
     e = np.clip(1-r*r, 0, 1); body = e**.85; halo = np.exp(-np.maximum(r-.8, 0)**2/.10)*(1-e)*.10*(1-V)**.4                                                                       # light through the sheath; a breath of light outside it
-    so = soot*ss(V, .06-low*.12, .40-low*.18)*(1-.42*V**1.6)*(1-.88*ss(V, .74, 1.03)); hole = 1-.80*wick*np.exp(-(r/.62)**2)*np.exp(-((V-.10)/.15)**2); k = np.clip(so*(body+halo*.6)*hole, 0, None); hot = np.clip(e*1.15-V*.55, 0, 1)[..., None]; C = np.float32([1., .47, .030])*(1-hot)+np.float32([1., .79, .24])*hot
+    so = soot*ss(V, .06-low*.12, .40-low*.18)*(1-.42*V**1.6)*(1-.88*ss(V, .74, 1.03))*(1-.75*tip*ss(V, .70, 1.0)); hole = 1-.80*wick*np.exp(-(r/.62)**2)*np.exp(-((V-.10)/.15)**2); k = np.clip(so*(body+halo*.6)*hole, 0, None); hot = np.clip(e*1.15-V*.55, 0, 1)[..., None]; C = np.float32([1., .47, .030])*(1-hot)+np.float32([1., .79, .24])*hot
     sh = np.exp(-((r-.80)/.36)**2)*(1-ss(V, .02, .40))**1.3+.42*np.exp(-(r/.95)**4)*(1-ss(V, .0, .24)); B = (blue*.30*sh*min(1., h*1.6))[..., None]*np.float32([.045, .20, 1.])                                 # the blue root
     A = light*power*k[..., None]**1.12*C+B*power**.5; A = A*(1-ss(np.abs(X), SPAN*.44, SPAN*.5)*1.)[..., None]; return np.dstack([A.astype(np.float32), np.clip(k*.30, 0, .5).astype(np.float32)])
 # ------------------------------------------------ smoke
