@@ -60,4 +60,4 @@ def film():
     # 522 through the slot, and there they lie again
     slidef = put('cards', (K('cardSlide4', semis=-2, cut=.3, fade=.1), 522, -2, 0, -11)); whoosh(533, .4, -7, 2, 0, tail=.1); put('chair', (K('metalLatch', semis=-3), 537, -3, 0, -8), (K('doorClose_4', semis=5, cut=.25, fade=.12), 541, -4, 0, -7)); put('cards', (K('cardPlace3', semis=-6, cut=.2), 545, -6, 0, -5)); riffle([(543+16*r.random(), rnd(.8), 50.) for _ in range(26)], -16, -3., 50., 'rattle', -9); [harp(f, m, -11, p) for f, m, p in ((552, 'E5', -.2), (558, 'C#5', .1), (564, 'B4', .2))]; bass(552, ((0, 'E2', 4), (4, 'G#1', 3)), -4); hat(570, -14); hat(573, -13)
 RIDE = ((0, 0), (47, 1), (48, 1), (288, 2), (309, 1), (312, 3), (352, 1), (396, 1), (420, -1), (520, -1), (545, -3), (576, -1))
-if __name__ == '__main__': from ten.brief.edit import END; write(film, END, RIDE, gains=dict(cards=2, rattle=1))
+if __name__ == '__main__': from ten.brief.edit import END; write(film, END, RIDE, gains=dict(cards=2, rattle=1), loud=-13.7)

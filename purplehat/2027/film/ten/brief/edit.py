@@ -8,3 +8,4 @@ STAMP = dict(b02_why=24, b03_who=24, b04_when=24, b05_where=10, b06_much=24, b07
 HITS = ((24, .4), (36, .5), (72, 1.0), (120, 1.0), (168, 1.0), (202, .9), (216, .5), (264, 1.0), (292, .25), (298, .3), (304, .35), (312, 1.5), (396, .9)); CALM = ((0, 6), (420, 520), (568, 576))
 STILL = ((80, 94), (128, 142), (176, 190), (222, 238), (272, 286), (330, 350), (412, 520))
 INK = dict(b01_case=0, b02_why=0, b03_who=0, b04_when=0, b05_where=0, b06_much=0, b07_press='auto', b08_mark=1, b09_in=0)
+SOFT = ((42, 72, .6),)          # the light is evened out over the cut from the case to the stick
