@@ -63,21 +63,24 @@ def put_(name, me):
     """A new object that carries no light yet (lit() reads the red of its colour)."""
     o = link(bpy.data.objects.new(name, me)); o.color = (0, 0, 0, 1); return o
 # ------------------------------------------------------------------ light
-def moving(name, F, fn, r, mat, n=90, seg=10, eye=None):
-    """A thread that changes its way in every frame. fn(f) -> points (k, 3) or None (not there). eye(f): where the lens is; a thread stays fine however close it comes."""
+def moving(name, F, fn, r, mat, n=90, seg=10, eye=None, rig=None, bead=0.):
+    """A thread that changes its way in every frame. fn(f) -> points (k, 3) or None (not there). eye(f): where the lens is; a thread stays fine however close it comes.
+    rig: (camera, {frame: its matrix}): the thread rides with the camera, so it stays a sharp line while the hall rushes past. bead: a drop of light at its tip."""
     S, vis = [], []
     for f in F:
         P = fn(f); ok = P is not None and len(P) > 1; vis.append(ok)
-        if ok: Q, u = along(np.asarray(P, float), .4); q = np.linspace(0, u[-1], n); S.append(np.stack([np.interp(q, u, Q[:, i]) for i in range(3)], 1))
+        if ok: Q, u = along(np.asarray(P, float), .4); q = np.linspace(0, u[-1], n) if not bead else np.concatenate([np.linspace(0, max(u[-1]-2.2*bead, 0), n-12, endpoint=False), np.linspace(max(u[-1]-2.2*bead, 0), u[-1], 12)]); S.append(np.stack([np.interp(q, u, Q[:, i]) for i in range(3)], 1))
         else: S.append(None)
     good = next((s for s in S if s is not None), None)
     if good is None: return None
     last = good; out = []
     for s in S: last = s if s is not None else last; out.append(last)
-    a = np.linspace(0, 2*math.pi, seg, endpoint=False); R_ = np.full(n, r); e = np.minimum(np.arange(n), np.arange(n)[::-1]); R_ = R_*np.clip(.25+e/3., 0, 1)
+    a = np.linspace(0, 2*math.pi, seg, endpoint=False); R_ = np.full(n, r); e = np.minimum(np.arange(n), np.arange(n)[::-1]); R_ = R_*np.clip(.25+e/3., 0, 1); lo = None if rig is None else {f: np.array(m.inverted()) for f, m in rig[1].items()}
     def skin(P, f):
-        rr = R_ if eye is None else np.clip(.0021*np.linalg.norm(P-np.array(eye(f)), axis=1), .02, r)*R_/r; T = np.gradient(P, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]; s = np.cross(T, [.13, .95, .28]); s /= np.maximum(np.linalg.norm(s, axis=1), 1e-9)[:, None]; w = np.cross(s, T); return (P[:, None]+rr[:, None, None]*(np.cos(a)[None, :, None]*s[:, None]+np.sin(a)[None, :, None]*w[:, None])).reshape(-1, 3)
-    V = [skin(p, f) for p, f in zip(out, F)]; Q = [(i*seg+j, i*seg+(j+1) % seg, (i+1)*seg+(j+1) % seg, (i+1)*seg+j) for i in range(n-1) for j in range(seg)]; o = mesh_obj(name, V[0], Q, mat, True); shape_anim(o, list(F), V) if len(F) > 1 else None; bake_vis(o, F, vis) if not all(vis) else None; o.visible_shadow = False; return o
+        rr = R_ if eye is None else np.clip(.0021*np.linalg.norm(P-np.array(eye(f)), axis=1), .02, r)*R_/r; e_ = np.linalg.norm(P-P[-1], axis=1); rr = np.maximum(rr, np.sqrt(np.clip(bead**2-(e_-bead)**2, 0, None))) if bead else rr; P = P if lo is None else P @ lo[f][:3, :3].T+lo[f][:3, 3]; T = np.gradient(P, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1), 1e-9)[:, None]; s = np.cross(T, [.13, .95, .28]); s /= np.maximum(np.linalg.norm(s, axis=1), 1e-9)[:, None]; w = np.cross(s, T); return (P[:, None]+rr[:, None, None]*(np.cos(a)[None, :, None]*s[:, None]+np.sin(a)[None, :, None]*w[:, None])).reshape(-1, 3)
+    V = [skin(p, f) for p, f in zip(out, F)]; Q = [(i*seg+j, i*seg+(j+1) % seg, (i+1)*seg+(j+1) % seg, (i+1)*seg+j) for i in range(n-1) for j in range(seg)]; o = mesh_obj(name, V[0], Q, mat, True); shape_anim(o, list(F), V) if len(F) > 1 else None; bake_vis(o, F, vis) if not all(vis) else None; o.visible_shadow = False
+    if rig: o.parent = rig[0]; o.cycles.use_deform_motion = False
+    return o
 def point(name, F, pos, power, hex_=FIRE, r=.8):
     """A small lamp that rides along. pos(f), power(f)."""
     d = bpy.data.lights.new(name, 'POINT'); d.color = lin(hex_); d.shadow_soft_size = r; o = link(bpy.data.objects.new(name, d)); bake(o, F, [Matrix.Translation(tuple(pos(f))) for f in F]); bake_value(d, 'energy', F, [float(power(f)) for f in F]); return o
