@@ -150,23 +150,23 @@ def density(P, m, lo, k, G):
     for i in range(len(P)):
         a, b, c = int((P[i, 0]-lo[0])*k), int((P[i, 1]-lo[1])*k), int((P[i, 2]-lo[2])*k)
         if 0 <= a < n0 and 0 <= b < n1 and 0 <= c < n2: G[a, b, c] += m[i]
-def draw(P0, P1, col, PAL, view0, view1, focal, w, h, sun, split=1e9, body=1., soft=.5, fine=.05, sun_=(1., .93, .82), sky=(.30, .42, .72), power=3.2, amb=.95, near=1., light=900, seed=5, mass=None, clump=.35):
+def draw(P0, P1, col, PAL, view0, view1, focal, w, h, sun, split=1e9, body=1., soft=.42, fine=.03, sun_=(1., .93, .82), sky=(.20, .29, .60), power=2.05, amb=.85, near=6., light=900, seed=5, mass=None, ref=2.6e6, clump=.35, cap=.10):
     """P0, P1: the grains when the shutter opens and closes; view: 4 x 4 world to lens (x right, y up, z towards the viewer); focal in pixels of a picture w x h.
     body: how thick the powder is; soft: radius in cm of the dust round a grain; fine: of the bare grain. Returns (front rgb, front open, back rgb, back open), (shadow, its frame)."""
     rng = np.random.default_rng(seed); n = len(P0); u = rng.random((n, 1), np.float32); P = P0*(1-u)+P1*u; g = rng.random(n, np.float32); bare = g < .18; rad = np.where(bare, fine*(1+2*g/.18), soft*(.45+1.1*rng.random(n, np.float32)**2)).astype(np.float32); m = np.where(bare, .5, 1.).astype(np.float32)
     if mass is not None: m = m*mass
     veil = (g > .80) & ~bare; nv = int(veil.sum()); rad[veil] *= 3.2; m[veil] *= .55; P[veil] += rng.normal(0, soft*1.5, (nv, 3)).astype(np.float32)
     # sun
-    d = np.array(sun, float); d /= np.linalg.norm(d); a = np.cross(d, (0, 0, 1.) if abs(d[2]) < .9 else (1., 0, 0)); a /= np.linalg.norm(a); b = np.cross(d, a); F = np.float32([a, b, d]); q = P@F.T; lo, hi = np.percentile(q[::50], (.2, 99.8), axis=0); mid = (lo+hi)/2; size = max((hi-lo)[:2].max()*1.12, 1.); s = light/size; x, y = (q[:, 0]-mid[0])*s+light/2, (q[:, 1]-mid[1])*s+light/2; I = np.zeros((light, light), np.float32); L = np.empty(n, np.float32); rl = np.clip(rad*s, .7, 9.); area = 1.05*(rl+1)**2/s**2; k0 = body*5.2e5/n*.010
+    d = np.array(sun, float); d /= np.linalg.norm(d); a = np.cross(d, (0, 0, 1.) if abs(d[2]) < .9 else (1., 0, 0)); a /= np.linalg.norm(a); b = np.cross(d, a); F = np.float32([a, b, d]); q = P@F.T; lo, hi = np.percentile(q[::50], (.2, 99.8), axis=0); mid = (lo+hi)/2; size = max((hi-lo)[:2].max()*1.12, 1.); s = light/size; x, y = (q[:, 0]-mid[0])*s+light/2, (q[:, 1]-mid[1])*s+light/2; I = np.zeros((light, light), np.float32); L = np.empty(n, np.float32); rl = np.clip(rad*s, .7, 9.); area = 1.05*(rl+1)**2/s**2; k0 = body*5.2e5/ref*.010
     sunlight(x, y, order(q[:, 2]), rl, (k0*m/area).astype(np.float32), I, L)
     # sky: how much powder lies round a grain
     lo3, hi3 = np.percentile(P[::50], (.1, 99.9), axis=0); k = 72/max((hi3-lo3).max(), 1.); G = np.zeros(tuple(int(v)+3 for v in (hi3-lo3)*k), np.float32); density(P, m, lo3-1/k, k, G)
     from scipy.ndimage import gaussian_filter as gf
-    D = (gf(G, 1.2)*.55+gf(G, 3.)*.9)*k0*k*k*1.5; i3 = np.clip(((P-lo3)*k+1).astype(np.int32), 0, np.array(G.shape)-1); occ = np.exp(-.55*D[i3[:, 0], i3[:, 1], i3[:, 2]])
+    D = (gf(G, 1.)*.9+gf(G, 2.6)*.9)*k0*k*k*1.5; i3 = np.clip(((P-lo3)*k+1).astype(np.int32), 0, np.array(G.shape)-1); occ = np.exp(-.55*D[i3[:, 0], i3[:, 1], i3[:, 2]])
     c = PAL[col]; t1, t2 = np.exp(-L)[:, None], np.exp(-.22*L)[:, None]; S_, K_ = np.float32(sun_)*power, np.float32(sky)*amb; deep = c**1.45
-    C = c*S_*t1*.86+deep*S_*t2*.10+(c*.6+deep*.4)*K_*(.16+.84*occ)[:, None]; C *= (1+clump*(rng.random((n, 1), np.float32)-.5)*np.where(bare, 1.6, .5)[:, None])
+    C = c*S_*t1*.86+deep*S_*t2*.10+(c*.6+deep*.4)*K_*(.10+.90*occ)[:, None]; C *= (1+clump*(rng.random((n, 1), np.float32)-.5)*np.where(bare, 1.6, .5)[:, None])
     # lens: the grain is drawn where it is on the glass at its own moment
     def pj(M, Q): M = np.float32(M); R = Q@M[:3, :3].T+M[:3, 3]; return R
-    V = pj(view0, P)*(1-u)+pj(view1, P)*u; z = -V[:, 2]; ok = z > near; V, z, C, rad, m = V[ok], z[ok], C[ok], rad[ok], m[ok]; f = focal/z; X, Y = V[:, 0]*f+w/2-.5, h/2-V[:, 1]*f-.5; rp = rad*f; r = np.clip(rp, .75*w/1080+.25, .055*w); fade = np.clip((z-near)/(near*2.5), 0, 1); al = (k0*m/(1.57*np.maximum(rp, .3)**2/f**2)*(np.maximum(rp, .3)/r)**2*fade).astype(np.float32)
+    V = pj(view0, P)*(1-u)+pj(view1, P)*u; z = -V[:, 2]; ok = z > near; V, z, C, rad, m = V[ok], z[ok], C[ok], rad[ok], m[ok]; f = focal/z; X, Y = V[:, 0]*f+w/2-.5, h/2-V[:, 1]*f-.5; rp = rad*f; r = np.where(bare[ok], np.clip(rp, .75*w/1080+.25, 1.7*w/1080+.35), np.clip(rp, .75*w/1080+.25, .055*w)); fade = np.clip((z-near)/(near*3), 0, 1)**1.5; al = (k0*m/(1.57*np.maximum(rp, .3)**2/f**2)*(np.maximum(rp, .3)/r)**2*fade); al = np.where(bare[ok], np.minimum(al, 1.2), np.minimum(al, cap)).astype(np.float32)
     A, B = np.zeros((h, w, 3), np.float32), np.zeros((h, w, 3), np.float32); T, TB = np.ones((h, w), np.float32), np.ones((h, w), np.float32); lens(X.astype(np.float32), Y.astype(np.float32), z, order(z), r.astype(np.float32), 1-np.exp(-al), C.astype(np.float32), A, T, B, TB, split)
     return (A, T, B, TB), (I, F, mid, size)
