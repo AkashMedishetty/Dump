@@ -3,7 +3,7 @@ from ten.kit import *
 from ten.allset.things import boxes, ghost, polished, plaster, nolight, link_out, sun_dir, _c, chair_mesh as seat_mesh, ring
 from ten.strike.things import obj, T3, Rx, Ry, Rz, top_mesh
 from ten.onbreak.things import cup_mesh, steam
-from ten.company.things import silver, plate_, linen
+from ten.company.things import silver, plate_, linen, window_card
 from ten.strike.things import coupe
 TZ = 75.; HX, Y0, Y1, HZ = 900., -1350., 1460., 700.
 WY = tuple(-577.+430.*i for i in range(-1, 5)); WW, WZ0, WZ1 = 290., 40., 610.              # the windows: middles, width, sill, head
@@ -92,14 +92,14 @@ def chute(ph=0., t=0.):
     """The cloth in the air: a wide dome full of wind, its rim scalloped and shivering. Its height is measured from where it will touch the edge of the table."""
     L = np.linspace(0, CR+CDROP-.8, NU+1)[1:]; T = L[-1]; V = [(0, 0, 0)]; R = T/1.62; k = .70; br = 1+.035*math.sin(t*.8+ph)
     for s in L:
-        th = s/R; r = R*math.sin(min(th, math.pi/2))*br; z = R*(math.cos(min(th, math.pi/2))-1)*k-max(0., th-math.pi/2)*R; q = clamp(s/T)**2.2; w = r+q*(5.5*np.sin(_a*12+ph)+2.*np.sin(_a*5+t*.9+ph)); sc = q*2.6*(1-np.cos(_a*12+ph+.6))+q*3.*np.sin(_a*3-t*.7+ph); V += list(zip(w*np.cos(_a), w*np.sin(_a), z+sc))
+        th = s/R; r = R*math.sin(min(th, math.pi/2))*br; z = R*(math.cos(min(th, math.pi/2))-1)*k-max(0., th-math.pi/2)*R; q = clamp(s/T)**1.5; w = r+q*(5.5*np.sin(_a*12+ph)+2.*np.sin(_a*5+t*.9+ph)+1.3*np.sin(_a*31+2*ph+s*.03)); sc = q*2.6*(1-np.cos(_a*12+ph+.6))+q*3.*np.sin(_a*3-t*.7+ph)-4.2*math.sin(math.pi*clamp(s/T)**.8)*np.abs(np.sin(_a*6+ph/2))**3; V += list(zip(w*np.cos(_a), w*np.sin(_a), z+sc))
     V = np.array(V); V[:, 2] += R*k*(1-math.cos(math.asin(min(1., (CR+2)/(R*br))))); return V
 CF = [(0, 1+i, 1+(i+1) % NA) for i in range(NA)]+[(1+j*NA+i, 1+(j+1)*NA+i, 1+(j+1)*NA+(i+1) % NA, 1+j*NA+(i+1) % NA) for j in range(NU-1) for i in range(NA)]
 def cloth_at(d, ph=0.):
     """d: frames to the moment it touches the table (negative: still in the air). Points above the middle of the table top, which is 0."""
     if d < 0: x = clamp(-d/25.); return chute(ph, d)+[16*math.sin(d*.21+ph)*min(1, -d/5.), 10*math.cos(d*.17+ph)*min(1, -d/5.), 510*x**1.12]
-    A = chute(ph, d); B = drape(1.+.5*math.exp(-d/4.)*math.sin(d*.9), math.exp(-d/5.)+.22*math.exp(-d/6.)*math.sin(d*.8), ph); rad = np.hypot(B[:, 0], B[:, 1]); s = np.r_[0, np.repeat(np.linspace(0, 1, NU+1)[1:], NA)]; u = np.array([smooth(clamp((d-3.5*(1-q))/6.)) for q in s])[:, None]; V = A*(1-u)+B*u; top = rad < CR+1; V[top, 2] = np.maximum(V[top, 2], 0.); return V
-def cloth_mat(): return linen('v-cloth', '#F9FAFD', '#EDF0F7', wrinkle=.5, crease=0.)
+    A = chute(ph, d); B = drape(1.+.5*math.exp(-d/4.)*math.sin(d*.9), math.exp(-d/5.)+.22*math.exp(-d/6.)*math.sin(d*.8), ph); rad = np.hypot(B[:, 0], B[:, 1]); s = np.r_[0, np.repeat(np.linspace(0, 1, NU+1)[1:], NA)]; u = np.array([smooth(clamp((d-3.5*(1-q))/6.)) for q in s])[:, None]; V = A*(1-u)+B*u; top = (rad < CR+1) | (np.hypot(V[:, 0], V[:, 1]) < CR+1.6); V[top, 2] = np.maximum(V[top, 2], .5); return V
+def cloth_mat(): return linen('v-cloth', '#F9FAFD', '#EDF0F7', wrinkle=1.1, crease=0., through=.30)
 def globe_kit(): return nolight(emission('v-globe', '#FFD690', 5.5))
 def lamp_mesh():
     """What stands in the middle of a dinner table: a brass stem, a warm globe."""

@@ -1,7 +1,7 @@
 """One set, one take. 0-60 coffee break in a full conference hall. 60-320 the lens goes round the cup twice, and behind it: chairs fall like dominoes and are pulled off under the curtain, round tables roll in like coins, cloths come down like parachutes, plates and glasses take their places, the stage turns, chandeliers sink, day becomes evening. 320-400 silence, one crooked fork. 400-600 a hand takes the cup, its ring writes the mark, a cloth wipes, a new cup, the conference is back."""
 from ten.changeover.things import *
 from ten.firstpaper import hands as HD
-BOUNCES = (4, 2); TREE = True; PSI0 = 5.; KC = 1.28; WHERE = {}
+BOUNCES = (3, 2); TREE = True; PSI0 = 5.; KC = 1.28; WHERE = {}
 SHOWN = (434, 562)                                                                            # between these frames the lens looks straight down: only the table is in the picture
 def T_(f): return f if f < 552 else f-600.                                                    # and there the hall is set back to the morning
 # ------------------------------------------------------------------ the lens
@@ -197,7 +197,7 @@ def hand_(FR, cupfn, top):
     away = lambda f: 1-out3(ramp(f, 398, 410)) if f < 500 else in2(ramp(f, 582, 593)); cl = lambda f: smooth(ramp(f, 405, 411)) if f < 500 else 1-smooth(ramp(f, 580, 584))
     def mt(f):
         c = cupfn(f); c = c if c is not None else Matrix.Identity(4) @ T3(60, -60, 60); a = away(f); return c @ G @ T3(20*a, -5*a, 7*math.sin(math.pi*min(1, a*1.1))*.6-1*a) @ M0
-    h = HD.Hand('guest', FR, lambda f: HD.mixp(op, pose, cl(f)), mt); h.root.parent = top; HD.sleeve('cuff', HD.cotton('v-shirt', '#FBFCFF', '#E4EAF8', 1.), (3.35, 2.75), (4.0, 3.5), L=16., y0=-.6, parent=h.root, hem=.3); HD.sleeve('sleeve', HD.cotton('v-jacket', '#1A2FA0', '#122270', .8, .85), (4.1, 3.6), (6.0, 5.6), L=46., y0=-2.4, seed=5, parent=h.root, hem=.45); bake_vis_all(h.root, FR, [(398 <= f < 431) or (562 < f < 594) for f in FR])
+    h = HD.Hand('guest', FR, lambda f: HD.mixp(op, pose, cl(f)), mt, look=('#8E6650', '#BB937D', '#6B4B3B')); h.root.parent = top; HD.sleeve('cuff', HD.cotton('v-shirt', '#FBFCFF', '#E4EAF8', 1.), (3.35, 2.75), (4.0, 3.5), L=16., y0=-.6, parent=h.root, hem=.3); HD.sleeve('sleeve', HD.cotton('v-jacket', '#1A2FA0', '#122270', .8, .85), (4.1, 3.6), (6.0, 5.6), L=46., y0=-2.4, seed=5, parent=h.root, hem=.45); bake_vis_all(h.root, FR, [(398 <= f < 431) or (562 < f < 594) for f in FR])
 def bake_vis_all(r, FR, v):
     for o in r.children_recursive: bake_vis(o, FR, v)
 def wiper(FR, top):
@@ -210,7 +210,11 @@ def table_(FR):
     for f in FR: last = L_[f] if L_[f] is not None else last or Matrix.Identity(4); C.append(last)
     bake(c, FR, C); ob = link(bpy.data.objects.new('cup', cup_mesh(level=5.25, seg=128)), c); ob.matrix_basis = Rz(HANG) @ Matrix.Scale(KC, 4); bake_vis(ob, FR, [L_[f] is not None for f in FR])
     s = steam(FR, (0, 0, 6.4), 19., 3, 4, .75, lambda f: (1-ramp(f, 408, 414)) if f < 500 else smooth(ramp(f, 576, 590)), 6.); s.parent = top
-    for me, w in ((silver('fork'), fork_way), (silver('knife'), knife_way)): obj(me, FR, lambda f: w(f) if 197 < f < 573 else None, top)
+    for me, w in ((silver('fork'), fork_way), (silver('knife'), knife_way)):
+        o = obj(me, FR, lambda f: w(f) if 197 < f < 573 else None, top)
+        if o: o.modifiers.new('s', 'SUBSURF').render_levels = 2
+    for x, y, q in ((-150, 60, 5.), (120, -120, 2.2)): c_ = window_card((x, y, TZ+95), (0, 0, TZ), 90, 120, q, '#FFF3DC'); bake_vis(c_, FR, [426 < f < 560 for f in FR])          # bright windows for the silver, only while the lens looks straight down
+    k_ = area('fill', (0, 0, 0), (0, 0, 1), 42, 1.5e4, '#F2F6FF'); k_.visible_glossy = False; bake(k_, FR, [(lambda k: Matrix.LocRotScale(Vector(k['loc'])+Vector(k['up'])*30, (CUPC-Vector(k['loc'])-Vector(k['up'])*30).to_track_quat('-Z', 'Y'), Vector((1, 1, 1))))(lens(f)) for f in FR]); bake_value(k_.data, 'energy', FR, [1.5e4*(1-.7*smooth(ramp(f, 420, 440))*(1-smooth(ramp(f, 560, 576)))) for f in FR])          # a soft light goes with the lens, so the cup never turns grey
     mark_(FR, top); hand_(FR, lambda f: L_.get(f, lift_(f)), top); wiper(FR, top); return top
 def build(F):
     FR = list(F); TT = [T_(f) for f in FR]; cam = begin(24); cam.data.clip_start = 2.; Q = [mood(f) for f in FR]; light(FR, Q); shell(FR, Q, door); hall_ = not (min(FR) > SHOWN[0] and max(FR) < SHOWN[1]); each = None; table_(FR)
