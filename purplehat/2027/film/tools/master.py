@@ -10,6 +10,7 @@ Settings (environment): CPU=1 leaves the graphics card alone, N=<workers>, M4=<s
 import sys, os, json, re, shutil, subprocess as sp, time, glob
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(H); sys.path.insert(0, H); PY = [sys.executable, '-W', 'ignore']; FILMS = json.load(open(H+'/../films.json', encoding='utf-8'))['films']; BY = {x['folder']: x for x in FILMS}
 PHE = os.path.abspath('/opt/phe'); WORK = os.environ.get('PHE_WORK', PHE+'/work/master'); DONE = os.environ.get('MASTERS', os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K')); NCPU = os.cpu_count() or 4
+ORDER = 'year27 inn hi call lookup lamp way touch firstpaper dot1 wall handled clicker allset company dot2 mark app pivot name cup cable ugadi chairs switch dot3 onbreak dot4 waveback dot5 ganesh bathukamma dot6 strike dot7 line room film twoam committee miccheck season'.split()                 # as they are posted
 def ffmpeg():
     if shutil.which('ffmpeg'): return 'ffmpeg'
     try: import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
@@ -23,7 +24,7 @@ def room_for_two():
     try: return int(sp.run(['nvidia-smi', '--query-gpu=memory.total', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.split()[0]) >= 10000
     except (OSError, ValueError, IndexError): return False
 def label(x, kind='4K 2160x3840'): return re.sub(r'\s+', ' ', re.sub(r'[\\/:*?"<>|]', '', 'PurpleHat 2027 - %s - %s - %s - %s' % (x['no'], x['title'].rstrip('.?'), x['for'], kind))).strip()
-def env(film, gpu): return {**os.environ, 'FILM': film, 'PCT': '200', 'OUT': '2160', 'PYTHON': sys.executable, 'PYTHONUTF8': '1', 'NODE_PATH': os.environ.get('NODE_PATH', PHE+'/fonts/node_modules'), **({'GPU': '1', 'THREADS': str(max(2, NCPU//2)), 'M4': os.environ.get('M4', '1.0')} if gpu else {'THREADS': '1', 'M4': os.environ.get('M4', '.34')})}
+def env(film, gpu): return {**os.environ, **BY.get(film, {}).get('env', {}), 'FILM': film, 'PCT': '200', 'OUT': '2160', 'PYTHON': sys.executable, 'PYTHONUTF8': '1', 'NODE_PATH': os.environ.get('NODE_PATH', PHE+'/fonts/node_modules'), **({'GPU': '1', 'THREADS': str(max(2, NCPU//2)), 'M4': os.environ.get('M4', '1.0')} if gpu else {'THREADS': '1', 'M4': os.environ.get('M4', '.34')})}
 def at_once(cmds, e, log, tries=3):
     """Runs the commands side by side; one that fails is started again."""
     P = [[c, None, 0, i] for i, c in enumerate(cmds)]
@@ -54,6 +55,25 @@ def words(x, out, A, B, n, K, cut, e):
     if soft and (A, B) == (0, n): sp.run(PY+['line/calm.py', out+'/film', out+'/calm', ','.join('%d-%d' % tuple(q[:2]) for q in soft), str(max(q[2] for q in soft))], env={**e, 'WORDS': out+'/words'}, check=True); os.rename(out+'/film', out+'/raw'); os.rename(out+'/calm', out+'/film')
     if kind == 'line' and (A, B) == (0, x['end']):                                                # two places flash more than three times a second without this
         sp.run(PY+['line/calm.py', out+'/film', out+'/calm', '46-104,246-296', '.75'], env=e, check=True); os.rename(out+'/film', out+'/raw'); os.rename(out+'/calm', out+'/film')
+def frames(film, reel, out, gpu, e):
+    """Renders what is missing of a plan."""
+    Q = PY+['reels/quick.py']; need = len(json.load(open(out+'/plan.json'))['spp'])
+    have = lambda: len(glob.glob(out+'/exr/*.json'))
+    for d in glob.glob(out+'/lock/*'): os.rmdir(d)                                              # left behind by workers that were switched off
+    N = int(os.environ.get('N', (1+room_for_two()) if gpu else NCPU)); print('%s: %d of %d frames there, %d workers on %s' % (film, have(), need, N, gpu or 'the processor'), flush=True); t0, h0, t1 = time.time(), have(), 0
+    if have() < need:
+        for _ in at_once([Q+['render', reel, out]]*N, {**e, 'BLOCK': '8', 'HOURS': '96'}, out+'/render'):
+            if time.time()-t1 > 60 and have() > h0: t1 = time.time(); r = (t1-t0)/(have()-h0); print('  %s %d of %d frames, %.1f s a frame, about %.0f minutes to go' % (time.strftime('%H:%M'), have(), need, r, (need-have())*r/60), flush=True)
+    if have() < need: raise SystemExit('%d frames are missing, see %s/render-*.log' % (need-have(), out))
+def closing(gpu):
+    """The shared closing shot of the short reels (ten/card/): rendered once, without its words."""
+    out = os.path.join(WORK, 'card'); e = env('card', gpu); Q = PY+['reels/quick.py']
+    if len(glob.glob(out+'/film/*.jpg')) == 96: return
+    os.makedirs(out, exist_ok=True); shutil.rmtree(out+'/film', ignore_errors=True)
+    if not os.path.exists(out+'/plan.json'): sp.run(Q+['master', 'series', 'ten/card/plan.json', out], env=e, check=True)
+    frames('card', 'series', out, gpu, e); K = min(int(os.environ.get('NF', 6)), NCPU)
+    for _ in at_once([Q+['join', 'series', out, '%d-%d' % (96*i//K, 96*(i+1)//K)] for i in range(K)], e, out+'/join'): pass
+    os.rename(out+'/jpg', out+'/film')
 def master(film, gpu, piece=None):
     x = BY[film]; out = os.path.join(WORK, film+('-%d-%d' % piece if piece else '')); mp4 = os.path.join(DONE, label(x, '4K 2160x3840'+(' piece %d to %d' % piece if piece else ''))+'.mp4'); src = sound(x)
     if os.path.exists(mp4): return print('there already:', mp4)
@@ -65,18 +85,20 @@ def master(film, gpu, piece=None):
     p = json.load(open(out+'/plan.json'))
     if piece:                                                                                   # only the rendered frames this piece needs
         K = sorted(map(int, p['spp'])); lo, hi = max(k for k in K if k <= piece[0]), min([k for k in K if k >= piece[1]-1] or [K[-1]]); p['spp'] = {k: v for k, v in p['spp'].items() if lo <= int(k) <= hi}; json.dump(p, open(out+'/plan.json', 'w'))
-    n, need = p['n'], len(p['spp']); end = (x.get('end') or n) if x.get('reel') else int(sp.run(PY+['-c', "from ten import film; print(film.END)"], env={**e, 'PYTHONPATH': H}, capture_output=True, text=True, check=True).stdout.split()[-1]); A, B = piece or (0, end); n = min(n, B)
-    have = lambda: len(glob.glob(out+'/exr/*.json'))
-    for d in glob.glob(out+'/lock/*'): os.rmdir(d)                                              # left behind by workers that were switched off
-    N = int(os.environ.get('N', (1+room_for_two()) if gpu else NCPU)); print('%s: %d of %d frames there, %d workers on %s' % (film, have(), need, N, gpu or 'the processor'), flush=True); t0, h0, t1 = time.time(), have(), 0
-    if have() < need:
-        for _ in at_once([Q+['render', reel, out]]*N, {**e, 'BLOCK': '8', 'HOURS': '96'}, out+'/render'):
-            if time.time()-t1 > 60 and have() > h0: t1 = time.time(); r = (t1-t0)/(have()-h0); print('  %s %d of %d frames, %.1f s a frame, about %.0f minutes to go' % (time.strftime('%H:%M'), have(), need, r, (need-have())*r/60), flush=True)
-    if have() < need: raise SystemExit('%d frames are missing, see %s/render-*.log' % (need-have(), out))
+    n = p['n']; end = (x.get('end') or n) if x.get('reel') else int(sp.run(PY+['-c', "from ten import film; print(film.END)"], env={**e, 'PYTHONPATH': H}, capture_output=True, text=True, check=True).stdout.split()[-1]); A, B = piece or (0, end); n = min(n, B)
+    frames(film, reel, out, gpu, e)
     K = min(int(os.environ.get('NF', 6)), NCPU); cut = lambda m, i: '%d-%d' % (A+(m-A)*i//K, A+(m-A)*(i+1)//K); print('  finishing, words, encoding', time.strftime('%H:%M'), flush=True)
+    if not piece: [shutil.rmtree(os.path.join(out, d), ignore_errors=True) for d in ('film', 'raw', 'calm', 'ending')]                                  # half finished work of an earlier start
     if not os.path.isdir(out+'/film') or x.get('words') != 'none':
         for _ in at_once([Q+['join', reel, out, cut(n, i)] for i in range(K)], e, out+'/join'): pass
         words(x, out, A, B, n, K, cut, e)
+    if not piece:
+        for r, k in x.get('calm', ()): sp.run(PY+['line/calm.py', out+'/film', out+'/calm', r, str(k)], env=e, check=True); shutil.rmtree(out+'/film'); os.rename(out+'/calm', out+'/film')          # places that flash more than three times a second
+        if x.get('ending'):                                                                     # the question and the button, for the films from before ten/CTA.md
+            if x['ending'] == 'card': closing(gpu)
+            if x['ending'] == 'own': sp.run(PY+['ten/%s/question.py' % film, out+'/film', out+'/ending'], env=e, check=True); shutil.rmtree(out+'/film'); os.rename(out+'/ending/out', out+'/film'); shutil.rmtree(out+'/ending')
+            else: sp.run(PY+['tools/ending.py', film, 'frames', out], env=e, check=True)
+            B = len(glob.glob(out+'/film/*.jpg'))
     m = len(glob.glob(out+'/film/*.jpg'))
     if m != B-A: raise SystemExit('%d finished frames instead of %d, see %s' % (m, B-A, out))
     note = '%s. %s. 2160 x 3840, 24 pictures a second, rendered in 4K. PurpleHat Events, purplehatevents.in' % (x['for'], ('For '+x['date']) if x.get('date') else 'Any day'); part = mp4[:-4]+'.part.mp4'
@@ -102,4 +124,6 @@ if __name__ == '__main__':
             t = time.time(); r = sp.run(PY+['ten/run.py', 'all', str(f), str(f+1), '200', '8' if g else '3', o], env=env(a[1], g), capture_output=True, text=True); print(f, '%.0f s with start-up;' % (time.time()-t), next((l for l in r.stdout.splitlines() if 'a frame' in l), r.stderr[-1500:]), q)
     elif a[0] == 'piece': master(a[1], g, tuple(map(int, '-'.join(a[2:]).split('-'))))
     else:
-        for f in ([x['folder'] for x in FILMS if ready(x)] if a[0] == 'all' else a): master(f, g)
+        for f in ([f for f in ORDER+[x['folder'] for x in FILMS if x['folder'] not in ORDER] if ready(BY[f])] if a[0] == 'all' else a):
+            try: master(f, g)
+            except (SystemExit, sp.CalledProcessError, OSError, AssertionError) as x: print('STOPPED', f, str(x)[:400], flush=True)                            # go on with the next one; the same command again picks this one up

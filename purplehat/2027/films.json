@@ -9,7 +9,8 @@
    "for": "Everything we do",
    "reel": "line",
    "end": 760,
-   "words": "line"
+   "words": "line",
+   "ending": "hold"
   },
   {
    "no": "Brand 2",
@@ -19,7 +20,14 @@
    "for": "A memory test",
    "reel": "film",
    "words": "none",
-   "cover": 30
+   "cover": 30,
+   "ending": "hold",
+   "calm": [
+    [
+     "26-112,196-226",
+     0.6
+    ]
+   ]
   },
   {
    "no": "Brand 3",
@@ -29,7 +37,8 @@
    "for": "All services",
    "reel": "room",
    "words": "room",
-   "cover": 34
+   "cover": 34,
+   "ending": "hold"
   },
   {
    "no": "Reel 1",
@@ -39,7 +48,18 @@
    "for": "Memory game",
    "reel": "name",
    "words": "none",
-   "cover": 24
+   "cover": 24,
+   "ending": "card",
+   "calm": [
+    [
+     "58-118",
+     0.85
+    ],
+    [
+     "60-116",
+     0.8
+    ]
+   ]
   },
   {
    "no": "Reel 2",
@@ -49,7 +69,8 @@
    "for": "Memory game",
    "reel": "cup",
    "words": "none",
-   "cover": 30
+   "cover": 30,
+   "ending": "card"
   },
   {
    "no": "Reel 3",
@@ -59,7 +80,14 @@
    "for": "Memory game",
    "reel": "cable",
    "words": "none",
-   "cover": 24
+   "cover": 24,
+   "ending": "card",
+   "calm": [
+    [
+     "60-96",
+     0.5
+    ]
+   ]
   },
   {
    "no": "Reel 4",
@@ -69,7 +97,8 @@
    "for": "Memory game",
    "reel": "chairs",
    "words": "none",
-   "cover": 36
+   "cover": 36,
+   "ending": "card"
   },
   {
    "no": "Reel 5",
@@ -79,7 +108,8 @@
    "for": "Memory game",
    "reel": "switch",
    "words": "none",
-   "cover": 24
+   "cover": 24,
+   "ending": "card"
   },
   {
    "no": "Service 01",
@@ -87,7 +117,8 @@
    "folder": "inn",
    "file": "inn-youre-in",
    "for": "On-site registration",
-   "cover": 566
+   "cover": 566,
+   "ending": "hold"
   },
   {
    "no": "Service 02",
@@ -95,7 +126,8 @@
    "folder": "call",
    "file": "call-give-us-a-call",
    "for": "Conferences and PCO",
-   "cover": 20
+   "cover": 20,
+   "ending": "hold"
   },
   {
    "no": "Service 03",
@@ -130,7 +162,8 @@
    "title": "All set.",
    "folder": "allset",
    "file": "allset-all-set",
-   "for": "Stage, light and LED"
+   "for": "Stage, light and LED",
+   "ending": "own"
   },
   {
    "no": "Service 08",
@@ -421,12 +454,46 @@
    "for": "How to brief us"
   },
   {
-   "no": "Year 2027-12-24",
+   "no": "Season 2026-12-24",
    "title": "Lanyards on holiday.",
    "folder": "season",
-   "file": "2027-12-24-lanyards-on-holiday",
-   "date": "2027-12-24",
-   "for": "Season's greetings"
+   "file": "2026-12-24-lanyards-on-holiday",
+   "date": "2026-12-24",
+   "for": "Season's greetings",
+   "env": {
+    "YEAR": "2026"
+   }
+  },
+  {
+   "no": "Sitcom 1",
+   "title": "The clicker.",
+   "folder": "clicker",
+   "file": "sitcom-the-clicker",
+   "for": "Event management",
+   "cover": 384
+  },
+  {
+   "no": "Sitcom 2",
+   "title": "Pivot.",
+   "folder": "pivot",
+   "file": "sitcom-pivot",
+   "for": "Event management",
+   "cover": 118
+  },
+  {
+   "no": "Sitcom 3",
+   "title": "On a break.",
+   "folder": "onbreak",
+   "file": "sitcom-on-a-break",
+   "for": "Conferences",
+   "cover": 470
+  },
+  {
+   "no": "Story 7",
+   "title": "Invisible.",
+   "folder": "invisible",
+   "file": "story-invisible",
+   "for": "Event management"
   }
  ]
 }

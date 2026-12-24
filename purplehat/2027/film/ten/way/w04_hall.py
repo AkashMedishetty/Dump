@@ -44,4 +44,4 @@ def build(F):
     gap = glow('y-gap', '#FFF3DC', FR, lambda f: 3.+9.*ramp(T_(f), OPEN, OPEN+6)); mesh_obj('day', [(-1500, L_+420, -300), (1500, L_+420, -300), (1500, L_+420, 900), (-1500, L_+420, 900)], [(0, 1, 2, 3)], gap, False).visible_diffuse = False; a = area('sun', (0, L_+160, 190), (0, L_-900, 60), 180, 1., '#FFE9C8', 220); a.visible_glossy = False; bake_value(a.data, 'energy', FR, [1.+4.5e6*ramp(T_(f), OPEN, OPEN+7) for f in FR])
     def fn(f):
         t = T_(f); y = Y(t); return dict(loc=(3*math.sin(t*.12), y, 128), at=(0, y+1500, 131), roll=360*smooth(ramp(t, 0, 50)), lens=float(spline(t, [(-3, 15.), (6, 19.), (56, 20.), (69, 22.)])), fstop=11., focus=700.)
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.12+.3*in2(ramp(T_(f), OPEN, 64)), thr=1.1, vig=.15*(1-ramp(T_(f), 54, 62)), contrast=1.08, sat=1.02, ev=.12+1.7*in3(ramp(T_(f), 55, 65.5)))
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.12+.3*in2(ramp(T_(f), OPEN, 64)), thr=1.1, vig=.15*(1-ramp(T_(f), 54, 62)), contrast=1.14, sat=1.02, ev=.52+1.6*in3(ramp(T_(f), 55, 65.5)))
