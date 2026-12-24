@@ -18,3 +18,6 @@ def w1():
     c = begin(28); evening(); mesh_obj('g', [(-600, -400, 0), (600, -400, 0), (600, 600, 0), (-600, 600, 0)], [(0, 1, 2, 3)], principled('gg', '#5070B0', rough=.4), False); doorlight((-300, -200, 200), (0, 0, 120), 500000., 80)
     for i, d in enumerate(women()): o = link(bpy.data.objects.new('w', d)); o.location = ((i-2)*62, 0, HEAD); r = bonam('b%d' % i, False, i); r.location = ((i-2)*62, 0, HEAD+1.6)
     return dict(loc=(-60, -420, 190), at=(0, 0, 120), lens=36, fstop=11, focus=(0, 0, 100))
+
+def w2():
+    k = w1(); return dict(k, loc=(-20, -170, 175), at=(0, 0, 118), lens=36)
