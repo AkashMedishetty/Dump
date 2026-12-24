@@ -114,7 +114,7 @@ def bed(k, s, z, mat, inset=.1, n=120, m=24, off=0.):
     tt = np.linspace(0, math.pi, n); x = s.x0+(1-np.cos(tt))/2*s.L; c = s.cur['c'](tt); a, b = np.maximum(s.cur['wm'](tt)-inset, 0), np.maximum(s.cur['wl'](tt)-inset, 0); v = np.linspace(-1, 1, m); X = np.repeat(x[:, None], m, 1); Y = c[:, None]+np.where(v > 0, a[:, None], b[:, None])*v; V = np.stack([X, Y, z(X, v[None])], -1); k.add(V, grid(n, m, flip=True), mat, np.stack([X, Y], -1)); return V
 def put_mark(k, M, W, f, mat, id_=0):
     """The mark, W cm wide, laid on anything: f(a, b) says where a point of it lies."""
-    for V, F, kind in M: V = np.asarray(V)*W; k.add(np.array([f(a, b) for a, b in V]), [t for q in F for t in ([q] if len(q) == 3 else [(q[0], q[i], q[i+1]) for i in range(1, len(q)-1)])], mat, a=np.full(len(V), -5.-id_))
+    for V, F, kind in M: V = np.asarray(V)*W; k.add(np.array([f(a, b) for a, b in V]), [t for q in F for t in ([q] if len(q) == 3 else [(q[0], q[i], q[i+1]) for i in range(1, len(q)-1)])], mat, a=np.full(len(V), -100.-id_))
 def heel_block(k, s, x1, top, bot, off, mat, layers=1, front=.5, taper=.0):
     """A stacked heel under the back of the sole."""
     P, N = outline(s, n=300); m = P[:, 0] < x1; i = np.nonzero(m)[0]; a = i[i < 299]; b = i[i >= 299]; Q = np.vstack([(P+N*off)[b], (P+N*off)[a]]); p, q = Q[-1], Q[0]; t = np.linspace(0, 1, 24)[1:-1, None]; fr = p+(q-p)*t; fr[:, 0] -= front*np.sin(np.pi*t[:, 0]); Q = np.vstack([Q, fr]); c = Q.mean(0); hs = []

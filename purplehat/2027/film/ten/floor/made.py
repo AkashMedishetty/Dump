@@ -61,8 +61,8 @@ def fast(name, V, F, mats, MI, uv=None, rest=None, panel=None):
 def lefty(D):
     """The left shoe is the right one in a mirror, but nobody prints a mark back to front."""
     D = dict(D); V, A = D['V'], D['A']; W = V*[1, -1, 1]
-    for i in np.unique(A[(A < -4.5) & (A > -8.5)]): m = A == i; c = (V[m, 1].min()+V[m, 1].max())/2; W[m, 1] = V[m, 1]-2*c
-    F = D['F']; f = np.where(F[:, 3:] < 0, F[:, [2, 1, 0, 3]], F[:, ::-1]); mk = (A < -4.5) & (A > -8.5); q = mk[np.maximum(F[:, 0], 0)]; D['F'] = np.where(q[:, None], F, f); D['V'] = W; D['C'] = D['C']*[1, -1, 1]; return D
+    for i in np.unique(A[A < -90]): m = A == i; c = (V[m, 1].min()+V[m, 1].max())/2; W[m, 1] = V[m, 1]-2*c
+    F = D['F']; f = np.where(F[:, 3:] < 0, F[:, [2, 1, 0, 3]], F[:, ::-1]); mk = A < -90; q = mk[np.maximum(F[:, 0], 0)]; D['F'] = np.where(q[:, None], F, f); D['V'] = W; D['C'] = D['C']*[1, -1, 1]; return D
 class Shoe:
     """A shoe that follows a track over the frames F. f0: the frame at which its shot begins (the laces are at rest a little before)."""
     def __init__(s, kind, tr, F, f0, left=False, q=1., vis=None):
