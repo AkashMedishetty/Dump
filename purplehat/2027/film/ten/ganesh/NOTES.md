@@ -1,6 +1,8 @@
 # First, this.: where it stands
 
-Branch `claude/film-ganesh-first-this`. Sheet `look/draft.jpg`, draft with sound `look/draft.mp4`.
+Branch `claude/film-ganesh-first-this`. **Finished.** Film and cover: `ready-to-post/2027-09-03-first-this.mp4` and `.jpg` (frame 284). Sheet `look/final.jpg`; the draft stays in `look/draft.*`.
+
+**Measured:** 504 frames, 21.0 s, 1080 x 1920, 24.4 MB; -14.4 LUFS, peak -2.4 dBFS; at most 1.5 flashes in a second; the camera runs through the loop without a jump (6, 5, 5, 4 px a frame at half size). The sound was judged by numbers only, not by ear.
 
 **The muggu** (`kolam.py`) is mathematically right: one closed line, 47.1 m long, round 251 dots; every dot is ringed on all sides. It is mirrored left and right but for a single gate: round an empty middle a fully mirrored pattern can never be one line, so that gate joins two loops into one. `python ten/ganesh/kolam.py` prints the check.
 
