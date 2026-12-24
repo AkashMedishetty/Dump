@@ -1,6 +1,7 @@
 """One set, one take. 0-60 coffee break in a full conference hall. 60-320 the lens goes round the cup twice, and behind it: chairs fall like dominoes and are pulled off under the curtain, round tables roll in like coins, cloths come down like parachutes, plates and glasses take their places, the stage turns, chandeliers sink, day becomes evening. 320-400 silence, one crooked fork. 400-600 a hand takes the cup, its ring writes the mark, a cloth wipes, a new cup, the conference is back."""
 from ten.changeover.things import *
 from ten.firstpaper import hands as HD
+import functools
 BOUNCES = (3, 2); TREE = True; PSI0 = 5.; KC = 1.28; WHERE = {}
 SHOWN = (434, 562)                                                                            # between these frames the lens looks straight down: only the table is in the picture
 def T_(f): return f if f < 552 else f-600.                                                    # and there the hall is set back to the morning
@@ -179,12 +180,25 @@ def milk(FR):
     x = M('SUBTRACT', M('MULTIPLY', s.outputs[0], c), M('MULTIPLY', s.outputs[1], s_)); t, mx = N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'); K(M('GREATER_THAN', x, v.outputs[0]), mx.inputs[0]); K(t.outputs[0], mx.inputs[1]); K(src, mx.inputs[2]); K(mx.outputs[0], o.inputs['Surface']); return m
 def nodes_(m): return next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
 RR = 2.15*KC
+@functools.lru_cache(1)
+def ways_(ids):
+    """For every stroke: its piece of the ring, the way over the table, the stroke. Who gets which piece, and from which end a stroke is written, is chosen so that the ways bend as little as possible."""
+    from scipy.optimize import linear_sum_assignment
+    n = len(ids); best = None
+    def way(a0, sg, st, m):
+        a1 = a0+sg*(2*math.pi/n-.06); ar = np.array([(RR*math.cos(a), RR*math.sin(a)) for a in np.linspace(a0, a1, 30)]); tan = sg*np.array([-math.sin(a1), math.cos(a1)]); d0 = st[1]-st[0]; d0 = d0/np.linalg.norm(d0); p0, p3 = ar[-1], st[0]; k = np.linalg.norm(p3-p0)*m+.6; u = np.linspace(0, 1, 60)[:, None]; bz = (1-u)**3*p0+3*(1-u)**2*u*(p0+tan*k)+3*(1-u)*u*u*(p3-d0*k)+u**3*p3; d = np.diff(bz, axis=0); l = np.linalg.norm(d, axis=1)+1e-9; t = np.unwrap(np.arctan2(d[:, 1], d[:, 0])); c = np.abs(np.diff(t))/((l[1:]+l[:-1])/2); q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(np.vstack([ar, bz[1:-1], st]), axis=0), axis=1))]
+        return float((c**2*(l[1:]+l[:-1])/2).sum())+.12*l.sum()+(40. if c.max() > 1.6 else 0.)+30.*max(0., float(np.abs(bz[:, 0]).max())-10.), (np.vstack([ar, bz[1:-1], st]), q[29], q[88], q[-1])
+    for sg in (-1, 1):
+        for ph in np.arange(0, 72, 12):
+            W = [[min((way(math.radians(ph)+2*math.pi*j/n, sg, st, m) for st in (S, S[::-1]) for m in (.35, .55, .8, 1.1)), key=lambda w: w[0]) for j in range(n)] for S in (np.array([Lp(*p) for p in stroke(i)['pts']]) for i in ids)]; C = np.array([[w[0] for w in r] for r in W]); i, j = linear_sum_assignment(C); c = C[i, j].sum()
+            if best is None or c < best[0]: best = (c, [W[a][b][1] for a, b in zip(i, j)])
+    return best[1]
 def mark_(FR, top):
     """The ring under the cup breaks into five pieces; each runs off and writes one stroke. Three drops follow."""
     if max(FR) < 408 or min(FR) > 574: return
-    ml = milk(FR); r1 = LOGO['w']/2*KW; ids = [('P', 1.55, 0.), ('h-stem', 1.95, 3.), ('h-arch', -1.2, 5.), ('E-top', .75, 4.), ('E-bowl', .05, 7.)]; n = len(ids); a_ = math.radians(100)
-    for i, (id_, arc, dl) in enumerate(ids):
-        st = np.array([Lp(*p) for p in stroke(id_)['pts']]); a0 = a_-2*math.pi*i/n; a1 = a_-2*math.pi*(i+1)/n; ar = np.array([(RR*math.cos(a), RR*math.sin(a)) for a in np.linspace(a0+.0, a1-.06, 30)]); tan = np.array([math.sin(a1), -math.cos(a1)]); d0 = st[1]-st[0]; d0 /= np.linalg.norm(d0); p0, p3 = ar[-1], st[0]; k = np.linalg.norm(p3-p0)*.42+1.; u = np.linspace(0, 1, 60)[:, None]; bz = (1-u)**3*p0+3*(1-u)**2*u*(p0+tan*k)+3*(1-u)*u*u*(p3-d0*k)+u**3*p3; P2 = np.vstack([ar, bz[1:-1], st]); P = np.c_[P2, np.zeros(len(P2))]; q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P2, axis=0), axis=1))]; La, Lb, Le = q[29], q[29+59], q[-1]
+    ml = milk(FR); r1 = LOGO['w']/2*KW; ids = [('P', 0.), ('h-stem', 3.), ('h-arch', 5.), ('E-top', 4.), ('E-bowl', 7.)]
+    for (id_, dl), (P2, La, Lb, Le) in zip(ids, ways_(tuple(i for i, _ in ids))):
+        P = np.c_[P2, np.zeros(len(P2))]
         h = lambda f, dl=dl, La=La, Le=Le: mix(La, Le, smooth(ramp(f, 420+dl*.6, 437+dl*.5))); tl = lambda f, dl=dl, Lb=Lb: Lb*smooth(ramp(f, 424+dl*.6, 440+dl*.5)); wd = lambda s_, La=La, Lb=Lb: .20+(r1-.20)*np.clip((np.asarray(s_)-La)/(Lb-La), 0, 1)**1.5
         L_ = Line('ink-'+id_, P, wd, ml, FR, h, tl, flat=.42, seg=18, step=.22, parent=top); bake_vis(L_.o, FR, [f >= 408 for f in FR])
     for d, t0 in zip(LOGO['dots'], (444, 447, 450)):
