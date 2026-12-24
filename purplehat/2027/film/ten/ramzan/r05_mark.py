@@ -47,7 +47,7 @@ def build(F):
     # the lamps, each with a clock of its own
     LM = lamp_meshes(FR, 1., True)
     for i, (x, y, t0, big) in enumerate(LP):
-        on = (lambda f, t0=t0: smooth(ramp(T_(f), t0, t0+5))*(1+.5*math.exp(-max(0, T_(f)-t0-3)/7.))) if i else (lambda f: 1.); s = 1.55 if big else 1.; e = empty('lamp', (x, y, LZ+(30 if big else 0))); e.scale = (s, s, s); own = [inst(me, (0, 0, 0), 'lamp', .3*i, e) for me in LM]; [bake_value(o, 'color', FR, [on(f) for f in FR]) for o in own]
+        on = (lambda f, t0=t0: smooth(ramp(T_(f), t0, t0+5))*(1+.5*math.exp(-max(0, T_(f)-t0-3)/7.))) if i else (lambda f: 1.); s = 1.55 if big else 1.; e = empty('lamp', (x, y, LZ+(30 if big else 0))); e.scale = (s, s, s); own = [inst(me, (0, 0, 0), 'lamp', .3*i, e) for me in LM[:3]]; [bake_value(o, 'color', FR, [on(f) for f in FR]) for o in own]
         shine((x, y, LZ+(28 if big else -1.)), FR, lambda f, on=on, big=big: (330000. if big else 165000.)*on(f), 5.)
     s = sun('moon', (.45, -.5, -.74), 1.15, '#8FB2FF', .30); d = Vector((.45, -.5, -.74)).normalized(); s_ = dict(dir=tuple(d)); o, M_, q = jaali(s_, (0, 0, ZF), 9500, 620., 92., (20, 26), 3000, 8.); bake(o, FR, [Matrix.Translation(q.to_3x3() @ Vector((1.1*T_(f), .5*T_(f), 0))) @ M_ for f in FR]); o.visible_diffuse = False
     Cam(cam, pose, FR); return None, lambda f: dict(bloom=.13, vig=.12, contrast=1.04, sat=1.05)
