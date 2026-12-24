@@ -18,19 +18,21 @@ def water_mat(F, rings):
     if not rings: return m
     k = (None,)+tuple(node_kit(m)); b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; t = wave_time(m, k, F, 256., 34., 1700.); s = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['Object'], s.inputs[0]); r = M('SQRT', M('ADD', M('MULTIPLY', s.outputs[0], s.outputs[0]), M('MULTIPLY', s.outputs[1], s.outputs[1])))
     env = M('MULTIPLY', M('GREATER_THAN', t, 0.), M('EXPONENT', M('MULTIPLY', M('MAXIMUM', t, 0.), -1/26.))); go = rng(M('SUBTRACT', M('MULTIPLY', t, .62), M('SUBTRACT', 3.7, r)), 0., .8, 0, 1, True); h = M('MULTIPLY', M('MULTIPLY', M('SINE', M('ADD', M('MULTIPLY', r, 4.6), M('MULTIPLY', t, 1.05))), .034), M('MULTIPLY', env, go)); q = N('ShaderNodeBump'); q.inputs['Strength'].default_value = 1.; q.inputs['Distance'].default_value = 1.; K_(h, q.inputs['Height']); K_(q.outputs[0], m.node_tree.nodes[m['bsdf']].inputs['Normal']); return m
-def lit_mat(name, hex_, k, F, base=0., stars=False):
+def lit_mat(name, hex_, k, F, base=0., stars=False, own=False):
     """Gives light from the moment the wave has come past the lamp."""
     if not stars: m = emission(name, hex_, k); K = (None,)+tuple(node_kit(m)); e = next(q for q in m.node_tree.nodes if q.type == 'EMISSION').inputs[1]
     else: m = brass(name, '#E3AC4C', .20); K = (None,)+tuple(node_kit(m)); e = nodes(m).inputs['Emission Strength']; nodes(m).inputs['Emission Color'].default_value = (*lin(hex_), 1)
-    b, N, K_, M, rng, *_ = K; t = wave_time(m, K, F, 258., 44., 1500.); u = M('MULTIPLY', M('MULTIPLY', rng(t, 0., 4., 0, 1, True), M('ADD', 1., M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MAXIMUM', t, 0.), -.22)), .7))), k); u = M('ADD', u, base)
+    b, N, K_, M, rng, *_ = K; t = wave_time(m, K, F, 258., 44., 1500.); u = M('MULTIPLY', M('MULTIPLY', rng(t, 0., 4., 0, 1, True), M('ADD', 1., M('MULTIPLY', M('EXPONENT', M('MULTIPLY', M('MAXIMUM', t, 0.), -.22)), .7))), k); 
+    if own: oc = N('ShaderNodeSeparateColor'); K_(N('ShaderNodeObjectInfo').outputs['Color'], oc.inputs[0]); u = M('MULTIPLY', oc.outputs[0], k)          # every lamp has its own clock: the red of its object colour
+    u = M('ADD', u, base)
     if stars:
-        s = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['Object'], s.inputs[0]); x, y, z = s.outputs; n = 14.; w = M('MULTIPLY', M('ADD', M('DIVIDE', M('ARCTAN2', y, x), 2*math.pi), .5), n); rr = M('SQRT', M('ADD', M('MULTIPLY', x, x), M('MULTIPLY', y, y))); v = M('DIVIDE', M('SUBTRACT', z, 1.2), 4.2); fu, fv = M('SUBTRACT', M('FRACT', w), .5), M('SUBTRACT', M('FRACT', v), .5); a1, a2 = M('ABSOLUTE', fu), M('ABSOLUTE', fv); sq = M('MAXIMUM', a1, a2); di = M('MULTIPLY', M('ADD', a1, a2), .7071); star = M('LESS_THAN', M('MINIMUM', sq, di), .24); ok = M('MULTIPLY', M('GREATER_THAN', z, 1.2), M('LESS_THAN', z, 9.5)); u = M('MULTIPLY', u, M('MULTIPLY', star, ok))
+        s = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['Object'], s.inputs[0]); x, y, z = s.outputs; n = 14.; w = M('MULTIPLY', M('ADD', M('DIVIDE', M('ARCTAN2', y, x), 2*math.pi), .5), n); rr = M('SQRT', M('ADD', M('MULTIPLY', x, x), M('MULTIPLY', y, y))); v = M('DIVIDE', M('SUBTRACT', z, 1.2), 4.2); fu, fv = M('SUBTRACT', M('FRACT', w), .5), M('SUBTRACT', M('FRACT', v), .5); a1, a2 = M('ABSOLUTE', fu), M('ABSOLUTE', fv); sq = M('MAXIMUM', a1, a2); di = M('MULTIPLY', M('ADD', a1, a2), .7071); star = M('LESS_THAN', M('MINIMUM', sq, di), .24); ok = M('MULTIPLY', M('GREATER_THAN', z, 1.2), M('LESS_THAN', z, 11.4)); u = M('MULTIPLY', u, M('ADD', M('MULTIPLY', star, ok), .028))
         bc = nodes(m).inputs['Base Color']; hole = M('MULTIPLY', star, ok); mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; K_(hole, mx.inputs['Factor']); src = bc.links[0].from_socket if bc.links else None; K_(src, mx.inputs[6]) if src else setattr(mx.inputs[6], 'default_value', bc.default_value[:]); mx.inputs[7].default_value = (*lin('#3A2208'), 1); K_(mx.outputs[2], bc)
     K_(u, e); m.cycles.emission_sampling = 'NONE'; return m
-def lamp_meshes(F, k=1.):
+def lamp_meshes(F, k=1., own=False):
     """A pierced brass shade with a milk-glass globe under it, on a thin rod."""
     sh = [(13.8, 0), (14., .25), (13.9, .5), (13.4, 3.), (12.2, 6.2), (10., 9.2), (6.8, 11.4), (3.0, 12.6), (1.9, 13.2), (1.6, 15.), (.9, 15.6), (0, 15.7)]; ins = [(13.8, 0), (13.6, .4), (13.1, 3.), (11.9, 6.), (9.7, 8.9), (6.6, 11.), (0, 12.2)]
-    a = turned_('shade', sh, lit_mat('r-pierced', '#FFC772', 9.*k, F, 0., True), 96); b = turned_('inside', ins, lit_mat('r-inside', '#FFB75A', 1.6*k, F, .02), 64); c = turned_('globe', [(4.6*math.sin(t), 4.6-4.6*math.cos(t)-1.2) for t in np.linspace(0, math.pi, 20)], lit_mat('r-globe', '#FFDDA0', 16.*k, F, .10), 32); d = turned_('cord', [(.28, 15.5), (.28, 480.)], rubber('r-cord', '#14204E'), 10); L_ = [a, b, c, d]; me = [o.data for o in L_]; [bpy.data.objects.remove(o) for o in L_]; return me
+    a = turned_('shade', sh, lit_mat('r-pierced', '#FFC772', 9.*k, F, 0., True, own), 96); b = turned_('inside', ins, lit_mat('r-inside', '#FFB75A', 1.6*k, F, .02, False, own), 64); c = turned_('globe', [(4.6*math.sin(t), 4.6-4.6*math.cos(t)-1.2) for t in np.linspace(0, math.pi, 20)], lit_mat('r-globe', '#FFDDA0', 16.*k, F, .10, False, own), 32); d = turned_('cord', [(.28, 15.5), (.28, 480.)], rubber('r-cord', '#14204E'), 10); L_ = [a, b, c, d]; me = [o.data for o in L_]; [bpy.data.objects.remove(o) for o in L_]; return me
 def chair_mesh():
     """A light wooden chair with a round back, seat towards -x."""
     P = []
@@ -75,7 +77,7 @@ def hall_(F, sun_el, sun_k, fill, dusk, tab_k=lambda f: 1., creep=lambda f: (0, 
     def turn(f): e = math.radians(sun_el(f)); d = Vector((-math.cos(az)*math.cos(e), -math.sin(az)*math.cos(e), -math.sin(e))); return d.to_track_quat('-Z', 'Y').to_matrix().to_4x4()
     if any(sun_k(f) > .002 for f in FR): bake(s, FR, [turn(f) for f in FR]); bake_value(s.data, 'energy', FR, [15.*sun_k(f) for f in FR])
     else: bpy.data.objects.remove(s)
-    white = cotton('r-cloth', '#F4F1EA', '#E2DED6', 1.7, .85, 0.); ru = runner_mat(); ya, yb = -160., seat(NS)+10
+    white = cotton('r-cloth', '#F4F1EA', '#E2DED6', 1.7, .85, 0.); ru = runner_mat(); ya, yb = -420., seat(NS)+10
     mesh_obj('top', [(-HW, ya, 0), (HW, ya, 0), (HW, yb, 0), (-HW, yb, 0)], [(0, 1, 2, 3)], white, False); ys = np.arange(ya, yb, 40.); xs = np.array([-21.5, -21.3, -20.6, 20.6, 21.3, 21.5]); zs = np.array([.02, .14, .17, .17, .14, .02]); grid_obj('runner', np.stack([np.broadcast_to(xs, (len(ys), 6)), np.broadcast_to(ys[:, None], (len(ys), 6)), np.broadcast_to(zs, (len(ys), 6))], -1), ru, False)
     for x in (-19.2, 19.2): ribbon('hem', [(x, ya), (x, yb)], .55, principled('r-thread', '#F4F1EA', rough=.7), .19)
     skirt(-HW, ya, 2600, white, 1); skirt(HW, ya, 2600, white, 2)

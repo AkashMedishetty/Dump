@@ -8,3 +8,5 @@ HITS = ((256, .30),); CALM = ((214, 256), (356, 512))
 INK = {s: 0 for s, a, b in CUTS}
 STILL = ((200, 256), (400, 492))
 LOOK = dict(clean=1.)
+HALO = 1.35
+SOFT = ((318, 346, .5),)
