@@ -27,7 +27,7 @@ def LENS(last):
         d = Vector((math.cos(y)*math.cos(p), math.sin(y)*math.cos(p), -math.sin(p))); up = Vector((math.cos(y)*math.sin(p), math.sin(y)*math.sin(p), math.cos(p))); return dict(loc=tuple(T-d*D), at=tuple(T), up=tuple(up), roll=0., lens=mix(q['lens'], 35., e), fstop=8., focus=D)
     return fn
 def build(F):
-    FR = list(F); cam = begin(34); cam.data.clip_end = 120000; m_ = FR[len(FR)//2]; s = daylight(az=AZ(m_), el=EL(m_), power=7.5, hex_='#FFE4B4', angle=.6); bake(s, FR, [sun_dir(f).to_track_quat('-Z', 'Y').to_matrix().to_4x4() for f in FR]); s['dir'] = tuple(sun_dir(m_)); dawn(s); a_, b_ = plan_(); last = b_[int(np.argmin(np.hypot(b_[:, 0]-PM(426.24, 147.09)[0], b_[:, 1]-PM(426.24, 147.09)[1])))]; fn = LENS(last); P = {f: fn(f) for f in FR}; H = {f: P[f]['loc'][2] for f in FR}; thick = lambda f: (1-smooth(ramp(H[f], 500, 2600)))
+    FR = list(F); cam = begin(34); cam.data.clip_end = 120000; m_ = FR[len(FR)//2]; bpy.context.scene.render.motion_blur_shutter = .26 if 172 <= m_ < 300 else .5; s = daylight(az=AZ(m_), el=EL(m_), power=7.5, hex_='#FFE4B4', angle=.6); bake(s, FR, [sun_dir(f).to_track_quat('-Z', 'Y').to_matrix().to_4x4() for f in FR]); s['dir'] = tuple(sun_dir(m_)); dawn(s); a_, b_ = plan_(); last = b_[int(np.argmin(np.hypot(b_[:, 0]-PM(426.24, 147.09)[0], b_[:, 1]-PM(426.24, 147.09)[1])))]; fn = LENS(last); P = {f: fn(f) for f in FR}; H = {f: P[f]['loc'][2] for f in FR}; thick = lambda f: (1-smooth(ramp(H[f], 500, 2600)))
     tf = turf(trail=trails(glide, a_, b_) if FR[-1] >= 304 else None, F=FR); hazed(tf, s, 5200., FR, thick); gm, dm = grass_mat(), dew_mat(); hazed(gm, s, 5200., FR, thick); mesh_obj('ground', [(-60000, -60000, 0), (60000, -60000, 0), (60000, 60000, 0), (-60000, 60000, 0)], [(0, 1, 2, 3)], tf, False); trees(s)
     sward(FR, P, H)
     if FR[-1] >= 330: cloud(s, FR, 410., lambda f: smooth(ramp(f, 332, 366)))
@@ -40,4 +40,4 @@ def build(F):
             Chair(me, FR, base, None if FR[0] > op+12 else op)
         elif i == 2: Chair(me, FR, lambda f: on(a_[2][0], a_[2][1], a_[2][2]+168*(1-back(ramp(f, 155, 165), 1.2))), op)
         else: Chair(me, FR, on(*a[:3]), None if FR[0] > op+12 else op, rise=8. if i < 3 else 7.)
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10, vig=.14, contrast=1.10, sat=1.07, ev=.22*smooth(ramp(f, 335, 365))-.25*smooth(ramp(f, 474, 486)))
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10, vig=.14, contrast=1.10, sat=1.07, ev=.34*smooth(ramp(f, 335, 365))-.25*smooth(ramp(f, 474, 486)))
