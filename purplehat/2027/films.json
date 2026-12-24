@@ -1,5 +1,5 @@
 {
- "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted. The first eight were made before the series: reel is their module in film/reels, words says how their words are laid on (none: they are part of the scene), end is the length when it differs from the plan. turn: the finished film begins at this frame of the scenes, and the frames before it follow at its end.",
+ "about": "Every film of 2027 with its label. no: series and number, title, folder: where its code is (film/ten/<folder>), file: its name in ready-to-post, for: the service or the occasion, date: when it is meant to be posted. The first eight were made before the series: reel is their module in film/reels, words says how their words are laid on (none: they are part of the scene), end is the length when it differs from the plan. turn: the finished film begins at this frame of the scenes, and the frames before it follow at its end. edition, pictures, sound: raised by one when the film, its frames or only its sound were changed later, so that a 4K master or frames from before are made again (tools/master.py).",
  "films": [
   {
    "no": "Brand 1",
@@ -249,6 +249,7 @@
    "no": "Year 2027-01-29",
    "title": "Dot study 1, Staircase",
    "folder": "dot1",
+   "sound": 2,
    "file": "2027-01-29-dot-study-1-staircase",
    "date": "2027-01-29",
    "for": "Dot studies",
@@ -290,6 +291,8 @@
    "no": "Year 2027-04-02",
    "title": "Six tastes, one year.",
    "folder": "ugadi",
+   "edition": 2,
+   "pictures": 2,
    "file": "2027-04-02-six-tastes",
    "date": "2027-04-02",
    "for": "Ugadi"
@@ -394,6 +397,7 @@
    "no": "Year 2027-09-03",
    "title": "First, this.",
    "folder": "ganesh",
+   "sound": 2,
    "file": "2027-09-03-first-this",
    "date": "2027-09-03",
    "for": "Ganesh Chaturthi"
@@ -469,6 +473,7 @@
    "no": "Sitcom 1",
    "title": "The clicker.",
    "folder": "clicker",
+   "edition": 2,
    "file": "sitcom-the-clicker",
    "for": "Event management",
    "cover": 384
@@ -477,6 +482,7 @@
    "no": "Sitcom 2",
    "title": "Pivot.",
    "folder": "pivot",
+   "edition": 2,
    "file": "sitcom-pivot",
    "for": "Event management",
    "cover": 118
@@ -485,6 +491,8 @@
    "no": "Sitcom 3",
    "title": "On a break.",
    "folder": "onbreak",
+   "edition": 2,
+   "pictures": 2,
    "file": "sitcom-on-a-break",
    "for": "Conferences",
    "cover": 470

@@ -77,17 +77,26 @@ def closing(gpu):
 def turned(mp4, n):
     """A master from before "turn" was known here: its pictures n frames further on, those before them at its end; the sound was right already."""
     part = mp4[:-4]+'.part.mp4'; sp.run([ffmpeg(), '-v', 'error', '-y', '-i', mp4, '-filter_complex', '[0:v]split[a][b];[a]trim=start_frame=%d,setpts=PTS-STARTPTS[c];[b]trim=end_frame=%d,setpts=PTS-STARTPTS[d];[c][d]concat[v]' % (n, n), '-map', '[v]', '-map', '0:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-map_metadata', '0', '-movflags', '+faststart', part], check=True); os.replace(part, mp4)
+def resound(mp4, src):
+    """A master from the time when only the draft's sound was there: the finished film's sound goes in, the picture stays as it is."""
+    part = mp4[:-4]+'.part.mp4'; sp.run([ffmpeg(), '-v', 'error', '-y', '-i', mp4, '-i', src, '-map', '0:v', '-map', '1:a', '-c', 'copy', '-map_metadata', '0', '-movflags', '+faststart', part], check=True); os.replace(part, mp4)
 def small(mp4, x):
     """The version for Instagram, out of the 4K master."""
     ig = os.path.join(DONE, label(x, 'Instagram 1080x1920')+'.mp4'); sp.run([ffmpeg(), '-v', 'error', '-y', '-i', mp4, '-vf', 'scale=1080:1920:flags=lanczos+accurate_rnd', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-map_metadata', '0', '-movflags', '+faststart', ig], check=True)
 def master(film, gpu, piece=None):
     x = BY[film]; out = os.path.join(WORK, film+('-%d-%d' % piece if piece else '')); mp4 = os.path.join(DONE, label(x, '4K 2160x3840'+(' piece %d to %d' % piece if piece else ''))+'.mp4'); src = sound(x)
     turn = x.get('turn', 0); mark = os.path.join(WORK, film+'-turned.txt')                   # the finished film begins at this frame, those before it follow at its end; its sound is made that way
-    if os.path.exists(mp4):
+    made = os.path.join(WORK, film+'-made.json'); was = json.load(open(made)) if os.path.exists(made) else {}; old = lambda k: not piece and was.get(k, 1) < x.get(k, 1)                    # a film that was changed later has a higher number in films.json: "edition" (make it again) or "sound" (only its sound)
+    def note_made(): os.makedirs(WORK, exist_ok=True); json.dump({k: x.get(k, 1) for k in ('edition', 'sound')}, open(made, 'w'))
+    if os.path.exists(mp4) and old('edition'): print('changed since its master was made, so it is made again:', film, flush=True)
+    elif os.path.exists(mp4):
         if turn and not piece and not os.path.exists(mark): turned(mp4, turn); small(mp4, x); open(mark, 'w').close(); print('sound and picture brought together:', mp4)
+        if old('sound') and src: resound(mp4, src); small(mp4, x); note_made(); print('the finished sound put in:', mp4)
         return print('there already:', mp4)
     if not ready(x): return print('not ready yet:', film, '(needs %s, and the finished film or its draft)' % plan(x))
-    os.makedirs(out, exist_ok=True); os.makedirs(DONE, exist_ok=True); e = env(film, gpu); Q = PY+['reels/quick.py']; T = time.time()
+    seen = out+'/pictures.txt'                                                                   # "pictures" in films.json: frames of an older version are not used
+    if os.path.isdir(out) and (int(open(seen).read()) if os.path.exists(seen) else 1) < x.get('pictures', 1): glob.glob(out+'/exr/*') and print('  the frames there are from an older version of the film, they are rendered again', flush=True); shutil.rmtree(out)
+    os.makedirs(out, exist_ok=True); os.makedirs(DONE, exist_ok=True); open(seen, 'w').write(str(x.get('pictures', 1))); e = env(film, gpu); Q = PY+['reels/quick.py']; T = time.time()
     reel = x.get('reel', 'series'); prep = ('%s/prepare.py' if x.get('reel') else 'ten/%s/prepare.py') % film
     if os.path.exists(prep): sp.run(PY+[prep], env={**e, 'PYTHONPATH': H}, check=True)      # simulations and pictures the sets load
     if not os.path.exists(out+'/plan.json'): sp.run(Q+['master', reel, plan(x), out], env=e, check=True)
@@ -116,7 +125,7 @@ def master(film, gpu, piece=None):
     note = '%s. %s. 2160 x 3840, 24 pictures a second, rendered in 4K. PurpleHat Events, purplehatevents.in' % (x['for'], ('For '+x['date']) if x.get('date') else 'Any day'); part = mp4[:-4]+'.part.mp4'
     sp.run([ffmpeg(), '-v', 'error', '-y', '-framerate', '24', '-start_number', str(A), '-i', out+'/film/%04d.jpg', '-ss', '%.5f' % (max(0, A-turn)/24), '-t', '%.5f' % ((B-A)/24), '-i', src, '-map', '0:v', '-map', '1:a', '-vf', 'scale=in_range=full:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p', '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'medium'), '-crf', os.environ.get('CRF', '17'), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', *(['-c:a', 'aac', '-b:a', '320k'] if piece else ['-c:a', 'copy']), '-metadata', 'title='+x['title'], '-metadata', 'artist=PurpleHat Events', '-metadata', 'date='+(x.get('date') or '2027'), '-metadata', 'comment='+note, '-movflags', '+faststart', part], check=True); os.replace(part, mp4)
     if piece: return print('done in %.1f minutes: %s' % ((time.time()-T)/60, mp4), flush=True)
-    small(mp4, x)
+    small(mp4, x); note_made()
     own = '../ready-to-post/%s.jpg' % x['file']; big = 'cover' in x or not os.path.exists(own); shutil.copy(out+'/film/%04d.jpg' % x.get('cover', B//2) if big else own, os.path.join(DONE, label(x, 'cover')+'.jpg')); print('done in %.0f minutes, %.0f MB: %s' % ((time.time()-T)/60, os.path.getsize(mp4)/1e6, mp4), flush=True)
     if not os.environ.get('KEEP'): [shutil.rmtree(os.path.join(out, d)) for d in ('exr', 'jpg', 'words', 'film', 'raw', 'matte', 'pop') if os.path.basename(out) == film and os.path.isdir(os.path.join(out, d))]
 def check():
