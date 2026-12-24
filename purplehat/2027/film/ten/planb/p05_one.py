@@ -9,7 +9,7 @@ def build(F):
         t = T_(f); yaw = 180-34*(back(ramp(t, 32, 38), 1.2)-back(ramp(t, 42, 50), 1.1)*1.9)-34*.9*0; yaw = 180-34*back(ramp(t, 32, 38), 1.2)+62*back(ramp(t, 41, 48), 1.2)-28*smooth(ramp(t, 50, 53)); yaw = yaw-180*back(ramp(t, 53, 62), 1.1); sh = 0; u = max(0., (t-61.32)/14.); n, z, p = hopped(min(u, 1.999), 12.); hop = 3.*sum(math.sin(math.pi*ramp(t, a, b_)) for a, b_ in ((32, 38), (41, 48), (53, 62)))
         M.append(Matrix.Translation(P0+Vector((0, 60*n, z+hop))) @ Matrix.Rotation(math.radians(yaw), 4, 'Z') @ Matrix.Rotation(math.radians(-p*(t > 61.4)-2.5*(1-ramp(t, 53, 62))), 4, 'X'))
     r_ = chair_at(K, FR, M); y0 = P0.y
-    rain(FR, (-330, 330, -390, 700, 0, 520), 9000, w=.12); rain(FR, (-34, 34, -470, -400, 20, 130), 70, w=.045, seed=5, name='near')
+    rain(FR, (-330, 330, -390, 700, 0, 520), 10000, w=.15); rain(FR, (-40, 40, -418, -380, 10, 150), 60, w=.045, seed=5, name='near')
     at = lambda f: M[FR.index(f)].translation if f in FR else P0; g = np.random.default_rng(7)
     S1 = Splashes(lambda g, n: (lambda a, r: np.c_[r*np.cos(a), r*np.sin(a), np.full(n, 50.6-1.6*(r/19)**2)])(g.uniform(0, 6.28, n), 18.5*np.sqrt(g.uniform(0, 1, n))), 13, 3, r=.20, up=7., out=3.4, drops=9); S1.ob.parent = r_
     def rim_(g, n): a = np.linspace(0, 1, 400); H_ = bez((-18, -21, 70), (-13, -23.5, 86), (0, -24.6, 90), (13, -23.5, 86), (18, -21, 70), n=100); return H_[g.integers(0, len(H_), n)]+[0, 0, 1.4]

@@ -15,5 +15,5 @@ function over(f, s, t) {
   if (f < 3 || f > 583) return; const k = back(ramp(f, 3, 11), 1.6) * (1 - smooth(ramp(f, 575, 583))), wet = f >= 392, inn = f >= 540; g.font = PF;
   if (inn) { const h = 'Inside since 1 min'; pill(g.measureText(h).width, k * (1 + .07 * kick(f, 540, 3) * cos((f - 540) * .8)), BLU, (x, y) => g.fillText(h, x, y)); return }
   if (wet) { const h = 'Rain'; pill(g.measureText(h).width, k * (1 + .12 * kick(f, 392, 3) * cos((f - 392) * .8)), BLU, (x, y) => g.fillText(h, x, y)); return }
-  const v = f < 140 ? 20 : Math.max(1, 20 - 19 * ramp(f, 140, 388)), n = Math.ceil(v - 1e-6), u = f < 140 ? 0 : smooth(ramp(n - v, .55, 1)), a = 'Rain in ', b = ' min', D = g.measureText('0').width, wa = g.measureText(a).width, wd = 2 * D + 6;
+  const v = f < 140 ? 20 : Math.max(1, 20 - 19 * ramp(f, 140, 388)), n = Math.ceil(v - 1e-6), u = f < 140 ? 0 : smooth(ramp(n - v, .55, 1)), a = 'Rain in ', b = ' min', D = g.measureText('0').width, wa = g.measureText(a).width, W1 = q => g.measureText(String(q)).width, wd = mix(W1(n), W1(Math.max(1, n - 1)), u);
   pill(wa + wd + g.measureText(b).width, k, BLU, (x, y) => { g.fillText(a, x, y); const num = (q, dy) => { const s = String(q); g.fillText(s, x + wa + (wd - g.measureText(s).width) / 2, y + dy) }; num(n, -PH * .8 * u); if (u > 0) num(n - 1, PH * .8 * (1 - u)); g.fillText(b, x + wa + wd, y) }) }

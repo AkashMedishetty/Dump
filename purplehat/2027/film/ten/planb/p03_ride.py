@@ -7,6 +7,6 @@ def build(F):
     for x in (-1, 1):                                                                      # the strings: their far end is at the gable, their near end follows
         def way(f, x=x): t = T_(f); q = np.linspace(0, 1, 40)[:, None]; e = 420+13*t; P = np.array((x*118., GY-12, FL+EAVE+20.))*(1-q)+np.array((x*(150-.4*t), e, 292.-1.2*t))*q; P[:, 2] -= 4*(58-.4*t)*(q*(1-q))[:, 0]; P[:, 0] += x*4*np.sin(q[:, 0]*5-t*.35); return P
         festoon(FR, way, 12, k=lambda f: 11.)
-    pc = path_cam([(-3, (-15, -196, 101), (2, 60, 98), -1.5, 26, .06, (0, -96, 86)), (14, (-7, -176, 98), (2, 60, 100), 0., 26, .06, (0, -80, 86)), (30, (-3, -150, 97), (0, 90, 104), 1., 26, .06, (0, 40, 90)), (45, (0, -128, 97), (0, 120, 110), 0., 26, .06, (0, 160, 90))])
+    pc = path_cam([(-3, (-24, -196, 101), (2, 60, 98), -1.5, 26, .06, (-12, -120, 86)), (14, (-24, -172, 98), (2, 60, 100), 0., 26, .06, (0, -80, 86)), (30, (-23, -132, 97), (0, 90, 104), 1., 26, .06, (0, 40, 90)), (45, (-21, -92, 97), (0, 120, 110), 0., 26, .06, (0, 160, 90))])
     def fn(f): k = pc(T_(f)); o = Vector((0, y(f), bob(f))); return dict(k, loc=tuple(Vector(k['loc'])+o), at=tuple(Vector(k['at'])+o), focus=tuple(Vector(k['focus'])+o))
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10, vig=.13, contrast=1.10, sat=1.05, warm=.0, ev=.15)
