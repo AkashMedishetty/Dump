@@ -8,7 +8,7 @@ def run_tracks():
 def run_pose(f):
     x = float(spline(f, [(57, -9.), (60, -3.), (64, 14), (73, 78), (82, 176), (88, 262), (94, 360), (100, 460)])); q = smooth(ramp(f, 59, 69)); return dict(loc=(x+mix(6, 32, q), mix(-116, -122, q), mix(23, 16, q)), at=(x+mix(6, 14, q), 0, mix(4.2, 5.5, q)), lens=44, fstop=13., roll=mix(0, -2.2, q))
 def run(FR):
-    R, L_ = run_tracks(); col, lit = from_steps([R, L_], [(0, 0, 54, 66)], 34.); calm_ = lambda i, j, f: tuple(np.minimum(col(i, j, f), TRAIL*1.05+WAKE*.16)) if i > 0 else col(i, j, f); cam = set_up(FR, calm_, lit, range(-7, 16), range(-5, 12), free=(100, 2000)); Shoe('trainer', R, FR, 58, q=1.); Shoe('trainer', L_, FR, 58, left=True, q=1.); k = run_pose(78); lines_(k, [('1', 1404, 63), ('It', 1404, 65), ('feels', 1404, 67), ('you.', 1404, 69)], FR, 96, 92, 90, lambda f: np.array(run_pose(f)['loc'])*[1, 0, 0]-np.array(k['loc'])*[1, 0, 0]); Cam(cam, lambda f: dict(run_pose(f), focus=(run_pose(f)['at'][0], -5, 5)), FR)
+    R, L_ = run_tracks(); col, lit = from_steps([R, L_], [(0, 0, 54, 66)], 34.); calm_ = lambda i, j, f: tuple(np.minimum(col(i, j, f), TRAIL*1.05+WAKE*.16)) if i > 0 else col(i, j, f); cam = set_up(FR, calm_, lit, range(-7, 16), range(-5, 12), free=(100, 2000), shut=.34); Shoe('trainer', R, FR, 58, q=1.); Shoe('trainer', L_, FR, 58, left=True, q=1.); k = run_pose(78); lines_(k, [('1', 1404, 63), ('It', 1404, 65), ('feels', 1404, 67), ('you.', 1404, 69)], FR, 96, 92, 90, lambda f: np.array(run_pose(f)['loc'])*[1, 0, 0]-np.array(k['loc'])*[1, 0, 0]); Cam(cam, lambda f: dict(run_pose(f), focus=(run_pose(f)['at'][0], -5, 5)), FR)
 # ---- 96 at the edge
 def edge_tracks():
     lo = lambda a, b: (lambda f: dict(z=-9*(1-smooth(ramp(f, a, b)))))

@@ -22,7 +22,7 @@ def cloth(name, hex_, low, pitch=.075, rough=.85, depth=.03, sheen=.25):
     m, k = fresh(name, hex_, rough=rough, spec=.2, sheen=sheen, sheen_tint='#FFFFFF')
     if not k: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; sp = N('ShaderNodeSeparateXYZ'); K_(uv_vec(m), sp.inputs[0]); u, v = M('MULTIPLY', sp.outputs[0], math.pi/pitch), M('MULTIPLY', sp.outputs[1], math.pi/pitch); s = M('GREATER_THAN', M('MULTIPLY', M('SINE', u), M('SINE', v)), 0.); a = M('ABSOLUTE', M('SINE', M('ADD', u, 0.))); c = M('ABSOLUTE', M('SINE', M('ADD', v, 0.))); h = M('ADD', M('MULTIPLY', a, s), M('MULTIPLY', c, M('SUBTRACT', 1., s))); K_(mix_(rng(h, .15, .9, 0, 1, True), low, hex_), b.inputs['Base Color']); K_(bump(h, .7, depth), b.inputs['Normal']); return m
-def lace_mat(name='f-lace', hex_='#FBFAF6', low='#D9D8D4'):
+def lace_mat(name='f-lace', hex_='#E2E0DB', low='#A9A6A0'):
     """Braided cotton: slanted plaits that meet in the middle."""
     m, k = fresh(name, hex_, rough=.8, spec=.2, sheen=.3, sheen_tint='#FFFFFF')
     if not k: return m
@@ -32,7 +32,7 @@ def sole_mat(name, hex_, low, rough=.5, sss=0.):
     if not k: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = rest_vec(m); big = noise(P, .5, 6, .65); fine = noise(P, 26., 3, .6); K_(rng(big, .35, .65, rough-.08, rough+.12), b.inputs['Roughness']); K_(mix_(rng(big, .4, .8, 0, 1, True), hex_, low), b.inputs['Base Color']); K_(bump(fine, .12, .015), b.inputs['Normal']); return m
 def look_trainer():
-    return dict(leather=leather('f-white', '#F7F6F3', '#E9E7E2', .40, ('#1C55EE', '#1647CF'), .22, 10., .10), tab=leather('f-blue', '#1C55EE', '#1647CF', .38, None, .32, 8.5, .15), lining=cloth('f-lining', '#2A63F2', '#1540B8'), rubber=sole_mat('f-rubber', '#F4F3EF', '#E8E6E0'), tread=sole_mat('f-tread', '#1C55EE', '#1949D2', .45), lace=lace_mat(), thread=principled('f-thread', '#FFFFFF', rough=.6, spec=.3), metal=principled('f-metal', '#E9ECF2', rough=.16, metal=1.), insole=cloth('f-insole', '#1E54E0', '#143DB0', .06), hole=principled('f-hole', '#14151C', rough=.9, spec=.1), ink=principled('f-ink', '#1C55EE', rough=.4))
+    return dict(leather=leather('f-white', '#D9D7D3', '#C6C3BD', .40, ('#1C55EE', '#1647CF'), .22, 10., .10), tab=leather('f-blue', '#1C55EE', '#1647CF', .38, None, .32, 8.5, .15), lining=cloth('f-lining', '#2A63F2', '#1540B8'), rubber=sole_mat('f-rubber', '#D3D1CC', '#C4C1BA'), tread=sole_mat('f-tread', '#1C55EE', '#1949D2', .45), lace=lace_mat(), thread=principled('f-thread', '#B4C3EA', rough=.6, spec=.3), metal=principled('f-metal', '#E9ECF2', rough=.16, metal=1.), insole=cloth('f-insole', '#1E54E0', '#143DB0', .06), hole=principled('f-hole', '#14151C', rough=.9, spec=.1), ink=principled('f-ink', '#1C55EE', rough=.4))
 def look_oxford():
     bl = leather('f-black', '#0A0B10', '#050508', .20, None, .05, 14., .85, coat_rough=.05); tan = leather('f-tan', '#A8683A', '#8A5028', .5, None, .2, 9., .05)
     return dict(leather=bl, lining=tan, edge=sole_mat('f-oxedge', '#0C0B0E', '#17120F', .32), under=sole_mat('f-oxunder', '#A56A3C', '#87502A', .45), lace=principled('f-oxlace', '#08080B', rough=.45, spec=.4), thread=principled('f-oxthread', '#1B1C22', rough=.5), welt=sole_mat('f-welt', '#141216', '#1E1714', .5), insole=tan, hole=principled('f-hole', '#14151C', rough=.9, spec=.1), ink=principled('f-gold', '#E2B25E', rough=.25, metal=1.), metal=brass())
@@ -42,7 +42,7 @@ def gold_():
 def look_pump():
     return dict(leather=gold_(), lining=leather('f-cream', '#F1EDE4', '#E2DBCD', .5, None, .15, 10., .05), edge=principled('f-puedge', '#8A5F26', rough=.25, coat=.6), under=sole_mat('f-puunder', '#1C55EE', '#1949D2', .3), insole=leather('f-cream', '#F1EDE4', '#E2DBCD', .5), heel=gold_(), tip=principled('f-putip', '#0C0C12', rough=.5), ink=principled('f-ink', '#1C55EE', rough=.4), thread=principled('f-puthread', '#F0D9A8', rough=.4))
 def look_boot():
-    return dict(rubber=sole_mat('f-gold-rubber', '#F6AE1E', '#EE9F10', .17), white=sole_mat('f-bwhite', '#F6F5F1', '#EAE8E2', .3), tread=sole_mat('f-tread', '#1C55EE', '#1949D2', .45), inside=cloth('f-binside', '#F1EEE6', '#D6D1C4'), ink=principled('f-ink', '#1C55EE', rough=.4))
+    return dict(rubber=sole_mat('f-gold-rubber', '#F6AE1E', '#EE9F10', .17), white=sole_mat('f-bwhite', '#DAD8D3', '#C9C6BF', .3), tread=sole_mat('f-tread', '#1C55EE', '#1949D2', .45), inside=cloth('f-binside', '#F1EEE6', '#D6D1C4'), ink=principled('f-ink', '#1C55EE', rough=.4))
 def look_sandal():
     t = leather('f-koll', '#9C5A2C', '#6E3A19', .36, None, .22, 8., .25); return dict(strap=t, bed=leather('f-kbed', '#B87442', '#925227', .42, None, .25, 7., .15), edge=sole_mat('f-kedge', '#5B2F16', '#43210F', .45), under=sole_mat('f-kunder', '#8A5128', '#6B3B1B', .5), thread=principled('f-kthread', '#F2E3C4', rough=.6), braid=leather('f-kbraid', '#7C421E', '#5C2E12', .4), metal=brass(), ink=principled('f-kink', '#4A230E', rough=.6), hole=principled('f-hole', '#14151C', rough=.9, spec=.1))
 LOOKS = dict(trainer=look_trainer, oxford=look_oxford, pump=look_pump, boot=look_boot, sandal=look_sandal)
