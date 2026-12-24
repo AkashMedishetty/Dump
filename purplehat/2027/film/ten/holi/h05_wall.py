@@ -51,4 +51,4 @@ def build(F):
         out.append((l, .004+.0085*(t-136) if 136 <= r < 160 else None, Matrix.Translation((0, -84, -34)) @ Matrix.Diagonal((1.05, .62, 2.9, 1)), {0: BLU}, .7, .5)); out.append((l, .004+.0085*(t-139) if 139 <= r < 160 else None, Matrix.Translation((3, -92, -30)) @ Matrix.Rotation(2., 4, 'Z') @ Matrix.Diagonal((.95, .8, 2.7, 1)), {0: BLU}, .7, .5)); return out
     du = Dust(cam, s_, what, body=2.6, near=lambda f: 26.)
     cam_ = path_cam([(-3, (12, -52, 12), (6, 0, 8), 9., LENS, 60.), (20, (5, -100, 4), (2, 0, 3), 3., LENS, 60.), (44, (0, -D_, 0), (0, 0, 0), 0., LENS, 60.), (146, (0, -D_*.957, .4), (0, 0, .4), 0., LENS, 60.), (157, (0, -D_*.955, .4), (0, 0, .4), 0., LENS, 60.)])
-    Cam(cam, lambda f: cam_(t_(f)), FR); return du, lambda f: dict(bloom=.06, vig=.13, contrast=1.08, sat=1.04, clean=.45)
+    Cam(cam, lambda f: cam_(t_(f)), FR); return du, lambda f: dict(bloom=.06, vig=.13, contrast=1.08, sat=1.04, clean=.45+.55*(1-smooth(ramp(t_(f), 22, 33))))
