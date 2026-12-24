@@ -1,7 +1,7 @@
 """192-300: all five dance. Each pair as it is: the trainers twist, the office shoes only tap (until they slide), sandals step, boots jump, heels click. The plates beat with them, and the gloss doubles everybody."""
 from ten.floor.scene import *
 BOUNCES = (4, 2); A, B, C = START['f03_dance'], START['f03_close'], START['f03_slide']; BT = 12
-PLACE = dict(trainer=(-1, -8, -80), oxford=(-37, 42, -58), pump=(35, 44, -128), sandal=(-16, 88, -72), boot=(34, 100, -108))
+PLACE = dict(trainer=(-1, -8, -80), oxford=(-32, 32, -58), pump=(32, 34, -128), sandal=(-20, 78, -72), boot=(20, 80, -108))
 def pair(kind, gap=None):
     x, y, a = PLACE[kind]; g = (gap or SPEC[kind]['gap'])*.92; t = math.radians(a); n = np.array((-math.sin(t), math.cos(t))); return Track(x-n[0]*g, y-n[1]*g, a-5), Track(x+n[0]*g, y+n[1]*g, a+5)          # right, left
 def tw(f, amp, per, ph=0.): return amp*math.sin(2*math.pi*(f-A)/per+ph)
@@ -42,5 +42,5 @@ def build(F):
     for k, (R, L_) in T_.items(): Shoe(k, R, FR, A, q=Q[k]); Shoe(k, L_, FR, A, left=True, q=Q[k])
     if part == 2: Shoe('oxford', SR[0], FR, C-2, q=1.); Shoe('oxford', SR[1], FR, C-2, left=True, q=1.)
     area('soft', (70, -190, 110), (0, 20, 5), 80, 1.1e5, '#FFF1DE').visible_glossy = part == 2
-    fn = [path_cam([(189, (34, -112, 54), (0, 30, 3.), 0., 37, 14.), (216, (4, -114, 36), (0, 26, 4.), 0., 37, 14.), (243, (-32, -104, 22), (0, 22, 6.), 0., 37, 14.)]), path_cam([(237, (-58, -52, 10), (2, 0, 7.), -3., 34, 13.), (252, (-6, -70, 9), (2, 6, 8.), 0., 34, 13.), (267, (46, -44, 11), (18, 40, 8.), 3., 34, 13.)]), slide_pose][part]
+    fn = [path_cam([(189, (34, -112, 54), (0, 26, 9.), 0., 41, 14.), (216, (4, -114, 36), (0, 22, 10.), 0., 41, 14.), (243, (-32, -104, 22), (0, 18, 11.), 0., 41, 14.)]), path_cam([(237, (-58, -52, 10), (2, 0, 7.), -3., 34, 13.), (252, (-6, -70, 9), (2, 6, 8.), 0., 34, 13.), (267, (46, -44, 11), (18, 40, 8.), 3., 34, 13.)]), slide_pose][part]
     Cam(cam, lambda f: dict(fn(f), focus=(0, -8, 5) if part == 0 else (4, 4, 5) if part == 1 else (fn(f)['at'][0], -45, 5)), FR); return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.10, sat=1.02)

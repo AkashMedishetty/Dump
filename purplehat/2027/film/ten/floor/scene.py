@@ -35,7 +35,7 @@ def lines_(k, L, FR, off=1e9, px=92, x=90, move=None, z=.07):
         x0 = at_.get(y, x); V, F = flat_text(w, px/TYPE_K, FACE_); V = np.asarray(V); adv = advance(w, px/TYPE_K, FACE_); X = V[:, 0]-V[:, 0].min()+x0+px*.03; at_[y] = x0+adv+px*(.50 if w.isdigit() else .27); P = floor_points(k, np.stack([X/1080, (y-V[:, 1])/1920], 1), z)
         o = mesh_obj('word', P, [tuple(f) for f in F], words_mat('f-word%d-%d' % (i, int(y)), FR, lambda f, t0=t0: 0. if f < t0 else (1.+.8*math.exp(-(f-t0)/2.))*(1-ramp(f, off-5, off))), False); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
         if move: bake(o, FR, [Matrix.Translation(move(f)) for f in FR])
-def set_up(FR, colour, lit, X, Y, day=lambda f: 1., sh=40., gain=.45, most=9, rings=None, sun_=5.6, low=None):
+def set_up(FR, colour, lit, X, Y, day=lambda f: 1., sh=40., gain=.36, most=9, rings=None, sun_=5.6, low=None):
     """Sun, windows, hall, floor. rings: [fn(f) -> (x, y, r, w, k)]"""
     cam = begin(50); s_ = daylight(az=212, el=27, power=sun_, hex_='#FFE2BC', sky=.42, angle=.5); windows(s_, (0, 0, 0), shift=sh); FR = list(FR); D = [day(f) for f in FR]
     if max(D) != min(D) or D[0] != 1.: bake_value(s_.data, 'energy', FR, [sun_*d**1.5 for d in D]); w = bpy.context.scene.world.node_tree; bake_value(w, w.nodes['Background'].inputs[1].path_from_id('default_value'), FR, [.42*(.32+.68*d) for d in D])

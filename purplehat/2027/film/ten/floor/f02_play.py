@@ -6,15 +6,15 @@ GR = lambda f: dict(bloom=.07, vig=.13, contrast=1.10, sat=1.02)
 def run_tracks():
     R, L_ = Track(6, -4.8), Track(-34, 5.2); L_.step(63, 52, 5.2, air=11, rise=3, lift=8, strike=-22); R.step(73, 116, -4.8, air=9, rise=5, lift=8, strike=-24); L_.step(82, 196, 5.2, air=9, rise=5, lift=11, off=58, strike=-20); R.step(88, 288, -4.8, air=9.5, rise=4, lift=15, off=62, strike=-14, land=2); L_.step(94, 386, 5.2, air=9.5, rise=4, lift=16, off=62, strike=-12, land=2); R.step(100, 486, -4.8, air=9.5, rise=4, lift=16, off=62, strike=-12, land=2); return R, L_
 def run_pose(f):
-    x = float(spline(f, [(57, -3.), (63, 14), (73, 78), (82, 170), (88, 244), (94, 334), (100, 432)])); q = smooth(ramp(f, 60, 78)); return dict(loc=(x+mix(6, 32, q), mix(-116, -122, q), mix(22, 16, q)), at=(x+mix(6, 14, q), 0, mix(4.2, 5.5, q)), lens=44, fstop=13., roll=mix(0, -2.2, q))
+    x = float(spline(f, [(57, -3.), (63, 14), (73, 78), (82, 176), (88, 262), (94, 360), (100, 460)])); q = smooth(ramp(f, 59, 69)); return dict(loc=(x+mix(6, 32, q), mix(-116, -122, q), mix(22, 16, q)), at=(x+mix(6, 14, q), 0, mix(4.2, 5.5, q)), lens=44, fstop=13., roll=mix(0, -2.2, q))
 def run(FR):
-    R, L_ = run_tracks(); col, lit = from_steps([R, L_], [(0, 0, 54, 66)], 34.); cam = set_up(FR, col, lit, range(-6, 16), range(-3, 8)); a = min(FR) < 84; Shoe('trainer', R, FR, 58, q=1.); Shoe('trainer', L_, FR, 58, left=True, q=1.); k = run_pose(78); lines_(k, [('1', 1404, 61), ('It', 1404, 64), ('feels', 1404, 67), ('you.', 1404, 70)], FR, 96, 92, 90, lambda f: np.array(run_pose(f)['loc'])*[1, 0, 0]-np.array(k['loc'])*[1, 0, 0]); Cam(cam, lambda f: dict(run_pose(f), focus=(run_pose(f)['at'][0], -5, 5)), FR)
+    R, L_ = run_tracks(); col, lit = from_steps([R, L_], [(0, 0, 54, 66)], 34.); cam = set_up(FR, col, lit, range(-6, 16), range(-3, 8)); a = min(FR) < 84; Shoe('trainer', R, FR, 58, q=1.); Shoe('trainer', L_, FR, 58, left=True, q=1.); k = run_pose(78); lines_(k, [('1', 1404, 63), ('It', 1404, 65), ('feels', 1404, 67), ('you.', 1404, 69)], FR, 96, 92, 90, lambda f: np.array(run_pose(f)['loc'])*[1, 0, 0]-np.array(k['loc'])*[1, 0, 0]); Cam(cam, lambda f: dict(run_pose(f), focus=(run_pose(f)['at'][0], -5, 5)), FR)
 # ---- 96 at the edge
 def edge_tracks():
     lo = lambda a, b: (lambda f: dict(z=-9*(1-smooth(ramp(f, a, b)))))
     R = Track(-45, -5.2); R.step(108, -14, -5.2, 0, air=7, rise=4, lift=5, off=30, strike=6, land=2, ease=.6).add(lo(101, 106)); R.add(lambda f: dict(pitch=22*(ramp(f, 104, 107))*(1-smooth(ramp(f, 109, 113))), flex=.2) if 100 < f < 114 else {}); R.S[-1] = (*R.S[-1][:9], .6)
     R.step(120, 8, -5.2, 0, air=6, rise=3, lift=6, off=26, strike=-20, land=3); L_ = Track(-48, 5.4); L_.add(lo(121, 127)).heel(98, 104, 12).heel(110, 117, 16); L_.step(130, 30, 5.4, 0, air=9, rise=4, lift=7, strike=-16); return R, L_
-def edge_pose(f): return path_cam([(94, (40, -88, 15), (-31, 0, -1.), 0., 46, 13.), (108, (36, -84, 16), (-27, 0, 0.), 0., 46, 13.), (120, (38, -82, 17), (-13, 0, 1.5), 0., 46, 13.), (134, (56, -84, 17), (10, 0, 2.), 0., 46, 13.)])(f)
+def edge_pose(f): return path_cam([(94, (32, -86, 15), (-38, 0, -1.), 0., 46, 13.), (106, (42, -85, 16), (-28, 0, 0.), 0., 46, 13.), (118, (50, -84, 16.5), (-20, 0, .5), 0., 46, 13.), (134, (70, -84, 17), (0, 0, 1.), 0., 46, 13.)])(f)
 def edge(FR):
     R, L_ = edge_tracks(); base, lit = from_steps([Track(0, 0)], [(0, 0, 120, 1e4), (1, 0, 130, 1e4)], 30.)
     def col(i, j, f):
@@ -27,7 +27,7 @@ def edge(FR):
 # ---- 132 the stroll, towards the lens
 def stroll_tracks():
     R, L_ = Track(-32, -5.8, -4), Track(-62, 6.2, 5); L_.step(133, -2, 6.2, 6, air=9, rise=4, lift=6, strike=-20); R.step(144, 34, -5.8, -5, air=9, rise=5, lift=6, off=48, strike=-22); L_.step(156, 78, 6.2, 5, air=9, rise=5, lift=6, off=48, strike=-20); return R, L_
-def stroll_pose(f): x = float(spline(f, [(129, 0.), (138, 14.), (152, 46.)])); return dict(loc=(82+x*.62, -50+.9*(f-132), 13.5), at=(-12+x*.9, 1, 5.), lens=44, fstop=11., roll=2.)
+def stroll_pose(f): x = float(spline(f, [(129, 0.), (138, 14.), (152, 46.)])); return dict(loc=(64+x*.75, -50+.9*(f-132), 12.), at=(-16+x*.95, 1, 5.), lens=44, fstop=11., roll=2.)
 def stroll(FR):
     R, L_ = stroll_tracks(); col, lit = from_steps([R, L_], [(tile(-32, 0)[0], 0, 120, 138)], 30.); cam = set_up(FR, col, lit, range(-10, 9), range(-6, 8), sh=60.); Shoe('sandal', R, FR, 130, q=1.); Shoe('sandal', L_, FR, 130, left=True, q=1.); area('soft', (150, -90, 70), (0, 0, 5), 60, 6e4, '#FFF1DE'); Cam(cam, lambda f: dict(stroll_pose(f), focus=(stroll_pose(f)['at'][0]+4, 0, 4)), FR)
 # ---- 150 the jump

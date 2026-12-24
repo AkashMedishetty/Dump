@@ -18,6 +18,7 @@ def col(i, j, f):
     if (i, j) in k and f < 380: p = 1+.5*math.exp(-abs(f-340)/3.)*(f >= 340); c = np.maximum(c, WAKE*.8*p*(1-smooth(ramp(f, 356, 372))))
     s = state(i, j, f)
     if s: c = np.maximum(c, BLUE_*s*(1+.13*math.sin(f*.13-math.hypot(i, j-2)*1.1)*ramp(f, 396, 410)))
+    if j == -3 and -2 <= i <= 2 and 395 < f < 506: a = 404+2.2*(i+2); c = mix(c, WAKE*.62, smooth(ramp(f, a, a+2))*(1-smooth(ramp(f, 494+1.3*(i+2), 499+1.3*(i+2)))))*(1+.3*math.exp(-max(f-a, 0)/3.)*(f >= a))
     if (i, j) == (0, 0) and f > 505: c = c+np.array((.30, .72, 1.7))*smooth(ramp(f, 508, 524))-BLUE_*0
     return tuple(c)
 def mark_tiles(FR):
@@ -43,14 +44,14 @@ def rows():
     """How the five pairs come to stand below the mark, their toes towards it."""
     out = {}
     for n, k in enumerate(('sandal', 'trainer', 'boot', 'oxford', 'pump')):
-        x = (n-2)*56.; g = SPEC[k]['gap']; y1 = -134.-(8 if k == 'boot' else 0)
+        x = (n-2)*50.; g = SPEC[k]['gap']; y1 = -145.+(-3 if k == 'boot' else 0)
         for i, sx in enumerate((1, -1)):                                                     # right, left; they come from below, and go again
             t = Track(x+sx*g, y1-190, 90-sx*6); w = 384+2.2*n+5*i
             for s_, y in ((0, -128), (10, -62), (20, 0)): t.step(w+s_, x+sx*g, y1+y, air=7, rise=3, lift=6, off=44, strike=-16)
             t.toe(426+3*n+2*i, 432+3*n+2*i, 14).heel(456+i, 462+i, 14)
             w = 494+1.3*n+4*i; t.step(w, x+sx*g, y1-70, 90-sx*6, air=6, rise=2, lift=6, off=20, strike=20); t.step(w+9, x+sx*g, y1-190, 90-sx*6, air=7, rise=2, lift=6, off=20, strike=20); out[k, i] = t
     return out
-def low_pose(f): return path_cam([(297, (22, -178, 34), (-29, -6, 1.), 0., 33, 14.), (330, (12, -182, 38), (-29, -6, 1.), 0., 33, 14.), (360, (4, -186, 43), (-28, -4, 1.), 0., 33, 14.)])(f)
+def low_pose(f): return path_cam([(297, (12, -174, 34), (-37, -6, 2.), 0., 35, 14.), (330, (3, -176, 38), (-37, -6, 2.), 0., 35, 14.), (360, (-4, -180, 43), (-36, -4, 2.), 0., 35, 14.)])(f)
 def top_pose(f): return dict(loc=(CX+3.5*math.sin((f-392)*.02), CY-47-1.2, 552-22*ramp(f, 392, 492)), at=(CX, CY-47, 0), lens=36, fstop=22., roll=0.)
 def far(k): f = k['focus']; return f if isinstance(f, (int, float)) else (Vector(f)-Vector(k['loc'])).length
 def orient(k): M = cam_matrix(k); return M.translation.copy(), M.to_quaternion()
