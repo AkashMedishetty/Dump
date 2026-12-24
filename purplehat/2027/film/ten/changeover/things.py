@@ -128,7 +128,7 @@ def led(name, w=960, h=560, k=1.25):
 
 def top_(R=86.):
     """A round table top, honey oak on both faces."""
-    ok = oak('v-oak', '#F0C68A', '#D09A58', 0, .30); a = np.linspace(0, 2*math.pi, 145)[:-1]; n = 144; V = [(r*math.cos(q), r*math.sin(q), z) for r, z in ((R, 1.55), (R, -1.55)) for q in a]; return link_out(mesh_obj('top', V, [tuple(range(n)), tuple(range(2*n-1, n-1, -1))], ok, False))
+    ok = oak('v-oak', '#EDCB96', '#CDA064', 0, .30); a = np.linspace(0, 2*math.pi, 145)[:-1]; n = 144; V = [(r*math.cos(q), r*math.sin(q), z) for r, z in ((R, 1.55), (R, -1.55)) for q in a]; return link_out(mesh_obj('top', V, [tuple(range(n)), tuple(range(2*n-1, n-1, -1))], ok, False))
 def inlay():
     P = []
     for r in (30., 72.):

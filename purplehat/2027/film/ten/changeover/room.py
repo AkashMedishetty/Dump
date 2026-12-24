@@ -6,7 +6,7 @@ SHOWN = (434, 562)                                                              
 def T_(f): return f if f < 552 else f-600.                                                    # and there the hall is set back to the morning
 # ------------------------------------------------------------------ the lens
 CAM = [  # frame, direction, up (degrees), distance, cup below the middle (cm), lens, f-stop, roll
-    (0, 5, 11, 42, 6, 24, 13, 0), (30, 3, 12, 41, 5.8, 24, 14, 0), (58, 5, 12, 42, 5.8, 24, 18, 0), (70, 9, 16, 43, 5.4, 23, 22, -1), (78, 30, 18, 44, 5.2, 23, 22, -2), (88, 70, 18, 44, 5.2, 23, 22, -2), (99, 97, 17, 44, 5.4, 23, 22, -1), (124, 106, 16, 44, 5.6, 23, 22, 0), (145, 117, 16, 44, 5.8, 23, 22, 0), (155, 138, 14, 44, 6.8, 22, 22, -2), (166, 166, 12, 44, 7.6, 22, 22, -1), (180, 190, 14, 44, 6.8, 22, 22, 0), (192, 224, 20, 48, 4.6, 23, 22, -2), (200, 248, 31, 50, 2.4, 24, 22, -1), (214, 278, 30, 50, 2.4, 24, 22, -1), (224, 316, 18, 48, 4, 24, 22, -2), (232, 352, 14, 43, 5.2, 24, 22, -2), (246, 366, 11, 43, 7.4, 24, 22, 0), (256, 384, 9, 43, 9.8, 23, 22, -1), (268, 412, 8, 43, 11, 22, 22, -1), (280, 446, 9, 43, 10, 22, 22, -2), (290, 500, 12, 43, 7.2, 23, 22, -3), (304, 620, 14, 42, 6.6, 24, 22, -3), (314, 704, 13, 42, 6.6, 24, 22, -2), (320, 726.5, 12, 42, 5.8, 24, 20, 0), (326, 725, 12, 42, 5.8, 24, 18, 0), (344, 725, 14, 41.5, 5.8, 24, 16, 0), (360, 724, 22, 43, 2.6, 24, 16, 0), (372, 724, 18, 43.5, 3.2, 24, 18, 0), (396, 726, 12, 42, 6, 24, 18, 0), (408, 725, 16, 45, 3.4, 24, 16, 0), (420, 725, 44, 45, 0.4, 26.5, 14, 0), (434, 725, 82, 44.4, -2.8, 29, 14, 0), (442, 725, 90, 44.4, -2.8, 29, 14, 0), (500, 725, 90, 44, -2.8, 29, 14, 0), (556, 725, 90, 43.4, -2.8, 29, 14, 0), (566, 725, 80, 44, -2.8, 26.5, 14, 0), (578, 725, 44, 45, 0.8, 24, 13, 0), (590, 725, 14, 45, 4.4, 24, 13, 0), (600, 725, 11, 42, 6, 24, 13, 0)]
+    (0, 5, 11, 42, 6, 24, 13, 0), (30, 3, 12, 41, 5.8, 24, 14, 0), (58, 5, 12, 42, 5.8, 24, 18, 0), (70, 9, 16, 43, 5.4, 23, 22, -1), (78, 30, 18, 44, 5.2, 23, 22, -2), (88, 70, 18, 44, 5.2, 23, 22, -2), (99, 97, 17, 44, 5.4, 23, 22, -1), (124, 106, 16, 44, 5.6, 23, 22, 0), (145, 117, 16, 44, 5.8, 23, 22, 0), (155, 138, 14, 44, 6.8, 22, 22, -2), (166, 166, 12, 44, 7.6, 22, 22, -1), (180, 190, 14, 44, 6.8, 22, 22, 0), (192, 224, 20, 48, 4.6, 23, 22, -2), (200, 248, 31, 50, 2.4, 24, 22, -1), (214, 278, 30, 50, 2.4, 24, 22, -1), (224, 316, 18, 48, 4, 24, 22, -2), (232, 352, 14, 43, 5.2, 24, 22, -2), (246, 366, 11, 43, 7.4, 24, 22, 0), (256, 384, 9, 43, 9.8, 23, 22, -1), (268, 412, 8, 43, 11, 22, 22, -1), (280, 446, 9, 43, 10, 22, 22, -2), (290, 500, 12, 43, 7.2, 23, 22, -3), (304, 620, 14, 42, 6.6, 24, 22, -3), (314, 704, 13, 42, 6.6, 24, 22, -2), (320, 726.5, 12, 42, 5.8, 24, 20, 0), (326, 725, 12, 42, 5.8, 24, 18, 0), (344, 725, 12, 41.5, 5.6, 24, 16, 0), (360, 724, 15.5, 43, 4.7, 24, 16, 0), (372, 724, 14, 43.5, 5.2, 24, 18, 0), (396, 726, 12, 42, 6, 24, 18, 0), (408, 725, 16, 45, 3.4, 24, 16, 0), (420, 725, 44, 45, 0.4, 26.5, 14, 0), (434, 725, 82, 44.4, -2.8, 29, 14, 0), (442, 725, 90, 44.4, -2.8, 29, 14, 0), (500, 725, 90, 44, -2.8, 29, 14, 0), (556, 725, 90, 43.4, -2.8, 29, 14, 0), (566, 725, 80, 44, -2.8, 26.5, 14, 0), (578, 725, 44, 45, 0.8, 24, 13, 0), (590, 725, 14, 45, 4.4, 24, 13, 0), (600, 725, 11, 42, 6, 24, 13, 0)]
 CUPC = Vector((0, 0, TZ+4.4))
 def lens(f):
     p, e, D, v, L_, fs, ro = (float(spline(f, [(k[0], k[i]) for k in CAM])) for i in range(1, 8)); a, e = math.radians(p), math.radians(e); fw = Vector((math.sin(a), math.cos(a), 0)); up = fw*math.sin(e)+Vector((0, 0, 1))*math.cos(e); back_ = -fw*math.cos(e)+Vector((0, 0, 1))*math.sin(e); C = CUPC-Vector((0, 0, 4.4*smooth(ramp(e, .9, 1.5))))
@@ -26,10 +26,10 @@ def door(f):
     return 88*back(ramp(t, 372, 390), .6)
 # ------------------------------------------------------------------ chairs of the conference
 ROWS = [690-92*i for i in range(21)]; COLS = [s*(151+59*i) for s in (-1, 1) for i in range(12)]
-def falls(y): return 60+44*((690-y)/1840.)**.62
-def leaves(y): return 107+6*(y+1150)/1840.
+def falls(y): return 60+39*((690-y)/1840.)**.62
+def leaves(y): return 98+7*(y+1150)/1840.
 def seats_(FR, TT):
-    if min(TT) > 142: return
+    if min(TT) > 134: return
     if max(TT) < 60:
         from ten.onbreak.things import chair_mesh; me = chair_mesh(); [obj(me, FR, lambda f, x=x, y=y, i=i, j=j: T3(x+1.6*(hash1(i, j)-.5), y+3*(hash1(j, i)-.5), 0) @ Rz(5*(hash1(i, j+9)-.5))) for i, y in enumerate(ROWS) for j, x in enumerate(COLS)]; return
     from remember.hero import pose
@@ -51,7 +51,7 @@ class Tab: pass
 def tables():
     L = []; add = lambda x, y, clap, lay, dress, near=False, way_=None: (lambda t: (t.__dict__.update(x=x, y=y, clap=clap, lay=lay, dress=dress, near=near, way=way_, k=len(L)), L.append(t)))(Tab())
     for p, c, l, d in ((36, 0, 215, 222), (108, 160, 202, 210), (180, 170, 180, 208), (252, 0, 192, 200), (324, 0, 203, 209)): add(*pol(p, 292), c, l, d, True)
-    for p, c, l, d in ((18, 0, 210, 222), (54, 0, 210, 222), (90, 147, 205, 222), (126, 140, 205, 222), (162, 166, 174, 208), (198, 176, 185, 208), (234, 0, 189, 208), (270, 0, 197, 210), (306, 0, 202, 213), (342, 0, 205, 215)): add(*pol(p, 625), c, l, d)
+    for p, c, l, d in ((18, 0, 210, 222), (54, 0, 210, 222), (90, 145, 205, 222), (126, 135, 205, 222), (162, 166, 174, 208), (198, 176, 185, 208), (234, 0, 189, 208), (270, 0, 197, 210), (306, 0, 202, 213), (342, 0, 205, 215)): add(*pol(p, 625), c, l, d)
     for x, y, c, l, d in ((690, 905, 0, 210, 222), (-690, 905, 0, 210, 222), (690, -930, 150, 205, 222), (-690, -930, 0, 186, 208), (245, -1010, 163, 175, 208), (-245, -1010, 171, 180, 208)): add(x, y, c, l, d)          # clap 0: it has come in behind our back
     return L
 def rolling(tb):
@@ -75,7 +75,7 @@ def rolling(tb):
         return Matrix.Translation((pos[0], pos[1], c)) @ M @ Matrix.Rotation(spin, 4, 'Z'), smooth(ramp(al, 30, 74))
     return fn
 def dinner_(FR, TT):
-    if max(TT) < 112: return
+    if max(TT) < 102: return
     lo, hi = min(TT), max(TT); TM = top_(); RM, LM, IM = reeded(), legs4(), inlay(); lying = None; cm = cloth_mat(); tab = dict(zip(FR, TT)); see = lambda x, y: any(seen(f, x, y) for f in FR); mirrored = lambda y: False
     SM, LP = seat_mesh(), lamp_mesh(); PL, NP, FK, KN = plate_(14.), None, silver('fork'), silver('knife'); GL = None
     from ten.company.things import napkin_; NP = napkin_('#1F5BEA', 9.5, 15.); far = None
@@ -159,10 +159,10 @@ K_T = Matrix.Rotation(math.radians(-PSI0), 4, 'Z'); HANG = -32.                 
 def lift_(f):
     """How the cup leaves (and how the new one comes): place and tilt, in the table's space. None while it is out of the picture."""
     if f < 500: u = ramp(f, 412, 430)
-    else: u = 1-ramp(f, 562, 580)
+    else: u = 1-ramp(f, 558, 580)
     if u <= 0: return Matrix.Identity(4)
     if u >= 1: return None
-    e = in2(u) if f < 500 else in2(u)*.6+.4*u; return T3(38*e, -17*e, 26*u**1.25) @ Rz(-14*u) @ Ry(0)
+    e = in2(u); return T3(38*e, -17*e, 26*u**1.25) @ Rz(-14*u) @ Ry(0)
 MW = 18.; KW = MW/LOGO['width']; Lp = lambda x, y: ((x-LOGO['width']/2)*KW, -(y-LOGO['height']/2)*KW)
 CLX = lambda f: mix(-52., 62., smooth(ramp(f, 550, 571)))                                    # the middle of the cloth that wipes
 def fork_way(f):
@@ -197,7 +197,7 @@ def hand_(FR, cupfn, top):
     away = lambda f: 1-out3(ramp(f, 398, 410)) if f < 500 else in2(ramp(f, 582, 593)); cl = lambda f: smooth(ramp(f, 405, 411)) if f < 500 else 1-smooth(ramp(f, 580, 584))
     def mt(f):
         c = cupfn(f); c = c if c is not None else Matrix.Identity(4) @ T3(60, -60, 60); a = away(f); return c @ G @ T3(20*a, -5*a, 7*math.sin(math.pi*min(1, a*1.1))*.6-1*a) @ M0
-    h = HD.Hand('guest', FR, lambda f: HD.mixp(op, pose, cl(f)), mt, look=('#8E6650', '#BB937D', '#6B4B3B')); h.root.parent = top; HD.sleeve('cuff', HD.cotton('v-shirt', '#FBFCFF', '#E4EAF8', 1.), (3.35, 2.75), (4.0, 3.5), L=16., y0=-.6, parent=h.root, hem=.3); HD.sleeve('sleeve', HD.cotton('v-jacket', '#1A2FA0', '#122270', .8, .85), (4.1, 3.6), (6.0, 5.6), L=46., y0=-2.4, seed=5, parent=h.root, hem=.45); bake_vis_all(h.root, FR, [(398 <= f < 431) or (562 < f < 594) for f in FR])
+    h = HD.Hand('guest', FR, lambda f: HD.mixp(op, pose, cl(f)), mt, look=('#8E6650', '#BB937D', '#6B4B3B')); h.root.parent = top; HD.sleeve('cuff', HD.cotton('v-shirt', '#FBFCFF', '#E4EAF8', 1.), (3.35, 2.75), (4.0, 3.5), L=16., y0=-.6, parent=h.root, hem=.3); HD.sleeve('sleeve', HD.cotton('v-jacket', '#1A2FA0', '#122270', .8, .85), (4.1, 3.6), (6.0, 5.6), L=46., y0=-2.4, seed=5, parent=h.root, hem=.45); bake_vis_all(h.root, FR, [(398 <= f < 431) or (558 < f < 594) for f in FR])
 def bake_vis_all(r, FR, v):
     for o in r.children_recursive: bake_vis(o, FR, v)
 def wiper(FR, top):
@@ -218,10 +218,11 @@ def table_(FR):
     mark_(FR, top); hand_(FR, lambda f: L_.get(f, lift_(f)), top); wiper(FR, top); return top
 def build(F):
     FR = list(F); TT = [T_(f) for f in FR]; cam = begin(24); cam.data.clip_start = 2.; Q = [mood(f) for f in FR]; light(FR, Q); shell(FR, Q, door); hall_ = not (min(FR) > SHOWN[0] and max(FR) < SHOWN[1]); each = None; table_(FR)
-    push = lambda f, x: sum(a*math.exp(-((T_(f)-t)/w)**2) for t, w, a in ((119, 9, 46), (135, 12, 34)))*(.7+.3*math.sin(x*.013+T_(f)*.5)); curtain(FR, push)
+    push = lambda f, x: sum(a*math.exp(-((T_(f)-t)/w)**2) for t, w, a in ((111, 9, 46), (129, 12, 34)))*(.7+.3*math.sin(x*.013+T_(f)*.5)); curtain(FR, push)
     if hall_:
         each = stage_(FR, TT); chandeliers_(FR, TT)
         if min(TT) < 552: seats_(FR, TT); max(TT) < 440 and dinner_(FR, TT)
     for x_, k_ in ((-1, 1.), (1, .8)): q_ = area('wash', (x_*330, 0, 600), (x_*900, 0, 160), 1500, 1., '#EAF1FF', 160); q_.visible_glossy = q_.visible_camera = False; bake_value(q_.data, 'energy', FR, [k_*5.5e6*q['wash'] for q in Q])          # the long walls get their light from inside too
+    q_ = area('follow', (0, 0, 0), (0, 0, 1), 200, 1., '#F6F8FF', 130, 100); q_.visible_glossy = q_.visible_camera = False; bake_value(q_.data, 'energy', FR, [1.+1.5e6*smooth(ramp(f, 104, 122))*(1-smooth(ramp(f, 196, 232))) for f in FR]); bake(q_, FR, [(lambda a: Matrix.LocRotScale(Vector((-150*math.sin(a), -150*math.cos(a), 330)), Vector((math.sin(a), math.cos(a), -.16)).to_track_quat('-Z', 'Y'), Vector((1, 1, 1))))(math.radians(direction(f))) for f in FR])          # light from behind us on what comes rolling and falling, above the cup
     g_, lv = gobo(dict(dir=tuple(sun_dir(211., 19.))), (2, 2, TZ), 95, (2, 3), (29., 32.), 1.7, 30, 11, 40, (14.5, 2), 0)          # the crossbar of a window and a branch: their shadow lies on the table and wanders with the sun
     Cam(cam, lens, FR); return each, lambda f: dict(bloom=.12, thr=1.1, vig=.13, contrast=1.08, sat=1.03)

@@ -25,9 +25,9 @@ def film():
     P_ = ((60, BB, ('Bb1', 'D2', 'F2', 'F#2')), (100, GM, ('G2', 'F2', 'D2', 'B1')), (140, CM, ('C2', 'Eb2', 'G2', 'E2')), (180, F7, ('F2', 'Eb2', 'C2', 'A1')), (220, BB, ('Bb1', 'D2', 'Eb2', 'E2')), (260, F7, ('F2', 'G2', 'A2', 'C3')), (300, F7, ('F2', 'F#2')))
     for j, (a, N_, w) in enumerate(P_): n = len(w); ride(a, n, -.5+.35*j); walk(a, w, .3*j); comp_(a, N_, .3*j) if n > 2 else keys(a+SW, N_, 2.4, -7, .8)
     kick(60, -2); [kick(a, -6) for a in (100, 140, 180, 220, 240, 260, 270, 280, 290, 300, 310)]
-    for i in range(21): f = 60+44*(i/20.)**.62; q = i/20.; p = mix_(-.1, .7, q); [clat(f+4+rnd(.5), -6+2.5*q-1.5*k, -4+5*q+k, p+rnd(.2)) for k in range(2)]; put('chair', (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=-12+10*q, cut=.08), f+7, -9+2*q, p, -10))          # dominoes
-    whoosh(113, .35, -2, -3, .4, tail=.5); [put('rattle', (K('chipsHandle%d' % (1+i % 6), semis=-9, cut=.25, fade=.12), 107+3*i, -8-.5*i, .5-.08*i, -9)) for i in range(9)]; put('rattle', (K('cardShuffle', semis=-9, cut=.7, fade=.4), 109, -6, .3, -8))
-    CL = ((140, -2, .1, 0), (147, -8, -.3, 3), (150, -9, .5, 2), (160, 0, -.2, -2), (163, -9, .3, 4), (166, -5, 0, 2), (170, 0, .3, -3), (176, -5, .4, 1))
+    for i in range(21): f = 60+39*(i/20.)**.62; q = i/20.; p = mix_(-.1, .7, q); [clat(f+4+rnd(.5), -6+2.5*q-1.5*k, -4+5*q+k, p+rnd(.2)) for k in range(2)]; put('chair', (V('Slit Drum/LogDrumHi_MedM_v2_rr1_Sum', semis=-12+10*q, cut=.08), f+7, -9+2*q, p, -10))          # dominoes
+    whoosh(106, .35, -2, -3, .4, tail=.5); [put('rattle', (K('chipsHandle%d' % (1+i % 6), semis=-9, cut=.25, fade=.12), 99+3*i, -8-.5*i, .5-.08*i, -9)) for i in range(9)]; put('rattle', (K('cardShuffle', semis=-9, cut=.7, fade=.4), 101, -6, .3, -8))
+    CL = ((135, -2, .1, 0), (145, -8, -.3, 3), (150, -9, .5, 2), (160, 0, -.2, -2), (163, -9, .3, 4), (166, -5, 0, 2), (170, 0, .3, -3), (176, -5, .4, 1))
     for f, g, p, st in CL:                                                                    # a coin of wood: it rolls, it rattles faster and faster, it lies
         for i in range(12): u = i/11.; put('rattle', (P('BDrumNewhit_v4_rr1_Sum', semis=2+st+3*u, cut=.12, fade=.08), f-30+18*u, g-15+5*u, p*(1-u)+.5*(1-u), -12))
         for i in range(11): u = 1-(1-i/11.)**1.7; put('chair', (V('Woodblock/wood_click_mp', semis=-14+st+4*u, cut=.05), f-12+12*u, g-11+4*u, p, -10), (K('metalClick', semis=-10+st, cut=.05), f-12+12*u, g-13+3*u, p, -10))

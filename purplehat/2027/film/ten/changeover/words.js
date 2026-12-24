@@ -5,12 +5,12 @@ function line(q, t, a, b, o = {}) { const { px = 110, y = 1440, x = XL, lh = 1.0
   q.forEach((s, j) => { let X0_ = x; const yy = y + j * px * lh; for (const w of s.split(' ')) { const u = out5(ramp(t, a + n * gap, a + n * gap + 9)), d = out(n); g.save(); g.beginPath(); g.rect(0, yy - px * 1.0, 1080, px * 1.30); g.clip(); word(w, X0_, yy + (1 - u + d) * px * 1.2, px, () => ({})); g.restore(); X0_ += wid(w + ' ', X(px)); n++ } }) }
 const act = {
   c01_cup(t) { line(['Coffee break.'], t, 5, 58, { px: 106 }) },
-  c02_change(t) { line(['Back in', '15 minutes.'], t, 6, 74, { px: 106, y: 1376 }) },
+  c02_change(t) { line(['Back in', '15 minutes.'], t, 5, 64, { px: 106, y: 1376 }) },
   c03_still(t) { line(['Same room.'], t, 20, 78, { px: 120 }) },
   c04_mark(t) {
-    line(['Did something', 'happen?'], t, 16, 47, { px: 98, y: 1170, gap: 4 }); line(['No.'], t, 49, 76, { px: 150, y: 1330 });
+    line(['Did something', 'happen?'], t, 16, 47, { px: 98, y: 1316, gap: 4 }); line(['No.'], t, 49, 76, { px: 150, y: 1400 });
     say('PurpleHat Events', 'S', 62, 1096, t, 58, 151); say('We compose experiences.', 'M', 46, 1172, t, 64, 151);
-    cta(t - 82, ['Who turns', 'your room round?'], { y: 398, px: 84, yb: 1330, at: 18, press: 38, out: 70 }) },
+    cta(t - 82, ['Who turns', 'your room round?'], { y: 322, px: 78, yb: 1330, at: 18, press: 38, out: 70 }) },
 };
 // 15:00 to 00:00: slowly at first, then it races
 const left = f => Math.round(900 * (1 - (.18 * clamp((f - 60) / 260) + .82 * Math.pow(clamp((f - 60) / 260), 1.9))));
