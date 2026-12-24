@@ -10,7 +10,7 @@ def seat(r, c):
     x = (c-(COLS-1)/2)*CP; x += 34. if x > 0 else -34.; return np.array([x, Y1-r*RP, FLOOR+max(r-1, 0)*RISE+47.])
 def ramp(t, a, b): return min(1., max(0., (t-a)/(b-a)))
 def smooth(u): u = min(1., max(0., u)); return u*u*(3-2*u)
-CAM = [(108, 560.), (113, 330.), (118, 160.), (124, 152.), (130, 176.), (140, 214.), (150, 244.), (160, 300.), (170, 356.), (180, 394.), (190, 440.), (197, 520.), (204, 640.)]        # height of the lens while it is in the left tube
+CAM = [(108, 640.), (113, 425.), (118, 176.), (123, 100.), (130, 112.), (140, 152.), (150, 208.), (160, 270.), (170, 336.), (180, 392.), (190, 442.), (197, 520.), (204, 640.)]        # height of the lens while it is in the left tube
 def lens_z(f):
     from scipy.interpolate import PchipInterpolator as P
     k = np.array(CAM); return float(P(k[:, 0], k[:, 1])(min(max(f, 108), 204)))
@@ -39,7 +39,7 @@ def step(P, V, on, side, x0, br, ri, zb, zt, g, dt, cx, cy, cz, cr, it):
             if not on[i]: continue
             ax = side[i]*x0
             if side[i] < 0 and cr > 0:                                                    # the lens is in the way
-                dx, dy = Q[i, 0]-cx, Q[i, 1]-cy; dz = Q[i, 2]-min(max(Q[i, 2], cz-10), cz+130); d = math.sqrt(dx*dx+dy*dy+dz*dz)          # a shield before and above it: what falls goes by at the sides
+                dx, dy = Q[i, 0]-cx, Q[i, 1]-cy; dz = Q[i, 2]-min(max(Q[i, 2], cz-10), cz+120); d = math.sqrt(dx*dx+dy*dy+dz*dz)          # a shield before and above it: what falls goes by at the sides
                 if d < cr+br: k = (cr+br-d)/max(d, .01); Q[i, 0] += dx*k; Q[i, 1] += dy*k; Q[i, 2] += dz*k*.3
             dx, dy = Q[i, 0]-ax, Q[i, 1]; d = math.sqrt(dx*dx+dy*dy)
             if Q[i, 2] < zt+4 and d > ri-br: k = (ri-br)/d; Q[i, 0] = ax+dx*k; Q[i, 1] = dy*k
@@ -55,7 +55,8 @@ def schedule():
     for s in (-1, 1):
         U = np.linspace(0, 1, 2000); C = np.maximum.accumulate([cum(u, -s*1.) for u in U]); C = C/C[-1]*200
         for k in range(200): out.append((a+(b-a)*float(np.interp(k+.5, C, U)), s))
-    return out
+    lt = [t for t, s in out if s < 0]; keep = [t for k, t in enumerate(lt) if not 98.5 < t < 121 or k % 7 == 0]; n = len(lt)-len(keep); late = [121.5+52*((k+.5)/n)**1.1 for k in range(n)]; L_ = sorted(keep+late)          # while we fall in, nearly nobody else does
+    return [(t, -1) for t in L_]+[(t, s) for t, s in out if s > 0]
 def mark_slots():
     """Beads on the strokes of the mark, one ball wide, and its three dots. Middle at 0, 0; cm. Returns points and the width of the mark."""
     from reels.kit import path, W, DOT
@@ -92,7 +93,7 @@ def make():
             for q in range(sub):
                 ft = f-1+(q+1)/sub; new = (tin[:400] <= ft) & ~ONE['on']
                 for i in np.where(new)[0]: ONE['on'][i] = True; ONE['p'][i] = mouth[i]; ONE['v'][i] = [vxy[i, 0]*.35, vxy[i, 1]*.35, -G*dn[i]]
-                cz = lens_z(ft); lx, ly = lens_xy(ft); a_ = math.radians(lens_az(ft)); step(ONE['p'], ONE['v'], ONE['on'], sd, X0, BR, RI, ZB, ZT, G, 1/sub, lx+13*math.cos(a_), ly+13*math.sin(a_), cz, 13. if 112 <= ft <= 200 else 0., 5)
+                cz = lens_z(ft); lx, ly = lens_xy(ft); a_ = math.radians(lens_az(ft)); step(ONE['p'], ONE['v'], ONE['on'], sd, X0, BR, RI, ZB, ZT, G, 1/sub, lx+13*math.cos(a_), ly+13*math.sin(a_), cz, 12.6 if 112 <= ft <= 200 else 0., 5)
         for i in range(400):
             if ONE['on'][i]: B[k, i] = ONE['p'][i]
             else: t = f-t0[i]; B[k, i] = P0[i] if t <= 0 else [P0[i, 0]+vxy[i, 0]*t, P0[i, 1]+vxy[i, 1]*t, P0[i, 2]+vz[i]*t-.5*G*t*t]
