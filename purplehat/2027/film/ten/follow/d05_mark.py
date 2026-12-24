@@ -1,32 +1,36 @@
-"""408-576: the lights are out. The number is a dot on the floor of the entrance hall, seen from above; the ways that all the dots went today light up, and they are the mark. Then the morning comes in through the roof, the lens sinks to the height of a knee, and somebody rolls in who does not know the way."""
+"""480-624: out of the dot. It lies on the floor of the entrance hall, at night, and the ways that all the dots have gone are the PhE mark. Then it gets light, the lens comes down with the case, and the film begins again."""
 from ten.follow.hall import *
-from ten.follow import d01_lost as D1
+from ten.follow import hall as H_
 from remember.floor import path, W, RD, DOT
-A = START['d05_mark']; BOUNCES = (4, 2); MW = 585.; K = MW/840.; C0 = np.array([20., 60.]); DAWN = (128, 160)                       # the mark: width, middle on the floor
-P_ = lambda p: np.array([p[0]*K, p[1]*K])+C0
-E_T = {'h-stem': (6, 18), 'P': (8, 32), 'h-arch': (14, 30), 'E-top': (12, 24), 'E-bowl': (10, 34)}; D_T = {'P': 30, 'h': 36, 'E': -9}
-NIGHT_ = 4.6e6; off = lambda t: 1-smooth(ramp(t, 127, 146)); day = lambda t: smooth(ramp(t, *DAWN))
-def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(35); s, fill = hall(FR); [bake_vis(o, FR, [T_(f) > 127 for f in FR]) for o in bpy.data.objects if o.name.split('.')[0] in ('col', 'band')]; e_s, e_f = s.data.energy, fill.data.energy; k = lambda f: day(T_(f)); bake_value(s.data, 'energy', FR, [e_s*k(f)+.0 for f in FR]); bake_value(fill.data, 'energy', FR, [e_f*k(f)+1. for f in FR]); nt = bpy.context.scene.world.node_tree
-    for b in [n for n in nt.nodes if n.type == 'BACKGROUND']: v = b.inputs[1].default_value; bake_value(nt, b.inputs[1].path_from_id('default_value'), FR, [v*(k(f)*.94+.06) for f in FR]) if False else None
-    bs = [n for n in nt.nodes if n.type == 'BACKGROUND']; act = None
-    from remember.rig import _bag, curve
-    act = _bag(nt); [curve(act, nt, b.inputs[1].path_from_id('default_value'), 0, FR, [v*mix(.02, 1., k(f)) for f in FR]) for b, v in [(b, b.inputs[1].default_value) for b in bs]]
-    nl = area('night', (0, 100, 735), (0, 100, 0), 1500, 1., '#1D4DFF', 1500); nl.visible_glossy = False; bake_value(nl.data, 'energy', FR, [1.+NIGHT_*ramp(T_(f), 2, 26)*(1-k(f)) for f in FR]); col = [n for n in bs if not n.inputs[0].links]
-    ln = bpy.data.materials.new('light-way'); ln.use_nodes = True; n2 = ln.node_tree; n2.nodes.clear(); N, K_ = n2.nodes.new, n2.links.new; em, tr, mx, ou = N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); em.inputs[0].default_value = (*lin('#F4F8FF'), 1); em.inputs[1].default_value = 1.7; K_(tr.outputs[0], mx.inputs[1]); K_(em.outputs[0], mx.inputs[2]); K_(mx.outputs[0], ou.inputs[0]); bake_value(n2, mx.inputs[0].path_from_id('default_value'), FR, [off(T_(f)) for f in FR]); h = W/2*K
-    for id_, (a, e) in E_T.items():
-        u, q, t, n = path(id_, 4.); q = np.array([P_(p) for p in np.vstack([q[0]-t[0]*W/2, q, q[-1]+t[-1]*W/2])]); L_ = np.linalg.norm(np.diff(q, axis=0), axis=1).sum(); o = Line('S'+id_, np.c_[q, np.full(len(q), .15)], h, ln, FR, lambda f, a=a, e=e, L_=L_: L_*smooth(ramp(T_(f), a, e)) if T_(f) > a else .01, lambda f: 0., .004, 8, 5.).o; o.visible_shadow = o.visible_diffuse = False
-    V, Fm, _ = flat_mark(MW, 0, 0)[0]
-    glowb = area('way', (C0[0], C0[1], 2.), (C0[0], C0[1], 300), MW*.8, 1., '#3F7BFF', 240.); glowb.visible_glossy = False; bake_value(glowb.data, 'energy', FR, [1.+4.e4*off(T_(f))*ramp(T_(f), 10, 34) for f in FR])
-    blue = light_mat('light-num', BLUE_, 1.35, .5, FR, lambda f: 1-smooth(ramp(T_(f), 20, 34))); wh_ = light_mat('light-dot', '#F4F8FF', 1.7, .0, FR, lambda f: off(T_(f))*ramp(T_(f), 18, 30)); global WHERE; WHERE = {}
-    for i_, c in DOT.items():
-        x, y = P_(c); d = Dot(FR, r=RD*K, mat=wh_, lamp=False, name='m'+i_); d.bake(FR, lambda f, x=x, y=y, i_=i_: dict(p=(x, y, .2), r=max(.001, back(ramp(T_(f), D_T[i_]-3, D_T[i_]+4), 2.4)))); WHERE[i_] = (d.root, (0, 0, 0))
-        if i_ == 'E': b = Dot(FR, r=RD*K, mat=blue, lamp=False, name='num'); b.bake(FR, lambda f, x=x, y=y: dict(p=(x, y, .5)), [T_(f) < 35 for f in FR])
-    e = P_(DOT['E']); num = emission('o-num', '#FFFFFF', 1.6); t = text('14', RD*K*.89/TYPE_K, num, (e[0], e[1], 1.2), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', 0.); t.data.align_y = 'CENTER'; bake(t, FR, [Matrix.Translation((e[0], e[1], 1.2)) @ Matrix.Scale(max(.001, 1-in2(ramp(T_(f), 5, 12))), 4) for f in FR], [T_(f) < 12 for f in FR]); t.visible_diffuse = False
-    if T_(max(FR)) > 140: c = Case(); c.bake(FR, lambda f: D1.case(T_(f)-168), [T_(f) > 140 for f in FR])
-    r = RD*K; z0 = r/.115*35/18*.5; top = path_cam([(-3, (e[0], e[1], z0*.94), (e[0], e[1], 0), 0., 35, 8.), (0, (e[0], e[1], z0), (e[0], e[1], 0), 0., 35, 8.), (8, (e[0]*.9, e[1], z0*1.45), (e[0]*.9, e[1], 0), 3., 33, 8.), (26, (C0[0]+16, C0[1]-6, 620), (C0[0]+16, C0[1]-6, 0), -3., 21, 11.), (40, (C0[0], C0[1]-14, 738), (C0[0], C0[1]-14, 0), 0., 18.2, 11.), (122, (C0[0], C0[1]-14, 706), (C0[0], C0[1]-14, 0), 0., 18.2, 11.), (171, (C0[0], C0[1]-14, 690), (C0[0], C0[1]-14, 0), 0., 18.2, 11.)])
-    def fn(f):
-        t = T_(f); k_ = top(t); u = smooth(ramp(t, 127, 165)); q = D1.lens(t-168)
-        if u <= 0: k_['up'] = (0, 1, 0); return k_
-        a, b = np.array(k_['loc']), np.array(q['loc']); l = a*(1-u)+b*u; l[1] -= 260*math.sin(math.pi*u)*(1-u*.5); w = smooth(ramp(t, 127, 161)); at = np.array(k_['at'])*(1-w)+np.array(q['at'])*w; at[1] += 180*math.sin(math.pi*w); d = Vector(at-l).normalized(); up_ = Vector((0, 1, 0)).lerp(Vector((0, 0, 1)), smooth(ramp(t, 126, 156))); up_ = (up_-d*up_.dot(d)).normalized(); fo = float(np.linalg.norm(np.array(q['focus'])-np.array(q['loc']))); return dict(loc=tuple(l), at=tuple(at), up=tuple(up_), roll=q['roll']*u, lens=mix(18.2, q['lens'], u), fstop=mix(11., q['fstop'], u), focus=mix(float(np.linalg.norm(at-l)), fo, u))
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=mix(.16, .09, day(T_(f))), thr=mix(1., 1.15, day(T_(f))), vig=.13, contrast=1.09, sat=1.03, ink=mix(.03, .045, day(T_(f))))
+A = START['d05_mark']; K_M = 1.; DAWN = (98, 134)
+E_T = {'P': (5, 26), 'h-stem': (10, 21), 'h-arch': (17, 29), 'E-top': (21, 32), 'E-bowl': (16, 34)}; D_T = {'P': 30, 'h': 33, 'E': 36}
+def beam(name, F, k, hex_='#FFFFFF', x=None):
+    """White light on the floor, k(f) strong; at 0 it is not there."""
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K_ = nt.nodes.new, nt.links.new; e, t, mx, o = N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); V = [k(f) for f in F]; bake_value(nt, mx.inputs[0].path_from_id('default_value'), F, [min(1., v) for v in V]); c0, c1 = lin('#1C6BFF'), lin(hex_); X = [(0. if hex_ == '#1C6BFF' else 1.) if x is None else x(f) for f in F]
+    _, _, M, rng, noise, mix_, mapping, attr, bump, _ = node_kit(m); P = N('ShaderNodeNewGeometry').outputs['Position']; vn = noise(P, .02, 7, .62, 2.6); gr = M('MULTIPLY', rng(noise(P, 1.1, 5, .75), .3, .7, .74, 1.1), rng(M('ABSOLUTE', M('SUBTRACT', vn, .5)), 0, .03, .72, 1., True)); st = N('ShaderNodeValue'); bake_value(nt, st.outputs[0].path_from_id('default_value'), F, [.85+.9*q for q in X]); K_(M('MULTIPLY', st.outputs[0], gr), e.inputs[1])          # the stone shows through
+    [bake_value(nt, e.inputs[0].path_from_id('default_value'), F, [c0[i]+(c1[i]-c0[i])*q for q in X], i) for i in range(3)]; K_(t.outputs[0], mx.inputs[1]); K_(e.outputs[0], mx.inputs[2]); K_(mx.outputs[0], o.inputs[0]); return m
+def night(F, w):
+    T_ = lambda f: f-A; day = lambda f: float(smooth(ramp(T_(f), *DAWN))); C2 = lambda q: np.array([q[0]*K_M+p.MX, q[1]*K_M+p.MY]); h = W/2*K_M
+    # the light: a blue night through the panes, then the sun comes up and climbs to where it stands in the first frame
+    s = w['sun']; e1 = s.data.energy; bake_value(s.data, 'energy', F, [e1*day(f)**1.3 for f in F]); M = []
+    for f in F: a, e = math.radians(201-16*(1-day(f))), math.radians(34-22*(1-day(f))); d = Vector((-math.cos(a)*math.cos(e), -math.sin(a)*math.cos(e), -math.sin(e))); M.append(d.to_track_quat('-Z', 'Y').to_matrix().to_4x4())
+    bake(s, F, M); mo = sun('moon', (1, .42, -.86), 1., '#5E8FFF', .5); bake_value(mo.data, 'energy', F, [.62*(1-day(f)) for f in F]); nt = bpy.context.scene.world.node_tree; bg = [n for n in nt.nodes if n.type == 'BACKGROUND']
+    for b in bg: v = b.inputs[1].default_value; bake_value(nt, b.inputs[1].path_from_id('default_value'), F, [v*mix(.20 if b.inputs[0].links else .42, 1., day(f)) for f in F])
+    g = next(b for b in bg if not b.inputs[0].links).inputs[0]; c1 = list(g.default_value)[:3]; c0 = lin('#2A5CFF'); [bake_value(nt, g.path_from_id('default_value'), F, [c0[i]+(c1[i]-c0[i])*day(f) for f in F], i) for i in range(3)]
+    low = [p.lens_end(f)['loc'][2] < TOP-70 for f in F]; [bake_vis(o, F, low) for o in w['ceil']]
+    off = lambda f: 1-float(smooth(ramp(T_(f), 100, 114)))
+    if off(F[0]) > 0:
+        m = beam('f-beam', F, off); full = [T_(f) >= 38 for f in F]; heads = beam('f-heads', F, off, '#1C6BFF')
+        for id_, (a, e) in E_T.items():
+            u, q, t, n = path(id_, 4.); q = np.array([C2(v) for v in np.vstack([q[0]-t[0]*W/2, q, q[-1]+t[-1]*W/2])]); L_ = np.linalg.norm(np.diff(q, axis=0), axis=1).sum(); gr = lambda f, a=a, e=e, L_=L_: max(.01, L_*float(smooth(ramp(T_(f), a, e)))) if T_(f) > a else .01; l = Line('S'+id_, np.c_[q, np.full(len(q), .1)], h, m, F, gr, lambda f: 0., .012, 12, 6.); bake_vis(l.o, F, [a < T_(f) < 38 for f in F]); hd = lathe('head', [(0, .8), (26, .8)], heads, 48); bake(hd, F, [Matrix.Translation((*l.at(max(gr(f)-h, 0))[:2], 0)) for f in F], [a < T_(f) < e+1 for f in F]); hd.visible_shadow = l.o.visible_shadow = False
+        V, Fm, _ = flat_mark(840., 0, 0)[0]; so = mesh_obj('solid', [(x+p.MX, y+p.MY, .5) for x, y in V], Fm, m, False); so.visible_shadow = False; bake_vis(so, F, full)
+        for i_, c in DOT.items():
+            x, y = C2(c); t0 = D_T[i_]; sz = (lambda f: 1.+.25*math.exp(-(T_(f)-36)/2.6)*math.cos((T_(f)-36)*1.1)*(T_(f) >= 36)) if i_ == 'E' else (lambda f, t0=t0: max(.001, float(back(ramp(T_(f), t0-3, t0+4), 2.6)))); md = beam('f-d'+i_, F, off, '#FFFFFF', lambda f, t0=t0: float(smooth(ramp(T_(f), t0, t0+5)))); o = lathe('dot', [(0, .9), (RD*K_M, .9)], md, 72); o.visible_shadow = False; bake(o, F, [Matrix.Translation((x, y, 0)) @ Matrix.Diagonal((sz(f), sz(f), 1, 1)) for f in F])
+            l = area('dl', (x, y, 5), (x, y, 200), 40, 1., '#CFE0FF'); l.visible_glossy = l.visible_camera = False; bake_value(l.data, 'energy', F, [5e3*off(f)*(T_(f) >= t0) for f in F])
+    for x, y in ((484, -1290), (C2(DOT['P'])[0]-60, C2(DOT['P'])[1]-4)):                    # a little light on those who wait
+        l = area('wait', (x-60, y-120, 460), (x, y, 30), 160, 1., '#BFD2FF', None, 90); l.visible_glossy = l.visible_camera = False; bake_value(l.data, 'energy', F, [3.2e4*off(f)*float(smooth(ramp(T_(f), 8, 20))) for f in F])
+    # two others wait by their own dots, and are off as soon as it is light
+    for n_, i_, (dx, dy), yw, t0 in (('gold', 'P', (-60, -4), 14, 98),):
+        c = C.Case(w['shells'][n_], size=(37., 22., 49.)); x, y = C2(DOT[i_]); mv = lambda f, t0=t0: 1500*in2(ramp(T_(f), t0, t0+34)); sd = 0; bake(c.root, F, [Matrix.Translation((x+dx+sd*mv(f)*.12, y+dy-mv(f), 0)) @ Matrix.Rotation(math.radians(mix(yw+7*math.exp(-(T_(f)-84)/3.)*math.sin((T_(f)-84)*1.1)*(T_(f) >= 84), 180, float(smooth(ramp(T_(f), t0-6, t0+3))))), 4, 'Z') for f in F])
+    Cam(w['cam'], p.lens_end, F); q = lambda f: float(np.interp(T_(f), [0, 98, 134, 144], [1, 1, 0, 0])); return None, lambda f: dict(bloom=.07+.12*q(f), vig=.12+.06*q(f), contrast=1.08, sat=1.03, ev=.45*q(f))
+def build(F): return H_.build(F, night)

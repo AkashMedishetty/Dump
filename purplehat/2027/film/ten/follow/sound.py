@@ -1,42 +1,66 @@
-"""The sound of "Follow your dot.": 120 bpm, 3 frames to a sixteenth, G major. The dot speaks in chimes, the suitcase in low plucked strings and on its wheels. A walking bass when they run, cups on a shelf, an escalator, and then the dark.
+"""The sound of "Follow your dot.": 120 bpm, 3 frames to a sixteenth, G major. A walking bass is the case, high chimes and a glass are the dot: it asks, it answers. Wheels tick over every joint of the stone, exactly where the case crosses one.
 python ten/follow/sound.py <out.wav>"""
 import os, sys; sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
 from ten.band import *
 from ten import band
-SEA = '../../Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_%d_Mid'
+from ten.follow import play as p
+def wheels(a, b, g=-17., pan=.05):
+    """Four twin wheels on polished stone: a soft hiss as strong as the speed, and two ticks for every joint."""
+    SRC = [K('cardSlide%d' % k, semis=-7+s, cut=.09, fade=.05, hp=500) for k in (1, 3, 5) for s in (0, 2)]; q = 0.
+    for f in np.arange(a, b, .8):
+        v = p.at(p.SPEED, f)
+        if v > 1.5: put('rattle', (SRC[int(R.r.integers(len(SRC)))], f+rnd(.2), g+6*math.log10(v/10)*1.6, pan+rnd(.1), -18))
+    F = np.arange(a, b, .1); y = np.array([p.at(p.P, f)[1] for f in F])/118.
+    for i in np.nonzero(np.floor(y[1:]) != np.floor(y[:-1]))[0]:
+        f = F[i]; v = max(p.at(p.SPEED, f), 2.); [put('click', (V('Woodblock/wood_click_mp', semis=-9+rnd(1), cut=.04), f+d, g+4+e, pan, -14), (K('chipLay%d' % (1+int(i) % 3), semis=-10, cut=.04), f+d, g+3+e, pan, -14)) for d, e in ((0, 0), (min(15./v, 3.), -3))]
+def voice(f, m, g=-5., pan=-.2, long=.9): chime(f, m, g, pan, long); play('glock', midi(m)+12, f, 3, g-7, .8, -5, 'tone', .4, pan=pan)
+def hop(f, m, g=-6., pan=-.2): voice(f, m, g, pan, .6); pop(f-3, 9, g-8, pan)
+def case(f, st=0, g=-8.): put('rattle', (K('metalLatch', semis=5+st, cut=.12), f, g, .15, -11), (K('metalClick', semis=1+st, cut=.08), f+.8, g-3, .15, -11))          # the handle
 def film():
-    band.tempo(3.); Q = 3.; r = R.r; G7 = ('B3', 'D4', 'F#4', 'A4'); EM = ('B3', 'E4', 'G4', 'D5'); CM = ('C4', 'E4', 'G4', 'B4'); D7 = ('C4', 'F#4', 'A4', 'D5')
-    def roll_(a, b, g, st=6, k=1, pan=0.): put('air', (V(SEA % k, semis=st, cut=(b-a)/24., fade=.18, hp=700), a, g, pan, -14)); riffle([(a+(b-a)*u, pan+rnd(.1), 40.) for u in np.linspace(.02, .98, max(3, int((b-a)/2.1)))], g-9, 2., 40., 'rattle', -16, [K('chipLay%d' % j, semis=-9, cut=.03) for j in (1, 2, 3)])
-    def dot(f, *N_, g=-4, st=2., pan=0.): [(chime(f+st*i, m, g-(0 if i == len(N_)-1 else 2), pan, .8), play('glock', midi(m)+12, f+st*i, 3, g-9, .8, -6, 'tone', .4, pan=pan)) for i, m in enumerate(N_)]
-    def bag(f, *N_, g=-5, st=3.): [(play('vc.pizz', m, f+st*i, 2.4, g, .85, -12), play('cb.pizz', midi(m)-12, f+st*i, 2.4, g+1, .85, -13)) for i, m in enumerate(N_)]
-    # ------------------------------------------------ 0 lost
-    roll_(0, 15, -7, 5); clack(14, -9, 4); bag(14, 'D3', g=-4); chord(0, 44, ('G2', 'D3', 'A3', 'D4'), -20, .5, .4); bag(20, 'E3', 'G3', g=-5, st=2.5); put('rattle', (K('creak1', semis=9, cut=.2, fade=.1, hp=700), 20, -16, -.2, -10)); bag(29, 'E3', 'C3', g=-5, st=2.5); put('rattle', (K('creak2', semis=9, cut=.2, fade=.1, hp=700), 29, -16, .2, -10))
-    # 42 the dot
-    whoosh(41.5, .2, -10, 8, .3, tail=.05); dot(42, 'G5', 'D6', g=-2, st=1.2, pan=.25); [play('vln.sus', m, 43, 10, -17, .5, -5, att=.2) for m in ('D5', 'G5')]; slap(47, -9, 3); bag(45, 'B2', g=-3); dot(48, 'A5', 'E6', g=-4, st=1.2, pan=.3); dot(54, 'B5', 'F#6', g=-3, st=1.2, pan=.35); snap(48, -8); snap(54, -6, 1)
-    # ------------------------------------------------ 60 off we go
-    hitall(60, 'G1', 'D5', -1); roll_(60, 131, -9, 7, 2); groove(60, 12, -1, back=snap, tab=False, ghosts=False); bass(60, ((0, 'G1', 3), (4, 'B1', 3), (8, 'D2', 3)), 0); groove(96, 12, 0, back=snap, tab=False); bass(96, ((0, 'E2', 3), (4, 'D2', 3), (8, 'C2', 3)), 0); stabs(60, G7, (3, 7, 10), -9); stabs(96, EM, (3, 7, 10), -9)
-    [marh(f, m, -6) for f, m in ((66, 'B4'), (69, 'D5'), (72, 'G5'), (78, 'F#5'), (81, 'D5'), (84, 'E5'), (90, 'D5'), (96, 'G5'), (99, 'A5'), (102, 'B5'), (108, 'A5'), (111, 'G5'), (114, 'E5'), (120, 'D5'), (123, 'E5'), (126, 'F#5'))]; [by(f, -14, 2, p) for f, p in ((78, -.6), (97, .6), (113, -.6))]
-    whoosh(131.5, .25, -4, -3, 0, tail=.18); put('air', (V(SEA % 3, semis=-2, cut=.7, fade=.4), 127, -6, 0, -10))
-    # ------------------------------------------------ 132 the ramp: too fast
-    roll_(132, 172, -6, 3, 3); kick(132, 0); groove(132, 8, 0, back=snap, tab=False); bass(132, ((0, 'C2', 3), (4, 'E2', 3)), 1); stabs(132, CM, (3, 6), -9); run(150, 1.5, ('G5', 'F#5', 'E5', 'D5', 'C5', 'B4', 'A4', 'G4', 'F#4', 'E4', 'D4', 'C4'), -6, mar, -.1); [bag(152+3*i, m, g=-6+i*.5) for i, m in enumerate(('C3', 'D3', 'E3', 'F#3', 'G3'))]; dot(168, 'D6', g=-7, pan=.3); dot(173, 'C6', g=-8, pan=.3)
-    # ------------------------------------------------ 174 everybody
-    hitall(174, 'G1', 'D5', 1, True); crash(174, 1); groove(174, 14, 1.2, tab=True); bass(174, ((0, 'G1', 3), (2, 'G1', 2), (4, 'B1', 3), (6, 'D2', 2), (8, 'E2', 3), (10, 'D2', 2), (12, 'C2', 3)), 1); stabs(174, G7, (3, 6, 10), -7); arp(174, ('G4', 'D5', 'B4', 'D5'), 14, -10, 'vln.spic'); chord(174, 40, ('G1', 'G2', 'D3', 'B3', 'D4', 'G4'), -13, .1, .2); [brass(a, d, m, -10) for a, d, m in ((174, 12, 'D5'), (186, 12, 'G5'), (198, 14, 'F#5'))]
-    for i in range(18): f = 172+2.3*i; dot(f, ('G5', 'B5', 'D6', 'A5', 'E6', 'F#5')[i % 6], g=-13, pan=.8*(-1)**i); i % 2 == 0 and by(f, -13, i % 5, .7*(-1)**(i//2))
-    roll_(172, 214, -8, 5, 1, -.4); roll_(176, 214, -8, 8, 2, .4); whoosh(215.5, .25, -4, -4, 0, tail=.18)
-    # ------------------------------------------------ 216 coffee
-    roll_(216, 230, -7, 5); stop(229, 231, [(0, 0), (229.5, 0), (232, -14), (238, -40)]); clack(230, -8, 4); bag(230, 'G2', g=-3); [put('chair', (K('metalPot%d' % (1+i % 3), semis=7+i, cut=.16), f, -15, .5, -8)) for i, f in enumerate((233, 238, 251, 259))]; put('air', (V(SEA % 2, semis=14, cut=1.0, fade=.5, hp=2500), 234, -15, -.5, -10)); bag(235, 'B2', 'D3', 'G3', g=-7, st=2.4)
-    dot(222, 'E6', g=-10, pan=.7); dot(235, 'B5', g=-6, pan=.6); dot(240, 'A5', 'G5', g=-7, st=2, pan=.4); [mar(f, m, -9) for f, m in zip(np.linspace(245, 262, 9), ('G4', 'A4', 'B4', 'D5', 'E5', 'D5', 'B4', 'A4', 'G4'))]; dot(268, 'D6', 'D6', g=-4, st=1.4, pan=.35); dot(273.5, 'E6', 'E6', g=-3, st=1.4, pan=.35); bag(270, 'D3', 'B2', g=-7, st=2.4)
-    [harp(278+.9*i, m, -8+.2*i, .3) for i, m in enumerate(('G4', 'B4', 'D5', 'F#5', 'A5', 'B5', 'D6', 'G6'))]; put('rattle', (K('cardSlide3', semis=3, cut=.65, fade=.1, hp=700), 272, -5, .5, -10)); put('rattle', (K('handleCoins', semis=8, cut=.4, fade=.2, hp=1800), 275, -16, .5, -10))
-    put('chair', (K('metalPot3', semis=9, cut=.35), 288, -4, .1, -7), (K('chipLay1', semis=6, cut=.08), 288, 1, .1, -9), (K('bookPlace1', semis=3, cut=.12), 288, -3, .1, -10)); hitall(288, 'C2', 'G5', -2); dot(289, 'G6', g=-4); keys(288, ('C3', 'G3', 'E4', 'B4', 'D5'), 16, -6, .6, -7); bass(288, ((0, 'C2', 5), (4, 'D2', 3)), -1); [snap(f, -8, i) for i, f in enumerate((294, 306))]; whoosh(311.5, .25, -5, 0, 0, tail=.18)
-    # ------------------------------------------------ 312 up the escalator, one note to a step
-    put('air', (V(SEA % 1, semis=-10, cut=1.3, fade=.4), 312, -8, 0, -12)); [put('hat', (K('ui/click%d' % (1+i % 5), semis=-8, cut=.05), 312+4*i, -13, .2*(-1)**i, -12)) for i in range(7)]; groove(312, 8, -1, back=snap, tab=False, ghosts=False); bass(312, tuple((2*i, m, 2) for i, m in enumerate(('G1', 'A1', 'B1', 'C2'))), 0); [dot(312+f, m, g=-4, pan=p) for f, m, p in ((5.5, 'D5', -.4), (11.5, 'G5', .4), (17.5, 'B5', -.4), (23.5, 'D6', .4))]
-    hitall(336, 'D2', 'A4', 0); groove(336, 12, 0, tab=False); bass(336, ((0, 'D2', 3), (2, 'F#2', 2), (4, 'A2', 3), (8, 'C3', 3)), 1); stabs(336, D7, (3, 6, 9), -9); roll_(340, 375, -11, 2, 3); [marh(f, m, -7) for f, m in ((342, 'F#5'), (348, 'A5'), (354, 'C6'), (360, 'B5'), (366, 'A5'))]
-    clack(376, -10, 4); bag(376, 'G2', g=-5); [harp(377+1.1*i, m, -8) for i, m in enumerate(('D5', 'F#5', 'A5', 'D6'))]; dot(384, 'G6', g=-1, pan=.1); kick(384, -2); put('chair', (K('metalClick', semis=5, cut=.1), 384, -6, .1, -8)); chord(384, 60, ('G1', 'G2', 'D3', 'B3', 'F#4', 'A4'), -12, .15, .8); keys(384, ('G2', 'D3', 'B3', 'F#4', 'A4'), 24, -8, .55, -7)
-    put('chair', (K('ui/switch7', semis=-7, cut=.15), 391, -2, -.2, -6), (K('metalLatch', semis=-7, cut=.2), 391, -5, -.2, -6)); bag(399, 'D3', g=-8); dot(403, 'B5', g=-9)
-    # ------------------------------------------------ 408 the ways light up
-    swoosh(420, 3, .5, -10, 0, 1.); [harp(414+2.1*i, m, -8-.1*i, -.5+.09*i) for i, m in enumerate(('G4', 'B4', 'D5', 'G5', 'A5', 'B5', 'D6', 'E6', 'G6', 'B6'))]; chord(412, 66, ('C2', 'C3', 'G3', 'E4', 'B4', 'D5'), -12, .8, .6); [(dot(f, m, g=-3, pan=p), kick(f, -8)) for f, m, p in ((438, 'D5', -.4), (444, 'A5', 0), (450, 'F#6', .4))]; bass(432, ((0, 'C2', 9),), -3); [snap(f, -11, i) for i, f in enumerate((456, 468))]
-    chord(474, 66, ('G1', 'G2', 'D3', 'B3', 'F#4', 'D5'), -13, .6, .8); keys(480, ('G2', 'D3', 'B3', 'F#4', 'A4'), 36, -9, .55, -7); bass(480, ((0, 'G1', 9),), -4); harp(478, 'D5', -8, -.1); harp(480.5, 'G5', -10, .1); pop(492, 5, -7); put('click', (K('ui/click3', cut=.05), 516, 0, .1, -10), (K('ui/switch4', semis=2, cut=.05), 516, -4, .1, -10)); [chime(f, m, -8, .15, .9) for f, m in ((518, 'B5'), (521, 'D6'))]; whoosh(522, .15, -15, 8, .2, tail=.3)
-    # ------------------------------------------------ 534 morning, and the next one
-    swoosh(552, -1, .7, -9, 0, .5); [play('vln.sus', m, 538+i*3., 5, -14+i*.4, .6, -6) for i, m in enumerate(('B4', 'C5', 'D5', 'E5', 'F#5', 'G5', 'A5'))]; chord(544, 34, ('G1', 'D3', 'A3', 'D4', 'G4'), -16, .6, .5); [harp(f, m, -11, p) for f, m, p in ((552, 'D5', -.2), (558, 'G5', 0), (564, 'B5', .2))]; roll_(560, 577, -9, 5, 2)
-RIDE = ((0, 1), (41, 1), (42, 2), (59, 2), (60, 2), (131, 2), (173, 1.5), (174, 2.5), (215, 2), (218, 1), (229, 1), (232, 2), (287, 2), (288, 2.5), (311, 1), (336, 1.5), (390, 1), (396, 0), (412, 0), (474, 0), (534, 0), (576, 1))
-if __name__ == '__main__': from ten.follow.edit import END; write(film, END, RIDE)
+    band.tempo(3.); G7 = ('B3', 'D4', 'F#4', 'A4'); EM = ('B3', 'E4', 'G4', 'D5'); CM = ('C4', 'E4', 'G4', 'B4'); D7 = ('C4', 'F#4', 'A4', 'D5'); AM = ('C4', 'E4', 'A4', 'B4')
+    wheels(0, 215, -16); wheels(298, 324, -16); wheels(362, 406, -21); wheels(590, 624, -16)
+    # ------------------------------------------------ 0 lost: a large quiet hall, two small looks
+    chord(0, 34, ('G1', 'G2', 'D3', 'B3', 'D4', 'F#4', 'A4'), -17, .6, .6); bass(0, ((0, 'G1', 3), (3, 'B1', 2)), -5); case(15, -4, -14)
+    [play('vc.pizz', m, f, 2.4, g, .7, -9) for f, m, g in ((18, 'D3', -6), (21, 'E3', -7), (30, 'E3', -6), (33, 'D3', -7))]; [snap(f, -13, i) for i, f in enumerate((12, 24))]
+    # 36 the dot
+    voice(36, 'D5', -2, -.4, 1.3); put('air', swell_(35.4)); case(44, 2, -7); play('vc.pizz', 'G3', 46, 2, -5, .8, -9); hop(48, 'G5', -4, -.35); hop(54, 'B5', -4, -.2); harp(57, 'D6', -9, 0.)
+    # ------------------------------------------------ 60 the run
+    kick(60, -2); fill(57, 1, -14)
+    groove(60, 12, -2, (0, 3, 6, 10), (4,), back=snap, tab=False); bass(60, ((0, 'G1', 3), (2, 'B1', 2), (4, 'D2', 2), (6, 'E2', 2), (8, 'F#2', 2), (10, 'D2', 2))); stabs(60, G7, (3, 6, 10), -10); [voice(f, m, -9, q, .5) for f, m, q in ((69, 'D5', 0), (75, 'G5', .2), (81, 'B5', .4))]; whoosh(88, .35, -7, 0, .1, tail=.2)
+    groove(96, 16, -1, (0, 3, 6, 10), (4, 12), back=snap, tab=False); bass(96, ((0, 'C2', 2), (2, 'D2', 2), (4, 'E2', 2), (6, 'F#2', 2), (8, 'G2', 1.8), (9, 'A2', 1.8), (10, 'B2', 1.8), (11, 'C3', 1.8)), 0); stabs(96, CM, (2, 6), -10)
+    [hop(f, m, -5, -.5) for f, m in ((100, 'B5'), (103, 'G5'), (106, 'D5'))]; [play('vln.trem', m, 108, 24, -20+4*i, .5, -9, rel=.1, att=.8) for i, m in enumerate(('A4', 'D5'))]; swoosh(126, 4, .7, -7, .1, .4); by(126, -6, 0, .3)
+    # 130 the skid; silence; the dot has not moved
+    put('rattle', (K('cardSlide4', semis=-2, cut=.45, fade=.25), 128, -1, .2, -9), (K('cloth4', semis=6, cut=.4, fade=.2, hp=900), 129, -5, .2, -9)); stop(133, 134, [(0, 0), (133.4, 0), (136, -12), (141, -46)]); case(138, -5, -6); play('vc.pizz', 'G2', 138, 3, -5, .8, -9); voice(144, 'D5', -9, -.4, .8); play('vc.pizz', 'E3', 147, 1.6, -9, .6, -9); hop(150, 'G5', -5, -.3); hop(155, 'B5', -5, -.1)
+    # ------------------------------------------------ 156 everybody: the ballet
+    bars = ((156, 12, EM, ((0, 'E2', 2), (2, 'G2', 2), (4, 'B2', 2), (6, 'A2', 2), (8, 'G2', 2), (10, 'E2', 2))), (192, 7, D7, ((0, 'D2', 2), (2, 'F#2', 2), (4, 'A2', 2), (6, 'C3', 1.6))))
+    for a, n, st, bs in bars: groove(a, n, 1, (0, 3, 6, 10), (4, 12), tab=True); bass(a, bs, 1); stabs(a, st, tuple(i for i in (3, 6, 10) if i < n), -8)
+    arp(156, ('E4', 'B4', 'G4', 'D5'), 12, -11, 'vln.pizz' if False else 'vln.spic'); arp(192, ('F#4', 'C5', 'A4', 'D5'), 7, -10, 'vln.spic')
+    L = ('G5', 'A5', 'B5', 'D6', 'B5', 'G5', 'E5', 'F#5', 'A5', 'D6'); [voice(162+4.5*i, m, -8+(i % 2), .6*(-1)**i, .5) for i, m in enumerate(L)]; [by(f, -10, 2+i, .7*(-1)**i) for i, f in enumerate((160, 168, 177, 186, 195, 203))]; wh = [K('cardSlide%d' % k, semis=-5, cut=.12, fade=.06, hp=500) for k in (1, 2, 4)]; [put('rattle', (pick(wh), f, -17, rnd(.8), -14)) for f in np.arange(158, 212, 1.3)]
+    # ------------------------------------------------ 214 coffee. Full stop
+    stop(213, 214.4, [(0, 0), (213.4, 0), (216, -14), (222, -40)]); case(219, 0, -6); play('vc.pizz', 'G3', 220, 2, -5, .8, -9); play('vc.pizz', 'D4', 222, 2, -6, .8, -9); voice(226, 'A5', -8, -.5, .5); [run(228, 1.5, ('A5', 'G5', 'E5', 'D5'), -10, voice)]
+    [put('air', (K('cloth%d' % (1+i), semis=7, cut=.5, fade=.3, hp=1800), f, -13, .4, -9)) for i, f in enumerate((216, 232, 246))]; [play('glock', m, f, 1.2, -19, .5, -7, 'tone', .15, pan=.5) for f, m in ((233, 'E6'), (241, 'A6'), (249, 'E6'))]          # steam, cups
+    [snap(f, -10, i) for i, f in enumerate((228, 240, 252))]; [hop(f, m, -5+i*.6, -.3) for i, (f, m) in enumerate(((243, 'D5'), (247, 'E5'), (250, 'G5'), (253, 'A5')))]; [play('vc.pizz', m, f, 1.6, -9, .6, -9) for f, m in ((236, 'D3'), (245, 'E3'))]; voice(259, 'B5', -7, 0, .6)
+    [put('rattle', (K('cardSlide%d' % (1+i % 5), semis=-9, cut=.14, fade=.08), 251+1.2*i, -11+.5*i, -.5+.05*i, -11)) for i in range(11)]; put('chair', (K('chipLay3', semis=-8, cut=.10), 264, -1, -.1, -9), (V('Woodblock/wood_click_mp', semis=-7, cut=.08), 264, -3, -.1, -9)); hitall(264, 'C2', 'G4', -7); voice(264, 'E6', -4, -.1, 1.4)
+    groove(264, 12, -5, (0, 6), (4,), back=snap, tab=False); bass(264, ((0, 'C2', 3), (4, 'E2', 3), (8, 'G2', 3)), -1); stabs(264, CM, (3, 6, 10), -11); [put('rattle', (K('cardSlide2', semis=-6, cut=.2, fade=.1), f, -13, 0, -11)) for f in (278, 281, 284, 287)]; [mar(f, m, -7) for f, m in ((276, 'G4'), (279, 'A4'), (282, 'B4'), (285, 'D5'))]; put('chair', (K('chipLay3', semis=-3, cut=.08), 289, -5, .1, -9)); case(294, 3, -10); marh(294, 'G5', -5); marh(299, 'B5', -5); [voice(f, m, -7, -.2, .4) for f, m in ((291, 'D6'), (294, 'B5'), (297, 'G5'))]
+    # ------------------------------------------------ 300 off, and up
+    groove(300, 8, 0, (0, 3, 6), (4,), back=snap, tab=False); bass(300, ((0, 'A1', 2), (2, 'B1', 2), (4, 'C2', 2), (6, 'D2', 2))); stabs(300, AM, (3, 6), -9); whoosh(312, .4, -9, 2, 0, tail=.2)
+    [put('chair', (K('metalClick', semis=-8, cut=.07), 322+4.706*i, -15, .1, -10), (V('Cajon/Cajon_hit3_mp_rr%d' % (1+i % 2), semis=-5, cut=.08), 322+4.706*i, -17, .1, -10)) for i in range(9)]; UPS = ('G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F#5', 'G5'); bass(324, tuple((2*i, m, 1.8) for i, m in enumerate(('G1', 'A1', 'B1', 'C2', 'D2', 'E2'))), 0); [mar(324+3*i, m, -8+.4*i) for i, m in enumerate(UPS)]; [hop(f, m, -5) for f, m in ((331, 'B5'), (346, 'D6'), (361, 'G6'))]; [snap(f, -7, i) for i, f in enumerate((324, 336, 348))]; [kick(f, -5) for f in (324, 336, 348)]; pad(324, 38, (('vla.trem', 'B3'), ('vln.trem', 'D4'), ('vln.trem', 'G4')), -18, .9, .2); swoosh(362, 0, .6, -9, 0, .5)
+    # ------------------------------------------------ 364 the theatre: soft floor, warm
+    groove(360, 14, -3, (0, 6, 10), (4, 12), back=snap, tab=False); bass(360, ((0, 'E2', 2), (2, 'D2', 2), (4, 'C2', 2), (6, 'B1', 2), (8, 'A1', 2), (10, 'B1', 2), (12, 'C2', 2), (14, 'D2', 1.6)), 0); chord(362, 44, ('E2', 'B2', 'G3', 'B3', 'D4', 'F#4'), -14, .4, .4); [voice(f, m, -9, -.1, .4) for f, m in ((372, 'G5'), (378, 'F#5'), (384, 'E5'), (390, 'D5'))]; fill(399, 3, -14, 2, 3.)
+    put('chair', (K('bookPlace1', semis=-6, cut=.2), 402, -3, -.3, -9), (K('cloth2', semis=-3, cut=.3), 398, -8, -.3, -9))
+    hitall(408, 'G1', 'D5', -4, True); [voice(f, m, -2, -.2, 1.6) for f, m in ((408, 'G5'), (411, 'B5'), (414, 'D6'))]; chord(408, 58, ('G1', 'G2', 'D3', 'B3', 'D4', 'F#4', 'A4'), -14, .1, .9); case(414, 2, -9); [play('vc.pizz', m, f, 2, -8, .7, -9) for f, m in ((420, 'D3'), (423, 'G3'))]; [harp(f, m, -11, q) for f, m, q in ((426, 'B4', -.2), (432, 'D5', 0), (438, 'F#5', .2))]
+    [play('glock', 'D6', f, 1, -20, .5, -7, 'tone', .1) for f in (420, 432, 444, 456)]; case(447, -3, -11)                                                       # the clock has time
+    [play('vc.pizz', m, f, 3, -9, .6, -7) for f, m in ((444, 'G3'), (450, 'E3'), (456, 'D3'))]; put('click', (K('ui/switch7', semis=-6, cut=.10), 440, -7, 0, -4)); swoosh(479, -2, .9, -6, 0, .5); [play('vln.trem', m, 462, 18, -19, .5, -7, rel=.05, att=.6) for m in ('D5', 'A5')]
+    # ------------------------------------------------ 480 the ways are drawn
+    kick(480, -3); bass(480, ((0, 'C2', 6),), -2); chord(480, 24, ('C2', 'C3', 'G3', 'B3', 'E4', 'G4'), -13, .3, .3); chord(504, 86, ('G1', 'G2', 'D3', 'B3', 'D4', 'F#4', 'A4'), -13, .5, 1.); run(486, 1.6, ('G4', 'A4', 'B4', 'D5', 'E5', 'G5', 'A5', 'B5', 'D6', 'E6', 'G6'), -8, harp, .3); [put('air', (K('cardSlide%d' % (1+i), semis=9, cut=.35, fade=.2, hp=1800), 486+4*i, -14, .5*(-1)**i, -8)) for i in range(5)]
+    [voice(f, m, -2, q, 1.6) for f, m, q in ((510, 'D5', -.4), (513, 'G5', 0), (516, 'B5', .4))]; bass(516, ((0, 'G1', 9),), -2); kick(516, -4)
+    harp(528, 'B4', -5, -.2); harp(528, 'D5', -7, .1); harp(535, 'G5', -8, .2); pop(544, 5, -5); marh(544, 'D5', -9); put('click', (K('ui/switch7', cut=.08), 564, -3, 0, -12), (K('ui/click3', cut=.05), 563.4, -6, 0, -12)); voice(565, 'D6', -7, -.1, .9); voice(568.5, 'G6', -6, .1, 1.4)
+    # ------------------------------------------------ 584 it gets light
+    roll(580, 600, -24, -13, 1.2); chord(588, 34, ('C2', 'C3', 'G3', 'C4', 'E4', 'G4', 'D5'), -13, .8, .4); run(588, 2.4, ('G4', 'B4', 'C5', 'E5', 'G5', 'B5', 'D6'), -10, harp, .3); whoosh(606, .8, -6, 0, 0, tail=.4); bass(600, ((0, 'C2', 3), (4, 'D2', 3)), -3); [snap(f, -12, i) for i, f in enumerate((600, 612))]
+def tame(p, top=-2.4):
+    """No peak above top dB, measured between the samples too: the level dips for a few milliseconds round a spike."""
+    import soxr; from scipy.ndimage import minimum_filter1d, gaussian_filter1d
+    y, sr = sf.read(p); z = np.abs(soxr.resample(y, sr, sr*4)).max(1); z = z[:len(y)*4]; z = np.pad(z, (0, len(y)*4-len(z))).reshape(-1, 4).max(1); g = np.minimum(1., db(top)/np.maximum(z, 1e-6)); g = gaussian_filter1d(minimum_filter1d(g, int(sr*.004)), sr*.0007); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
+def swell_(f): return swell(PI+'ambi_glass_rub.flac', .5, .7, 5), f, -14, -.4, -6
+RIDE = ((0, 1), (58, 0), (60, 0), (130, 0), (140, 2), (155, 1), (156, 0), (212, 0), (220, 3), (262, 2), (264, 0), (300, 0), (440, 1), (480, 0), (560, 0), (600, 0), (624, 1))
+if __name__ == '__main__': from ten.follow.edit import END; write(film, END, RIDE); tame(sys.argv[1], -4.6)
