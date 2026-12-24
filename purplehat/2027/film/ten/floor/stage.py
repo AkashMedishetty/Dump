@@ -57,11 +57,11 @@ def boxes(B, mat, name='box', smooth_=False):
     return mesh_obj(name, V, F, mat, smooth_)
 def hall(day, FR, ext, free=None):
     """A bright room round the floor: an electric-blue wall with tall openings, white pillars and beams, a window front at the end. day(f): 1 daylight, 0 the lamps are out."""
-    x0, x1, y0, y1 = ext; wall_ = paper('f-wall', '#1F5BEA', '#1A50D6', scale=.02, rough=.8); wh = paper('f-white-wall', '#F2F4F8', '#E4E8F0', scale=.02, rough=.8); con = principled('f-screed', '#C9D2E6', rough=.28, spec=.4, coat=.2); Y = 620.; H = 520.
+    x0, x1, y0, y1 = ext; wall_ = paper('f-wall', '#1F5BEA', '#1A50D6', scale=.02, rough=.8); wh = paper('f-white-wall', '#F2F4F8', '#E4E8F0', scale=.02, rough=.8); con = principled('f-screed', '#C9D2E6', rough=.28, spec=.4, coat=.2); Y = 620.; H = 1000.
     sky = glow('f-sky', '#A9CBFF', FR, lambda f: .05+1.05*day(f)); sky.cycles.emission_sampling = 'NONE'; sky_e = sky; ghost = lambda o: (setattr(o, 'visible_shadow', False), setattr(o, 'visible_diffuse', False), o)[2]; fr = coat('f-frame', '#F5F7FB', .4, .05)
     mesh_obj('ground', [(-3000, -2000, -9), (3000, -2000, -9), (3000, 2000, -9), (-3000, 2000, -9)], [(0, 1, 2, 3)], con, False); alu_ = principled('f-steel', '#C9CED8', rough=.24, metal=1.); boxes([(x0-3, x1+3, y0-3, y0, -9, .1), (x0-3, x1+3, y1, y1+3, -9, .1), (x0-3, x0, y0, y1, -9, .1), (x1, x1+3, y0, y1, -9, .1)], alu_, 'trim')
     B, W, G = [], [], []
-    for i in range(-9, 10): cx = i*330.; a0, a1 = cx+130, cx+185; B.append((a1-330, a0, Y, Y+30, -9, H)); W += [(a0, a1, Y+2, Y+30, 430, H), (a0-5, a0+3, Y-6, Y+34, -9, 438), (a1-3, a1+5, Y-6, Y+34, -9, 438), (a0-5, a1+5, Y-6, Y+34, 430, 438), (a0, a1, Y+8, Y+14, 148, 152), (a0, a1, Y+8, Y+14, 298, 302)]; G.append((a0, a1, Y+40, Y+42, -9, 434))
+    for i in range(-9, 10): cx = i*330.; a0, a1 = cx+130, cx+185; B.append((a1-330, a0, Y, Y+30, -9, H)); W += [(a0, a1, Y+2, Y+30, 960, H), (a0-5, a0+3, Y-6, Y+34, -9, 968), (a1-3, a1+5, Y-6, Y+34, -9, 968), (a0-5, a1+5, Y-6, Y+34, 960, 968), (a0, a1, Y+8, Y+14, 148, 152), (a0, a1, Y+8, Y+14, 298, 302)]; G.append((a0, a1, Y+40, Y+42, -9, 964))
     boxes(B, wall_, 'wall'); boxes(W, fr, 'frames'); ghost(boxes(G, sky, 'sky'))
     P = [(i*330.-40-12, i*330.-40+12, 470, 494, -9, H) for i in range(-9, 10) if not free or not free[0] < i*330.-40 < free[1]]; boxes(P, wh, 'pillars')
     for X, sg in ((x0-420, 1), (x1+520, -1)):                                                    # the two ends: windows from floor to ceiling

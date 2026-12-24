@@ -5,6 +5,7 @@ CUTS = (('f01_step', 0, 60), ('f02_run', 60, 96), ('f02_edge', 96, 132), ('f02_s
 SET = dict(f02_edge='f02_play', f02_run='f02_play', f02_stroll='f02_play', f02_jump='f02_play', f03_close='f03_dance', f03_slide='f03_dance', f05_mark='f04_meet')
 WORD, NAME = {}, {}
 STILL = ((404, 484),)
+SOFT = ((60, 86, .5),)          # shoes and light pass each other here: evened out a little (tools/film.sh)
 HITS = ((12, .22), (30, .15), (54, .2), (120, .4), (168, .9), (284, .35)); CALM = ((400, 486), (516, 540))
 INK = {s: 0 for s, a, b in CUTS}
 LOOK = dict(clean=1.)
