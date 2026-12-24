@@ -6,5 +6,5 @@ SET = dict(p09_again='p01_drop')
 WORD, NAME = {}, {}
 STILL = ((30, 60), (76, 110), (560, 640))
 HITS = ((20, .10), (226, .25), (392, .45)); CALM = ((0, 18), (556, 640), (660, 672))
-INK = dict(p01_drop=1, p02_look=0, p05_ride=1, p06_door=1, p07_one=0, p08_mark=0)
+INK = dict(p01_drop=1, p02_look=0, p05_ride=0, p06_door=0, p07_one=0, p08_mark=0)
 LOOK = dict(clean=.8)
