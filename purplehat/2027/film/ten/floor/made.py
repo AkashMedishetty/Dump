@@ -36,8 +36,11 @@ def look_trainer():
 def look_oxford():
     bl = leather('f-black', '#0A0B10', '#050508', .20, None, .05, 14., .85, coat_rough=.05); tan = leather('f-tan', '#A8683A', '#8A5028', .5, None, .2, 9., .05)
     return dict(leather=bl, lining=tan, edge=sole_mat('f-oxedge', '#0C0B0E', '#17120F', .32), under=sole_mat('f-oxunder', '#A56A3C', '#87502A', .45), lace=principled('f-oxlace', '#08080B', rough=.45, spec=.4), thread=principled('f-oxthread', '#1B1C22', rough=.5), welt=sole_mat('f-welt', '#141216', '#1E1714', .5), insole=tan, hole=principled('f-hole', '#14151C', rough=.9, spec=.1), ink=principled('f-gold', '#E2B25E', rough=.25, metal=1.), metal=brass())
+def gold_():
+    """Gilded leather: metal in the light, leather in the grain."""
+    m = leather('f-gilt', '#E3B469', '#C08C40', .24, None, .10, 11., .5, coat_rough=.10); next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Metallic'].default_value = .82; return m
 def look_pump():
-    return dict(leather=leather('f-patent', '#1A50EC', '#1546D6', .10, None, .02, 6., 1., coat_rough=.02), lining=leather('f-cream', '#F1EDE4', '#E2DBCD', .5, None, .15, 10., .05), edge=principled('f-puedge', '#0F2FA0', rough=.25, coat=.6), under=sole_mat('f-puunder', '#D8A24A', '#C08A38', .3), insole=leather('f-cream', '#F1EDE4', '#E2DBCD', .5), heel=leather('f-patent', '#1A50EC', '#1546D6'), tip=principled('f-putip', '#0C0C12', rough=.5), ink=principled('f-ink', '#1C55EE', rough=.4), thread=principled('f-puthread', '#3C74FF', rough=.4))
+    return dict(leather=gold_(), lining=leather('f-cream', '#F1EDE4', '#E2DBCD', .5, None, .15, 10., .05), edge=principled('f-puedge', '#8A5F26', rough=.25, coat=.6), under=sole_mat('f-puunder', '#1C55EE', '#1949D2', .3), insole=leather('f-cream', '#F1EDE4', '#E2DBCD', .5), heel=gold_(), tip=principled('f-putip', '#0C0C12', rough=.5), ink=principled('f-ink', '#1C55EE', rough=.4), thread=principled('f-puthread', '#F0D9A8', rough=.4))
 def look_boot():
     return dict(rubber=sole_mat('f-gold-rubber', '#F6AE1E', '#EE9F10', .17), white=sole_mat('f-bwhite', '#F6F5F1', '#EAE8E2', .3), tread=sole_mat('f-tread', '#1C55EE', '#1949D2', .45), inside=cloth('f-binside', '#F1EEE6', '#D6D1C4'), ink=principled('f-ink', '#1C55EE', rough=.4))
 def look_sandal():
