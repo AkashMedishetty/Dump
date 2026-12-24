@@ -323,6 +323,23 @@
   ]
  },
  {
+  "id": "floor",
+  "file": "2027-02-05-the-floor-that-answers",
+  "date": "2027-02-05",
+  "name": "2027-02-05 - The floor that answers - Interactive installations",
+  "title": "The floor that answers.",
+  "caption": "Every step is an input. A concept study for a floor that listens to your shoes.",
+  "tags": "#InteractiveFloor #InteractiveInstallation #CreativeTechnology #PurpleHatEvents",
+  "mp4": [
+   "0005956b104a8dbe12cddfe4a5230edc41bb7605",
+   "26037164"
+  ],
+  "jpg": [
+   "a1e4a6b0951290a04e577400ae000d8d1351cd88",
+   "248136"
+  ]
+ },
+ {
   "id": "handled",
   "file": "handled-handled",
   "date": "2027-02-09",
@@ -408,6 +425,23 @@
   ]
  },
  {
+  "id": "ramzan",
+  "file": "2027-03-05-the-first-sip",
+  "date": "2027-03-05",
+  "name": "2027-03-05 - The first sip - Ramzan",
+  "title": "The first sip.",
+  "caption": "One minute to sunset. Everything is ready, and nobody takes a sip. Ramzan Mubarak.",
+  "tags": "#RamzanMubarak #Iftar #Hyderabad #PurpleHatEvents",
+  "mp4": [
+   "400d0be358d6e7e65974c657782fe41fe63ada39",
+   "23989078"
+  ],
+  "jpg": [
+   "2bfb80b01947c259e2dec2b6e110fd4925799284",
+   "810607"
+  ]
+ },
+ {
   "id": "app",
   "file": "app-theres-an-app-in-applause",
   "date": "2027-03-09",
@@ -439,6 +473,23 @@
   "jpg": [
    "d04241ffe378e707ead503973f19e0a39b782d61",
    "388898"
+  ]
+ },
+ {
+  "id": "holi",
+  "file": "2027-03-19-in-our-colours",
+  "date": "2027-03-19",
+  "name": "2027-03-19 - In our colours - Holi",
+  "title": "In our colours.",
+  "caption": "We only own three colours. Today they are enough. Happy Holi.",
+  "tags": "#HappyHoli #Holi #Hyderabad #PurpleHatEvents",
+  "mp4": [
+   "8a207d6bbf2dcc4403032e6d4458b1e8013389f6",
+   "23969206"
+  ],
+  "jpg": [
+   "a741bbb8c8c18d7aceeaee54906847331681a7bb",
+   "701940"
   ]
  },
  {
@@ -476,6 +527,23 @@
   ]
  },
  {
+  "id": "ugadi",
+  "file": "2027-04-02-six-tastes",
+  "date": "2027-04-02",
+  "name": "2027-04-02 - Six tastes, one year - Ugadi",
+  "title": "Six tastes, one year.",
+  "caption": "Sweet, sour, salt, bitter, heat, tang. Six tastes, one year. Happy Ugadi.",
+  "tags": "#Ugadi #UgadiPachadi #Hyderabad #PurpleHatEvents",
+  "mp4": [
+   "9e1b404d991e2a346ad088fdf45f89e7a24bb241",
+   "32030563"
+  ],
+  "jpg": [
+   "88034a96573fe69241b015d0ef384f3d52805fef",
+   "490028"
+  ]
+ },
+ {
   "id": "chairs",
   "file": "4-count-the-chairs",
   "date": "2027-04-06",
@@ -490,6 +558,23 @@
   "jpg": [
    "814560f11ecdfe9ff86db018838dd81a6bf3bd44",
    "412467"
+  ]
+ },
+ {
+  "id": "changeover",
+  "file": "2027-04-09-same-room",
+  "date": "2027-04-09",
+  "name": "2027-04-09 - Same room, 15 minutes later - Changeovers",
+  "title": "Same room, 15 minutes later.",
+  "caption": "A conference goes for coffee and comes back to a dinner. Same room, 15 minutes later.",
+  "tags": "#EventSetup #EventProduction #BehindTheScenes #PurpleHatEvents #HyderabadEvents #ConferenceIndia",
+  "mp4": [
+   "28e3ac293c994fe101ae4defa4a582b018e6ce0a",
+   "22474143"
+  ],
+  "jpg": [
+   "a486ff2265a78b3f4d6e2bb897e6e41cd3dd6bcc",
+   "457133"
   ]
  },
  {
@@ -527,6 +612,40 @@
   ]
  },
  {
+  "id": "follow",
+  "file": "2027-05-21-follow-your-dot",
+  "date": "2027-05-21",
+  "name": "2027-05-21 - Follow your dot - Wayfinding",
+  "title": "Follow your dot.",
+  "caption": "Twelve doors, one suitcase, and one dot that knows the way. A concept study for finding your hall.",
+  "tags": "#Wayfinding #InteractiveInstallation #EventTech #PurpleHatEvents",
+  "mp4": [
+   "44a665704fc30bdf036dafbc7973f6f6fd8ea66d",
+   "26193020"
+  ],
+  "jpg": [
+   "72990787374849dd1db4b83845b75ab7fd998146",
+   "557522"
+  ]
+ },
+ {
+  "id": "formation",
+  "file": "2027-05-28-2-june",
+  "date": "2027-05-28",
+  "name": "2027-05-28 - 2 June - Telangana Formation Day",
+  "title": "2 June.",
+  "caption": "2 June, written by the sun on Deccan granite. Happy Telangana Formation Day.",
+  "tags": "#TelanganaFormationDay #Telangana #Deccan #PurpleHatEvents",
+  "mp4": [
+   "188783c5c4112e587833667002886f7ed264d785",
+   "22010308"
+  ],
+  "jpg": [
+   "c5ea8079ba0069af3b402290d4bc8920e04d270a",
+   "983332"
+  ]
+ },
+ {
   "id": "dot4",
   "file": "2027-06-18-dot-study-4-monsoon",
   "date": "2027-06-18",
@@ -541,6 +660,23 @@
   "jpg": [
    "4db949bdab0e96a5f854f44c3657c515ce544bee",
    "588137"
+  ]
+ },
+ {
+  "id": "planb",
+  "file": "2027-06-25-plan-b-is-a-plan",
+  "date": "2027-06-25",
+  "name": "2027-06-25 - Plan B is a plan - Event management",
+  "title": "Plan B is a plan.",
+  "caption": "Rain in 20 minutes. Nobody runs. Plan B is a plan, and ours has rehearsed.",
+  "tags": "#EventPlanning #Monsoon #EventProfs #PurpleHatEvents #HyderabadEvents #ConferenceIndia",
+  "mp4": [
+   "2a35533b5917514af69d629f6a6b7cbdf9242084",
+   "28914818"
+  ],
+  "jpg": [
+   "fd335bcaeadfae234c227e0d37f0158c56237fc9",
+   "782977"
   ]
  },
  {
@@ -561,6 +697,23 @@
   ]
  },
  {
+  "id": "bonalu",
+  "file": "2027-07-16-carry-the-light",
+  "date": "2027-07-16",
+  "name": "2027-07-16 - Carry the light - Bonalu",
+  "title": "Carry the light.",
+  "caption": "One light, then ten, then a whole lane. Happy Bonalu, Hyderabad.",
+  "tags": "#Bonalu #Hyderabad #Telangana #PurpleHatEvents",
+  "mp4": [
+   "5fe5d3ea05ec5b9258a2cbaa5b0dd6f8c6c0ccc4",
+   "25390219"
+  ],
+  "jpg": [
+   "469d976ced1dbfae22695f920f65185f5a196955",
+   "789772"
+  ]
+ },
+ {
   "id": "dot5",
   "file": "2027-08-06-dot-study-5-cradle",
   "date": "2027-08-06",
@@ -575,6 +728,74 @@
   "jpg": [
    "5fb88f75015aaca69167edff6578ee69a13f2e20",
    "747516"
+  ]
+ },
+ {
+  "id": "independence",
+  "file": "2027-08-13-free-to-gather",
+  "date": "2027-08-13",
+  "name": "2027-08-13 - Free to gather - Independence Day",
+  "title": "Free to gather.",
+  "caption": "No lock. No walls. One chair, then everybody. Happy Independence Day.",
+  "tags": "#IndependenceDay #India #Hyderabad #PurpleHatEvents",
+  "mp4": [
+   "028830ab28aed0f91ee1b1e247e56c4ea2d827cd",
+   "25277940"
+  ],
+  "jpg": [
+   "c2c865595abb6d9876b34dda499b940bffed4f79",
+   "641901"
+  ]
+ },
+ {
+  "id": "ask",
+  "file": "2027-08-20-ask-the-room",
+  "date": "2027-08-20",
+  "name": "2027-08-20 - Ask the room - Live polls",
+  "title": "Ask the room.",
+  "caption": "Tea or coffee? Ask the room and watch it answer. A concept study for a vote you can see.",
+  "tags": "#LivePoll #AudienceEngagement #EventTech #PurpleHatEvents",
+  "mp4": [
+   "e16d40736efa4542ddce6d0dd79478696f6a8f6a",
+   "20478838"
+  ],
+  "jpg": [
+   "507638f59f45f5831f59a4a90fe2e5823e492321",
+   "347061"
+  ]
+ },
+ {
+  "id": "ganesh",
+  "file": "2027-09-03-first-this",
+  "date": "2027-09-03",
+  "name": "2027-09-03 - First, this - Ganesh Chaturthi",
+  "title": "First, this.",
+  "caption": "Before the stage, before the sound, before the lights: first, this. Happy Ganesh Chaturthi.",
+  "tags": "#GaneshChaturthi #Muggu #Hyderabad #PurpleHatEvents",
+  "mp4": [
+   "66c530a633180aeeb4c6ce3c27bd38bc5caae5c0",
+   "24423253"
+  ],
+  "jpg": [
+   "ab0386e8e80825ba6a6f94cf2d1872d416e83b95",
+   "669928"
+  ]
+ },
+ {
+  "id": "invisible",
+  "file": "story-invisible",
+  "date": "2027-09-14",
+  "name": "2027-09-14 - Invisible - Event management",
+  "title": "Invisible.",
+  "caption": "What you saw, and what we saw. If we do our job right, you will never know we were there.",
+  "tags": "#BehindTheScenes #EventProfs #PurpleHatEvents #HyderabadEvents #ConferenceIndia",
+  "mp4": [
+   "05ef479a3cd78565173d6b914dde7d2d0ea52df2",
+   "23044501"
+  ],
+  "jpg": [
+   "5f19f22dd95f977bced0396c31eb030f43b1987b",
+   "460492"
   ]
  },
  {
@@ -595,6 +816,23 @@
   ]
  },
  {
+  "id": "dasara",
+  "file": "2027-10-08-a-day-off-for-the-tools",
+  "date": "2027-10-08",
+  "name": "2027-10-08 - A day off for the tools - Dasara",
+  "title": "A day off for the tools.",
+  "caption": "Once a year the tools get flowers and a day off. The walkie-talkie is still on. Happy Dasara.",
+  "tags": "#Dasara #AyudhaPuja #EventCrew #PurpleHatEvents",
+  "mp4": [
+   "3289289f65415ddd6ae823dc620cd0254e505835",
+   "21936180"
+  ],
+  "jpg": [
+   "d27d2ee4813437b5ea4f560f91640b4dda02141e",
+   "566979"
+  ]
+ },
+ {
   "id": "dot6",
   "file": "2027-10-12-dot-study-6-seven",
   "date": "2027-10-12",
@@ -609,6 +847,23 @@
   "jpg": [
    "fed56e4f9c44d9cec3fca38ba459101e71e005a7",
    "705435"
+  ]
+ },
+ {
+  "id": "diwali",
+  "file": "2027-10-29-it-starts-with-one",
+  "date": "2027-10-29",
+  "name": "2027-10-29 - It starts with one - Diwali",
+  "title": "It starts with one.",
+  "caption": "It starts with one. Happy Diwali.",
+  "tags": "#HappyDiwali #Diwali #Hyderabad #PurpleHatEvents",
+  "mp4": [
+   "44ce831ef268c67662bfc9c7885b24f06bbb5b91",
+   "22671520"
+  ],
+  "jpg": [
+   "63c7b926b130a4a42373e7e94ab4330f7a39962e",
+   "586066"
   ]
  },
  {
@@ -643,6 +898,23 @@
   "jpg": [
    "192d741ac11b8edb7a1371f09674a90932bfca8c",
    "638725"
+  ]
+ },
+ {
+  "id": "brief",
+  "file": "2027-12-03-five-lines",
+  "date": "2027-12-03",
+  "name": "2027-12-03 - Five lines - How to brief us",
+  "title": "Five lines.",
+  "caption": "Planning 2028? Why, for whom, when, where, roughly how much. Five lines, and that is the whole brief. info@purplehatevents.in",
+  "tags": "#EventPlanning #EventBrief #EventProfs #PurpleHatEvents #HyderabadEvents #ConferenceIndia",
+  "mp4": [
+   "704bcbeb12c739219b06afc88d553287aa706c9e",
+   "34224913"
+  ],
+  "jpg": [
+   "eec4247a5e2a2f8fac074d5bd49c3f75b7177f4d",
+   "606737"
   ]
  }
 ]
