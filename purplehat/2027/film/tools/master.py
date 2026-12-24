@@ -10,7 +10,7 @@ Settings (environment): CPU=1 leaves the graphics card alone, N=<workers>, M4=<s
 import sys, os, json, re, shutil, subprocess as sp, time, glob
 H = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(H); sys.path.insert(0, H); PY = [sys.executable, '-W', 'ignore']; FILMS = json.load(open(H+'/../films.json', encoding='utf-8'))['films']; BY = {x['folder']: x for x in FILMS}
 PHE = os.path.abspath('/opt/phe'); WORK = os.environ.get('PHE_WORK', PHE+'/work/master'); DONE = os.environ.get('MASTERS', os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K')); NCPU = os.cpu_count() or 4
-ORDER = 'year27 inn hi call lookup lamp way touch firstpaper dot1 wall handled clicker allset company dot2 mark app pivot name cup cable ugadi chairs switch dot3 onbreak dot4 waveback dot5 ganesh bathukamma dot6 strike dot7 line room film twoam committee miccheck season'.split()                 # as they are posted
+ORDER = 'year27 inn hi call lookup lamp way touch firstpaper dot1 wall floor handled clicker allset company dot2 mark ramzan app pivot name holi cup cable ugadi chairs changeover switch meet dot3 onbreak follow formation dot4 planb waveback bonalu dot5 independence ask ganesh invisible bathukamma dasara dot6 diwali strike dot7 brief line room film twoam committee miccheck season'.split()                 # as they are posted
 def ffmpeg():
     if shutil.which('ffmpeg'): return 'ffmpeg'
     try: import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()

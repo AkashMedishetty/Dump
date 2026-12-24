@@ -73,7 +73,9 @@ python tools/master.py piece year27 60 108
 python tools/master.py all
 ```
 
-It makes all 42 films whose code is finished, in the order in which they are posted: the 36 that are finished in 1080, and six that have never been rendered as finals (`dot1 clicker pivot ugadi onbreak ganesh`; for those the 4K master is the first final, so look at them a little closer). If a film stops with an error it goes on with the next one and says so.
+It makes every film whose code is finished, in the order in which they are posted; `python tools/master.py check` names them. Most are finished in 1080 already; for the few that are not (they have no file in `purplehat/2027/ready-to-post/`) the 4K master is the first final, so look at those a little closer. If a film stops with an error it goes on with the next one and says so.
+
+**New films are still coming in.** When the list is through, `git pull` and start the same command again: what is done stays, only the new films are made. Do that until all 57 are there.
 
 It keeps what exists and can be stopped and started again at any time. A film needs about 12 GB of free disk while it is being made; that is freed when it is done.
 
