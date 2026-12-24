@@ -3,7 +3,7 @@ from ten.ugadi.things import *
 A, B = START['u01_sweet'], START['u08_mark']; BOUNCES = (10, 2); HIT = -12                       # 516: the block strikes the rim
 C0, V0 = Vector((-4.6, -6.0, 11.2)), Vector((13., 19., 104.)); G_ = 490.
 TAU = ((-12, 0.), (-7, .042), (0, .070), (12, .105), (23, .140), (34, .250), (41, .325), (48, .43))
-def clock(f): return f-END if f >= B else f
+def clock(f): return f-END if f >= B-10 else f
 def body(i, c, t):
     """Place and turn of a piece at film time t."""
     g = np.random.default_rng(40+i); ax, w = spin(g, 13.); c = Vector(c)
