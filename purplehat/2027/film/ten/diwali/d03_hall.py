@@ -20,7 +20,15 @@ def build(F):
             for z0, z1 in ((150, 430), (470, 740)): mesh_obj('panel', [(s*(W_-1), y+155+dy, z) for dy, z in ((-95, z0), (95, z0), (95, z1), (-95, z1))], [(0, 1, 2, 3)], pn, False); [rbox('bead', 3, 196 if h else 4, 4 if h else z1-z0, 1, tr, loc=(s*(W_-2), y+155+(0 if h else q*96), (z0 if q < 0 else z1) if h else (z0+z1)/2)) for h in (0, 1) for q in (-1, 1)]
     rbox('ceil', 2*W_+40, L_+800, 12, 2, wl, loc=(0, L_/2-300, H_+6)); [rbox('beam', 2*W_, 34, 46, 4, pn, loc=(0, y, H_-23)) for y in np.arange(-45, L_, 310.)]
     ew, eh = WIN; [rbox('end', W_-ew, 12, H_, 1, wl, loc=(s*(ew+(W_-ew)/2), L_, H_/2)) for s in (-1, 1)]; rbox('endt', 2*ew, 12, H_-eh, 1, wl, loc=(0, L_, eh+(H_-eh)/2)); mesh_obj('sky', [(-ew*4, L_+320, -500), (ew*4, L_+320, -500), (ew*4, L_+320, 1200), (-ew*4, L_+320, 1200)], [(0, 1, 2, 3)], dusk('h-dusk', 1.15, (0., 900.)), False)
-    sil = emission('h-sil', '#123A9E', .55); sil.cycles.emission_sampling = 'NONE'; g0 = np.random.default_rng(5); xs = np.arange(-560, 560, 34.); [rbox('town', 36, 4, h0, .5, sil, loc=(x, L_+300, h0/2-160+0*x)) for x, h0 in zip(xs, 330+g0.uniform(0, 120, len(xs))+60*(g0.random(len(xs)) < .2))]; pp_ = np.c_[g0.uniform(-560, 560, 130), np.full(130, L_+296), g0.uniform(-20, 170, 130)]; points('townl', pp_, 1.5, WARM, 92+g0.uniform(0, 34, 130), FR, T_, k=7., seg=6)
+    g0 = np.random.default_rng(5); tl, tt, tg = [], [], []                              # the town behind the glass, three rows deep in the haze
+    for lay_, (hx, k_, y_, h_, w_) in enumerate((('#2F66DA', .80, 312, 250, 26), ('#1F4FC4', .62, 306, 200, 22), ('#12369A', .42, 300, 140, 30))):
+        sm_ = emission('h-sil%d' % lay_, hx, k_); sm_.cycles.emission_sampling = 'NONE'; V, F_, x = [], [], -620.
+        while x < 620:
+            w = w_*g0.uniform(.35, 1.2); h = h_*g0.lognormal(0, .28); n_ = len(V); V += [(x, L_+y_, -500), (x+w, L_+y_, -500), (x+w, L_+y_, 70+h), (x, L_+y_, 70+h)]; F_.append((n_, n_+1, n_+2, n_+3))
+            for _ in range(int(w*h/420)): tl.append((x+w*(.15+.7*round(g0.random()*3)/3), L_+y_-1.5, 70+h-8-7*int(g0.uniform(0, (h+60)/7)))); tt.append(88+g0.uniform(0, 30)); tg.append(g0.uniform(.3, 1.2)*(.6+.25*lay_))
+            x += w+(g0.uniform(0, 9) if g0.random() < .3 else 0)
+        mesh_obj('town', V, F_, sm_, False)
+    points('townl', tl, 1.15, WARM, tt, FR, T_, gain=tg, k=6., seg=6)
     for x in (-ew, ew): rbox('jamb', 14, 26, eh, 2, tr, loc=(x, L_-4, eh/2))
     rbox('lint', 2*ew+28, 28, 18, 3, tr, loc=(0, L_-4, eh+6))
     leaf = [(empty('leaf', (s*ew, L_-2, 0)), s) for s in (-1, 1)]                      # two wings that open for the lens

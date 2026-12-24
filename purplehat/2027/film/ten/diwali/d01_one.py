@@ -53,7 +53,7 @@ def build(F):
     for o in bpy.context.scene.objects:
         if o.type == 'LIGHT': o.visible_glossy = False
     def each(f): FL.each(f); j = FR.index(f); gl.show(P, level[j]*(1+.05*np.sin(f*.9+np.arange(len(P)))), eye(f), .16*smooth(ramp(T_(f), 86, 112)), T_(f)/24.)
-    return each, lambda f: dict(bloom=.07, vig=.18, contrast=1.10, sat=1.05)
+    return each, lambda f: dict(bloom=.07, vig=.18, contrast=1.10, sat=1.05, ev=-1.5*(1-smooth(ramp(T_(f), -19, -4))) if T_(f) < 0 else 0.)
 def link_out_join(parts):
     """One mesh of several solids, with their attributes."""
     V, F, MI, mats, W_, S_, b = [], [], [], [], [], [], 0
