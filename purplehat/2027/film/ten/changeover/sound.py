@@ -37,7 +37,7 @@ def film():
     for i in range(8): clat(196+1.5*i, -13, 3+i*.7, -.5+.12*i)
     sc = ('Bb4', 'D5', 'F5', 'G5', 'Bb5', 'D6', 'F6', 'G6')
     for t0, p0 in ((200, -.4), (209, .3)):                                                    # plates, silver, glasses: a scale of china
-        for i in range(8): f = t0+1.7*i; clink(f, i*1.2, -6, p0+.08*i); play('glock', sc[i], f+3.5, 4, -17, .7, -6, 'tone', .4, pan=p0+.08*i)
+        for i in range(8): f = t0+1.7*i; clink(f, i*1.2, 1, p0+.08*i); play('glock', sc[i], f+3.5, 4, -11, .7, -6, 'tone', .4, pan=p0+.08*i)
     for f, st in ((206, 0), (211, 3)): put('click', (K('drawKnife%d' % (1+st//3), semis=6+st, cut=.3, fade=.2), f-7, -13, -.3+st*.2, -8), (K('metalClick', semis=5+st, cut=.08), f, -3, -.3+st*.2, -9)); clink(f, 9, -9, -.3+st*.2)
     [put('rattle', (P('Ratchet1-Crank_v1_rr%d_Sum' % (1+k % 2), semis=-7+.25*k, cut=.05), 226+1.0*k, -18+.3*k, 0, -10)) for k in range(20)]; thud(246, 1, -7); put('chair', (K('metalLatch', semis=-7), 246.6, 0, 0, -6)); whoosh(252, .35, -6, 4, .2, tail=.2)          # the stage
     for i, (t, m, m2) in enumerate(((252, 'F5', 'Bb4'), (262, 'G5', 'C5'), (270, 'A5', 'D5'), (274, 'Bb5', 'Eb5'), (278, 'C6', 'F5'), (280, 'D6', 'Bb5'))): chime(t, m, -7, -.4+.16*i, .9); chime(t, m2, -10, .4-.16*i, .9); [put('cups', (P('Triangle6-HitFM_v2_rr%d_Sum' % (1+k % 2), semis=9+k+i*.5, cut=.3, fade=.2), t+1.2*k, -21-k, rnd(.5), -6)) for k in range(4)]; put('rattle', (K('handleCoins2', semis=2, cut=.4, fade=.3), t-14, -18, 0, -8))
@@ -46,7 +46,7 @@ def film():
     run(280, 2.5, ('F4', 'G4', 'A4', 'Bb4', 'C5', 'D5', 'Eb5', 'F5', 'G5', 'A5', 'Bb5', 'C6', 'D6', 'Eb6', 'F6', 'A6'), -9, marh, .25); arp(280, ('F4', 'A4', 'C5', 'Eb5', 'F5', 'Eb5', 'C5', 'A4'), 15, -9, 'vln.spic'); fill(300, 8, -12, 1.2); whoosh(318, 1.1, -2, -2, 0, tail=.05); cymb(318, -7, 1.3)
     hitall(320, 'Bb1', 'Bb4', 1.5); timp(320, 'G', -3); stop(323, 324.5, [(0, 0), (323, 0), (326, -14), (330, -34), (336, -60)])
     # ------------------------------------------------ 320 nothing
-    [put('click', (K('chipLay%d' % (1+i % 3), semis=9, cut=.03), 345+1.45*i, -17+1.*i, -.35, -9)) for i in range(6)]; put('click', (K('metalClick', semis=7, cut=.08), 359, 1, -.35, -5)); clink(359, 12, 0, -.35); play('glock', 'Bb6', 359, 10, -14, .7, -4, 'tone', .8, pan=-.3)
+    [put('click', (K('chipLay%d' % (1+i % 3), semis=9, cut=.03), 345+1.45*i, -17+1.*i, -.35, -9)) for i in range(6)]; put('click', (K('metalClick', semis=7, cut=.08), 359, 8, -.35, -5)); clink(359, 12, 7, -.35); play('glock', 'Bb6', 359, 10, -8, .7, -4, 'tone', .8, pan=-.3)
     put('rattle', (K('doorOpen_1', semis=-3, cut=.6, fade=.3), 371, -5, .5, -5), (K('creak2', semis=-2, cut=.9, fade=.5), 374, -14, .5, -5)); chord(372, 50, ('Bb2', 'F3', 'D4', 'F4', 'A4'), -17, .8, .8); people(378, 60, 130, -27, lambda x: x**.7)
     # ------------------------------------------------ 400 a hand, a question, an answer
     put('air', (K('cloth1', semis=3, cut=.3, fade=.2, hp=500), 400, -15, .5, -9)); clink(411, 2, -5, .3); put('cups', (K('chipLay1', semis=3, cut=.06), 412, -4, .2, -8))
@@ -62,5 +62,5 @@ def film():
 def mix_(a, b, u): return a+(b-a)*u
 import glob as _g
 CAB = next((os.path.basename(p)[:-4] for p in sorted(_g.glob('/opt/phe/samples/vcsl/Idiophones/Struck Idiophones/Cabasa/*.wav'))), None)
-RIDE = ((0, -1), (58, -1), (60, 0), (200, .5), (300, 1), (322, 1), (330, 3), (398, 2), (410, 1), (560, 1), (580, 0), (600, -1))
+RIDE = ((0, -1), (58, -1), (60, 0), (196, .5), (203, 3.5), (236, 3), (246, 1), (290, 2), (322, 3), (330, 3), (398, 2), (410, 1), (440, 1), (456, -1), (462, -3), (540, -2.5), (554, 4), (574, 4), (584, 0), (600, -1))
 if __name__ == '__main__': from ten.changeover.edit import END; write(film, END, RIDE)
