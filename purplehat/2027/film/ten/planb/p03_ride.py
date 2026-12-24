@@ -9,4 +9,4 @@ def build(F):
         festoon(FR, way, 12, k=lambda f: 11.)
     pc = path_cam([(-3, (-24, -196, 101), (2, 60, 98), -1.5, 26, .06, (-12, -120, 86)), (14, (-24, -172, 98), (2, 60, 100), 0., 26, .06, (0, -80, 86)), (30, (-23, -132, 97), (0, 90, 104), 1., 26, .06, (0, 40, 90)), (45, (-21, -92, 97), (0, 120, 110), 0., 26, .06, (0, 160, 90))])
     def fn(f): k = pc(T_(f)); o = Vector((0, y(f), bob(f))); return dict(k, loc=tuple(Vector(k['loc'])+o), at=tuple(Vector(k['at'])+o), focus=tuple(Vector(k['focus'])+o))
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10, vig=.13, contrast=1.10, sat=1.05, warm=.0, ev=.15)
+    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.10, vig=.13, contrast=1.10, sat=1.05, warm=.0, ev=.05)

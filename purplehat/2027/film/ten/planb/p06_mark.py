@@ -58,17 +58,16 @@ def lamp_room():
         q = np.zeros((TH_, TW_), np.float32); cv2.circle(q, (int(x), int(yy)), int(r), 1., -1, cv2.LINE_AA); q = cv2.GaussianBlur(q, (0, 0), 3.5); e = np.clip(q-cv2.GaussianBlur(q, (0, 0), 9)*.35, 0, 1); im[:] += (q*.75+e*.5)[..., None]*np.array(c)*a
     for row, (y0, dip, n, r) in enumerate(((110, 100, 9, 54), (20, 60, 12, 34))):
         for i in range(n): u = (i+.5)/n; disc(-40+1160*u+row*20, y0+dip*4*u*(1-u), r, (2.1, 1.30, .55), .75-.12*row)
-    white = np.zeros((TH_, TW_), np.float32); cv2.fillPoly(white, [np.array([(60, 1920), (300, 1440), (780, 1440), (1020, 1920)])], 1.); white = cv2.GaussianBlur(white, (0, 0), 28)[..., None]; im = im*(1-white*.8)+white*np.array([1.25, .92, .58])*.95
-    for x, yy, s_ in ((40, 1500, 1.), (1040, 1500, 1.), (200, 1430, .6), (880, 1430, .6)): q = np.zeros((TH_, TW_), np.float32); cv2.ellipse(q, (x, yy), (int(110*s_), int(190*s_)), 0, 180, 360, 1., int(26*s_), cv2.LINE_AA); q = cv2.GaussianBlur(q, (0, 0), 14)[..., None]; im = im*(1-q)+q*np.array([.03, .14, .85])
-    for x, yy, r in ((540, 1590, 48), (462, 1500, 32), (616, 1490, 28), (548, 1446, 22)): disc(x, yy, r, (2.8, 1.75, .75))
+    im += np.array([1.2, .78, .40])*(np.clip((y-.80)/.20, 0, 1)**1.5*.9)[..., None]
+    for x, yy, r in ((150, 1700, 40), (395, 1640, 30), (610, 1668, 36), (850, 1630, 28), (1000, 1716, 42)): disc(x, yy, r, (2.8, 1.75, .75), .9)
     return im
 _BG = {}
 def picture_(P, t):
     """One frame of the pane as a finished picture, linear."""
-    if 'a' not in _BG: _BG['a'] = lamp_room(); _BG['s'] = cv2.GaussianBlur(_BG['a'], (0, 0), 22); d_ = dawn_(); _BG['d'] = [cv2.GaussianBlur(d_, (0, 0), q) for q in (46, 14)]
+    if 'a' not in _BG: _BG['a'] = lamp_room(); _BG['s'] = cv2.GaussianBlur(_BG['a'], (0, 0), 13); d_ = dawn_(); _BG['d'] = [cv2.GaussianBlur(d_, (0, 0), q) for q in (46, 14)]
     sun = smooth(ramp(t, 116, 134)); r_ = smooth(ramp(t, 128, 144)); a = _BG['a']*(1-sun)+(_BG['d'][0]*(1-r_)+_BG['d'][1]*r_)*sun; soft = _BG['s']; H, W, D, C = P.paint(t); gy, gx = np.gradient(H); Y, X = np.mgrid[:TH_, :TW_].astype(np.float32); drop = np.clip(H/2.2, 0, 1)
     sway = 10*math.sin(t*.05); lens = cv2.remap(a, np.clip(X-gx*330*drop+sway, 0, TW_-1).astype(np.float32), np.clip(Y-gy*420*drop, 0, TH_-1).astype(np.float32), cv2.INTER_LINEAR)                                                            # a drop turns the room upside down
-    mist = np.array([.026, .125, .80])*(1+.10*P.fog[..., None])+np.array([.012, .02, .05])*P.fine[..., None]*.5; mist = mist*(.80+.35*Y[..., None]/TH_); lu = np.clip((soft-np.array([.55, .31, .12]))[..., :1]*.85, 0, 1); mist = mist*(1-.92*lu)+np.array([1.45, .90, .22])*lu*.60; clr = smooth(ramp(t, 116, 140)); W = np.maximum(W, clr); C = C*(1-smooth(ramp(t, 114, 130)))
+    mist = np.array([.026, .125, .80])*(1+.10*P.fog[..., None])+np.array([.012, .02, .05])*P.fine[..., None]*.5; mist = mist*(.80+.35*Y[..., None]/TH_); lu = np.clip((soft-np.array([.55, .31, .12]))[..., :1]*.85, 0, 1); mist = mist*(1-.92*lu)+np.array([1.45, .90, .22])*lu*.50; clr = smooth(ramp(t, 116, 140)); W = np.maximum(W, clr); C = C*(1-smooth(ramp(t, 114, 130)))
     w = W[..., None]; out = mist*(1-w)+a*w*1.0; hot = np.maximum(C, 0)[..., None]; out = out*(1-hot)+(a*.16+np.array([1.05, 1.0, .90])*.92)*hot; d = drop[..., None]; dk = 1-.55*np.clip(np.hypot(gx, gy)*1.1-.35, 0, 1)[..., None]*d; out = out*(1-d*.92)+(lens*.80+np.array([.10, .24, .62])*.35)*dk*d*.92; L_ = np.clip(-(gx*.55+gy*.83)*1.15-.55, 0, 1)*drop; out += (L_**2)[..., None]*np.array([.9, 1.1, 1.5])*1.5; G2 = np.clip((gx*.4+gy*.9)-.75, 0, 1)*drop; out += G2[..., None]*np.array([1.5, .95, .45])*.9*(1-.5*sun)
     return np.clip(out, 0, 12).astype(np.float32)
 def build(F):

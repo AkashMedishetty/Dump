@@ -12,7 +12,7 @@ def build(F):
     def rock(f, i):
         t = T_(f); up_ = back(ramp(t, 40+.6*(i % 5), 47+.6*(i % 5)), 1.6)*math.radians(9); w = 0 if i == G else math.radians(2.6)*math.sin(tm(f)*.45+i*1.9); sh = math.radians(.9)*settle(t, HIT, 2.6, 3.2) if i == G else 0; return (w*.6, w+sh+up_)
     Tb = Table(FR, sunny=s, rock=rock, tm=tm); K = chair_set(); [chair_at(K, M=seat_M(i)) for i in range(11)]
-    for x in (-150,): [post(x, y) for y in (-230, 230)]
+    post(-150, -230)
     festoon(FR, lambda f: np.vstack([sag((-150, -230, 298), (-150, 230, 298), 46+1.5*math.sin(tm(f)*.12))]), 11, k=lambda f: 11.)
     gx, gy = 12.5, ROW[2]+14.5; rim = Vector((gx+3.6, gy-1.9, HT+HG+.12)); wm = water_mat(); r = .56; d = ball('drop', r, wm, seg=48); d.visible_shadow = False; M, vis = [], []
     for f in FR: t = T_(f); q = HIT-t; h = .0125*q*q+.20*q; w = .05*math.sin(t*.8); M.append(Matrix.Translation(rim+Vector((0, 0, r+max(h, 0)))) @ Matrix.Diagonal((1-w, 1-w, 1.06+2*w, 1))); vis.append(t <= HIT)

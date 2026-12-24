@@ -73,4 +73,4 @@ def film():
     # 676 the sun is back
     [harp(676+3.5*i, m, -8, -.4+.12*i) for i, m in enumerate(('G4', 'B4', 'D5', 'G5', 'B5', 'D6', 'G6'))]; pad(674, 34, [('vc.sus', 'G3'), ('vla.sus', 'D4'), ('vln.sus', 'B4')], -17, .8, .7); [glass(f, m, -16, p) for f, m, p in ((680, 'G6', .4), (687, 'D7', -.4), (697, 'B6', .2))]
 RIDE = ((0, 1), (13, 2), (40, 2), (56, 0), (70, -1), (108, 0), (112, 1), (140, 2), (182, 1.5), (287, 1.5), (350, 1.5), (380, 0), (391, 0), (392, 4.5), (425, 4), (434, 2.5), (440, 3), (517, 3), (519, 1), (532, 2.5), (556, 1), (560, 1), (614, 0), (676, 0), (704, 1), (728, 1))          # frame, dB
-if __name__ == '__main__': from ten.planb.edit import END; write(film, END, RIDE, loud=-14.2)
+if __name__ == '__main__': from ten.planb.edit import END; write(film, END, RIDE, loud=-13.5)
