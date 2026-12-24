@@ -33,7 +33,7 @@ def film():
     N = ('Bb5', 'D6', 'F6', 'G6', 'A6', 'C7'); [ting(246+74*u**.85, N[int(r.integers(6))], -17+4*u) for u in np.sort(r.random(120))]; riffle([(246+72*u, rnd(.9), 50.) for u in r.random(150)], -15, 4., 50., 'cards', -13)
     put('rattle', (K('doorOpen_2', semis=-9, cut=1.3, fade=.4), 279, -3, 0, -6)); [chime(262+9*i, m, -13, .5*(-1)**i, 1.) for i, m in enumerate(('F5', 'A5', 'Bb5', 'D6', 'F6', 'A6'))]; swoosh(312, 5, .5, -9, 0, .2); fill(310, 4, -8, 2., 2.4)
     # ------------------------------------------------ 320 everything stands
-    hitall(320, 'Bb1', 'Bb5', 2, True); timp(320, 'D', -8); clap_(320, 2, -3); crash(320, -1); stop(322.5, 324, [(0, 0), (322, 0), (328, -14), (340, -44), (350, -70)])
+    hitall(320, 'Bb1', 'Bb5', 2, True); timp(320, 'D', -8); clap_(320, 2, -3); crash(320, -1); stop(322.5, 324, [(0, 0), (322, 0), (328, -12), (340, -24), (350, -30)])
     put('rattle', (K('metalClick', semis=4, cut=.2), 364, -11, 0, -6)); play('glock', 'F6', 370, 10, -8, .8, -3, 'tone', 1., pan=0); put('click', (K('metalClick', semis=9, cut=.08), 370, -3, 0, -7))
     put('rattle', (K('doorOpen_1', semis=-6, cut=1., fade=.4), 375, -6, -.4, -5), (K('doorOpen_2', semis=-5, cut=1., fade=.4), 377, -7, .4, -5)); chord(384, 48, ('Bb1', 'Bb2', 'F3', 'D4', 'G4', 'A4', 'D5'), -17, .8, .6); people(392, 36, 90, -28, lambda x: x)
     for f, d, m, g in ((400, 3.5, 'D4', -7), (404, 3.5, 'F4', -6), (408.5, 4, 'E4', -8), (413, 4, 'G4', -5), (418, 9, 'Bb4', -4)): play('vla.sus', m, f, d, g, .6, -7, 'tone', .15, .03)

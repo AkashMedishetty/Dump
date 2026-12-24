@@ -131,7 +131,7 @@ def room(F, eve, wipe, stage, sink, door):
     world('#7FA8FF', None, .16); s = sun('sun', Vector((-.86, .40, -.250)), 5., '#FFF0DA', .28); bake_value(s.data, 'energy', F, [mix(8.6, 6.4, eve(f)) for f in F]); [bake_value(s.data, 'color', F, [mix(a_, b_, eve(f)) for f in F], i) for i, (a_, b_) in enumerate(zip(lin('#FFF3E2'), lin('#FFC58A')))]
     s['dir'] = tuple(Vector((-.86, .40, -.250)).normalized()); gobo(s, (2, -4, TZ), 230., (3, 4), (19., 21.), 2.4, 26, 5, 44., (0, 0), 0.)
     ct = area('cool', (0, -30, 330), (0, 0, TZ), 60, 1., '#D6E4FF'); ct.visible_glossy = False; ct.data.spread = math.radians(24); bake_value(ct.data, 'energy', F, [max(1., 2.2e4*eve(f)) for f in F])
-    top = area('top', (0, 0, HZ-46), (0, 0, 0), 2300, 1., '#EAF1FF', 2200); top.visible_glossy = False; bake_value(top.data, 'energy', F, [mix(7.0e6, 5.6e6, eve(f)) for f in F]); [bake_value(top.data, 'color', F, [mix(a_, b_, eve(f)) for f in F], i) for i, (a_, b_) in enumerate(zip(lin('#EAF1FF'), lin('#FFEBD2')))]
+    top = area('top', (0, 0, HZ-46), (0, 0, 0), 2300, 1., '#EAF1FF', 2200); top.visible_glossy = False; bake_value(top.data, 'energy', F, [mix(5.6e6, 6.0e6, eve(f)) for f in F]); [bake_value(top.data, 'color', F, [mix(a_, b_, eve(f)) for f in F], i) for i, (a_, b_) in enumerate(zip(lin('#EAF1FF'), lin('#FFEBD2')))]
     sk = area('skyl', (HW-40, 0, 300), (0, 0, 120), 460, 1., '#CFE0FF', 2200); sk.visible_glossy = False; bake_value(sk.data, 'energy', F, [mix(4.0e6, 1.6e6, eve(f)) for f in F]); return s
 def piano(par):
     """A grand piano, its lid up, seen from the hall."""
@@ -213,7 +213,7 @@ def setting_parts():
     fork = [box_part(1.5, 11, .35), box_part(2.5, 2.4, .3)]+[box_part(.34, 4.6, .28) for _ in range(4)]; off = [(0, -4.5, .45), (0, 2., .6)]+[((j-1.5)*.68, 5.2, .7) for j in range(4)]; fk = [(V+o, Q) for (V, Q), o in zip(fork, off)]; kn = [(box_part(1.5, 10, .5)[0]+[0, -5., .5], box_part(1, 1, 1)[1]), (box_part(1.9, 12, .22)[0]+[0, 5.4, .55], box_part(1, 1, 1)[1])]; nap = box_part(9, 9, 1.4); return pl, sp, rim, gl, fk, kn, nap
 def glass_mat():
     """Thin glass: clear in the middle, bright where it turns away."""
-    m = bpy.data.materials.new('cp-glass'); m.use_nodes = True; m.node_tree.nodes.clear(); nt, N, K, M = mathy(m); lw = N('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; g, t, mx, o = N('ShaderNodeBsdfGlossy'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); g.inputs['Roughness'].default_value = .03; t.inputs[0].default_value = (.93, .95, 1., 1); K(M('ADD', .07, M('MULTIPLY', M('POWER', lw.outputs['Facing'], 3.), .8)), mx.inputs[0]); K(t.outputs[0], mx.inputs[1]); K(g.outputs[0], mx.inputs[2]); K(mx.outputs[0], o.inputs[0]); return m
+    m = bpy.data.materials.new('cp-glass'); m.use_nodes = True; m.node_tree.nodes.clear(); nt, N, K, M = mathy(m); lw = N('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; g, t, mx, o = N('ShaderNodeBsdfGlossy'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); g.inputs['Roughness'].default_value = .03; t.inputs[0].default_value = (.93, .95, 1., 1); K(M('ADD', .15, M('MULTIPLY', M('POWER', lw.outputs['Facing'], 3.), .8)), mx.inputs[0]); K(t.outputs[0], mx.inputs[1]); K(g.outputs[0], mx.inputs[2]); K(mx.outputs[0], o.inputs[0]); return m
 def plates(F, crooked=None):
     """Every place flies in flat, one after the other, like cards that are dealt from the middle of the stage. crooked(f): the turn of the one fork."""
     wh, gd, bl = coat('cp-china', '#FAFBFD', .16, .02, spec=.6), principled('cr-gold', '#E6AE50', metal=1., rough=.20), coat('cp-nap', '#1B52EA', .8, .05, spec=.1); g_ = glass_mat(); pl, sp, rim, gl, fk, kn, nap = setting_parts()
@@ -260,7 +260,7 @@ def side_table():
 # ------------------------------------------------------------------ what the cup leaves behind
 from remember.floor import LOGO
 def milk():
-    m, k = fresh('ml-milk', '#FFFFFF', rough=.16, spec=.5, coat=.5, coat_rough=.04, emit=.62, emit_hex='#EAF1FF')
+    m, k = fresh('ml-milk', '#FFFFFF', rough=.16, spec=.5, coat=.5, coat_rough=.04, emit=.85, emit_hex='#EAF1FF')
     return m
 def ink_mark(F, t0, width=26., at=(0., 12.4)):
     """The ring opens and runs on as a line; the line becomes the first stroke of the mark, the others follow from drops. The strokes are the mark's own middle lines."""
@@ -277,7 +277,7 @@ def cloth_wipe(cam_fn, F, T):
     m, k = fresh('cw-cloth', '#F7F8FC', rough=.85, spec=.1, sheen=.3, sheen_tint='#FFFFFF')
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = k; P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); st = M('MULTIPLY', M('LESS_THAN', M('ABSOLUTE', M('SUBTRACT', M('ABSOLUTE', sp.outputs[0]), 13.2)), .5), 1.); K_(mix_(st, '#F7F8FC', '#1B52EA'), b.inputs['Base Color']); K_(bump(noise(P, 7., 3, .6), .3, .03), b.inputs['Normal'])
     nu, nv = 110, 60; U, V = np.meshgrid(np.linspace(-1, 1, nu), np.linspace(-1, 1, nv), indexing='ij'); X, Y = U*15., V*17.
-    def shape(f): t = f-T; return np.stack([X+1.4*np.sin(V*2.2+t*.3), Y, .9*np.sin(X*.55+V*2.+t*.5)+.45*np.sin(X*1.3-V*3.4+t*.8)+.25*np.sin(Y*.9+X*.4)], -1).reshape(-1, 3)
+    def shape(f): t = f-T; return np.stack([X+1.4*np.sin(V*2.2+t*.3), Y, 1.7*np.sin(X*.55+V*2.+t*.5)+1.0*np.sin(X*1.3-V*3.4+t*.8)+.25*np.sin(Y*.9+X*.4)], -1).reshape(-1, 3)
     o = mesh_obj('wipe', shape(F[0]), [tuple(q) for q in grid(nu, nv)], m); shape_anim(o, F, [shape(f) for f in F]); o.visible_shadow = False; M_ = []
     for f in F: k_ = cam_fn(f); h = 13.*18/k_['lens']; u = (f-T)/11.; M_.append(cam_matrix(k_) @ Matrix.Translation((-(u*1.0+.28*u**3)*21, 1.2*math.sin(u*2), -13.)) @ Matrix.Rotation(.12*u, 4, 'Z'))
     bake(o, F, M_, [abs(f-T) < 13 for f in F])

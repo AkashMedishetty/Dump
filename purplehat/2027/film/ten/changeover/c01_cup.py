@@ -4,7 +4,7 @@ from ten.film import END
 BOUNCES = (4, 2); TREE = False; WIPE = 568; RING = 438; PUT = 580
 def eve(t): return smooth(ramp(t, 196, 318))
 def orbit(t):
-    a = math.radians(90+(turn_(t) if t > 0 else -5.)); d = np.array([math.cos(a), math.sin(a)]); D = float(spline(t, [(-40, 33.), (30, 33.), (80, 31.), (150, 33.), (220, 30.), (322, 33.), (600, 33.)])); z = TZ+float(spline(t, [(-40, 12.), (40, 12.), (90, 9.), (150, 13.5), (210, 9.), (270, 12.5), (322, 12.), (600, 12.)])); le = float(spline(t, [(-40, 23.), (30, 23.), (110, 21.), (260, 20.), (322, 23.), (600, 23.)])); return dict(loc=np.r_[-d*D, z], at=np.r_[d*60, z-10.5], up=np.array([0, 0, 1.]), lens=le, fstop=22., focus=24., roll=float(spline(t, [(-40, 0.), (40, 0.), (120, -4.), (230, -6.), (300, -3.), (322, 0.), (600, 0.)])))
+    a = math.radians(90+(turn_(t) if t > 0 else -5.)); d = np.array([math.cos(a), math.sin(a)]); D = float(spline(t, [(-40, 33.), (30, 33.), (80, 31.), (150, 33.), (220, 30.), (322, 33.), (600, 33.)])); z = TZ+float(spline(t, [(-40, 12.), (40, 12.), (76, 18.), (100, 20.), (146, 14.), (176, 13.), (225, 18.), (270, 18.), (322, 12.), (600, 12.)])); le = float(spline(t, [(-40, 23.), (30, 23.), (110, 21.), (260, 20.), (322, 23.), (600, 23.)])); return dict(loc=np.r_[-d*D, z], at=np.r_[d*60, z-10.5-1.05*(z-TZ-12.)], up=np.array([0, 0, 1.]), lens=le, fstop=22., focus=24., roll=float(spline(t, [(-40, 0.), (40, 0.), (120, -4.), (230, -6.), (300, -3.), (322, 0.), (600, 0.)])))
 FORK = dict(loc=np.array([-16., 62., 134.]), at=np.array([-33., 197., 74.]), up=np.array([0, 0, 1.]), lens=56., fstop=5., focus=146., roll=-4.)
 TOP = dict(loc=np.array([0., -1.5, TZ+64.]), at=np.array([0., 0., TZ]), up=np.array([0, 1., 0]), lens=30., fstop=16., focus=64., roll=0.)
 def blend(a, b, u):
@@ -23,7 +23,7 @@ def hand_shadow(F, way):
     V, Q = hand(); V = np.asarray(V); o = mesh_obj('hand', V-np.array([-1., 9., -1.5]), Q, principled('hs', '#7A4A30')); o.visible_camera = o.visible_glossy = False; R = Matrix.Rotation(math.radians(-60), 4, 'Z') @ Matrix.Rotation(math.radians(70), 4, 'X'); bake(o, F, [way(f) @ Matrix.Translation((6.4, 0, 5.)) @ R for f in F])
 def build(F):
     bpy.context.scene.cycles.transparent_max_bounces = 24; FR = list(F); cam = begin(23); mid = FR[len(FR)//2]; again = mid >= WIPE; T1 = FR[-1]; Z = lambda fn: (lambda f: 0.) if again else fn
-    crook = lambda f: -.72*(1-back(ramp(f, 364, 371), 1.6)); room(FR, Z(eve), Z(lambda f: ramp(f, 306, 320)), Z(lambda f: 180*back(ramp(f, 278, 316), .5)), Z(lambda f: ramp(f, 240, 316)), (lambda f: 60.) if again else (lambda f: float(spline(f, [(0, 60.), (34, 2.), (40, 0.), (374, 0.), (396, 88.), (600, 88.)])))); side_table(); near = mid > 436 and not again           # from above only the little table is seen
+    crook = lambda f: -.72*(1-back(ramp(f, 364, 371), 1.6)); room(FR, Z(eve), Z(lambda f: ramp(f, 306, 320)), Z(lambda f: 180*back(ramp(f, 278, 316), .5)), Z(lambda f: ramp(f, 230, 314)), (lambda f: 60.) if again else (lambda f: float(spline(f, [(0, 60.), (34, 2.), (40, 0.), (374, 0.), (396, 88.), (600, 88.)])))); side_table(); near = mid > 436 and not again           # from above only the little table is seen
     if again: chairs([0])
     elif not near:
         chairs(FR)
