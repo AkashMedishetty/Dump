@@ -5,7 +5,7 @@ A = START['b01_case']; B = START.get('b09_in', 540); BOUNCES = (4, 2); L_ = 'aae
 def pose(t):
     pc = path_cam([(-3, (5.6, -17.2, 9.6), (.4, -3.4, 2.0), -9., 52, 10., (.6, -5.6, 2.33)), (0, (5.4, -16.6, 9.4), (.4, -3.0, 2.0), -9., 52, 10., (.6, -5.2, 2.33)), (24, (1.6, -9.6, 8.2), (-.8, 3.4, 2.0), 3., 46, 10., (-.4, 1.0, 2.33)), (40, (-2.4, -3.6, 9.6), (-.6, 9., 2.2), 8., 40, 10., (-.6, 6., 2.4)), (51, (-3.4, -.4, 13.), (0, 11., 3.), 12., 36, 10., (0, 8, 3))]); return pc(t)
 def build(F):
-    FR = list(F); late = FR[len(FR)//2] > 300; T_ = (lambda f: f-END) if late else (lambda f: f-A); cam = begin(50); s_ = light(az=156, el=25, at_=(0, 2, 2), pitch=(16., 17.), leaves=20, power=9.); glints((0, 2, 2)); window_((0, 2, 2), .7, .5); w = walnut('b-walnut', axis=0); g = np.random.default_rng(3); y0 = -20.; blue_ = mesh_obj('lining', [(-60, -60, 0), (60, -60, 0), (60, 90, 0), (-60, 90, 0)], [(0, 1, 2, 3)], paper('b-lining', '#1F5BEA', '#1A50D6'), False); br = brs(); ink = typemetal('b-wetblue', '#1C55EE'); n = 0
+    FR = list(F); late = FR[len(FR)//2] > 300; T_ = (lambda f: f-END) if late else (lambda f: f-A); cam = begin(50); s_ = light(az=156, el=25, at_=(0, 2, 2), pitch=(16., 17.), leaves=20, power=9.); glints((0, 2, 2)); window_((0, 2, 2), .42, .5); w = walnut('b-walnut', axis=0); g = np.random.default_rng(3); y0 = -20.; blue_ = mesh_obj('lining', [(-60, -60, 0), (60, -60, 0), (60, 90, 0), (-60, 90, 0)], [(0, 1, 2, 3)], paper('b-lining', '#1F5BEA', '#1A50D6'), False); br = brs(); ink = typemetal('b-wetblue', '#1C55EE'); n = 0
     for r in range(20):
         y = y0+r*(LEAD+.14); rbox('rule', 60, .07, 2.05, .01, br, loc=(0, y-DESC-.07, 1.02))
         if r % 5 == 0: rbox('slat', 64, .55, 2.9, .10, w, loc=(0, y-DESC-.42, 1.45)); y0 += .75; y += .75

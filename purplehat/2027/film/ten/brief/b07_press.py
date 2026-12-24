@@ -17,9 +17,9 @@ def build(F):
     for x in (-15.2, 15.2):
         for y in (-12.2, 12.2): turned_('column', [(0, -20), (1.15, -20), (1.15, 70), (0, 70)], ch, 48, None, (x, y, 0)); turned_('collar', [(0, 0), (1.9, 0), (2.0, .12), (2.0, 1.3), (1.9, 1.4), (0, 1.4)], br, 48, pl, (x, y, HT-.6))
     put_(pl, FR, lambda f: TR(0, 0, gap(T_(f))))
-    rd = dict(loc=(2.0, -13.2, 20.5), at=(0., -.6, 0), lens=36, fstop=11., roll=-2., focus=(0, 0, 0))
+    rd = dict(loc=(2.0, -15.0, 20.5), at=(0., -2.5, 0), lens=36, fstop=11., roll=-2., focus=(0, 0, 0))
     def low(t): g = gap(min(t, S)); z = max(g*.5+.15, .3); return dict(loc=(-3.4+.12*t, -21.5+.16*t, z+.5*max(0, 4-g)*0+.35), at=(.4, 6., z+.1), lens=30, fstop=8., roll=-3.+.12*t, focus=(0, -6., .8))
-    k0 = low(S+7); pc = path_cam([K(S+4, low(S+4)), K(S+8, dict(k0, loc=(-2.6, -23., 3.2))), K(S+13, dict(loc=(-.6, -23.5, 12.), at=(0, -1.6, .4), lens=32, fstop=9., roll=-2., focus=(0, -3, 0))), K(S+20, rd), K(S+43, dict(rd, loc=(.9, -12.4, 20.)))])
+    k0 = low(S+7); pc = path_cam([K(S+4, low(S+4)), K(S+8, dict(k0, loc=(-2.6, -23., 3.2))), K(S+13, dict(loc=(-.6, -23.5, 12.), at=(0, -1.6, .4), lens=32, fstop=9., roll=-2., focus=(0, -3, 0))), K(S+20, rd), K(S+43, dict(rd, loc=(.9, -14.2, 20.)))])
     def fn(f): t = T_(f); return low(t) if t < S+4 else pc(t)
     for x, y, z, k, h in ((0, -30, 7, 9000., '#EAF0FF'), (-24, 26, 6, 26000., '#FFD9A4'), (22, 27, 5, 16000., '#9DBEFF')): q = area('in', (x, y, z), (0, 0, .6), 16, k, h, 5)
     Cam(cam, fn, FR); return None, lambda f: dict(bloom=.08, vig=.16, contrast=1.10, sat=1.03)

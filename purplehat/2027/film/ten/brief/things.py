@@ -35,7 +35,7 @@ def board(k):
     m, q = fresh('b-card%d' % k, '#FBFAF6', rough=.92, spec=.12)
     if not q: return m
     b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = q; uv = N('ShaderNodeTexCoord').outputs['UV']; t, i = N('ShaderNodeTexImage'), N('ShaderNodeTexImage'); t.image = bpy.data.images.load(UIP+'card%d.png' % k); i.image = bpy.data.images.load(UIP+'card%d-ink.png' % k); i.image.colorspace_settings.name = 'Non-Color'; [K_(uv, n.inputs[0]) for n in (t, i)]; t.interpolation = i.interpolation = 'Cubic'; P = N('ShaderNodeTexCoord').outputs['Object']; K_(t.outputs[0], b.inputs['Base Color'])
-    K_(rng(i.outputs[0], 0, 1, .92, .40), b.inputs['Roughness']); K_(rng(i.outputs[0], 0, 1, .12, .42), b.inputs['Specular IOR Level']); f1, f2 = noise(mapping(P, (1., .22, 1.)), 16., 5, .7), noise(mapping(P, (.22, 1., 1.)), 18., 5, .7); K_(bump(M('ADD', f1, f2), .55, .012), b.inputs['Normal']); return m
+    K_(rng(i.outputs[0], 0, 1, .92, .56), b.inputs['Roughness']); K_(rng(i.outputs[0], 0, 1, .12, .22), b.inputs['Specular IOR Level']); f1, f2 = noise(mapping(P, (1., .22, 1.)), 16., 5, .7), noise(mapping(P, (.22, 1., 1.)), 18., 5, .7); K_(bump(M('ADD', f1, f2), .55, .012), b.inputs['Normal']); return m
 def bed_iron(name='b-iron', hex_='#1C55EE'):
     """Cast iron under electric-blue enamel, rubbed bright at the edges by hands."""
     return coat(name, hex_, .30, .10, wear=.25, spec=.5)

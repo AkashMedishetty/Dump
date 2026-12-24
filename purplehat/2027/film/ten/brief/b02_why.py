@@ -15,6 +15,6 @@ def build(F):
         c = 'aeinorstmhulWkg'[i % 15]; o = sort(c); a = g.uniform(0, 6.28); R = g.uniform(5.5, 13); px, py = R*math.cos(a), 3.+R*abs(math.sin(a)); t0 = g.uniform(-4, 15); tw = g.normal(0, 1, 3); fl = g.integers(0, 2)
         def fn(f, px=px, py=py, t0=t0, tw=tw, fl=fl): t = T_(f); u = max(0., t0-t); s = max(0, t-t0); h = 6.2*u; bo = .9*abs(math.sin(s*.55))*math.exp(-s/3.5); return TR(*(G0+[px, py, 1.15+h+bo])) @ RZ(tw[2]*60+6*tw[2]*u) @ RX(90+tw[0]*18*u+tw[0]*20*bo) @ RY(tw[1]*24*u) @ TR(-.7, -.6, -HT/2)
         put_(o, FR, fn)
-    rd = shot_card(0, x=-2.2, D=13.6, h=.52, lens=37, dx=2.2, yoff=-.1)
+    rd = shot_card(0, x=-2.3, D=12., h=.44, lens=38, dx=2.2, yoff=-.1)
     pc = path_cam([K(-3, at_g(dict(loc=(-6., -9., 13.), at=(-2.6, 2., 4.), lens=34, fstop=9., roll=9., focus=(-2., .5, 2.)))), K(8, at_g(dict(loc=(-4.2, -9.6, 7.0), at=(-2.9, 1.0, 2.0), lens=36, fstop=10., roll=3., focus=(-1.8, .4, 2.4)))), K(15, at_g(dict(loc=(-2.4, -9.8, 6.6), at=(-2.8, 1.0, 1.9), lens=36, fstop=10., roll=0., focus=(-1.8, .4, 2.4)))), K(22, dict(loc=(3.4, -8.6, 5.4), at=(-1.2, 5., 1.), lens=36, fstop=10., roll=-5., focus=(-1.5, 5., .5))), K(27, dict(loc=(2.8, -8.2, 7.2), at=(-1.5, 4.9, .4), lens=37, fstop=10., roll=-3., focus=(-1.5, 5.6, 0))), K(34, rd), K(44, dict(rd, loc=tuple(np.array(rd['loc'])+[-1., .8, .3]))), K(51, out_(dict(rd, loc=tuple(np.array(rd['loc'])+[-1., .8, .3])), 16.))])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.10, sat=1.03)

@@ -29,7 +29,7 @@ def build(F):
     fl = empty('flap', (0, -e, 0), env); fp = sheet_('flap', [(-w, 0), (-w+1.6, -7.2), (-w+2.6, -7.9), (w-2.6, -7.9), (w-1.6, -7.2), (w, 0)][::-1], .035, (ppr, lin_), None, fl)
     # the stamp and the mark of the post office are on the front, which looks down until the envelope is turned
     fr = empty('face', (0, 0, h*2+CT+.004)); st = sheet_('stamp', perforated(SW, SH), .035, (art_('b-stamp', 'stamp.png'), principled('b-edge', '#F6F5F1', rough=.8)), lambda x, y: (x/SW+.5, y/SH+.5), fr); st.location = (SC[0], SC[1], .045); st.rotation_euler = (0, 0, math.radians(1.2))
-    R = 1.72; pm = mesh_obj('postmark', [(-R, -R, 0), (3*R, -R, 0), (3*R, R, 0), (-R, R, 0)], [(0, 1, 2, 3)], art_('b-post', 'post.png', '#1B0A55'), False, fr); pm.data.uv_layers.new(name='uv').data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1]); pm.location = (3.55, 4.55, .052); pm.rotation_euler = (0, 0, math.radians(-9)); pm.visible_shadow = False; bake_vis(pm, FR, [T_(f) >= S for f in FR])
+    R = 1.72; pm = mesh_obj('postmark', [(-R, -R, 0), (3*R, -R, 0), (3*R, R, 0), (-R, R, 0)], [(0, 1, 2, 3)], art_('b-post', 'post.png', '#1B0A55'), False, fr); pm.data.uv_layers.new(name='uv').data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1]); pm.location = (3.3, 4.55, .052); pm.rotation_euler = (0, 0, math.radians(-9)); pm.visible_shadow = False; bake_vis(pm, FR, [T_(f) >= S for f in FR])
     H0 = h*2+CT
     def M_env(f):                                                                           # before the turn its back is up
         t = T_(f); a = turn(t)
@@ -44,7 +44,7 @@ def build(F):
     def hand(f):
         t = T_(f)
         if t < S-9 or t > S+16: return None
-        z = 24*(1-in2(ramp(t, S-6, S))) if t < S else 0 if t < S+3 else 26*in2(ramp(t, S+3, S+12)); return TR(3.55, 4.55, H0+.06+z) @ RX(-10*ramp(z, 0, 14)) @ RY(6*ramp(z, 0, 14))
+        z = 24*(1-in2(ramp(t, S-6, S))) if t < S else 0 if t < S+3 else 26*in2(ramp(t, S+3, S+12)); return TR(3.3, 4.55, H0+.06+z) @ RX(-10*ramp(z, 0, 14)) @ RY(6*ramp(z, 0, 14))
     put_(hs, FR, hand)
     if FR[-1]-A > GO-30:                                                                    # the letterbox
         ir, ch = bed_iron(), chrome(); y, z = BOX, 9.4; hw, hh = 8.6, 1.0; [rbox('box', *s, 3., .3, ir, loc=p) if False else rbox('box', s[0], 5., s[1], .35, ir, loc=(p[0], y+2.5, p[1])) for s, p in (((60, 40), (0, z+hh+20)), ((60, 12), (0, z-hh-6)), ((30, 2*hh+.8), (hw+15, z)), ((30, 2*hh+.8), (-hw-15, z)))]

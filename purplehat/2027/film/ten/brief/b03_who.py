@@ -15,6 +15,6 @@ def build(F):
     for y in rows:
         x = -5.1; n = 0
         while x < 4.7: c = small[g.integers(len(small))]; q = max(adv(c, sz), .3); walk(sort(c, sz, ink), x, y, q, n*.35, 10+g.uniform(0, 4)); x += q+.01; n += 1
-    rd = shot_card(1, x=-.0, D=18.6, h=.52, lens=31, dx=2.2, yoff=.0)
+    rd = shot_card(1, x=-.0, D=17., h=.45, lens=29, dx=2.2, yoff=.0)
     pc = path_cam([K(-3, at_g(dict(loc=(-7., -11., 6.), at=(3., 1., 2.), lens=34, fstop=9., roll=-7., focus=(1, 0, 2.)))), K(6, at_g(dict(loc=(-3., -11.5, 8.), at=(1.2, .8, 1.6), lens=34, fstop=10., roll=-3., focus=(0, 0, 2.)))), K(16, at_g(dict(loc=(.4, -9.4, 12.6), at=(0., .5, 1.6), lens=36, fstop=10., roll=0., focus=(0, 0, 2.)))), K(22, dict(loc=(4.4, -10.4, 5.4), at=(0, 2.6, 1.), lens=33, fstop=10., roll=-4., focus=(0, 2.6, .5))), K(27, dict(loc=(3.4, -10.6, 8.4), at=(0, 2.6, .3), lens=34, fstop=10., roll=-2., focus=(0, 3.2, 0))), K(34, rd), K(44, dict(rd, loc=tuple(np.array(rd['loc'])+[-1.2, .8, .3]))), K(51, out_(dict(rd, loc=tuple(np.array(rd['loc'])+[-1.2, .8, .3])), 16.))])
     Cam(cam, lambda f: pc(T_(f)), FR); return None, lambda f: dict(bloom=.08, vig=.15, contrast=1.10, sat=1.03)

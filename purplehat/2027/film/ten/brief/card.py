@@ -12,7 +12,7 @@ def mask(k):
 def build(k, seed=1):
     a, b = mask(k); m = np.maximum(a, b); g = np.random.default_rng(seed); H, W = m.shape; blur = lambda x, s: cv2.GaussianBlur(x, (0, 0), s); noise = lambda s: (lambda n: n/n.std())(blur(g.normal(0, 1, (H, W)).astype(np.float32), s))
     down = np.clip(blur(m, 2.2)*1.9-.42, 0, 1); lip = np.clip(blur(m, 7.)-down, 0, 1)          # steep wall, a soft shoulder that is drawn down with it
-    fib = .5*noise(1.1)+.7*noise(2.6)+.6*noise(7.); z = -.105*down-.030*lip*1.4+.0016*fib*(1-.75*down)+.004*noise(60.)
+    fib = .5*noise(1.1)+.7*noise(2.6)+.6*noise(7.); dn = np.clip(blur(b, 2.2)*1.9-.42, 0, 1); z = -.175*down+.095*dn-.060*lip*1.4+.0016*fib*(1-.75*down)+.004*noise(60.)
     wear = np.clip(.5+.23*noise(1.4)+.28*noise(9.), 0, 1); ink = np.clip(blur(m, .8)*1.25-.12, 0, 1); ink = ink*(1-.16*np.clip(wear-.72, 0, 1)*3); rim = np.clip(blur(m, 3.)*(1-blur(m, 3.))*4, 0, 1)*ink
     ind, blu, pap = (np.float32([int(h[i:i+2], 16) for i in (0, 2, 4)])/255 for h in ('2A0D6E', '1C55EE', 'FBFAF6')); part = (b > a).astype(np.float32); part = cv2.dilate(part, np.ones((9, 9)))[..., None]; col = ind*(1-part)+blu*part; col = col*(1-.35*rim[..., None]); C = pap*(1+.012*fib[..., None]*0)*(1-ink[..., None])+col*ink[..., None]
     return z.astype(np.float32), np.clip(C, 0, 1), ink
