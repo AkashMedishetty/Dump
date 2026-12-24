@@ -5,13 +5,6 @@ function cap(L, f, a, b, step = 4, y = C1, px = PXC_, cx = 0) {
   if (f < a || f >= b) return; const out = smooth(ramp(f, b - 5, b)); g.font = px + 'px S'; let n = 0;
   L.forEach((s, i) => { let x = cx ? cx - g.measureText(s).width / 2 : 90; const yy = y - (L.length - 1 - i) * LEADC; s.split(' ').forEach(w => { const u = out3(ramp(f, a + n * step, a + n * step + 6)); n++; g.save(); g.font = px + 'px S'; g.fillStyle = RED; g.globalAlpha = u * (1 - out); g.fillText(w, x, yy + 16 * (1 - u)); g.restore(); g.font = px + 'px S'; x += g.measureText(w + ' ').width }) })
 }
-// the shared ending of all films (ten/CTA.md), here so that this film does not depend on another version of type.html
-const ASK='DM us your date';
-function cta(t,q,o={}){const {y=418,px=88,lh=1.1,cx=540,yb=1330,at=16,press=36,out=1e9,col=RED,btn=ASK,bf=WHI,bt=IND,k0=1,bw=0}=o;if(t<0||t>=out)return;const a=1-smooth(ramp(t,out-6,out));let n=0;
-  q.forEach((s,j)=>{let x=cx-wid(s,X(px))/2;for(const wd of s.split(' ')){const u=out5(ramp(t,n*2.4,n*2.4+9)),yy=y+j*px*lh;if(u>0){g.save();g.beginPath();g.rect(0,yy-px*1.02,1080,px*1.36);g.clip();word(wd,x,yy+(1-u)*px*1.15,px,()=>({a:a*clamp(u*1.6)}),col);g.restore()}x+=wid(wd+' ',X(px));n++}});
-  const k=back(ramp(t,at,at+9),1.5)*a;if(k<=0)return;const d=t<press?0:exp(-(t-press)/2.6),S=k*(1-.075*d)*k0;g.save();g.font='54px S';const w=Math.max(bw,g.measureText(btn).width+2*58),h=118;g.translate(cx,yb);
-  for(const [e,l] of [[0,9],[4,6]]){const v=(t-press-e)/15;if(v>0&&v<1){const m=out3(v)*46;g.save();g.globalAlpha=(1-v)*a;g.strokeStyle=bf;g.lineWidth=l*(1-v*.5);g.beginPath();g.roundRect(-w/2-m,-h/2-m,w+2*m,h+2*m,h/2+m);g.stroke();g.restore()}}
-  g.globalCompositeOperation='source-over';g.scale(S,S);g.globalAlpha=1;g.fillStyle=bf;g.beginPath();g.roundRect(-w/2,-h/2,w,h,h/2);g.fill();g.fillStyle=bt;g.textAlign='center';g.fillText(btn,0,19);g.restore()}
 const act = {};
 const CLOCK = [[14, '10:00'], [64, '10:01'], [98, '10:02'], [168, '10:03'], [252, '10:04'], [300, '10:05'], [396, '10:06'], [440, '10:07']];
 function over(f, s, t) {
