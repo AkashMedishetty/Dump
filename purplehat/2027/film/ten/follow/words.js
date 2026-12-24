@@ -10,8 +10,8 @@ function over(f, s, t) {
   cap(['Follow', 'your dot.'], f, 48, 112, 6);
   cap(['Everybody gets', 'their own.'], f, 168, 212, 5);
   cap(['Coffee', 'included.'], f, 285, 311, 3);
-  cap(['Row C,', 'seat 14.'], f, 361, 395, 4);
-  cap(['40 seconds', 'early.'], f, 396, 428, 4);
+  cap(['Row C,', 'seat 14.'], f, 374, 402, 3);
+  cap(['40 seconds', 'early.'], f, 403, 432, 3);
   line('PurpleHat Events', 'X', 70, 1176, f, 446, 535, WHI); line('We compose experiences.', 'M', 46, 1248, f, 456, 535, WHI);
   cta(f - 478, ['Who shows', 'them the way?'], { y: 420, px: 88, yb: 1392, at: 14, press: 38, out: 58, col: WHI });
   if (f >= 6 && f < 474) { const T = 'Concept study', k = back(ramp(f, 6, 14), 1.5) * (1 - smooth(ramp(f, 464, 472))); g.font = PF; pill(g.measureText(T).width, k, s === 'd05_mark' || s === 'd03_coffee' && t > 60 ? BLU : IND, (x, y) => g.fillText(T, x, y)) }
