@@ -6,4 +6,5 @@ SET = dict(i04_many='i03_one', i05_mark='i03_one', i06_again='i01_lock')
 NAME = {}
 STILL = ((0, 12), (376, 462), (498, 503))
 HITS = ((14, .7), (112, .2), (126, .35), (140, .35), (154, .35), (308, .5)); CALM = ((0, 11), (366, 466), (494, 504))
+FLOOR = dict(i04_many=(1100, 1300, .2))
 INK = dict(i01_lock=0, i02_gate=0, i03_one=0, i04_many=0, i05_mark=0, i06_again=0)
