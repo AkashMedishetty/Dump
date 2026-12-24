@@ -2,7 +2,7 @@
 462-484: the last leap of the film is the first one: it covers the lens, thins out, and frame 0 is there."""
 from ten.holi.things import *
 from ten.miccheck import things as MC
-BOUNCES = (4, 2); END_ = 484; RATE = .0085
+BOUNCES = (3, 2); END_ = 484; RATE = .0085
 BEATS = ((-27, BLU, 2.0), (-9, BLU, 1.55), (6, WHI, 1.45), (17, IND, 1.45), (28, BLU, 1.75))                      # stick meets skin, colour, how high
 def tt(f): return f if f < 100 else f-END_
 def stick(FR):
@@ -22,7 +22,7 @@ def build(F):
         out = []
         for i, (b, col, _) in enumerate(BEATS):
             u = tt(f)-b; g = tt(round(f))-b; out.append((c, u*RATE+.004 if 0 <= g < 30 else None, K[i], {0: col}, max(0., 1-max(0, g-14)/16.)))
-        if tt(round(f)) < -5: out.append((sims.get('wall'), .11+.004*(tt(f)+24), Matrix.Translation((-8, 6, 34)) @ Matrix.Scale(.85, 4), {0: BLU}, 1-smooth(ramp(tt(round(f)), -21, -6))))
+        if tt(round(f)) < -5: out.append((sims.get('wall'), .11+.004*(tt(f)+24), Matrix.Translation((-8, 6, 34)) @ Matrix.Scale(.85, 4), {0: BLU}, 1-smooth(ramp(tt(round(f)), -23, -13))))
         return out
     du = Dust(cam, s_, what, body=2.6, floor=.3)
     def fn(f):

@@ -1,6 +1,6 @@
 """132-264. One thing a second, each hit in the middle of its movement: microphone, folding chair, chai cup, name badge, desk bell, headset. Blue, indigo, white; then the colours we borrow."""
 from ten.holi.things import *
-BOUNCES = (4, 2); HIT = 4
+BOUNCES = (3, 2); HIT = 4
 def T_(x, y, z): return Matrix.Translation((x, y, z))
 def R_(a, ax): return Matrix.Rotation(math.radians(a), 4, ax)
 def mic(FR, t_):
@@ -38,9 +38,9 @@ def build(F):
     wall(yw, plaster() if gr == WHI else paper('l-bluecard', '#1F5BEA', '#1A50D6', scale=.35))
     if k == 'bell': rbox('ledge', 500, 60, 200, .8, plaster(), loc=(0, 16, -106.05))
     O = mk(FR, t_); coated(O, FR, col, (side*.95, .25, -.25), lambda f: (.46 if k != 'chair' else .56)*out3(ramp(t_(f), HIT-.5, HIT+7)), scale={'chair': .12}.get(k, .55))
-    c = sims.get(sm); M = T_(at[0], at[1]+3.4*sc, at[2]) @ R_(turn, 'Z') @ Matrix.Diagonal((sc, sc*(1 if side > 0 else -1), sc, 1)); hit = .044 if sm == 'knob' else .036; w = warp((-6, 0.), (0, .010), (HIT, hit), (HIT+3, hit+.022), (HIT+12, hit+.062), (HIT+24, hit+.110))
+    c = sims.get(sm); M = T_(at[0], at[1]+(6.2 if sm == 'knob' else 3.4)*sc, at[2]) @ R_(turn, 'Z') @ Matrix.Diagonal((sc, sc*(1 if side > 0 else -1), sc, 1)); hit = .044 if sm == 'knob' else .036; w = warp((-6, 0.), (0, .010), (HIT, hit), *(((HIT+3, hit+.016), (HIT+12, hit+.042), (HIT+24, hit+.080)) if sm == 'knob' else ((HIT+3, hit+.022), (HIT+12, hit+.062), (HIT+24, hit+.110))))
     du = Dust(cam, s_, lambda f: [(c, w(t_(f)), M, {0: col})], split=lambda f: at, body=2.6, thin={'chair': 1., 'headset': .8, 'badge': .5, 'mic': .16}.get(k, .32), clear={'chair': 36., 'headset': 13., 'badge': 4.}.get(k, 9.), floor=-6. if k == 'bell' else None)
-    h = D*18/LEN; zc = .155*2*h*.5                                                          # the thing stands above the words
+    h = D*18/LEN; zc = {'chair': .27, 'mic': .27}.get(k, .155)*h                                                          # the thing stands above the words
     def fn(f):
         t = t_(f); u = ramp(t, -3, 24); k_ = path_cam([(-3, (-side*D*.62, -D*.80, D*.10), (side*D*.02, 0, -zc), -side*9, LEN, 18.), (3, (-side*D*.30, -D*.93, D*.04), (0, 0, -zc), -side*3, LEN, 18.), (17, (side*D*.05, -D*.97, 0.), (0, 0, -zc), side*1.5, LEN, 18.), (25, (side*D*.40, -D*.78, -D*.04), (side*D*.02, 0, -zc*.6), side*8, LEN, 18.)])(t); k_['focus'] = (0, -2, 0); q = 34*in3(ramp(t, 18, 23)) if k != 'headset' else 0; p = 34*(1-ramp(t, -1, 3))**3 if k != 'mic' else 0; return whip(k_, -side*q+side*p*0-p*0)
     Cam(cam, fn, FR); return du, lambda f: dict(bloom=.06, vig=.12, contrast=1.08, sat=1.04, clean=0. if col == RED else .75 if col == IND else 1.)

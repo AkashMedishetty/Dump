@@ -1,9 +1,9 @@
 """44-132: a white kurta on a line in hard sun. A handful of blue flies past the lens and hits the chest; then indigo, then blue again."""
 from ten.holi.things import *
 from ten.holi import kurta as KU
-A = START['h02_kurta']; BOUNCES = (5, 3); V0 = 940.
+A = START['h02_kurta']; BOUNCES = (3, 2); V0 = 940.
 T1, T2, T3 = (h[0] for h in KU.HITS)
-W1 = warp((-4, -.150), (T1-6, -.060), (T1, .050), (T1+4, .078), (T1+33, .175), (T1+50, .235)); W2 = warp((T2-8, -.12), (T2, .050), (T2+4, .085), (T2+22, .16), (T2+44, .22)); W3 = warp((T3-8, -.12), (T3, .050), (T3+4, .085), (T3+33, .19))
+W1 = warp((-4, -.150), (T1-6, -.060), (T1, .050), (T1+4, .078), (T1+33, .200), (T1+50, .260)); W2 = warp((T2-8, -.12), (T2, .050), (T2+4, .085), (T2+22, .16), (T2+44, .22)); W3 = warp((T3-8, -.12), (T3, .050), (T3+4, .085), (T3+33, .19))
 SHOTS = ((W1, BLU, 0., 0., .66), (W2, IND, -7., -11., .50), (W3, BLU, 9., 6., .56))
 def linen():
     m, k = fresh('h-linen', '#FAF9F5', rough=.9, spec=.1, sheen=.25, sheen_tint='#FFFFFF')
