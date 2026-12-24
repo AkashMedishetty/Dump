@@ -35,4 +35,4 @@ def film():
 def timp_(f, m, g=0.): mput('drum', pitched(VP+'Timpani/Timpani2_Hit_v4_rr1_Sum.wav', 180.5, m, cut=.45, fade=.2), f, -4+g, -.1, -10)
 def dotb(f, m): chime(f, m, -3, 0, 1.4); mar(f, m, -5)
 RIDE = ((0, -3), (13, -3), (14, -1), (55, -1), (56, 0), (110, -1), (112, -2), (167, -1), (168, 0), (224, 1), (307, 2), (308, 3), (363, 3), (366, 2), (400, 0), (464, -1), (504, -3))
-if __name__ == '__main__': from ten.independence.edit import END; write(film, END, RIDE)
+if __name__ == '__main__': from ten.independence.edit import END; write(film, END, RIDE, gains=dict(chair=0, click=-4, rattle=1))
