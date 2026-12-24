@@ -145,16 +145,16 @@ def lane(y0, y1, seed=3, H=560., pave=True, p0=None, bulbs=True, every=235., wat
     if bulbs:
         e = emission('l-bulb', '#FFC57A', 26.); proto = ball('bulb', 2.3, e, (0, 0, -900), 14); proto.hide_render = True; wire = principled('l-wire', '#0C1430', rough=.6); V, Fc = [], []
         for k, y in enumerate(np.arange(y0+90, y1, every)):
-            a, b_ = Vector((mid(y)-HALF+4, y+g.uniform(-30, 30), 395+g.uniform(-22, 30))), Vector((mid(y)+HALF-4, y+g.uniform(-30, 30), 395+g.uniform(-22, 30))); n = 13; P = [a.lerp(b_, i/40)+Vector((0, 0, -46*(1-(2*i/40-1)**2))) for i in range(41)]; tube('wire', P, .45, wire, 5, 1)
+            a, b_ = Vector((mid(y)-HALF+4, y+g.uniform(-30, 30), 440+g.uniform(-22, 30))), Vector((mid(y)+HALF-4, y+g.uniform(-30, 30), 440+g.uniform(-22, 30))); n = 13; P = [a.lerp(b_, i/40)+Vector((0, 0, -46*(1-(2*i/40-1)**2))) for i in range(41)]; tube('wire', P, .45, wire, 5, 1)
             for i in range(1, n): q = a.lerp(b_, i/n)+Vector((0, 0, -46*(1-(2*i/n-1)**2)-3.6)); o = link(bpy.data.objects.new('bulb', proto.data)); o.location = q; o.visible_shadow = False
             l = area('string', tuple(a.lerp(b_, .5)+Vector((0, 0, -50))), tuple(a.lerp(b_, .5)+Vector((0, 0, -300))), 200, 26000., '#FFB868', 20); l.visible_camera = l.visible_glossy = False
     return out
 # ------------------------------------------------------------------ who carries them: only cloth, seen from behind
 def borders():
     """A sari: a woven border of gold at the hem and along the end that falls over the shoulder, folds in the cloth."""
-    m = bpy.data.materials['l-body']; nt = m.node_tree; b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = __import__('remember.hall', fromlist=['x']).node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); x, y, z = sp.outputs; old = b.inputs['Base Color'].links[0].from_socket; hem = M('MULTIPLY', M('GREATER_THAN', z, -149.), M('LESS_THAN', z, -141.5)); q = M('ADD', M('MULTIPLY', x, .80), M('MULTIPLY', M('ADD', z, 44.), .60)); st = M('MULTIPLY', M('MULTIPLY', M('GREATER_THAN', q, -3.6), M('LESS_THAN', q, 2.6)), M('MULTIPLY', M('LESS_THAN', z, -22.), M('GREATER_THAN', z, -75.))); wv = M('ADD', .72, M('MULTIPLY', M('SINE', M('MULTIPLY', M('ADD', x, z), 5.)), .28)); g = M('MULTIPLY', M('MAXIMUM', hem, st), wv); K_(mix_(g, old, '#D9A032'), b.inputs['Base Color']); below = M('GREATER_THAN', q, 2.6); fo = M('MULTIPLY', M('SINE', M('ADD', M('MULTIPLY', q, 1.5), M('MULTIPLY', noise(P, .12, 3, .6), 9.))), M('MULTIPLY', below, M('GREATER_THAN', z, -62.))); K_(bump(M('ADD', M('MULTIPLY', fo, .45), noise(P, .35, 4, .6)), .6, .9), b.inputs['Normal'])
+    m = bpy.data.materials['l-body']; nt = m.node_tree; b = nodes(m); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = __import__('remember.hall', fromlist=['x']).node_kit(m); P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); x, y, z = sp.outputs; old = b.inputs['Base Color'].links[0].from_socket; hem = M('MULTIPLY', M('GREATER_THAN', z, -149.), M('LESS_THAN', z, -141.5)); q = M('ADD', M('MULTIPLY', x, .80), M('MULTIPLY', M('ADD', z, 44.), .60)); st = M('MULTIPLY', M('MULTIPLY', M('GREATER_THAN', q, .0), M('LESS_THAN', q, 1.5)), M('MULTIPLY', M('LESS_THAN', z, -22.), M('GREATER_THAN', z, -75.))); wv = M('ADD', .72, M('MULTIPLY', M('SINE', M('MULTIPLY', M('ADD', x, z), 5.)), .28)); g = M('MULTIPLY', M('MAXIMUM', hem, st), wv); blouse = M('MULTIPLY', M('LESS_THAN', q, 0.), M('GREATER_THAN', z, -60.)); K_(mix_(g, mix_(blouse, old, '#1A3FAE'), '#C98A22'), b.inputs['Base Color']); below = M('GREATER_THAN', q, 1.5); fo = M('MULTIPLY', M('SINE', M('ADD', M('MULTIPLY', q, 1.5), M('MULTIPLY', noise(P, .12, 3, .6), 9.))), M('MULTIPLY', below, M('GREATER_THAN', z, -62.))); K_(bump(M('ADD', M('MULTIPLY', fo, .45), noise(P, .35, 4, .6)), .6, .9), b.inputs['Normal'])
 def women(cols=('#EEF2FB', '#2B63E0', '#F6F4EE', '#5D8FF0', '#E4EBFA', '#1C49BE', '#F3EFE2', '#C9D8F6')):
-    """Women from behind, hair tied, a long skirt in folds. The crown of the head is at (0, 0, 0), they look along +y. Jasmine in the hair. Never a face."""
+    """Women from behind, hair tied, a long skirt in folds. The crown of the head is at (0, 0, 0), they look along +y. Never a face."""
     from line.crowd import bodies, zones
     from phe3d.stage import person
     seeds = []
@@ -168,14 +168,14 @@ def women(cols=('#EEF2FB', '#2B63E0', '#F6F4EE', '#5D8FF0', '#E4EBFA', '#1C49BE'
         for z in zz: t = (z+52)/-99.; w = t**.8; f = w*(1.3*np.sin(8*a+ph[0]+.6*t)+.9*np.sin(15*a+ph[1]-t)+.5*np.sin(27*a+ph[2])); S.append(np.stack([cx[0]+(15.8+7.5*t**.7+f)*np.cos(a), cx[1]+(12.2+9.5*t**.7+f)*np.sin(a), np.full(110, z)], 1))
         sk = mesh_obj('skirt', np.vstack(S), [(i*110+j, (i+1)*110+j, (i+1)*110+(j+1) % 110, i*110+(j+1) % 110) for i in range(59) for j in range(110)], q.materials[0], True); ha = V[(V[:, 1] < -7) & (V[:, 2] > -26)]; bk = ha[np.argmin(ha[:, 1])] if len(ha) else np.array([0, -9, -10]); J_ = []
         for i in range(26): t = i/25*math.pi*1.15-.25; J_.append((*__import__('room.kit', fromlist=['x']).ball_part((bk[0]+6.0*math.cos(t), bk[1]+4.2-1.2*math.sin(t), bk[2]+1.+5.0*math.sin(t)+g.normal(0, .25)), .75, (1, 1, 1), 5, 7), 0))
-        jm = merged('jas', J_, [jas], True); body = link(bpy.data.objects.new('body', q)); [setattr(o, 'select_set', o.select_set) if False else None for o in (sk,)]
+        body = link(bpy.data.objects.new('body', q)); [setattr(o, 'select_set', o.select_set) if False else None for o in (sk,)]
         for o in bpy.context.selected_objects: o.select_set(False)
-        for o in (sk, jm, body): o.select_set(True)
+        for o in (sk, body): o.select_set(True)
         bpy.context.view_layer.objects.active = body; bpy.ops.object.join(); out.append(body.data); bpy.data.objects.remove(body)
     return out
 def pad_mesh():
     """The ring of rolled cloth between head and pot."""
-    m = thin('w-ring', '#F1F3FA', .1); o = tube('ring', [((5.2+.25*math.sin(9*t))*math.cos(t), (5.2+.25*math.sin(9*t))*math.sin(t), .9) for t in np.linspace(0, 2*math.pi, 60)], 1.9, m, 12, 1); d = o.data; bpy.data.objects.remove(o); return d
+    m = thin('w-ring', '#F1F3FA', .1); o = tube('ring', [((5.2+.25*math.sin(9*t))*math.cos(t), (5.2+.25*math.sin(9*t))*math.sin(t), .9) for t in np.linspace(0, 2*math.pi, 60)], 1.55, m, 12, 1); d = o.data; bpy.data.objects.remove(o); return d
 HEAD = 154.                                                                                # crown of the head; the pot stands on a ring of cloth on it
 def gait(f, i, step=15.):
     """How a person walks who carries a pot: sideways, up, lean (degrees). Every step falls on a beat."""
@@ -183,7 +183,7 @@ def gait(f, i, step=15.):
 
 # ------------------------------------------------------------------ many of them
 def flame_mesh(k=20.):
-    m = emission('m-flame', '#FFC46A', k); nt = m.node_tree; e = next(q for q in nt.nodes if q.type == 'EMISSION'); N, K_ = nt.nodes.new, nt.links.new; g = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['Object'], g.inputs[0]); r = N('ShaderNodeMapRange'); r.inputs[2].default_value = 6.5; K_(g.outputs[2], r.inputs[0]); x = N('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[6].default_value = (*lin('#FFE3A6'), 1); x.inputs[7].default_value = (*lin('#FF9126'), 1); K_(r.outputs[0], x.inputs['Factor']); K_(x.outputs[2], e.inputs[0]); o = lathe('fl', [(0, 0), (.55, .35), (.92, 1.3), (.86, 2.5), (.55, 4.2), (.22, 5.8), (0, 7.2)], m, 18); d = o.data; bpy.data.objects.remove(o); return d
+    m = emission('m-flame', '#FFBC55', k); nt = m.node_tree; e = next(q for q in nt.nodes if q.type == 'EMISSION'); N, K_ = nt.nodes.new, nt.links.new; g = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['Object'], g.inputs[0]); r = N('ShaderNodeMapRange'); r.inputs[2].default_value = 6.5; K_(g.outputs[2], r.inputs[0]); x = N('ShaderNodeMix'); x.data_type = 'RGBA'; x.inputs[6].default_value = (*lin('#FFDD96'), 1); x.inputs[7].default_value = (*lin('#FF9126'), 1); K_(r.outputs[0], x.inputs['Factor']); K_(x.outputs[2], e.inputs[0]); o = lathe('fl', [(0, 0), (.55, .35), (.92, 1.3), (.86, 2.5), (.55, 4.2), (.22, 5.8), (0, 7.2)], m, 18); d = o.data; bpy.data.objects.remove(o); return d
 class Walkers:
     """Everybody who walks in the lane. at(f, i) -> x, y on the ground. Every one carries a pot with a flame; the nearest carry a light of their own."""
     def __init__(s, FR, N_, at_, lit=(), power=16000., near=(), show=None):
@@ -193,10 +193,10 @@ class Walkers:
             else: r = clone(src[i % 4], 'w%d' % i)
             M, Mw, Mf, vis = [], [], [], []; sz = 1. if i in near else .94+.12*hash1(i, 8); hh = HEAD*(.95+.09*hash1(i, 9)) if i not in near else HEAD
             for f in FR:
-                x, y = at_(f, i); d, rx, ry = gait(f, i); yaw = -turn_(y); p = Vector((x, y, hh))+d; T = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, 'Z'); Mw.append(T @ Matrix.Rotation(math.radians(rx*.6), 4, 'Y')); P = T @ Matrix.Rotation(math.radians(rx), 4, 'Y') @ Matrix.Rotation(math.radians(ry), 4, 'X') @ Matrix.Translation((0, 0, 1.6)) @ Matrix.Rotation(i*1.7 if i not in near else 0, 4, 'Z'); M.append(P); q = P @ WICK; fl = 1+.10*math.sin(f*.9+i*2.1)+.07*math.sin(f*1.7+i); Mf.append((q, fl)); vis.append(True if show is None else bool(show(f, i)))
+                x, y = at_(f, i); d, rx, ry = gait(f, i); yaw = -turn_(y); p = Vector((x, y, hh))+d; T = Matrix.Translation(p) @ Matrix.Rotation(yaw, 4, 'Z'); Mw.append(T @ Matrix.Rotation(math.radians(rx*.6), 4, 'Y')); P = T @ Matrix.Rotation(math.radians(rx), 4, 'Y') @ Matrix.Rotation(math.radians(ry), 4, 'X') @ Matrix.Translation((0, 0, 2.1)) @ Matrix.Rotation(i*1.7 if i not in near else 0, 4, 'Z'); M.append(P); q = P @ WICK; fl = 1+.10*math.sin(f*.9+i*2.1)+.07*math.sin(f*1.7+i); Mf.append((q, fl)); vis.append(True if show is None else bool(show(f, i)))
             v = None if all(vis) else vis; bake(r, FR, M)
             if v: [bake_vis(c, FR, v) for c in r.children]
-            b = link(bpy.data.objects.new('body', W[i % len(W)])); bake(b, FR, Mw, v); pa = link(bpy.data.objects.new('pad', pd)); pa.parent = b; pa.location = (0, 0, -.5); v and bake_vis(pa, FR, v); s.root.append((r, Mf))
+            b = link(bpy.data.objects.new('body', W[i % len(W)])); bake(b, FR, Mw, v); pa = link(bpy.data.objects.new('pad', pd)); pa.parent = b; pa.location = (0, 0, .5); v and bake_vis(pa, FR, v); s.root.append((r, Mf))
             if i not in near: o = link(bpy.data.objects.new('fl', fm)); o.visible_shadow = o.visible_diffuse = False; bake(o, FR, [Matrix.Translation(q) @ Matrix.Rotation(.10*math.sin(f*.5+i), 4, 'X') @ Matrix.Diagonal((1, 1, k, 1)) for f, (q, k) in zip(FR, Mf)], v)
             if i in lit and i not in near: l = bpy.data.lights.new('w', 'POINT'); l.color = lin(FLAME); l.shadow_soft_size = 2.5; l.energy = power; o = link(bpy.data.objects.new('w-l', l)); o.visible_camera = o.visible_glossy = False; bake(o, FR, [Matrix.Translation(q+Vector((0, 0, 7))) for q, k in Mf]); bake_value(l, 'energy', FR, [power*(k if q_ else 0) for (q, k), q_ in zip(Mf, vis)])
         for r in src:
