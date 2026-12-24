@@ -47,7 +47,7 @@ def film():
     for f, s in ((417, 2), (429, -1), (441, 3)): creak(f, -3, s, .45)
     whoosh(414, .25, -10, 2, 0, tail=.1)
     # behind the wall of light: the fan on its book, the chair
-    [mput('air', K('cloth%d' % (1+i % 4), semis=-3, cut=.10, fade=.05, lp=1800), 450+1.63*i, -19+5*math.exp(-((i-13)/8.)**2), .5-.02*i, -14) for i in range(33)]; put('chair', (K('bookPlace2', semis=-3, cut=.2), 472.5, -4, .3, -10)); clack(490.5, 0, 0); put('drum', (V('Cajon/Cajon_hit1_fff_rr1', semis=-3, cut=.25), 490.5, -5, 0, -9)); creak(495, -7, -4, .35)
+    [mput('air', K('cloth%d' % (1+i % 4), semis=-3, cut=.10, fade=.05, lp=1800), 450+1.63*i, -19+5*math.exp(-((i-13)/8.)**2), .5-.02*i, -14) for i in range(33)]; put('chair', (K('bookPlace2', semis=-3, cut=.2), 468, -4, .3, -10)); clack(492, 0, 0); put('drum', (V('Cajon/Cajon_hit1_fff_rr1', semis=-3, cut=.25), 490.5, -5, 0, -9)); creak(495, -7, -4, .35)
     # rain, and the cup on the beat
     C_ = [K('chop', semis=14+s, cut=.02, fade=.015, hp=2600) for s in (0, 3, 7, 12)]; riffle([(504+45*x, rnd(.9), 50.) for x in r.random(620)], -15, 1., 50., 'rattle', -12, C_); riffle([(586+22*x**1.6, rnd(.9), 50.) for x in r.random(170)], -17, 1., 50., 'rattle', -12, C_)
     [put('tabla', (T('ghe4', cut=.16, fade=.08), f, -13, .2, -9)) or pop(f, 7+(i % 2)*3, -3+.5*i, .2) for i, f in enumerate((517.5, 526.5, 535.5, 544.5))]
