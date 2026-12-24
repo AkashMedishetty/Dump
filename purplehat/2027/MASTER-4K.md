@@ -1,6 +1,6 @@
 # The films in 4K, on a computer with a graphics card
 
-For the Claude Code session that runs **on** that computer. The person there wants every 2027 film of PurpleHat Events rendered in true 4K (2160 × 3840) and clearly labelled. You set the computer up, measure one frame, then let it render. Everything is prepared; you do not need to change the films' code.
+For the Claude Code session that runs **on** that computer. The person there wants every film of PurpleHat Events for 2027 rendered in true 4K (2160 × 3840) and clearly labelled. You set the computer up, measure one frame, then let it render. Everything is prepared; you do not need to change the films' code.
 
 **The person has already said yes to the long render.** Do not wait for another approval after measuring. Rendering costs no tokens, you do: the allowance is shared and small. Look rarely, say little, look at few pictures, and use plain, short words.
 
@@ -69,15 +69,11 @@ python tools/master.py piece year27 60 108
 
 ## 4. Render
 
-In this order, the order in which the films are posted:
-
 ```bash
-python tools/master.py year27 lookup hi lamp way firstpaper dot1 touch wall handled dot2 mark company app dot3 dot4 waveback dot5 bathukamma dot6 strike dot7 twoam committee miccheck clicker pivot onbreak
+python tools/master.py all
 ```
 
-Then, with `YEAR=2026` set in the environment, `python tools/master.py season`.
-
-**Not yet:** `line room film name cup cable chairs switch inn call allset ugadi`. Their new endings (a question and "DM us your date") are not in the 4K tool yet, so picture and sound would not match. This list gets shorter: when everything else is done, `git pull` and read this section again.
+It makes all 42 films whose code is finished, in the order in which they are posted: the 36 that are finished in 1080, and six that have never been rendered as finals (`dot1 clicker pivot ugadi onbreak ganesh`; for those the 4K master is the first final, so look at them a little closer). If a film stops with an error it goes on with the next one and says so.
 
 It keeps what exists and can be stopped and started again at any time. A film needs about 12 GB of free disk while it is being made; that is freed when it is done.
 
@@ -86,7 +82,7 @@ It keeps what exists and can be stopped and started again at any time. A film ne
 - **The computer must not go to sleep.** Do not change its power settings: keep it awake from inside a small helper process (Windows: `SetThreadExecutionState` with `ES_CONTINUOUS | ES_SYSTEM_REQUIRED`) that ends with the render. On battery: ask the person to plug it in.
 - One worker is the default, two on a card with 10 GB or more. Out of graphics memory, or the card above 87 °C for long: `N=1`.
 - **Check** five frames of the first film (cut some out with ffmpeg): words readable, no black or broken frames, sound there. After that, look at the log about once an hour, and at two frames of each finished film.
-- If a film stops with an error, go on with the next one and tell the person which one and why.
+- A film that stopped (`STOPPED` in the log): find out why, repair it, and start the same command again when the others are done.
 - **Tell the person first**, right after measuring: seconds a frame, the honest estimate for one film and for all of them, the free space, and the folder with the results. Then one line for each finished film.
 
 The code was written for Windows too, but has never run there. If something fails, repair it in your local copy without changing how the films look, and note each change in `CHANGES.txt` next to the clone.
