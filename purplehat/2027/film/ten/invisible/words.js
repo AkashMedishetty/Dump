@@ -8,7 +8,7 @@ function over(f) {
   rise(['What we saw.'], f, 303, 331, 106, 90, 1392, 0, 3);
   rise(['If we do', 'our job right,'], f, 627, 681, 104, 90, 760, 118, 3.6); rise(['you\u2019ll never know', 'we were there.'], f, 645, 681, 84, 90, 1030, 100, 3.6);
   if (f < 618 || f >= 783) {
-    const s = f >= 315 && f < 585 ? 'Also 8:00 PM' : '8:00 PM', st = f >= 257 && f < 288 ? 'pause' : f >= 288 && f < 315 ? 'back' : '', k = (f < 14 ? 1 : 1 - smooth(ramp(f, 611, 618))) * (f >= 783 ? 1 : 1) * (1 + .12 * (kick(f, 315, 3) * cos((f - 315) * .9) + kick(f, 257, 3) * cos((f - 257) * .9))); g.font = PF; const w0 = st ? 52 : 0, w = g.measureText(s).width;
+    const s = f >= 315 && f < 585 ? 'Also 8:00 PM' : '8:00 PM', st = f >= 257 && f < 288 ? 'pause' : f >= 288 && f < 315 ? 'back' : '', k = (f < 14 || f >= 783 ? 1 : 1 - smooth(ramp(f, 611, 618))) * (1 + .12 * (kick(f, 315, 3) * cos((f - 315) * .9) + kick(f, 257, 3) * cos((f - 257) * .9))); g.font = PF; const w0 = st ? 52 : 0, w = g.measureText(s).width;
     pill(w + w0, k, BLU, (x, y) => { if (st && (st === 'pause' || Math.floor(f / 3) % 2 === 0)) sym(st, x, y - 2, 27); g.fillText(s, x + w0, y) });
   }
   if (f >= 684 && f < 783) { const t = f - 684; say('PurpleHat Events', 'S', 66, 1090, t, 22, 200, RED); say('We compose experiences.', 'M', 48, 1164, t, 28, 200, RED); cta(t - 36, ['Who makes it', 'look easy?'], { y: 424, px: 86, yb: 1336, at: 16, press: 36, bf: IND, bt: WHI }) }
