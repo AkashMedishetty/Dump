@@ -63,7 +63,7 @@ def build(F, night=None):
         quad(XR, XL-20, -2700, PORT, TOP+60, principled('f-roof', '#808080'), 'roof', None).visible_camera = False; bpy.data.objects['roof'].visible_diffuse = bpy.data.objects['roof'].visible_glossy = False
         if near(-2700, RY0): doors([-934+i*132. for i in range(12)], 0, wh, bl, st); [drum(170, y, 0, wh, st) for y in (330,)]+[drum(-400, y, 0, wh, st, 27) for y in (-60, 480)]; trough(430, 560, 640, 880, -58, 96, wt, soil, 3, 90, 130)
         if near(RY1, 2700):
-            [drum(x, y, ZB, wh, st) for x, y in ((-360, 1500), (-360, 2100), (-360, 2700), (450, 1500), (450, 2100))]; trough(500, 600, 1640, 1960, ZB, 52, wt, soil, 5, 95, 150); trough(500, 600, 2240, 2560, ZB, 52, wt, soil, 9, 95, 150)
+            [setattr(drum(x, y, ZB, wh, st), 'visible_shadow', (x, y) != (-360, 2700)) for x, y in ((-360, 1500), (-360, 2100), (-360, 2700), (450, 1500), (450, 2100))]; trough(500, 600, 1640, 1960, ZB, 52, wt, soil, 5, 95, 150); trough(500, 600, 2240, 2560, ZB, 52, wt, soil, 9, 95, 150)
             for y in (1700, 2420, 3060): rbox('bench', 74, 250, 13, 5, bench_mat(), 6, loc=(-440, y, ZB+39)); boxes([(-462, -418, y-100, y-92, ZB, ZB+33), (-462, -418, y+92, y+100, ZB, ZB+33)], st, 'legs')
             doors([1500+i*230. for i in range(4)], ZB, wh, bl, st, 13)
         if near(CY0, CY1+300): bar(wh, coat('f-bar', '#1C55EE', .36, .05, spec=.45), st)
@@ -95,7 +95,7 @@ def build(F, night=None):
 def number(FR, c):
     """On the seat the dot turns into its number."""
     if FR[-1] < 404: return
-    m, n = p.middle(440); w = glow('f-n14', '#FFFFFF', FR, lambda f: 1.7*float(smooth(ramp(f, 405.5, 408)))*(1-float(smooth(ramp(f, 462, 470))))); t = text('14', 15.5/TYPE_K, w, (0, 0, 0), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', .02); up_ = Vector((0, -.09, 1)).normalized(); z = Vector(n).normalized(); x = up_.cross(z).normalized(); y = z.cross(x); R = Matrix((x, y, z)).transposed().to_4x4(); bake(t, FR, [Matrix.Translation(tuple(m+n*.5)) @ R @ Matrix.Scale(max(.01, float(back(ramp(f, 407, 413), 2.2))*(1-float(ramp(f, 464, 471)))), 4) for f in FR], [407 < f < 471 for f in FR]); t.visible_diffuse = t.visible_shadow = False; t.location.z += 0
+    m, n = p.middle(440); w = glow('f-n14', '#FFFFFF', FR, lambda f: 1.7*float(smooth(ramp(f, 405.5, 408)))*(1-float(smooth(ramp(f, 462, 470))))); t = text('14', 15.5/TYPE_K, w, (0, 0, 0), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', .02); up_ = Vector((0, -.09, 1)).normalized(); z = Vector(n).normalized(); x = up_.cross(z).normalized(); y = z.cross(x); R = Matrix((x, y, z)).transposed().to_4x4(); bake(t, FR, [Matrix.Translation(tuple(m+n*1.4)) @ R @ Matrix.Scale(max(.01, float(back(ramp(f, 407, 413), 2.2))*(1-float(ramp(f, 464, 471)))), 4) for f in FR], [407 < f < 471 for f in FR]); t.visible_diffuse = t.visible_shadow = False; t.location.z += 0
 def bench_mat():
     from ten.follow.theatre import fabric
     return fabric('f-benchwool')

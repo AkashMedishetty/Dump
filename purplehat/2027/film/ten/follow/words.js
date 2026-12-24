@@ -16,7 +16,7 @@ const act = {
 // The pill: its own small dot goes ahead of the text, and hops when the big one hops.
 const HOP = [36, 48, 54, 100, 103, 106, 150, 224, 243, 247, 250, 253, 331, 346, 361, 408];
 function over(f, s, t) {
-  led(['Follow', 'your dot'], f, 41, 100); led(['Everybody', 'gets their own'], f, 154, 210, { px: 100 }); led(['Coffee', 'included'], f, 262, 308); led(['Row C,', 'seat 14'], f, 409, 439, { dc: WHI, v: 80 }); led(['40 seconds', 'early'], f, 441, 471, { dc: WHI, v: 90 });
+  led(['Follow', 'your dot'], f, 41, 100); led(['Everybody', 'gets their own'], f, 154, 210, { px: 100 }); led(['Coffee', 'included'], f, 260, 296, { v: 80 }); led(['Row C,', 'seat 14'], f, 409, 439, { dc: WHI, v: 80 }); led(['40 seconds', 'early'], f, 441, 471, { dc: WHI, v: 90 });
   const k = back(ramp(f, 6, 13), 1.6) * (1 - in3(ramp(f, 578, 585))); if (k <= 0) return; g.font = PF; const A = 'Concept study', B = 'Experiential tech', u = smooth(ramp(f, 500, 508)), wa = g.measureText(A).width, wb = g.measureText(B).width, h = HOP.reduce((m, b) => Math.max(m, f >= b - 4 && f < b + 3 ? sin(PI * (f - b + 4) / 7) : 0), 0);
   pill(mix(wa, wb, u) + 34, k, BLU, (x, y) => { g.beginPath(); g.arc(x + 9, y - 14 - 16 * h, 9, 0, 7); g.fill(); g.globalAlpha = 1 - ramp(u, 0, .5); g.fillText(A, x + 34, y); g.globalAlpha = ramp(u, .5, 1); g.fillText(B, x + 34, y); g.globalAlpha = 1 });
 }

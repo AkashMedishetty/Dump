@@ -7,3 +7,4 @@ WORD = {}; NAME = {}
 STILL = ((430, 452), (530, 588))
 HITS = ((132, .35), (264, .25), (408, .3)); CALM = ((0, 10), (505, 588), (612, 624))
 INK = dict(d01_lost=1, d02_run=1, d03_coffee=1, d04_seat=0, d05_mark=0)
+SOFT = ((140, 208, .5),)          # tools/film.sh: other cases and their shadows cross the floor here; the light is evened out a little

@@ -57,6 +57,10 @@ def film():
     harp(528, 'B4', -5, -.2); harp(528, 'D5', -7, .1); harp(535, 'G5', -8, .2); pop(544, 5, -5); marh(544, 'D5', -9); put('click', (K('ui/switch7', cut=.08), 564, -3, 0, -12), (K('ui/click3', cut=.05), 563.4, -6, 0, -12)); voice(565, 'D6', -7, -.1, .9); voice(568.5, 'G6', -6, .1, 1.4)
     # ------------------------------------------------ 584 it gets light
     roll(580, 600, -24, -13, 1.2); chord(588, 34, ('C2', 'C3', 'G3', 'C4', 'E4', 'G4', 'D5'), -13, .8, .4); run(588, 2.4, ('G4', 'B4', 'C5', 'E5', 'G5', 'B5', 'D6'), -10, harp, .3); whoosh(606, .8, -6, 0, 0, tail=.4); bass(600, ((0, 'C2', 3), (4, 'D2', 3)), -3); [snap(f, -12, i) for i, f in enumerate((600, 612))]
+def tame(p, top=-2.4):
+    """No peak above top dB, measured between the samples too: the level dips for a few milliseconds round a spike."""
+    import soxr; from scipy.ndimage import minimum_filter1d, gaussian_filter1d
+    y, sr = sf.read(p); z = np.abs(soxr.resample(y, sr, sr*4)).max(1); z = z[:len(y)*4]; z = np.pad(z, (0, len(y)*4-len(z))).reshape(-1, 4).max(1); g = np.minimum(1., db(top)/np.maximum(z, 1e-6)); g = gaussian_filter1d(minimum_filter1d(g, int(sr*.004)), sr*.0007); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
 def swell_(f): return swell(PI+'ambi_glass_rub.flac', .5, .7, 5), f, -14, -.4, -6
 RIDE = ((0, 1), (58, 0), (60, 0), (130, 0), (140, 2), (155, 1), (156, 0), (212, 0), (220, 3), (262, 2), (264, 0), (300, 0), (440, 1), (480, 0), (560, 0), (600, 0), (624, 1))
-if __name__ == '__main__': from ten.follow.edit import END; write(film, END, RIDE)
+if __name__ == '__main__': from ten.follow.edit import END; write(film, END, RIDE); tame(sys.argv[1])

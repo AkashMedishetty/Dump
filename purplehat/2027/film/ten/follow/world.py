@@ -59,7 +59,8 @@ def outside(seed=4):
     towers([(-5200, -900, 900, 900, 2300), (-6300, 900, 1200, 800, 3100), (-5600, 2700, 800, 1100, 1900), (-6900, 4300, 1300, 900, 3600), (-5400, 6100, 900, 900, 2500)], (principled('f-tw', '#D7E3F8', rough=.8), principled('f-tg', '#7FA8E8', rough=.2)))
 def panes(y0, y1, z0, wh):
     """The glass front: slim fins, two transoms, a base; and thin glass that only mirrors the low light."""
-    ys = np.arange(y0, y1, 156.); B = [(XL-22, XL+10, y-4, y+4, z0, TOP+30) for y in ys]; B += [(XL-12, XL+2, y0, y1, z, z+7) for z in (z0+262, z0+546)]+[(XL-14, XL+4, y0, y1, z0-10, z0+13)]; boxes(B, wh, 'fins')
+    ys = np.arange(math.ceil(y0/156.), math.ceil(y1/156.)).astype(int); fin = lambda k: (XL-22, XL+10, k*156.-4, k*156.+4, z0, TOP+30); boxes([fin(k) for k in ys if k % 4], wh, 'fins').visible_shadow = False; B = [fin(k) for k in ys if k % 4 == 0]          # only every fourth throws a shadow: at this pace all of them would flicker
+    B += [(XL-12, XL+2, y0, y1, z, z+7) for z in (z0+262, z0+546)]+[(XL-14, XL+4, y0, y1, z0-10, z0+13)]; boxes(B, wh, 'fins')
 def drum(x, y, z, wh, st, r=33., h=None):
     o = lathe('column', [(r, 0), (r, (h or TOP-z)+30)], wh, 96, loc=(x, y, z)); lathe('shoe', [(r+1.4, 0), (r+1.4, 11), (r+.9, 11.7), (r, 11.7)], st, 96, loc=(x, y, z)); return o
 def ceiling(y0, y1, near=None):
