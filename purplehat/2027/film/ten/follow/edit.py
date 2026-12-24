@@ -5,4 +5,5 @@ CUTS = (('d01_lost', 0, 132), ('d02_run', 132, 216), ('d03_coffee', 216, 312), (
 SET, WORD, NAME = {}, {}, {}
 STILL = ((478, 536),)
 HITS = ((42, .3), (288, .35), (384, .25)); CALM = ((0, 6), (440, 540), (570, 576))
-INK = {s: 0 for s, a, b in CUTS}
+INK = dict(d01_lost=1, d02_run=1, d03_coffee=1, d04_seat=0, d05_mark=0)
+SOFT = ((100, 164, .85),)          # sun, beams and the case that rushes past: at most three flashes a second

@@ -10,7 +10,7 @@ def case(t):
     (x, y), yw = OUT.at(S_OUT(t)); a = S_OUT(t+1)-2*S_OUT(t)+S_OUT(t-1); y1, y0 = OUT.at(S_OUT(t)+40)[1], OUT.at(S_OUT(t)-40)[1]; u = smooth(ramp(t, 58, 68)); return dict(x=x-3*(1-u), y=y, yaw=mix(-84., (yw+y1)/2, u), lean=float(np.clip(1.5*a, -10, 10))+ring_(t, 60, 4., .8, 5.), side=float(np.clip(.14*(y1-y0), -8, 8)))
 def dot(t):
     if t < 58: j = go(t, [(48, 0.), (54, 1.)]); k = out3(ramp(t, 36, 42)); return dict(p=(DROP[0]+14*j, DROP[1]+18*j, 0), r=mix(3.4, 1., k)*hops(t, (42.01, 48, 54), 5.5))
-    d = dot_on(OUT, D_OUT, t, side=go(t, [(60, 0.), (74, 34.), (90, 40.), (104, -26.), (118, 24.), (136, 30.)]), r=hops(t, (54,), 5.5)*(1+.06*math.sin(t*.9))); u = smooth(ramp(t, 56, 63)); q = np.array([DROP[0]+14, DROP[1]+18]); d['p'] = (mix(q[0], d['p'][0], u), mix(q[1], d['p'][1], u), 0); return d
+    d = dot_on(OUT, D_OUT, t, side=go(t, [(60, 0.), (74, 44.), (92, 54.), (106, -52.), (120, 50.), (136, 44.)]), r=hops(t, (54,), 5.5)*(1+.06*math.sin(t*.9))); u = smooth(ramp(t, 56, 63)); q = np.array([DROP[0]+14, DROP[1]+18]); d['p'] = (mix(q[0], d['p'][0], u), mix(q[1], d['p'][1], u), 0); return d
 ON = lambda t: .0 if t < 35 else in2(ramp(t, 35, 42))
 def lens(t):
     c = case(t); (gx, gy), gw = OUT.at(S_OUT(t)-60); a = math.radians(gw+90); u = smooth(ramp(t, 56, 88)); D = go(t, [(-3, 214.), (16, 206.), (40, 194.), (58, 206.), (76, 190.), (100, 172.), (124, 168.), (136, 150.)]); s0 = np.array([-10+go(t, [(0, -16.), (18, 6.), (30, -10.), (42, 14.), (60, 6.)]), -D, go(t, [(0, 40.), (20, 50.), (60, 58.)])]); side = go(t, [(56, 0.), (88, 40.), (104, 14.), (118, -34.), (130, -50.)]); b = np.array([c['x']-math.cos(a)*D+math.sin(a)*side, c['y']-math.sin(a)*D-math.cos(a)*side, go(t, [(100, 62.), (130, 50.)])])

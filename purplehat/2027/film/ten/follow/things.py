@@ -62,7 +62,8 @@ class Case:
         F = list(FR); K = [fn(f) for f in F]; p = lambda k: np.array([k['x'], k['y'], k.get('z', 0.)]); M, B = [], []
         for f, k in zip(F, K):
             Rz = Matrix.Rotation(math.radians(k['yaw']), 4, 'Z'); M.append(Matrix.Translation(Vector(p(k))) @ Rz @ Matrix.Rotation(math.radians(k.get('slope', 0.)), 4, 'X')); B.append(Matrix.Translation((0, 0, 4.)) @ Matrix.Rotation(math.radians(-k.get('lean', 0.)), 4, 'X') @ Matrix.Rotation(math.radians(k.get('side', 0.)), 4, 'Y') @ Matrix.Translation((0, 0, -4.+k.get('hop', 0.))))
-        bake(s.root, F, M, vis); bake(s.body, F, B)
+        bake(s.root, F, M); bake(s.body, F, B)
+        if vis is not None and not all(vis): [bake_vis(o, F, vis) for o in s.root.children_recursive if o.type != 'EMPTY']
         for i, (x, y) in enumerate(s.WH):                                                    # every castor looks along its own way, a little late
             at_ = lambda k: (lambda a: np.array([k['x']+x*math.cos(a)-y*math.sin(a), k['y']+x*math.sin(a)+y*math.cos(a)]))(math.radians(k['yaw'])); pre = fn(F[0]-1); q = at_(pre); h = math.radians(fn(F[0])['yaw'])+.3*(i-1.5); roll = 0.
             for b in range(12, 0, -1):                                                       # what happened before the first frame
@@ -96,7 +97,8 @@ class Dot:
         F = list(FR); M, L_ = [], []
         for f in F:
             k = fn(f); n = Vector(k.get('nrm', (0, 0, 1))).normalized(); q = n.to_track_quat('Z', 'Y').to_matrix().to_4x4() if abs(n.z) < .999 else Matrix.Identity(4); r = k.get('r', 1.)*s.r; M.append(Matrix.Translation(Vector(k['p'])+n*.35) @ q @ Matrix.Rotation(math.radians(k.get('dir', 0.)), 4, 'Z') @ Matrix.Diagonal((max(r*k.get('sx', 1.), 1e-3), max(r*k.get('sy', 1.), 1e-3), max(r, 1e-3), 1))); L_.append(Matrix.Translation(Vector(k['p'])+n*1.6) @ q @ Matrix.Rotation(math.pi, 4, 'X'))
-        bake(s.root, F, M, vis)
+        bake(s.root, F, M)
+        if vis is not None and not all(vis): bake_vis(s.o, F, vis)
         if s.lamp: bake(s.lamp, F, L_); bake_value(s.lamp.data, 'energy', F, [max(1., 5200.*fn(f).get('r', 1.)*(s.on(f) if s.on else 1.)) for f in F])
 # ------------------------------------------------------------------ ways
 class Way:
@@ -127,7 +129,7 @@ def wiper(FR, lens, mid, side=1, col=BLUE_, k=1.55, floor=0., depth=62.):
         q = lens(f); l, a = Vector(q['loc']), Vector(q['at']); d = Vector((a.x-l.x, a.y-l.y, 0)).normalized(); rt = Vector((d.y, -d.x, 0)); u = f-mid; return l+d*depth+rt*(-side*(15.*u+1.9*u**3)), math.degrees(math.atan2(d.y, d.x))-90
     M = []
     for f in FR: p, y = at_(f); M.append(Matrix.Translation((p.x, p.y, floor)) @ Matrix.Rotation(math.radians(y+3), 4, 'Z') @ Matrix.Scale(k, 4))
-    bake(r, FR, M, [abs(f-mid) < 9 for f in FR]); s = dict(x=0, y=0, yaw=0.); c.bake(FR, lambda f: s); return r
+    bake(r, FR, M); s = dict(x=0, y=0, yaw=0.); c.bake(FR, lambda f: s, [abs(f-mid) < 9 for f in FR]); return r
 def glass_mat(name='o-glass', tint=(.86, .93, 1.)):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; t, g, x, f, o = N('ShaderNodeBsdfTransparent'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeMixShader'), N('ShaderNodeFresnel'), N('ShaderNodeOutputMaterial'); t.inputs[0].default_value = (*tint, 1); g.inputs['Roughness'].default_value = .02; f.inputs[0].default_value = 1.5; K(f.outputs[0], x.inputs[0]); K(t.outputs[0], x.inputs[1]); K(g.outputs[0], x.inputs[2]); K(x.outputs[0], o.inputs[0]); return m
 def roof(x0, x1, y0, y1, H, mat, dx=310., dy=460.): return boxes([(x-15, x+15, y0, y1, H, H+64) for x in np.arange(x0, x1+1, dx)]+[(x0, x1, y-12, y+12, H+50, H+84) for y in np.arange(y0, y1+1, dy)], mat, 'roof')
