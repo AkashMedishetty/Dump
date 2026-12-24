@@ -493,6 +493,23 @@
   ]
  },
  {
+  "id": "pivot",
+  "file": "sitcom-pivot",
+  "date": "2027-03-12",
+  "name": "2027-03-12 - Pivot - Event management",
+  "title": "Pivot.",
+  "caption": "The sofa is stuck on the stairs. The keynote is stuck at the airport. Same word for both. Tag the person who shouts it the loudest.",
+  "tags": "#Pivot #EventHumour #EventProfs #PurpleHatEvents #HyderabadEvents #ConferenceIndia",
+  "mp4": [
+   "2a0327ce41ea9544ec2cd4adb4dc775b80516266",
+   "17188736"
+  ],
+  "jpg": [
+   "c4911cb1bbc66b35381678e9f271fabad54def95",
+   "334496"
+  ]
+ },
+ {
   "id": "name",
   "file": "1-remember-this-name",
   "date": "2027-03-16",
