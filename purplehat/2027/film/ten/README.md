@@ -41,7 +41,7 @@ The client's words: "something very premium, story and camera motion and motion 
 
 - Electric-blue pill, white or indigo words (whatever reads), face Anek Latin Expanded, always sentence case or lower case. The changing word and the staying word stand on one line, right edge x 930, baseline y 1392, 142 to 172 px (`FS`); the service name under it, 46 px. Safe area: nothing to read above y 220, below y 1500, left of x 90, right of x 950. The grid shows only y 240 to 1680.
 - **Never cover the subject with the words,** and never put the subject where the words stand. Build each shot with its subject in the upper two thirds.
-- `ten/<film>/words.js` draws them (see `inn/words.js` for how it is done, `type/type.html` for the helpers: `letter word pre stay small burst ring finder pill roll mark say kick`). `edit.py` says when each is white or indigo (`INK`).
+- `ten/<film>/words.js` draws them (see `inn/words.js` for how it is done, `type/type.html` for the helpers: `letter word pre stay small burst ring finder pill roll mark say kick`, and `capBox capLines capTag` for captions on white labels where the picture behind the words changes, see `clicker/words.js`). `edit.py` says when each is white or indigo (`INK`).
 - Company, exactly: **PurpleHat Events** · **We compose experiences.** · +91 94913 35814 · info@purplehatevents.in · purplehatevents.in · @purplehatevents. The mark is the "PhE" of `flat_mark` / `core.mark` / `type/mark.json`; never redraw it, never any other logo. On blue, indigo or pictures it is all white; on white: indigo strokes, blue dots.
 
 ## Files of a film
