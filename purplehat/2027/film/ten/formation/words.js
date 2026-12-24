@@ -8,11 +8,11 @@ const act = {
   f04_mark(t) { const f = t + 288, e = 488;
     cap('PurpleHat Events', 'S', 62, 1106, f, 376, e); cap('We compose experiences.', 'M', 43, 1164, f, 386, e);
     cap('Telangana Formation Day', 'S', 58, 582, f, 398, e); cap('Proudly from Hyderabad.', 'M', 43, 642, f, 408, e);
-    cta(f - 424, ['Who puts on', 'your big day?'], { y: 1262, px: 66, yb: 1438, at: 22, press: 40, out: 64 }) },
+    cta(f - 424, ['Who puts on', 'your big day?'], { y: 1250, px: 64, yb: 1450, at: 22, press: 40, out: 64 }) },
 };
 const CK = [[0, 342], [30, 344], [96, 366], [110, 370], [208, 504], [264, 505], [330, 715], [350, 742], [404, 1050], [440, 1124], [486, 1258], [511, 1782]];
 const clock = f => { for (let i = 1; i < CK.length; i++) if (f <= CK[i][0]) return mix(CK[i - 1][1], CK[i][1], ramp(f, CK[i - 1][0], CK[i][0])); return 342 };
 function over(f) {
   g.font = PF; const m = Math.floor(clock(f) + .001) % 1440, h = Math.floor(m / 60), S = (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0'), P = h < 12 ? ' am' : ' pm', D = Math.max(...'0123456789'.split('').map(d => g.measureText(d).width)), cw = g.measureText(':').width, W0 = (S.length - 1) * D + cw, W1 = Math.max(g.measureText(' am').width, g.measureText(' pm').width);
-  pill(W0 + W1, 1, BLU, (x, y) => { let q = x; for (const c of S) { const w = c === ':' ? cw : D; g.fillText(c, q + (w - g.measureText(c).width) / 2, c === ':' ? y - 2 : y); q += w } g.fillText(P, q, y) });
+  pill(W0 + W1, 1, f < 166 || f > 499 ? IND : BLU, (x, y) => { let q = x; for (const c of S) { const w = c === ':' ? cw : D; g.fillText(c, q + (w - g.measureText(c).width) / 2, c === ':' ? y - 2 : y); q += w } g.fillText(P, q, y) });
 }
