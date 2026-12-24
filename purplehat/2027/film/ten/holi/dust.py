@@ -44,7 +44,7 @@ class Dust:
         on = [i for i, c in enumerate(s.what(f)) if c[1] is not None]; A1, _ = s.one(f+.25, on); A0_, _ = s.one(f-.25, on); K = [a[1] for a in A0]; P0 = np.concatenate([a[k] for a, k in zip(A0_, K)]); P1 = np.concatenate([a[k] for a, k in zip(A1, K)]); V = np.array(s.cam.matrix_world.inverted()); foc = L/36.*s.h; sp = 1e9
         z = lambda p: -(V@np.r_[np.array(p, float), 1])[2]
         if s.split: sp = z(s.split(f))
-        k = {**s.k, **(dict(body=s.body) if not callable(s.body) else dict(body=s.body(f)))}; few = max(1e-3, FEW); ms = np.concatenate([np.full(len(k_), 1./w_, np.float32) for k_, w_ in zip(C, s.wt)]) if max(s.wt) < 1 or min(s.wt) < 1 else None
+        k = {**s.k, **(dict(body=s.body) if not callable(s.body) else dict(body=s.body(f)))}; few = max(1e-3, FEW); ms = np.concatenate([np.full(len(k_), 1./w_, np.float32) for k_, w_ in zip(C, s.wt)]) if any(w_ != 1 for w_ in s.wt) else None
         if s.thin < 1 or s.floor is not None:
             ms = np.ones(len(P0), np.float32) if ms is None else ms; zz = -(P0@np.float32(V[2, :3])+V[2, 3]); ms[zz < sp] *= s.thin
             if s.floor is not None: ms[P0[:, 2] < s.floor] = 0

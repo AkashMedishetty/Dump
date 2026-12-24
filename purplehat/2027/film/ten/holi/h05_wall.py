@@ -45,9 +45,9 @@ def build(F):
             d = max(0., t_(f)-t0); pre = 1.0*math.sin(max(0., t_(f)-t0+5)*1.9)*ramp(t_(f), t0-5, t0-1)*(d == 0); g = (hash1(i, 3)-.5); M.append(Matrix.Translation((c[0]+g*.5*d, -.45*d-.02*d*d, c[1]-.42*d*d)) @ Matrix.Rotation(math.radians(pre+g*7*d), 4, 'Y') @ Matrix.Rotation(math.radians(min(4.6*d, 200)), 4, 'X')); vis.append(d < 24)
         bake(o, FR, M, vis)
     c, l = sims.get('wall'), sims.get('leap'); k_ = lambda a, b: (lambda f: 1-.97*smooth(ramp(t_(round(f)), a, b)))
-    BANK = ((RED, -16, 26, .85, 0.), (YEL, 16, -20, .95, 1.), (BLU, 26, 6, .5, 2.), (WHI, 20, 36, .7, 3.), (GRE, -20, -28, .8, 4.))
+    BANK = ((YEL, -16, 26, .85, 0.), (YEL, 16, -20, .95, 1.), (BLU, 26, 6, .5, 2.), (WHI, 20, 36, .7, 3.), (GRE, -20, -28, .8, 4.))
     def what(f):
-        t = t_(f); r = t_(round(f)); out = [(c, .115+.0032*t if r < 30 else None, Matrix.Translation((x, -4, z-.10*max(t, 0)**1.5)) @ Matrix.Rotation(a, 4, 'Y') @ Matrix.Scale(k, 4), {0: col}, *thinner(.5*(1-.98*smooth(ramp(r, 4, 29))), .25)) for col, x, z, k, a in BANK]
+        t = t_(f); r = t_(round(f)); out = [(c, .115+.0032*t if r < 30 else None, Matrix.Translation((x, -4, z-.10*max(t, 0)**1.5)) @ Matrix.Rotation(a, 4, 'Y') @ Matrix.Scale(k, 4), {0: col}, *thinner(.5*(1-.98*smooth(ramp(r, 3, 25))), .25)) for col, x, z, k, a in BANK]
         out.append((l, .004+.0085*(t-136) if 136 <= r < 160 else None, Matrix.Translation((0, -84, -34)) @ Matrix.Diagonal((1.05, .62, 2.9, 1)), {0: BLU}, .7, .5)); out.append((l, .004+.0085*(t-139) if 139 <= r < 160 else None, Matrix.Translation((3, -92, -30)) @ Matrix.Rotation(2., 4, 'Z') @ Matrix.Diagonal((.95, .8, 2.7, 1)), {0: BLU}, .7, .5)); return out
     du = Dust(cam, s_, what, body=2.6, near=lambda f: 26.)
     cam_ = path_cam([(-3, (12, -52, 12), (6, 0, 8), 9., LENS, 60.), (20, (5, -100, 4), (2, 0, 3), 3., LENS, 60.), (44, (0, -D_, 0), (0, 0, 0), 0., LENS, 60.), (146, (0, -D_*.957, .4), (0, 0, .4), 0., LENS, 60.), (157, (0, -D_*.955, .4), (0, 0, .4), 0., LENS, 60.)])

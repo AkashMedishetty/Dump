@@ -23,4 +23,4 @@ def build(F):
         return out
     cam_ = path_cam([(-3, (-10, -128, 26), (4, 60, 34), -9., 28, 60.), (11, (3, -58, 28), (0, 110, 36), 3., 28, 60.), (22, (-3, 26, 30), (2, 190, 38), -4., 28, 60.), (34, (3, 142, 34), (0, 300, 42), 4., 28, 60.), (47, (0, 288, 46), (0, 430, 52), 0., 28, 60.)])
     def fn(f): t = t_(f); return whip(cam_(t), 34*(1-ramp(t, -1, 3))**3)
-    du = Dust(cam, s_, what, body=2.4, near=lambda f: 13., floor=.3); Cam(cam, fn, FR); return du, lambda f: dict(bloom=.08, vig=.12, contrast=1.08, sat=1.05, clean=.45)
+    du = Dust(cam, s_, what, body=2.4, near=lambda f: 13., floor=.3); Cam(cam, fn, FR); return du, lambda f: dict(bloom=.08, vig=.12, contrast=1.08, sat=1.05, clean=.6)
