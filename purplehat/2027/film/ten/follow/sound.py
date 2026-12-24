@@ -63,4 +63,4 @@ def tame(p, top=-2.4):
     y, sr = sf.read(p); z = np.abs(soxr.resample(y, sr, sr*4)).max(1); z = z[:len(y)*4]; z = np.pad(z, (0, len(y)*4-len(z))).reshape(-1, 4).max(1); g = np.minimum(1., db(top)/np.maximum(z, 1e-6)); g = gaussian_filter1d(minimum_filter1d(g, int(sr*.004)), sr*.0007); sf.write(p, y*g[:, None], sr, subtype='PCM_24')
 def swell_(f): return swell(PI+'ambi_glass_rub.flac', .5, .7, 5), f, -14, -.4, -6
 RIDE = ((0, 1), (58, 0), (60, 0), (130, 0), (140, 2), (155, 1), (156, 0), (212, 0), (220, 3), (262, 2), (264, 0), (300, 0), (440, 1), (480, 0), (560, 0), (600, 0), (624, 1))
-if __name__ == '__main__': from ten.follow.edit import END; write(film, END, RIDE); tame(sys.argv[1])
+if __name__ == '__main__': from ten.follow.edit import END; write(film, END, RIDE); tame(sys.argv[1], -4.6)
