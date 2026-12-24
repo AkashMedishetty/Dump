@@ -90,7 +90,12 @@ def build(F):
     for i in range(401):
         Q = P[:, i]
         if Q[:, 2].max() < -300 or np.abs(Q[:, 1]).min() > 4200: continue
-        o = link(bpy.data.objects.new('ball', me)); bake(o, FR, [Matrix.Translation(tuple(map(float, q))) for q in Q])
+        vis = None
+        if i and i < 400 and d_['side'][i] < 0 and 101 < d_['tin'][i] and hash1(i, 9) > .045:         # in our own tube only a few fall past the lens: close, white and fast, they would do nothing but flash. The others come up with the pile
+            v = np.abs(np.diff(B[at_f(100):at_f(236), i], axis=0)).max(1); w = np.where(v > 3.)[0]; s_ = min(100+int(w[-1])+2, 206) if len(w) else 101; e = int(d_['tin'][i])-4
+            if s_ > e:
+                Pq = B[at_f(s_), i]; vis = [not (e <= f < s_-4) for f in FR]; Q = np.array([Pq-[0, 0, 24.*(1-smooth(ramp(f, s_-5, s_)))] if s_-6 <= f < s_ else q for f, q in zip(FR, Q)]); vis = None if all(vis) else vis
+        o = link(bpy.data.objects.new('ball', me)); bake(o, FR, [Matrix.Translation(tuple(map(float, q))) for q in Q], vis)
     # rig: trusses, lamps, beams
     al = alu('q-truss', '#C9CFDC', .28, 2, .5); merged('truss', chords((-1500, -220, 1420), (1500, -220, 1420), 34, 2.6, 1.2, 36)+chords((-1500, -1050, 1420), (1500, -1050, 1420), 34, 2.6, 1.2, 36), [al]); ks = []
     for i, (x, y, tx_, ty) in enumerate(((-700, -220, -150, -40), (700, -220, 150, -40), (-420, -1050, -240, -420), (420, -1050, 240, -420), (-980, -220, -700, -900), (980, -220, 700, -900))):

@@ -7,4 +7,4 @@ NAME = {}
 STILL = ((4, 44), (268, 284), (296, 311), (420, 478))
 HITS = ((52, .35), (118, .8), (222, .35), (351, .5), (364, .9), (390, .4)); CALM = ((0, 12), (412, 484), (508, 520))
 INK = {s: 0 for s, a, b in CUTS}
-SOFT = ((86, 212, .85), (364, 396, .85))          # white balls pass close to the lens: there the light of large areas is evened out
+SOFT = ((88, 128, .6), (160, 206, .6))          # white balls close to the lens: there the light of large areas is evened out a little
