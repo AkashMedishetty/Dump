@@ -35,7 +35,7 @@ SPILL = lambda f: (1-.8*float(np.interp(f, [254, 259, 290, 295], [0, 1, 1, 0])))
 def hero(F, S, at_=None, FK=None):
     c = C.Case(S['white'], hero=True); FR = list(F); KEY = FK or FR; back_ = dict(zip(FR, KEY)); g = at_ or (lambda f: (*p.at(p.P, f), p.at(p.Z, f))); pose = []
     for f in KEY: x, y, z = g(f); pose.append(Matrix.Translation((x, y, z+p.at(p.HOP, f))) @ Matrix.Rotation(math.radians(p.at(p.YAW, f)), 4, 'Z') @ tilt(p.at(p.PITCH, f), p.at(p.ROLL, f)))
-    bake(c.root, FR, pose); bake(c.grip, FR, [Matrix.Translation((0, 0, p.at(p.GRIP, f))) for f in KEY]); bake(c.tag, FR, [Matrix.Rotation(math.radians(10+p.at(p.TAGR, f)), 4, 'Y') @ Matrix.Rotation(math.radians(p.at(p.TAG, f)), 4, 'X') for f in KEY]); i = 0
+    bake(c.root, FR, pose); bake(c.grip, FR, [Matrix.Translation((0, 0, p.at(p.GRIP, f))) for f in KEY]); at_tag = c.tag.location.copy(); bake(c.tag, FR, [Matrix.Translation(at_tag) @ Matrix.Rotation(math.radians(10+p.at(p.TAGR, f)), 4, 'Y') @ Matrix.Rotation(math.radians(p.at(p.TAG, f)), 4, 'X') for f in KEY]); i = 0
     for sx in (-1, 1):
         for sy in (-1, 1): a, w = p.casters(sx, sy); bake(c.cast[i], FR, [Matrix.Translation((sx*(C.W/2-5.2), sy*(C.D/2-4.3), 0)) @ Matrix.Rotation(math.radians(p.at(a, f)), 4, 'Z') for f in KEY]); bake(c.wheel[i], FR, [Matrix.Translation((0, -1.3, 2.75)) @ Matrix.Rotation(-p.at(w, f), 4, 'X') for f in KEY]); i += 1
     return c, pose
