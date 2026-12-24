@@ -1,0 +1,21 @@
+"""A child's rain boot: golden rubber, glossy, with a white band and two loops to pull it on."""
+from ten.floor.last import *
+MATS = ('rubber', 'white', 'tread', 'inside', 'ink')
+XB = 12.0; L = 17.6
+W2 = [(0, 0), (.02, .95), (.07, 1.85), (.16, 2.5), (.32, 2.5), (.5, 2.68), (.66, 3.2), (.78, 3.3), (.88, 2.95), (.95, 2.2), (.985, 1.35), (1, 0)]
+def build(q=1.):
+    k = Kit(MATS); n, m = int(170*q), int(110*q)
+    # front line from the toe over the instep up the shaft, back line under the foot, round the heel and up; rings between them
+    Fr = bez([(17.35, 1.35), (17.05, 3.1), (15.9, 4.45), (14., 5.2), (12.1, 6.15), (10.6, 7.7), (9.9, 9.8), (9.75, 12.6), (9.9, 15.4), (10.1, 17.8)], n); Bk = bez([(17.3, 1.25), (16.6, .9), (14.8, .8), (11.5, .8), (7.2, .8), (3.4, .9), (1.15, 2.1), (.85, 5.6), (.55, 10.6), (.15, 17.0)], n); u = np.linspace(0, 1, n)
+    wd = np.interp(u, *zip((0, .4), (.02, 1.15), (.06, 2.1), (.13, 3.0), (.22, 3.5), (.34, 3.5), (.46, 3.25), (.58, 3.2), (.7, 3.35), (.85, 3.65), (1, 3.85))); wd = CubicSpline(u[::10], wd[::10])(u); a = np.linspace(0, 2*math.pi, m, endpoint=False); ne = np.interp(u, (0, .2, .5, .65, 1), (2.3, 2.9, 2.9, 2.15, 2.05)); ca, sa = np.cos(a), np.sin(a); C = (Fr+Bk)/2; H = (Fr-Bk)/2; cs = np.sign(ca)*np.abs(ca)[None]**(2/ne[:, None]); ss = np.sign(sa)*np.abs(sa)[None]**(2/ne[:, None]); V = np.stack([C[:, :1]+H[:, :1]*cs, wd[:, None]*ss, C[:, 1:]+H[:, 1:]*cs], -1); du, dv = np.gradient(V, axis=0), np.roll(V, -1, 1)-np.roll(V, 1, 1); N = nrm(np.cross(du, dv)); N[0] = [1, 0, 0]
+    if (N[n//2]*(V[n//2]-V[n//2].mean(0))).sum() < 0: N = -N
+    x, z = V[..., 0], V[..., 2]; sag = .10*np.sin(z*2.1+x*.7)*np.exp(-((z-7.6)/1.7)**2)*sm(x, 3, 9)+.07*np.sin(z*2.6-x*.9)*np.exp(-((z-6.6)/1.5)**2)*sm(x, 6, 1); rib = .10*np.exp(-((np.abs(a-0)[None])/.05)**2)*0; seam = .055*np.exp(-((V[..., 1])/.10)**2)*(cs < 0)*sm(z, 2.4, 3.0); top_ = u[:, None]; band = .10*rise((top_-.915)*22., .12); toe = .075*rise(np.where(u[:, None] < .62, 3.05+.5*sm(x, 13.5, 17)+.9*sm(x, 3.6, .8)-z, -1), .13)+.06*rise(np.where(u[:, None] < .2, x-14.3+.09*V[..., 1]**2, -1), .13)+.05*np.exp(-((np.abs(z-10.4)-.32)/.10)**2)*(u[:, None] > .5); fold = np.sin(z*3.4-x*1.6)*np.exp(-((x-11.6)/1.7)**2)*sm(z, 3.0, 4.2)
+    O = V+N*(sag+seam+band+toe)[..., None]; q_ = np.arange(n*m).reshape(n, m); F = np.stack([q_[:-1], q_[1:], np.roll(q_[1:], -1, 1), np.roll(q_[:-1], -1, 1)], -1).reshape(-1, 4); v0 = O.reshape(-1, 3)[F]; fn = np.cross(v0[:, 1]-v0[:, 0], v0[:, 2]-v0[:, 0]); g = (fn*N.reshape(-1, 3)[F[:, 0]]).sum(1).sum(); F = F if g > 0 else F[:, ::-1]; row = np.repeat(np.arange(n-1), m); M = np.where(u[row] > .915, 1, 0); k.add(O, F, M, None, None, N*(.10*fold)[..., None])
+    i0 = int(n*.40); I = (V-N*.28)[i0:]; q2 = np.arange((n-i0)*m).reshape(n-i0, m); F2 = np.stack([q2[:-1], q2[1:], np.roll(q2[1:], -1, 1), np.roll(q2[:-1], -1, 1)], -1).reshape(-1, 4); k.add(I, F2[:, ::-1] if g > 0 else F2, 'inside'); ph = np.linspace(0, math.pi, 9); e0, e1 = O[-1], I[-1]; up = nrm(V[-1]-V[-4]); R = (e0+e1)[:, None]/2+(e0-e1)[:, None]/2*np.cos(ph)[None, :, None]+up[:, None]*(np.sin(ph)*.21)[None, :, None]; k.add(R, grid(m, 9, wrap=True, flip=g < 0), 'white')
+    # the loops
+    for sd in (1, -1):
+        P = bez([(3.6, sd*3.62, 15.4), (3.75, sd*3.78, 17.0), (4.0, sd*3.78, 19.0), (4.9, sd*3.72, 20.0), (5.9, sd*3.78, 19.0), (6.15, sd*3.78, 17.0), (6.3, sd*3.62, 15.4)], 60); nn = np.tile([0, sd, 0.], (60, 1)); strap(k, P, nn, .42, .13, 'white')
+    # the sole: ribbed band, heel
+    class S: pass
+    s = S(); s.L, s.x0 = L, .3; th = lambda X: np.arccos(1-2*np.clip(np.asarray(X, float), 0, 1)); c = Pchip(th([p[0] for p in W2]), [p[1] for p in W2]); s.cur = dict(wm=c, wl=c, c=lambda t: 0*np.asarray(t)); top = lambda x: 1.75+.35*sm(x, 14, 17.5)+.15*sm(x, 5, 1); bot = lambda x: .5*np.clip((x-13)/5, 0, 2)**2
+    prof = [(-.5, ('b', .02)), (-.1, ('b', 0.)), (.05, ('b', .08)), (.12, ('b', .2)), (.13, ('b', .5)), (.06, ('b', .55)), (.06, ('b', .62)), (.13, ('b', .67)), (.14, .55), (.14, ('t', -.35)), (.12, ('t', -.12)), (.04, ('t', -.02)), (-.08, ('t', 0.)), (-.6, ('t', -.12))]; wall(k, s, prof, top, bot, ['tread']*2+['white']*11); bottom(k, s, -.1, bot, lambda x, y: .3*sm(2*np.abs(x/1.15-np.floor(x/1.15+.5)), .35, .5), 'tread', 220, 50); return k.done(('rubber',))
