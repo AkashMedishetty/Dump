@@ -54,3 +54,6 @@ def telephone(col=None):
 def show():
     begin(50); daylight(az=150, el=38, power=5., hex_='#FFF1DE', angle=.5); mesh_obj('table', [(-300, -300, 0), (300, -300, 0), (300, 300, 0), (-300, 300, 0)], [(0, 1, 2, 3)], paper('g-table', '#FAFAF8', '#F1F0EC', scale=.4), False); r, w = telephone(); r.rotation_euler = (0, 0, math.radians(18)); h, c = handset(blue(), principled('g-hole', '#0A0830', rough=.6)); h.parent = r; h.location = REST; h.rotation_euler = (0, 0, 0)
     P = bez((-12, 8, 1), (-20, 4, .7), (-22, -10, .7), (-10, -19, .7), (6, -18, .7), (18, -24, .7)); cord('cord', blue('g-cord'), [0], {0: P}); area('strip', (-40, -30, 50), (0, 0, 5), 14, 9000., '#FFFFFF', 60); return dict(loc=(8, -52, 46), at=(0, -2, 4), roll=0., lens=44, fstop=11., focus=(0, -5, 7))
+def lift(cam, FR, fn):
+    """Lens shift: moves the picture up by fn(frame) of its height, without another perspective. So the word has its own ground below."""
+    cam.data.shift_y = -fn(FR[0]); bake_value(cam.data, 'shift_y', FR, [-fn(f) for f in FR])

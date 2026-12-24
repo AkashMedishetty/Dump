@@ -9,6 +9,7 @@ try: FX = importlib.import_module('ten.%s.fx' % NAME)
 except ModuleNotFoundError as e:
     if e.name != 'ten.%s.fx' % NAME: raise
     FX = None
+blue_ = (lambda A: A) if os.environ.get('RAW') else true_blue                                                            # RAW=1: the frames come from a finished film, their colours stay as they are
 MATTE, POP = os.environ.get('MATTE'), os.environ.get('POP'); G = lambda n, d=None: getattr(E, n, {} if d is None else d)
 def ink(v, t, A, u=[None]):
     v = v(t) if callable(v) else v
@@ -24,7 +25,7 @@ def lay(A, T, f, M=None):
     if m is not None:                                                                                                    # a little step back of the picture right behind the words
         to = 255.*m
         if s in G('FLOOR'): y0, y1, k = G('FLOOR')[s]; y = np.arange(h, dtype=np.float32)/q; k = (sm((y-y0)/(y1-y0))*k)[:, None, None]; A = A*(1-k)+to*k
-        k = np.minimum(cv2.GaussianBlur(np.maximum(r, g), (0, 0), 26*q)*1.25, 1)[..., None]*(.36 if m < .5 else .30); A = A*(1-k)+to*k
+        k = np.minimum(cv2.GaussianBlur(np.maximum(r, g), (0, 0), 26*q)*1.25, 1)[..., None]*(.36 if m < .5 else .30)*G('HALO', 1.); A = A*(1-k)+to*k
     for c, x in ((b, BLUE), (i, INDIGO), (g, c2), (r, c1), (n, WHITE)): c = c[..., None]; A = A*(1-c)+x*c
     return np.clip(A, 0, 255)
 def main(src, words, out, a=0, b=END, step=1):
@@ -33,7 +34,7 @@ def main(src, words, out, a=0, b=END, step=1):
         p, w = '%s/%04d.jpg' % (src, f), '%s/%04d.png' % (words, f)
         if not os.path.exists(w) or (f < LAST and not os.path.exists(p)): continue
         T = read(w); up = lambda A: A if A.shape[1] >= T.shape[1] else cv2.resize(A.astype(np.float32), (T.shape[1], T.shape[0]), interpolation=cv2.INTER_CUBIC).clip(0, 255); s, t = shot(f)
-        A = up(true_blue(read(p))).astype(np.float32) if f < LAST else D.picture(f, lambda i: up(true_blue(read('%s/%04d.jpg' % (src, i)))))
+        A = up((read if s in G('RAW', ()) else lambda q: blue_(read(q)))(p)).astype(np.float32) if f < LAST else D.picture(f, lambda i: up(blue_(read('%s/%04d.jpg' % (src, i)))))
         if FX: A = FX.picture(A, s, t, matte(POP, f, A))
         T = T if T.shape == A.shape else cv2.resize(T, (A.shape[1], A.shape[0]), interpolation=cv2.INTER_AREA); cv2.imwrite('%s/%04d.jpg' % (out, f), np.uint8(lay(A, T, f, matte(MATTE, f, A))+.5)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 95, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111])
 if __name__ == '__main__': a, b = map(int, sys.argv[4].split('-')) if len(sys.argv) > 4 else (0, END); main(*sys.argv[1:4], a, b, int(sys.argv[5]) if len(sys.argv) > 5 else 1)

@@ -15,7 +15,8 @@ def written(hs):
 def pulled(hs, sag=0.):
     p = np.array((-10.4, -7.5, 1.2)); q = np.array(hs); u = np.linspace(0, 1, 30)[:, None]; P = p+(q-p)*u; P[:, 0] += -7*np.sin(np.pi*u[:, 0])*(1-.4*u[:, 0]); P[:, 2] += -sag*np.sin(np.pi*u[:, 0]); return [tuple(x) for x in P]
 def way(P, n=520): P = bez(*P, n=20); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; q = np.linspace(0, d[-1], n); return np.stack([np.interp(q, d, P[:, i]) for i in range(3)], 1)
-RINGS = ((1, 9), (13, 21))
+RINGS = ((1, 9), (13, 21)); LIFT = [float(spline(t, [(0, .06), (14, .14), (LAND, .177), (44, .17), (62, .16), (121, .16), (145, .05), (163, 0.), (208, 0.)])) if t < 163 else 0. for t in range(209)]
+def beat_(t): return math.cos(math.pi*t/2)                                                                  # six times a second to and fro, with the ends of the swing on whole frames
 def ringing(t):
     e = max((smooth(ramp(t, a, a+1.5))*(1-smooth(ramp(t, b-1.5, b))) for a, b in RINGS)); return e
 def build(F):
@@ -24,8 +25,8 @@ def build(F):
     M, H_, W_, C_ = [], [], [], {}; home = Matrix.Translation(PH) @ Matrix.Translation(REST); cam_at = Vector((0, -math.sin(TILT)*102, math.cos(TILT)*102)); hold = home.copy()
     for f in FR:
         if not late:
-            t = f-A; e = ringing(t); j = e*math.sin(t*5.1); M.append(Matrix.Translation(PH+Vector((.10*j, .06*e*math.cos(t*6.3), 0))) @ Matrix.Rotation(math.radians(.5*j), 4, 'Z')); u = ramp(t, 24, 58); k = quint(u); up_ = back(ramp(t, 24, 34), 1.4)
-            loc = Vector(PH)+Vector(REST)+Vector((.10*j+1.0*k, 5.*k, .35*e*abs(math.sin(t*2.6))+16*up_*(1-k)+58*k)); R_ = Matrix.Rotation(math.radians(.6*j+24*math.sin(math.pi*ramp(t, 24, 46))+90*k), 4, 'Z') @ Matrix.Rotation(math.radians(-14*math.sin(math.pi*ramp(t, 24, 40))), 4, 'Y') @ Matrix.Rotation(math.radians(-(180-25)*smooth(ramp(t, 26, 56))), 4, 'X')
+            t = f-A; e = ringing(t); j = e*beat_(t); M.append(Matrix.Translation(PH+Vector((-.16*j, 0, .16*e*(1-abs(beat_(t)))))) @ Matrix.Rotation(math.radians(-2.4*j), 4, 'Z')); u = ramp(t, 24, 58); k = quint(u); up_ = back(ramp(t, 24, 34), 1.4)
+            loc = Vector(PH)+Vector(REST)+Vector((.30*j+1.0*k, .25*e*abs(beat_(t))+5.*k, e*(.45+1.15*abs(beat_(t)))+16*up_*(1-k)+58*k)); R_ = Matrix.Rotation(math.radians(7.5*j+24*math.sin(math.pi*ramp(t, 24, 46))+90*k), 4, 'Z') @ Matrix.Rotation(math.radians(9.*j-14*math.sin(math.pi*ramp(t, 24, 40))), 4, 'Y') @ Matrix.Rotation(math.radians(-(180-25)*smooth(ramp(t, 26, 56))), 4, 'X')
             W_.append(0.)
         else:
             t = f-B; d = in2(1-ramp(t, 0, LAND)); a_ = 1-smooth(ramp(t, 0, LAND-3)); s = kick_(t, LAND, 3.); M.append(Matrix.Translation(PH+Vector((0, 0, 0))) @ Matrix.Rotation(math.radians(.9*s*math.sin((t-LAND)*2.4)), 4, 'Z')); e = 0
@@ -39,7 +40,7 @@ def build(F):
         hs = tuple(C_[f]); w = way(written(hs)); v = way(pulled(hs, 5.))
         if not late: t = f-A; e = np.clip((t-24.5-(1-s)*13)/11., 0, 1)
         else: t = f-B; e = 1-np.clip((t-138-s*26)/16., 0, 1)
-        e = (e*e*(3-2*e))[:, None]; p = w*(1-e)+v*e; p[:, 2] += (6*np.sin(np.pi*e)*np.sin(s*22+f*.5)[:, None])[:, 0]*.4; p[:, 2] = np.maximum(p[:, 2], .6); ways[f] = p
+        e = (e*e*(3-2*e))[:, None]; p = w*(1-e)+v*e; q = ringing(t)*np.minimum(1, np.minimum(s, 1-s)*14) if not late else 0*s; p[:, 1] += .30*q*np.sin(s*70+math.pi/2*t); p[:, 0] += .16*q*np.cos(s*52-math.pi/2*t); p[:, 2] += (6*np.sin(np.pi*e)*np.sin(s*22+f*.5)[:, None])[:, 0]*.4; p[:, 2] = np.maximum(p[:, 2], .6); ways[f] = p
     cord('cord', blue('g-cord'), FR, ways, turns=205, r=.50, wire=.185, ends=1.6)
     # the letters
     L = []
@@ -47,7 +48,7 @@ def build(F):
     for o, x, y, w, i in L:
         Q, vis = [], []; r = lambda k: hash1(i, k)-.5
         for f in FR:
-            if not late: t = f-A; u = max(0., t-(27+(12-i)*.75)); z = .28+4.2*u-.10*u*u; Q.append(Matrix.Translation((x+(1.6+1.2*r(1))*u, y+(1.0+1.6*r(2))*u, z)) @ Matrix.Rotation(math.radians(r(3)*46*u), 4, 'Z') @ Matrix.Rotation(math.radians((8+r(4)*20)*u), 4, 'X') @ Matrix.Rotation(math.radians(r(5)*30*u), 4, 'Y') @ Matrix.Translation((-w/2, 0, 0))); vis.append(u < 26)
+            if not late: t = f-A; u = max(0., t-(27+(12-i)*.75)); j = ringing(t)*beat_(t+i % 2*2); z = .28+4.2*u-.10*u*u+.5*ringing(t)*abs(beat_(t+i % 2)); Q.append(Matrix.Translation((x+(1.6+1.2*r(1))*u, y+(1.0+1.6*r(2))*u+.12*j, z)) @ Matrix.Translation((w/2*(j != 0), 0, 0)) @ Matrix.Rotation(math.radians(r(3)*46*u+(2.2+1.6*r(6))*j), 4, 'Z') @ Matrix.Translation((-w/2*(j != 0), 0, 0)) @ Matrix.Rotation(math.radians((8+r(4)*20)*u), 4, 'X') @ Matrix.Rotation(math.radians(r(5)*30*u), 4, 'Y') @ Matrix.Translation((-w/2, 0, 0))); vis.append(u < 26)
             else: t = f-B; t0 = 168+i*2.1; u = clamp((t0-t)/8.); h = 90*u*u+1.6*abs(math.sin((t-t0)*.75))*math.exp(-(t-t0)/3.)*(t > t0); Q.append(Matrix.Translation((x, y, .28+h)) @ Matrix.Rotation(math.radians(r(3)*70*u), 4, 'Z') @ Matrix.Rotation(math.radians(r(4)*90*u), 4, 'X') @ Matrix.Translation((-w/2, 0, 0))); vis.append(t > t0-8)
         bake(o, FR, Q, None if all(vis) else vis)
     area('strip', (-40, 34, 60), (0, -4, 0), 12, 9000., '#FFFFFF', 80); area('gold', (44, 26, 34), (0, -8, 4), 16, 7000., '#FFC27A')
@@ -57,7 +58,9 @@ def build(F):
         def fn(f):
             t = f-A; i = FR.index(f); ear = H_[i] @ Vector((-8.55, 0, -2.4)); k = quint(ramp(t, 26, 62)); d_ = H_[i].to_3x3() @ Vector((0, 0, -1)); far = ear+d_*mix(26., 7.5, smooth(ramp(t, 44, 80))); loc = V0.lerp(far, k); at = Vector((0, 0, 0)).lerp(ear, smooth(ramp(t, 24, 52))); return dict(loc=tuple(loc), at=tuple(at), roll=-10*math.sin(math.pi*ramp(t, 24, 70)), lens=50, fstop=mix(9., 8., k), focus=tuple(at))
     else:
-        p1 = dl+n_*46; pc = path_cam([(-3, (-20, -60, 52), tuple(PH+Vector((3, 0, 16))), 10., 44, 8.), (10, (-12, -58, 50), tuple(PH+Vector((1, 0, 12))), 5., 45, 8.), (LAND, (-4, -54, 46), tuple(PH+Vector((0, 0, 9.))), 1., 46, 8.), (44, tuple(p1+Vector((3, -10, 6))), tuple(dl+Vector((0, -1.0, 2.))), -3., 48, 9.), (62, tuple(dl+n_*31), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (112, tuple(dl+n_*28.5), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (134, tuple(dl+n_*40+Vector((-3, -6, 14))), tuple(dl+Vector((0, 4, 0))), 4., 50, 9.), (164, c0, (0, 0, 0), 0., 50, 9.), (188, c0, (0, 0, 0), 0., 50, 9.), (211, c0, (0, 0, 0), 0., 50, 9.)])
+        p1 = dl+n_*46; pc = path_cam([(-3, (-20, -60, 52), tuple(PH+Vector((3, 0, 16))), 10., 44, 8.), (10, (-15.3, -69.6, 59.5), tuple(PH+Vector((1, 0, 12))), 5., 45, 8.), (LAND, (-5.3, -68., 58.2), tuple(PH+Vector((0, 0, 9.))), 1., 46, 8.), (44, tuple(p1+Vector((3, -10, 6))), tuple(dl+Vector((0, -1.0, 2.))), -3., 48, 9.), (62, tuple(dl+n_*34.5), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (121, tuple(dl+n_*31.3), tuple(dl+Vector((0, -1.9, -1.2))), 0., 50, 9.), (141, tuple(dl+n_*40+Vector((-3, -6, 14))), tuple(dl+Vector((0, 4, 0))), 4., 50, 9.), (164, c0, (0, 0, 0), 0., 50, 9.), (188, c0, (0, 0, 0), 0., 50, 9.), (211, c0, (0, 0, 0), 0., 50, 9.)])
         def fn(f): k = pc(f-B); d = (Vector(k['at'])-Vector(k['loc'])).normalized(); u = Vector((0, 1, 0)); k['up'] = tuple((u-d*u.dot(d)).normalized()); return k
-    Cam(cam, fn, FR); return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.08, sat=1.02)
+    Cam(cam, fn, FR)
+    if late: lift(cam, FR, lambda f: float(np.interp(f-B, np.arange(0, 209), LIFT)))
+    return None, lambda f: dict(bloom=.07, vig=.13, contrast=1.08, sat=1.02)
 def kick_(t, h, d): return math.exp(-(t-h)/d) if t >= h else 0.
