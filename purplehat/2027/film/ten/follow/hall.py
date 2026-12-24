@@ -9,17 +9,25 @@ def light_mat(name, hex_, F, k, edge=.10):
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'); o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); sp = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['UV'], sp.inputs[0]); r = sp.outputs[0]; b.inputs['Base Color'].default_value = (0, .001, .004, 1); b.inputs['Roughness'].default_value = .22; b.inputs['Specular IOR Level'].default_value = .16; g = mix_(rng(r, .2, .95, 0, 1, True), hex_, hex_); K_(g, b.inputs['Emission Color']); v = N('ShaderNodeValue'); bake_value(nt, v.outputs[0].path_from_id('default_value'), F, [float(k(f)) for f in F]); K_(M('MULTIPLY', v.outputs[0], rng(r, .0, .92, 1.12, .92, True)), b.inputs['Emission Strength']); t, x = N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'); K_(rng(r, 1-edge, 1., 0, 1, True), x.inputs[0]); K_(b.outputs[0], x.inputs[1]); K_(t.outputs[0], x.inputs[2]); K_(x.outputs[0], o.inputs['Surface']); return m
 def halo_mat(F, k):
     m = bpy.data.materials.new('f-halo'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); sp = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeTexCoord').outputs['UV'], sp.inputs[0]); e, t, x, o = N('ShaderNodeEmission'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); e.inputs[0].default_value = (*lin('#2F6BFF'), 1); e.inputs[1].default_value = .9; K_(M('MULTIPLY', M('POWER', rng(sp.outputs[0], .2, 1., 1, 0, True), 1.6), .55), x.inputs[0]); K_(t.outputs[0], x.inputs[1]); K_(e.outputs[0], x.inputs[2]); K_(x.outputs[0], o.inputs[0]); return m
+BEAM = (317, 358)          # on the moving stairs the dot is thrown by a lamp square to the slope, so it breaks over every edge
+def thrown(F, mats):
+    e = empty('thrown'); M = []; sl = math.atan2(ZC-ZB, EY1-EY0)
+    for f in F: x, y = p.at(p.D, f); k = float(smooth(ramp(y, EY0-60, EY0+20))*(1-smooth(ramp(y, EY1-30, EY1+60)))); M.append(Matrix.Translation((x, y, escz(y)+8*k)) @ Matrix.Rotation(sl*k, 4, 'X') @ Matrix.Scale(p.radius(f), 4))
+    bake(e, F, M); on = [1. if BEAM[0] <= f < BEAM[1] else 0. for f in F]
+    for m in mats:
+        nt = m.node_tree; N, K_, M_, rng, noise, mix_, mapping, attr, bump, flakes = node_kit(m); o = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL' and n.is_active_output); a = o.inputs['Surface'].links[0].from_socket; tc = N('ShaderNodeTexCoord'); tc.object = e; sp = N('ShaderNodeSeparateXYZ'); K_(tc.outputs['Object'], sp.inputs[0]); r = M_('SQRT', M_('ADD', M_('MULTIPLY', sp.outputs[0], sp.outputs[0]), M_('MULTIPLY', sp.outputs[1], sp.outputs[1]))); v = N('ShaderNodeValue'); bake_value(nt, v.outputs[0].path_from_id('default_value'), F, on, 0); near_ = M_('LESS_THAN', M_('ABSOLUTE', sp.outputs[2]), 2.2)
+        k = M_('MULTIPLY', M_('MULTIPLY', M_('MAXIMUM', rng(r, .93, 1.02, .97, 0, True), M_('MULTIPLY', rng(r, .9, 2.3, 1, 0, True), .34)), near_), v.outputs[0]); em, x = N('ShaderNodeEmission'), N('ShaderNodeMixShader'); em.inputs[0].default_value = (*lin('#1C55EE'), 1); em.inputs[1].default_value = 1.15; K_(k, x.inputs[0]); K_(a, x.inputs[1]); K_(em.outputs[0], x.inputs[2]); K_(x.outputs[0], o.inputs['Surface'])
 RINGS = np.linspace(0, 1, 17); SEG = 72
 def disc_faces(nr, seg): return [(i*seg+j, (i+1)*seg+j, (i+1)*seg+(j+1) % seg, i*seg+(j+1) % seg) for i in range(nr-1) for j in range(seg)]
 def dot(F, k=lambda f: 1., on=p.DOT_ON):
     """Our dot, a sheet of light that bends; the ring it throws when it lands; the glow on whatever it passes."""
     fr = [min(max(f, 35), 479) for f in F]; ds = [on(f) for f in F]
     if not any(ds): return None
-    o = mesh_obj('dot', p.shape(fr[0], RINGS), disc_faces(17, SEG), light_mat('f-dot', '#1C55EE', F, k), True); uvs(o, np.stack([np.repeat(RINGS, SEG), np.zeros(17*SEG)], 1)); shape_anim(o, F, [p.shape(f, RINGS) for f in fr]); bake_vis(o, F, ds); o.visible_shadow = False
-    hits = sorted({b for a, b in p.HOPS}|set(p.TAPS)|{264, 408}-{155, 264}); last = lambda f: max([h for h in hits if h <= f] or [-99]); q = np.linspace(0, 1, 5); S = []
+    o = mesh_obj('dot', p.shape(fr[0], RINGS), disc_faces(17, SEG), light_mat('f-dot', '#1C55EE', F, k), True); uvs(o, np.stack([np.repeat(RINGS, SEG), np.zeros(17*SEG)], 1)); shape_anim(o, F, [p.shape(f, RINGS) for f in fr]); off_ = [not BEAM[0] <= f < BEAM[1] for f in F]; bake_vis(o, F, [a and b for a, b in zip(ds, off_)]); o.visible_shadow = False
+    hits = sorted(({b for a, b in p.HOPS}|set(p.TAPS)|{408})-{155}); last = lambda f: max([h for h in hits if h <= f] or [-99]); q = np.linspace(0, 1, 5); S = []
     for f in fr: d = f-last(f); r = p.R0*(1.05+1.5*p.out3(min(d/9., 1.))) if d < 9 else 1.; w = 3.2*(1-min(d/9., 1.)); S.append(p.shape(last(f)+.01 if d < 9 else f, (r-w*(1-q))/max(r, .01), SEG, r) if d < 9 else np.tile(np.array([0, -5000, -900.]), (5*SEG, 1)))
-    if any(np.abs(s).max() < 4900 for s in S): ri = mesh_obj('ring', S[0], disc_faces(5, SEG), light_mat('f-ring', '#2F68F5', F, k, .4), True); uvs(ri, np.stack([np.repeat(np.abs(q-.5)*2, SEG), np.zeros(5*SEG)], 1)); shape_anim(ri, F, S); ri.visible_shadow = False
-    hr = np.linspace(0, 1, 9); ho = mesh_obj('halo', p.shape(fr[0], hr, SEG), disc_faces(9, SEG), halo_mat(F, k), True); uvs(ho, np.stack([np.repeat(hr, SEG), np.zeros(9*SEG)], 1)); shape_anim(ho, F, [p.shape(f, hr, SEG, p.radius(f)*2.5)-np.array([0, 0, .2]) if p.where_dot(f)[0] == 'floor' else np.tile(np.array([0, -5000, -900.]), (9*SEG, 1)) for f in fr]); ho.visible_shadow = ho.visible_glossy = ho.visible_diffuse = False
+    if any(np.abs(s).max() < 4900 for s in S): ri = mesh_obj('ring', S[0], disc_faces(5, SEG), light_mat('f-ring', '#2F68F5', F, k, .4), True); uvs(ri, np.stack([np.repeat(np.abs(q-.5)*2, SEG), np.zeros(5*SEG)], 1)); shape_anim(ri, F, S); ri.visible_shadow = False; bake_vis(ri, F, off_)
+    hr = np.linspace(0, 1, 9); ho = mesh_obj('halo', p.shape(fr[0], hr, SEG), disc_faces(9, SEG), halo_mat(F, k), True); uvs(ho, np.stack([np.repeat(hr, SEG), np.zeros(9*SEG)], 1)); shape_anim(ho, F, [p.shape(f, hr, SEG, p.radius(f)*2.5)-np.array([0, 0, .2]) if p.where_dot(f)[0] == 'floor' else np.tile(np.array([0, -5000, -900.]), (9*SEG, 1)) for f in fr]); bake_vis(ho, F, off_); ho.visible_shadow = ho.visible_glossy = ho.visible_diffuse = False
     l = bpy.data.lights.new('spill', 'POINT'); l.color = lin('#2F6BFF'); l.shadow_soft_size = 7.; lo = link(bpy.data.objects.new('spill', l)); M = []
     for f in fr: c, n = p.middle(f); M.append(Matrix.Translation(tuple(c+n*9.)))
     bake(lo, F, M); bake_value(l, 'energy', F, [(SPILL(f)*k(f)*(p.radius(f)/p.R0) if d else 0.) for f, d in zip(fr, ds)]); lo.visible_glossy = False; return o
@@ -66,6 +74,7 @@ def build(F, night=None):
     if b > 330: theatre(FR, True, lev)
     if night is not None:
         c, pose = hero(FR, S, FK=FK); return night(FR, dict(cam=cam, sun=s_, shells=S, ceil=ceil, case=c, stone=fl))
+    if b >= BEAM[0]-1 and a <= BEAM[1]+1: thrown(FR, [bpy.data.materials[n] for n in ('f-tread', 'f-stone', 'f-edge') if n in bpy.data.materials])
     # the cast
     c, pose = hero(FR, S); k = lambda f: 1.; dot(FR, lambda f: float(np.interp(f, [0, 364, 378, 440, 462, 480], [1.1, 1.1, 1.0, .95, 1.0, 1.1]))); WHERE['case'] = (c.root, (0, 0, 30)); WHERE['top'] = (c.root, (0, 0, 56))
     if b >= 250:
@@ -86,7 +95,7 @@ def build(F, night=None):
 def number(FR, c):
     """On the seat the dot turns into its number."""
     if FR[-1] < 404: return
-    m, n = p.middle(440); w = glow('f-n14', '#FFFFFF', FR, lambda f: 1.7*float(smooth(ramp(f, 408, 411)))*(1-float(smooth(ramp(f, 462, 470))))); t = text('14', 15.5/TYPE_K, w, (0, 0, 0), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', .02); up_ = Vector((0, -.09, 1)).normalized(); z = Vector(n).normalized(); x = up_.cross(z).normalized(); y = z.cross(x); R = Matrix((x, y, z)).transposed().to_4x4(); bake(t, FR, [Matrix.Translation(tuple(m+n*.5)) @ R @ Matrix.Scale(max(.01, float(back(ramp(f, 407, 413), 2.2))*(1-float(ramp(f, 464, 471)))), 4) for f in FR], [407 < f < 471 for f in FR]); t.visible_diffuse = t.visible_shadow = False; t.location.z += 0
+    m, n = p.middle(440); w = glow('f-n14', '#FFFFFF', FR, lambda f: 1.7*float(smooth(ramp(f, 405.5, 408)))*(1-float(smooth(ramp(f, 462, 470))))); t = text('14', 15.5/TYPE_K, w, (0, 0, 0), (0, 0, 0), 'AnekLatin-ExpandedExtraBold', .02); up_ = Vector((0, -.09, 1)).normalized(); z = Vector(n).normalized(); x = up_.cross(z).normalized(); y = z.cross(x); R = Matrix((x, y, z)).transposed().to_4x4(); bake(t, FR, [Matrix.Translation(tuple(m+n*.5)) @ R @ Matrix.Scale(max(.01, float(back(ramp(f, 407, 413), 2.2))*(1-float(ramp(f, 464, 471)))), 4) for f in FR], [407 < f < 471 for f in FR]); t.visible_diffuse = t.visible_shadow = False; t.location.z += 0
 def bench_mat():
     from ten.follow.theatre import fabric
     return fabric('f-benchwool')
