@@ -22,7 +22,7 @@ def film():
     don(0, -2); [kon(f, -7+4*i/9., 0, -.5+i*.1) for i, f in enumerate((6, 13, 19, 24, 28, 31, 33.4, 35.2, 36.6))]; play('cb.trem', 'D2', 3, 35, -13, .7, -8, rel=.06, att=.6); play('vc.trem', 'A2', 12, 26, -16, .7, -8, rel=.06, att=.6); whoosh(30, .5, -6, -2, 0, tail=.1); [by(f, -15, 2+i, -.6+.3*i) for i, f in enumerate((4, 10, 17, 25))]
     don(38, 1); R.M.choke(50, 52, [(0, 0), (50, 0), (56, -14), (59, -40)]); koto(43, 'A4', -7, .25, 1.6); koto(46, 'D5', -6, .3, 1.8)
     # 60 along the string
-    R.M.choke(59, 60, [(0, 0), (59, 0), (60, -60), (60.4, 0)]); sweep(60, 'Gliss_Up_Med_ff_1', -8, .95); [(put('click', (V('Woodblock/wood_click_f_rr%d' % (1+i % 2), semis=-3+2*i, cut=.07), f, -5, -.3+.2*i, -10)), koto(f, m, -9, -.3+.2*i, .5)) for i, (f, m) in enumerate(((63.4, 'D4'), (72.1, 'G4')))]; whoosh(80, .4, -7, 3, 0, tail=.05)
+    R.M.choke(59, 60, [(0, 0), (59, 0), (60, -60), (60.4, 0)]); sweep(60, 'Gliss_Up_Med_ff_1', -8, .95); [(put('click', (V('Woodblock/wood_click_f_rr%d' % (1+i % 2), semis=-3+2*i, cut=.07), f, -5, -.3+.2*i, -10)), koto(f, m, -9, -.3+.2*i, .5)) for i, (f, m) in enumerate(((61.6, 'D4'), (71.1, 'G4')))]; whoosh(80, .4, -7, 3, 0, tail=.05)
     R.M.choke(81.6, 82.4, [(0, 0), (81.6, 0), (82.6, -60), (STOP-.4, -60), (STOP-.1, 0)]); don(STOP, 3); kon(STOP+3, -5); kon(STOP+5, -8, -2); koto(96, 'D#3', -8, -.2, 1.6); koto(99, 'D3', -9, -.2, 1.6)
     # 108 three doors, three looks
     for i, (f, m, m2) in enumerate(((109, 'A4', 'A#4'), (121, 'G4', 'D#4'), (133, 'D4', 'D#4'))):

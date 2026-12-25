@@ -503,6 +503,14 @@
    "folder": "invisible",
    "file": "story-invisible",
    "for": "Event management"
+  },
+  {
+   "no": "Japanese style 1",
+   "title": "2 mm.",
+   "folder": "twomm",
+   "file": "japanese-2-mm",
+   "for": "Event management",
+   "cover": 104
   }
  ]
 }

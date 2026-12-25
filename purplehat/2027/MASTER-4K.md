@@ -75,7 +75,7 @@ python tools/master.py all
 
 It makes every film, in the order in which they are posted; `python tools/master.py check` names them. If a film stops with an error it goes on with the next one and says so.
 
-**All 57 films are finished in the repository since the evening of 24 December.** If your copy is older: stop the render, `git pull` once, and start the same command again (the pull brings about 650 MB, so run it in the background and wait for its end). What is done stays, frames that are there are used, and only what is new or was changed is made.
+**All 58 films are finished in the repository**, the last one, "2 mm.", since 25 December. If your copy is older: stop the render, `git pull` once, and start the same command again (the pull brings about 700 MB, so run it in the background and wait for its end). What is done stays, frames that are there are used, and only what is new or was changed is made.
 
 - **Repaired on 24 December, in the repository:** "The lamp." (doubled line in `words.js`), "Hi.", "Five lines." and "2 a.m." (they make their own pictures now, `prepare.py`), "It starts with one." (newer flame), "First paper." (sound and picture are brought together, also in a master that exists already). Do not repair these by hand. Every film has since been tried in a fresh copy with empty folders.
 - **Changed since the first copy:** "The clicker.", "Pivot.", "On a break." and "Six tastes, one year." have new words or pictures; "Dot study 1" and "First, this." have their final sound. You do not have to look for them: the command makes those masters again if they were made before the change, or puts the new sound in (the numbers `edition`, `pictures` and `sound` in `films.json`).

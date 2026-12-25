@@ -36,10 +36,21 @@ def chairs(FR, rows=range(ROWS), cols=range(COLS), lean=None, skip=(), y0=0., na
         for o in ob: o.matrix_world = R
         if lean: bake(ob[1], FR, [R @ bow(lean(f, r)) for f in FR])
     return out
+@functools.lru_cache(1)
+def fine():
+    """The same four parts for a chair that the lens comes close to: its rubber feet are truly round, not made of 28 flat strips."""
+    from remember.hero import B0, WB, _da, _db; M = [np.array(m) for m in pose(0.)]; out = []
+    for i, (V, F, mi) in enumerate(pieces()):
+        if i in (0, 2):
+            p, d, w, m = (A0, _da, WA, M[0]) if i == 0 else (B0, _db, WB, M[1]); V, k = [np.asarray(V, float)], np.asarray(mi) != 2; F = [f for f, q in zip(F, k) if q]; mi = [int(q) for q in np.asarray(mi)[k]]; b = len(V[0])
+            for x in (-w, w): v, f = tube_mesh([(x, *(p+d*.1)), (x, *(p+d*4.6))], TR*1.42, 128, 32); V.append(np.asarray(v) @ m[:3, :3].T+m[:3, 3]); F += [tuple(int(q)+b for q in t) for t in f]; mi += [2]*len(f); b += len(v)
+            V, mi = np.vstack(V), np.array(mi)
+        out.append((V, F, mi))
+    return out
 def one(name='one'):
     """A single chair as four objects under one root (its place on the floor, the middle between its feet)."""
     r = empty(name); M = paints()
-    for V, F, mi in pieces(): o = mesh_obj(name, V, F, M, True, r); o.data.polygons.foreach_set('material_index', np.asarray(mi, np.int32))
+    for V, F, mi in fine(): o = mesh_obj(name, V, F, M, True, r); o.data.polygons.foreach_set('material_index', np.asarray(mi, np.int32))
     return r
 def boards(name='q-floor'):
     """Dark walnut boards under many coats of lacquer: long grain, every board a little different, a floor that mirrors the disc."""
