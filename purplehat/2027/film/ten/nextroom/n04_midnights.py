@@ -16,5 +16,6 @@ def build(F):
     def each(f):
         p = turnover(T_(f)); tx.image = im[int(clamp(round(p), 0, 4))]
         for k, r in Rs.items(): off = abs(k-p) > .98; [setattr(c, 'hide_render', off or (abs(k-p) > .30 and c.name.split('.')[0] in ('clamp', 'jaw', 'hold', 'arm'))) for c in every(r)]
-    def fn(f): t = T_(f); d = mix(35.5, 32.5, t/60.); return dict(loc=(0., -d, 2.4), at=(0, 0, 1.2), lens=35, fstop=11., focus=(0, 0, 0), roll=0.)
+    def fn(f):                                                                                # at the end the lens dives into the blue between two lines of the last message
+        t = T_(f); u = ramp(t, 51, 59.6); d = mix(35.5, 32.5, t/60.)*math.exp(-4.35*u**1.7); v = smooth(ramp(t, 51, 58)); return dict(loc=(0., -d, mix(2.4, 1.08, v)), at=(0, 0, mix(1.2, 1.08, v)), lens=35, fstop=11., focus=(0, 0, 0), roll=0.)
     Cam(cam, fn, FR); return each, lambda f: dict(bloom=.02, vig=.12, contrast=1.10, sat=1.05, ink=.010)

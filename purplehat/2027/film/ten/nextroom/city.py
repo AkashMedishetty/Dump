@@ -5,7 +5,7 @@ from ten.kit import *
 from ten.nextroom.ui import CACHE, F as FONT
 from ten.nextroom.moves import path
 P_, HP = 10., 60.                                                                         # one pixel, and how high its towers are
-V0, V1, V2, V3 = 420., 640., 860., 1560.                                                    # the towers have become chips; the board begins to curl; it is closed; the end of the tunnel
+V0, V1, V2, V3 = 420., 640., 860., 1466.                                                    # the towers have become chips; the board begins to curl; it is closed; the end of the tunnel
 WT_ = 48.; R_ = WT_/math.pi                                                               # half the width of the board that becomes the tunnel, and the tunnel's radius
 def sm(u): u = np.clip(u, 0, 1); return u*u*(3-2*u)
 def kappa(v): return sm((np.asarray(v, float)-V1)/(V2-V1))**1.15/R_

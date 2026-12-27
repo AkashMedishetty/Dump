@@ -11,4 +11,6 @@ def cards(FR):
 def build(F):
     FR = list(F); cam = begin(24); world('#0E1B4A', '#02040A', .10); crisp_(); y0, y1 = way(FR[0]-A2)[0][1], way(FR[-1]-A2)[0][1]; towers(lambda x, y: (y > y0-20) & (np.abs(x-FALL[0]) < 170)) if y0 < 300 else None; board(FR, max(236., y0-30), min(V3, y1+520)); daystar(.0001+max(0., 1-float(sm(np.array((y0-560)/200.))))) if y0 < 760 else None; cards(FR)
     l = bpy.data.lights.new('head', 'POINT'); l.color = lin('#FFF3E2'); l.shadow_soft_size = .25; o = bpy.data.objects.new('head', l); bpy.context.collection.objects.link(o); bake(o, FR, [Matrix.Translation(tuple(way(f-A2)[0]+np.array([-5.5, 2., 5.5]))) for f in FR]); bake_value(l, 'energy', FR, [float(26000*sm(np.array((way(f-A2)[0][1]-600)/200.))) for f in FR]); o.visible_camera = False
+    y9, _, mm = way(114.); y9 = y9[1]+40.                                                   # the light at the end: somebody else's telephone, on the last frame exactly as large and in the same place as in shot 04
+    if y1 > 900: k9 = (15.46/(36/35*35.5))*(36/mm*40.)/15.46; root, mt = phone(CACHE+'theirs-0.png', k=1.5); root.matrix_world = Matrix.Translation((0, y9, R_-1.2/36.5*36/mm*40.)) @ Matrix.Scale(k9, 4) @ Matrix.Rotation(math.radians(83), 4, 'X') @ Matrix.Translation((0, 0, -.82))
     lens_(cam, FR); return None, lambda f: dict(bloom=.02, vig=.12, contrast=1.10, sat=1.04, ink=.010)
