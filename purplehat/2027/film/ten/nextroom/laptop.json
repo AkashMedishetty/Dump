@@ -1,0 +1,297 @@
+{
+ "film": "nextroom",
+ "title": "New Year - The next room.",
+ "end": 912,
+ "env": {
+  "FILM": "nextroom"
+ },
+ "sound": "ten/nextroom/look/sound.m4a",
+ "prepare": [
+  [
+   "ten/nextroom/laptop.py",
+   "prepare"
+  ]
+ ],
+ "shots": [
+  {
+   "shot": "n01_send",
+   "take": 1,
+   "frames": [
+    0,
+    54
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n01_send",
+    "{a}",
+    "{b}",
+    "100",
+    "40",
+    "/opt/phe/work/nextroom/n01_send-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n01_send-1",
+   "mask": null
+  },
+  {
+   "shot": "n02_pixels",
+   "take": 1,
+   "frames": [
+    54,
+    84
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n02_pixels",
+    "{a}",
+    "{b}",
+    "100",
+    "32",
+    "/opt/phe/work/nextroom/n02_pixels-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n02_pixels-1",
+   "mask": null
+  },
+  {
+   "shot": "n03_line",
+   "take": 1,
+   "frames": [
+    84,
+    168
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n03_line",
+    "{a}",
+    "{b}",
+    "100",
+    "32",
+    "/opt/phe/work/nextroom/n03_line-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n03_line-1",
+   "mask": null
+  },
+  {
+   "shot": "n04_midnights",
+   "take": 1,
+   "frames": [
+    168,
+    228
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n04_midnights",
+    "{a}",
+    "{b}",
+    "100",
+    "40",
+    "/opt/phe/work/nextroom/n04_midnights-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n04_midnights-1",
+   "mask": null
+  },
+  {
+   "shot": "n05_deep",
+   "take": 1,
+   "frames": [
+    228,
+    276
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n05_deep",
+    "{a}",
+    "{b}",
+    "100",
+    "40",
+    "/opt/phe/work/nextroom/n05_deep-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n05_deep-1",
+   "mask": null
+  },
+  {
+   "shot": "n06_burst",
+   "take": 1,
+   "frames": [
+    276,
+    372
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n06_burst",
+    "{a}",
+    "{b}",
+    "100",
+    "1",
+    "/opt/phe/work/nextroom/n06_burst-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n06_burst-1",
+   "mask": null
+  },
+  {
+   "shot": "n07_around",
+   "take": 1,
+   "frames": [
+    372,
+    456
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n07_around",
+    "{a}",
+    "{b}",
+    "100",
+    "1",
+    "/opt/phe/work/nextroom/n07_around-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n07_around-1",
+   "mask": null
+  },
+  {
+   "shot": "n08_roti",
+   "take": 1,
+   "frames": [
+    456,
+    528
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n08_roti",
+    "{a}",
+    "{b}",
+    "100",
+    "32",
+    "/opt/phe/work/nextroom/n08_roti-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n08_roti-1",
+   "mask": null
+  },
+  {
+   "shot": "n09_ping",
+   "take": 1,
+   "frames": [
+    528,
+    576
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n09_ping",
+    "{a}",
+    "{b}",
+    "100",
+    "28",
+    "/opt/phe/work/nextroom/n09_ping-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n09_ping-1",
+   "mask": null
+  },
+  {
+   "shot": "n10_reply",
+   "take": 1,
+   "frames": [
+    576,
+    648
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n10_reply",
+    "{a}",
+    "{b}",
+    "100",
+    "24",
+    "/opt/phe/work/nextroom/n10_reply-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n10_reply-1",
+   "mask": null
+  },
+  {
+   "shot": "n11_rise",
+   "take": 1,
+   "frames": [
+    648,
+    708
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n11_rise",
+    "{a}",
+    "{b}",
+    "100",
+    "40",
+    "/opt/phe/work/nextroom/n11_rise-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n11_rise-1",
+   "mask": null
+  },
+  {
+   "shot": "n12_walk",
+   "take": 1,
+   "frames": [
+    708,
+    768
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n12_walk",
+    "{a}",
+    "{b}",
+    "100",
+    "40",
+    "/opt/phe/work/nextroom/n12_walk-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n12_walk-1",
+   "mask": null
+  },
+  {
+   "shot": "n13_door",
+   "take": 1,
+   "frames": [
+    768,
+    816
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n13_door",
+    "{a}",
+    "{b}",
+    "100",
+    "40",
+    "/opt/phe/work/nextroom/n13_door-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n13_door-1",
+   "mask": null
+  },
+  {
+   "shot": "n14_two",
+   "take": 1,
+   "frames": [
+    816,
+    912
+   ],
+   "run": [
+    "ten/nextroom/laptop.py",
+    "shot",
+    "n14_two",
+    "{a}",
+    "{b}",
+    "100",
+    "32",
+    "/opt/phe/work/nextroom/n14_two-1"
+   ],
+   "out": "/opt/phe/work/nextroom/n14_two-1",
+   "mask": null
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 """The two telephones' pictures, 1080 x 2340: yours, with the message typed and not yet sent, and Ma's, whose letters are as large as a telephone allows."""
 import os, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from ten.nextroom.moves import BUTTON
-CACHE = '/opt/phe/cache/nextroom/'
+CACHE = os.environ.get('NR_CACHE', '/opt/phe/cache/nextroom/')
 W, H = 1080, 2340; F = lambda k, s: ImageFont.truetype('/opt/phe/ttf/AnekLatin-%s.ttf' % k, int(s)); BLUE, INK, GREY = '#2563EB', '#0F1530', '#7C86A6'
 def bar(d, at, ink): d.text((96, 74), at, fill=ink, font=F('SemiBold', 50), anchor='lm'); d.rounded_rectangle((890, 56, 968, 92), 11, outline=ink, width=4); d.rounded_rectangle((897, 63, 940, 85), 6, fill=ink); d.rounded_rectangle((971, 67, 977, 81), 3, fill=ink); [d.rounded_rectangle((800+i*17, 92-10-i*8, 811+i*17, 92), 3, fill=ink) for i in range(4)]
 def head(d, name, dark):

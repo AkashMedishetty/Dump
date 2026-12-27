@@ -47,10 +47,10 @@ def reading_(t):
     """Height above the counter and the middle of the picture on the plan, from the end of shot 08 to the start of shot 11."""
     u = smooth(ramp(t, 8, 27)); x0, y0 = aside(72); return float(_d9(t)), (x0+(MA[0]-x0)*u, y0+(MA[1]-y0)*u)
 # ------------------------------------------------------------------ shots 12 and 13: from the bed to the door, at eye height, one step a beat. t: frames since 708
-_w12 = path(((-3, (-4., -236., 118., 0.)), (0, (-6., -232., 122., 0.)), (12, (-34., -196., 149., .12)), (24, (-62., -158., 152., .34)), (36, (-82., -124., 152., .62)), (48, (-94., -96., 151., .85)), (60, (-99., -78., 150., 1.)), (72, (-100., -70., 149., 1.)), (100, (-100., -56., 148., 1.)), (150, (-99., -44., 147., 1.)), (208, (-98., -36., 146., 1.))))
+_w12 = path(((-3, (-4., -236., 118., 0.)), (0, (-6., -232., 122., 0.)), (12, (-34., -196., 149., .12)), (24, (-62., -158., 152., .34)), (36, (-82., -124., 152., .62)), (48, (-94., -96., 151., .85)), (60, (-99., -78., 150., 1.)), (72, (-100., -66., 149., 1.)), (84, (-98., -24., 146., 1.)), (96, (-85., 40., 141., 1.)), (108, (-62., 100., 136., 1.)), (120, (-46., 136., 133., 1.))))
 def walk(t):
     """Eyes, what they look at. First down at the line of light, then up to the door."""
-    x, y, z, u = (float(v) for v in _w12(t)); step = np.pi*t/12; v = smooth(ramp(t, 66, 96)); k = ramp(t, 4, 12)*(1-ramp(t, 58, 70)); return np.array([x+1.6*np.sin(step)*k, y, z-2.6*np.abs(np.sin(step))*k]), np.array([-100.+22.*(1-u), -6., 34.+(104.-34.)*u])*(1-v)+np.array([-38., 296., 118.])*v, 24.
+    x, y, z, u = (float(v) for v in _w12(t)); step = np.pi*t/12; v = smooth(ramp(t, 64, 94)); k = ramp(t, 4, 12)*(1-ramp(t, 58, 70)); return np.array([x+1.6*np.sin(step)*k, y, z-2.6*np.abs(np.sin(step))*k]), np.array([-100.+22.*(1-u), -6., 34.+(104.-34.)*u])*(1-v)+np.array([4., 296., 106.])*v, 24.+5.*smooth(ramp(t, 78, 112))
 def swing(t):
     """How far the door is open, in degrees; t: frames since 708."""
     return 104.*smooth(ramp(t, 63, 92))-3.5*np.sin(ramp(t, 92, 116)*np.pi*2)*(1-ramp(t, 92, 116))

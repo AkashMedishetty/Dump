@@ -8,5 +8,5 @@ def daystar(k=1.):
     """One hard light over the city, low, from behind on the left; the shadows run ahead of us."""
     s = sun('star', (.62, .62, -.46), 9.*k, '#FFF4E4', .35); return s
 def build(F):
-    FR = list(F); cam = begin(24); world('#0E1B4A', '#02040A', .12); t1 = FR[-1]-A2; t0 = FR[0]-A2; crisp_(); near = (lambda x, y: (np.abs(x-FALL[0]) < 130)) if t0 > 20 else (lambda x, y: x == x); towers(near); board(FR, 236., 900.) if t1 > 14 else None; daystar(); lens_(cam, FR); return None, lambda f: dict(bloom=.02, vig=.12, contrast=1.10, sat=1.04, ink=.010)
+    FR = list(F); cam = begin(24); world('#0E1B4A', '#02040A', .12); t1 = FR[-1]-A2; t0 = FR[0]-A2; crisp_(); near = (lambda x, y: (np.abs(x) < 170)) if t0 > 20 else (lambda x, y: x == x); towers(near); avenue(FR); board(FR, 236., V3) if t1 > 4 else None; daystar(); lens_(cam, FR); return None, lambda f: dict(bloom=.02, vig=.12*ramp(f-A2, 0, 4), contrast=1.10, sat=1.04, ink=.010, ev=-1.15*(1-ramp(f-A2, 0, 4)))
 def crisp_(): bpy.context.scene.render.motion_blur_shutter = .28

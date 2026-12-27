@@ -29,9 +29,18 @@ def marigolds(R, a, b, sag, n=30, r=1.55, seed=1):
         for d in D:
             d = d+g.normal(0, .12, 3); d /= np.linalg.norm(d); s = np.cross(d, (0, 0, 1.) if abs(d[2]) < .9 else (1., 0, 0)); s /= np.linalg.norm(s); q = np.cross(d, s); e = rr*.30; p = c+d*rr*.62; parts[i % 2].append(([p-s*e*.5, p+s*e*.5, p+d*rr*.38+s*e*.95+q*e*.5, p+d*rr*.46+q*e*.15, p+d*rr*.38-s*e*.95+q*e*.5], [(0, 1, 2, 3, 4)], 0))
     for q, h in zip(parts, ('#F07C00', '#FFBE0A')): merged('marigold', q, [principled('v-mg'+h[1:], h, rough=.7, spec=.2, sss=.2, sss_radius=(1., .4, .1))], False, R)
+SEG = {'0': 'abcdef', '1': 'bc', '2': 'abdeg', '3': 'abcdg', '4': 'bcfg', '5': 'acdfg', '6': 'acdefg', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+def digits(R, s, h, mat, loc):
+    """Figures of seven bars, as in every meter. loc: lower left corner; they look towards -y."""
+    x, y, z = loc; w = h*.54; t = h*.135; g = h*.03; P = []
+    def bar(x0, z0, x1, z1): d = np.array([x1-x0, z1-z0], float); l = np.hypot(*d); d /= l; q = np.array([-d[1], d[0]])*t/2; a, b = np.array([x0, z0])+d*g, np.array([x1, z1])-d*g; L = [a, a+d*t/2+q, b-d*t/2+q, b, b-d*t/2-q, a+d*t/2-q]; P.append(([(u, y, v) for u, v in L], [(0, 1, 2, 3, 4, 5)], 0))
+    for c in s:
+        if c == '.': P.append(([(x-t*.3, y, z-t/2), (x+t*.7, y, z-t/2), (x+t*.7, y, z+t/2), (x-t*.3, y, z+t/2)], [(0, 1, 2, 3)], 0)); x += t*1.3; continue
+        E = dict(a=(0, h, w, h), b=(w, h, w, h/2), c=(w, h/2, w, 0), d=(0, 0, w, 0), e=(0, h/2, 0, 0), f=(0, h, 0, h/2), g=(0, h/2, w, h/2)); [bar(x+E[k][0]+.10*(E[k][1]-h/2), z+E[k][1], x+E[k][2]+.10*(E[k][3]-h/2), z+E[k][3]) for k in SEG[c]]; x += w+h*.30
+    return merged('digits', P, [mat], False, R)
 def auto(R, FR, T_):
     yel, blk, ch = pl('yel', '#F4B400', .30, .7), rubber('v-rub'), steel('v-chrome', .10); rbox('dash', 70, 12, 20, 3., yel, loc=(0, 24, -20), parent=R); rbox('pad', 70, 15, 2.6, 1.2, blk, loc=(0, 22, -9.4), parent=R); tube('bar', bez((-36, 10, -4), (-20, 9, -9), (-8, 8, -11.4), (8, 8, -11.4), (20, 9, -9), (36, 10, -4)), 1.25, ch, 24, 6, R); rbox('clamp', 10, 5, 3, 1., blk, loc=(0, 5, -10.4), parent=R); [rbox('jaw', 1.1, 2.4, 3.6, .4, blk, loc=(s*4.2, .6, z), parent=R) for s in (-1, 1) for z in (-4.5, 3.5)]
-    rbox('meter', 11, 7, 8, .9, pl('met', '#15181F', .4), loc=(-9.6, 17, 6.5), parent=R); red = emission('v-red', '#FF2B18', 9.); text('43.00', 3.9, red, (-9.6, 13.4, 6.4), (math.pi/2, 0, 0), 'twoam-mono', 0., 'CENTER', R); text('FARE', 1.5, emission('v-wh', '#DDE6FF', 1.2), (-12.6, 13.4, 9.1), (math.pi/2, 0, 0), 'AnekLatin-SemiBold', 0., 'CENTER', R); turned('key', [(0, 0), (1.5, 0), (1.6, .8), (0, .9)], ch, 40, 1, parent=R).location = (9, 15.6, -8)
+    rbox('meter', 11, 7, 8, .9, pl('met', '#15181F', .4), loc=(-9.6, 17, 6.5), parent=R); red = emission('v-red', '#FF2B18', 9.); digits(R, '43.00', 3.1, red, (-13.9, 13.42, 6.2)); text('FARE', 1.5, emission('v-wh', '#DDE6FF', 1.2), (-12.6, 13.4, 9.1), (math.pi/2, 0, 0), 'AnekLatin-SemiBold', 0., 'CENTER', R); turned('key', [(0, 0), (1.5, 0), (1.6, .8), (0, .9)], ch, 40, 1, parent=R).location = (9, 15.6, -8)
     tube('rim', [(-60, 36, 26.5), (60, 36, 26.5)], 1.2, blk, 16, 4, R); sign(R, painted('auto', 'అమ్మ దీవెన', 'anek-telugu', 1600, 330, '#F4B400', '#B3140F', 210, '#1B2A66'), 52, 10.8, (0, 34.5, 32.6), k=.02); marigolds(R, (-24, 33, 26), (24, 33, 26), 5.5, 34)
     ground(R, -120); mv_ = empty('street', (0, 0, 0), R); P = [(s*620, 900+1500*i+(700 if s > 0 else 0), 560) for i in range(7) for s in (-1, 1)]; dots_(mv_, P, 17., '#FFD8A0', 60.); g = np.random.default_rng(5); cols = ('#FFE2B0', '#CFE0FF', '#FFFFFF', '#5C8CFF', '#FFB860')
     for s in (-1, 1):

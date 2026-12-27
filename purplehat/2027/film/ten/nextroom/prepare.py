@@ -1,7 +1,7 @@
 """Pictures the sets load, made here so that they need no download: the roti whose brown spots are the continents, seen exactly as the earth is seen at frame 456 (colour and height). Writes to CACHE. python ten/nextroom/prepare.py"""
 import os, sys, numpy as np, cv2; sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
 from ten.nextroom.lights import *
-CACHE = '/opt/phe/cache/nextroom/'; SPAN = 1.10                                              # the picture reaches from -SPAN to SPAN roti radii
+CACHE = os.environ.get('NR_CACHE', '/opt/phe/cache/nextroom/'); SPAN = 1.10                                              # the picture reaches from -SPAN to SPAN roti radii
 sst = lambda x, a, b: (lambda u: u*u*(3-2*u))(np.clip((x-a)/(b-a), 0, 1))
 def rgb8(h): return np.float32([int(h[i:i+2], 16) for i in (1, 3, 5)])/255
 def seen(n):
@@ -54,11 +54,27 @@ def tile(n=768):
     g = (np.arange(n)+.5)/n*2-1; X, Y = np.meshgrid(g, -g); r, t = np.hypot(X, Y), np.arctan2(Y, X); s = lambda d, w=.006: np.clip(.5-d/w, 0, 1); cr, bl, oc, nv = rgb8('#E9DFC8'), rgb8('#2C5CC4'), rgb8('#D39A3E'), rgb8('#1A2A5E'); A = np.ones((n, n, 3), np.float32)*cr
     def on_(c, k): return A*(1-k[..., None])+c*k[..., None]
     c = np.minimum.reduce([np.hypot(X-a, Y-b) for a in (-1, 1) for b in (-1, 1)]); A = on_(bl, s(np.abs(c-.60)-.075)); A = on_(nv, s(np.abs(c-.40)-.018)); A = on_(oc, s(c-.20)); A = on_(cr, s(c-.10)); pet = .60*np.abs(np.cos(2*t))**.55+.02; A = on_(nv, s(r-pet-.03)); A = on_(bl, s(r-pet)); A = on_(cr, s(r-pet*.62)*s(.30-r)); A = on_(oc, s(r-.17)); A = on_(cr, s(r-.075)); A = on_(oc, s(np.abs(np.abs(X)+np.abs(Y)-.99)-.012)*(c > .70)*(r > .62)); return A
+def quilt(n=2048, W=24.):
+    """A razai: white cotton with a blue rosette printed by hand in every lozenge, stitched along the diagonals, so that every lozenge is a small cushion. 24 x 24 cm that repeat. Returns colour and height."""
+    g = np.random.default_rng(8); x = (np.arange(n)+.5)/n*W; U, V = np.meshgrid(x, x[::-1]); fx_ = np.fft.fftfreq(n, W/n); FX, FY = np.meshgrid(fx_, fx_); R = np.hypot(FX, FY)
+    def noise_(lo, hi, seed): z = np.fft.fft2(np.random.default_rng(seed).normal(size=(n, n))); z = np.real(np.fft.ifft2(z*np.exp(-(R/hi)**2)*(1-np.exp(-(R/lo)**2)))); return (z/z.std()).astype(np.float32)
+    w1, w2 = .10*noise_(.02, .25, 1), .10*noise_(.02, .25, 2); a, b = (U+V)/6+w1/6, (U-V)/6+w2/6; da, db = np.abs((a+.5) % 1-.5)*6/2**.5, np.abs((b+.5) % 1-.5)*6/2**.5; d = np.minimum(da, db)              # cm to the next seam
+    along = np.where(da < db, U-V, U+V)/2**.5; dash = (np.sin(2*np.pi*along/(24/2**.5/24)) > -.25); hgt = 1-np.exp(-(d/.95)**1.1); hgt = hgt+.050*noise_(.25, 1.3, 3)*np.exp(-d/.9)+.012*noise_(1, 6, 4); hgt = hgt-.16*np.exp(-(d/.085)**2)*dash                       # cushions, small creases along the seams, the stitches
+    A = np.ones((n, n, 3), np.float32)*rgb8('#E3E9F6'); worn = noise_(.6, 9, 5); on = lambda c, k: A*(1-k[..., None])+rgb8(c)*k[..., None]; s = lambda q, w=.035: np.clip(.5-q/w, 0, 1); blue, navy, gold_ = '#2350C6', '#16296E', '#CF9434'
+    for i in range(8):
+        for j in range(8):
+            if (i+j) % 2 == 0: continue
+            cx, cy = 3*i+g.normal(0, .06), 3*j+g.normal(0, .06); tu = g.normal(0, .06); X, Y = (U-cx+W/2) % W-W/2, (V-cy+W/2) % W-W/2; box = (np.abs(X) < 1.9) & (np.abs(Y) < 1.9)
+            if not box.any(): continue
+            X, Y = X*np.cos(tu)-Y*np.sin(tu), X*np.sin(tu)+Y*np.cos(tu); X, Y = X/.84, Y/.84; q, t = np.hypot(X, Y), np.arctan2(Y, X); ink = np.clip(1.15-.40*np.maximum(worn-.9, 0), 0, 1)*box; c8 = np.abs(np.cos(4*t)); c8b = np.abs(np.sin(4*t)); dots = np.min([np.hypot(X-1.16*np.cos(a), Y-1.16*np.sin(a)) for a in np.arange(16)*np.pi/8], 0)
+            A = on(navy, s(q-(.20+.66*c8b**2.2))*ink); A = on(blue, s(q-(.26+.62*c8**1.1))*ink); A = on('#E3E9F6', s(q-(.16+.40*c8**2.2))*(1-s(q-.20))*.95*ink); A = on(gold_, s(q-.15)*ink); A = on(blue, s(dots-.062)*ink)
+    kn = np.hypot((np.abs((a+.5) % 1-.5)*6/2**.5), (np.abs((b+.5) % 1-.5)*6/2**.5)); A = on(navy, s(kn-.13)*.9); A = A*(1-.10*np.exp(-(d/.10)**2))[..., None]; return np.clip(A, 0, 1), np.clip((hgt+.3)/1.6, 0, 1)
 def main(force=False):
     os.makedirs(CACHE, exist_ok=True)
     for k, w_ in (('roti', True), ('roti2', False)):
         if force or not all(os.path.exists(CACHE+k+e) for e in ('.png', '-h.png')): A, H_, s = roti(world=w_); cv2.imwrite(CACHE+k+'.png', np.uint8(A*255+.5)[..., ::-1]); cv2.imwrite(CACHE+k+'-h.png', np.uint16(np.clip(H_, 0, 1)*65535)); print(k, 'painted')
     if force or not os.path.exists(CACHE+'tile.png'): cv2.imwrite(CACHE+'tile.png', np.uint8(tile()*255+.5)[..., ::-1])
+    if force or not os.path.exists(CACHE+'quilt-h.png'): A, H_ = quilt(); cv2.imwrite(CACHE+'quilt.png', np.uint8(A*255+.5)[..., ::-1]); cv2.imwrite(CACHE+'quilt-h.png', np.uint16(H_*65535)); print('quilt painted')
     if force or not os.path.exists(CACHE+'blanket.npz'): blanket()
     if force or not os.path.exists(CACHE+'blanket-open.npz'): blanket(True)
     from ten.nextroom import ui; ui.main(force)

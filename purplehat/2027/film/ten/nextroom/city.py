@@ -5,7 +5,7 @@ from ten.kit import *
 from ten.nextroom.ui import CACHE, F as FONT
 from ten.nextroom.moves import path
 P_, HP = 10., 60.                                                                         # one pixel, and how high its towers are
-V0, V1, V2, V3 = 420., 640., 860., 1466.                                                    # the towers have become chips; the board begins to curl; it is closed; the end of the tunnel
+V0, V1, V2, V3 = 420., 640., 860., 1450.                                                    # the towers have become chips; the board begins to curl; it is closed; the end of the tunnel
 WT_ = 48.; R_ = WT_/math.pi                                                               # half the width of the board that becomes the tunnel, and the tunnel's radius
 def sm(u): u = np.clip(u, 0, 1); return u*u*(3-2*u)
 def kappa(v): return sm((np.asarray(v, float)-V1)/(V2-V1))**1.15/R_
@@ -50,7 +50,7 @@ def epoxy():
     m, k = fresh('c-epoxy', '#0A0B0E', rough=.55, spec=.45)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; n = noise(P, 9., 4, .7); K_(bump(n, .35, .05), b.inputs['Normal']); K_(rng(n, .3, .7, .45, .70), b.inputs['Roughness'])
     return m
-def pulse_mat(FR, name='c-pulse', hex_='#8FB6FF', every=62., long_=9., speed=17., k=60.):
+def pulse_mat(FR, name='c-pulse', hex_='#8FB6FF', every=62., long_=9., speed=17., k=24.):
     """Light that runs in a wire: short dashes, sharp in front, that overtake us. The wire knows how far along it is ('along') and its own beat ('beat')."""
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N, K_ = nt.nodes.new, nt.links.new; at = lambda n: (lambda a: (setattr(a, 'attribute_name', n), a.outputs['Fac'])[1])(N('ShaderNodeAttribute'))
     def M(op, *a):
@@ -62,10 +62,10 @@ def pulse_mat(FR, name='c-pulse', hex_='#8FB6FF', every=62., long_=9., speed=17.
 def mosaic(w=100, h=250):
     """What the towers show: the end of your message and the Send button, one picture point for one pixel. Row 0 is the farthest."""
     from PIL import Image, ImageDraw
-    im = Image.new('RGB', (w, h), '#0A1024'); d = ImageDraw.Draw(im); y = ROW; d.rounded_rectangle((-60, y-15, 60, y+15), 15, fill='#18234F'); d.text((14, y+1), 'Ma', fill='#FFFFFF', font=FONT('SemiBold', 24), anchor='lm'); d.rectangle((43, y-9, 44, y+9), fill='#7FA9FF'); d.ellipse((66, y-14, 94, y+14), fill='#2F6BFF'); d.polygon([(75, y-6), (88, y), (75, y+6), (77, y)], fill='#FFFFFF')
+    im = Image.new('RGB', (w, h), '#0A1024'); d = ImageDraw.Draw(im); y = ROW; d.rounded_rectangle((-60, y-15, 60, y+15), 15, fill='#18234F'); d.text((14, y+1), 'Ma', fill='#FFFFFF', font=FONT('SemiBold', 24), anchor='lm'); d.rectangle((47, y-10, 48, y+10), fill='#7FA9FF'); d.ellipse((66, y-14, 94, y+14), fill='#2F6BFF'); d.polygon([(75, y-6), (88, y), (75, y+6), (77, y)], fill='#FFFFFF')
     for i in range(0, 14): x = 3+i*11; d.rounded_rectangle((x, y+24, x+8, y+37), 2, fill='#33407A')
     return np.asarray(im, np.float32)/255
-ROW, X0, Y0 = 150, -275., 1500.                                                            # row of the message; where the mosaic lies: column 0, row 0
+ROW, X0, Y0 = 150, -325., 1500.                                                            # row of the message; where the mosaic lies: column 0, row 0
 def pix(cx, cy): return X0+P_*cx, Y0-P_*cy-1500.+ROW*P_                                      # the middle of a picture point on the plan (the message lies on y = 0)
 START_PIX = (91, ROW)                                                                     # a blue point of the button: there we come in
 def height(x, y):
@@ -73,7 +73,8 @@ def height(x, y):
     g = np.sin(x*.071+1.3)*np.sin(y*.053+.4)+.6*np.sin(x*.19+y*.11); return np.maximum(1.0, HP*(1-sm((y-110)/150.))**1.5)*(1+.30*g*sm((y-100)/60.)*(1-.4*sm((y-230)/60.)))
 PHOS = np.array([(1., .10, .035), (.10, .85, .13), (.022, .135, .92)])                         # the light of the three kinds of points, as a lens sees it
 def towers(keep=lambda x, y: True):
-    A = mosaic(); h, w = A.shape[:2]; J, I = np.meshgrid(np.arange(w), np.arange(h)); x, y = pix(J+0., I+0.); x, y = x.ravel(), y.ravel(); L = np.where(A <= .04045, A/12.92, ((A+.055)/1.055)**2.4).reshape(-1, 3); m = keep(x, y) & (y < 285) & (y > -560); x, y, L = x[m], y[m], L[m]; H = height(x, y); dim = 1-sm((y-150)/130.); C, S, K = [], [], []
+    """The pixels as towers. Between M and a two columns are missing: the avenue."""
+    A = mosaic(); h, w = A.shape[:2]; J, I = np.meshgrid(np.arange(w), np.arange(h)); x, y = pix(J+0., I+0.); x, y = x.ravel(), y.ravel(); L = np.where(A <= .04045, A/12.92, ((A+.055)/1.055)**2.4).reshape(-1, 3); m = keep(x, y) & (y < 285) & (y > -560) & ~((np.abs(x) < 9) & (y > -150)); x, y, L = x[m], y[m], L[m]; H = height(x, y); dim = 1-sm((y-150)/130.); C, S, K = [], [], []
     for i, dx in enumerate((-3., 0., 3.)): C.append(np.c_[x+dx, y, np.zeros(len(x))]); S.append(np.c_[np.full(len(x), 2.45), np.full(len(x), 8.4), H]); K.append(L[:, i, None]*dim[:, None]*PHOS[i]+L*.02*dim[:, None])
     C, S, K = np.vstack(C), np.vstack(S), np.vstack(K); V, F = blocks(C, S, .28); f = np.tile(np.r_[np.full(4, .16), np.full(4, .42), np.full(4, 1.15)], len(C)); col = np.repeat(K, 12, 0)*(f*2.6)[:, None]; return build('towers', V, F, lit(), col)
 # ------------------------------------------------------------------ the board
@@ -111,6 +112,11 @@ def plan(v0, v1, seed=5):
                 u += du
         v += dv
     return L
+def avenue(FR, v0=-150., v1=250.):
+    """The ground between the letters: gold road, lamps on both sides, light in the wires."""
+    s = np.arange(v0, v1+1, 3.); n = len(s); V = np.concatenate([np.c_[np.full(n, -11.5), s, np.zeros(n)], np.c_[np.full(n, 11.5), s, np.zeros(n)]]); i = np.arange(n-1); build('ground', V, np.stack([i, i+n, i+n+1, i+1], 1), mask_mat(), smooth=True); L = lambda X: [np.c_[np.full(n, x), s] for x in X]; V, F, A = strips(L((-3.6, 0, 3.6)), (.5, 1.5, .5), .07); build('road', V, F, gold(), smooth=True); V, F, A = strips(L((-8.6, -7.4, -6.2, 6.2, 7.4, 8.6)), .45, .06); build('wires', V, F, principled('c-wire', '#2B62D8', rough=.30, spec=.5, coat=.6, coat_rough=.1), smooth=True)
+    V, F, A = strips(L((-3.6, 3.6)), .55, .12); build('pulses2', V, F, pulse_mat(FR, 'c-pulse2', '#FFD9A0', 48., 7., 33., 28.), smooth=True, attrs=dict(along=V[:, 1], beat=np.where(V[:, 0] > 0, .5, 0.))); V, F, A = strips(L((-7.4, 7.4)), .5, .10); build('pulses', V, F, pulse_mat(FR, 'c-pulse', '#8FB6FF', 62., 9., 36., 30.), smooth=True, attrs=dict(along=V[:, 1], beat=np.where(V[:, 0] > 0, .3, .8)))
+    m = int((v1-v0)/5.2); C = np.c_[np.tile((-10.2, 10.2), m), np.repeat(v0+5.2*np.arange(m), 2), np.zeros(2*m)]; V, F = blocks(C, [(.7, 1.2, .5)]*len(C), .08); build('lamps', V, F, emission('c-lamp', '#EAF1FF', 26.)); l = bpy.data.lights.new('low', 'POINT'); l.color = lin('#DCE8FF'); l.shadow_soft_size = .4; o = bpy.data.objects.new('low', l); bpy.context.collection.objects.link(o); bake(o, FR, [Matrix.Translation(tuple(way(f-54)[0]+np.array([4.5, 16., 3.]))) for f in FR]); bake_value(l, 'energy', FR, [float(9000*sm(np.array((f-54-19)/4.))*(1-sm(np.array((f-54-30)/5.)))) for f in FR]); o.visible_camera = False
 def board(FR, v0, v1, seed=5):
     """Everything that lies on the board between v0 and v1."""
     ny = int((v1-v0)/3.)+2; vs = np.linspace(v0, v1, ny); q = np.linspace(-1, 1, 121); U = q[None]*free(vs)[:, None]; V = np.stack([U, np.repeat(vs[:, None], 121, 1), np.zeros_like(U)], -1).reshape(-1, 3); i = np.arange(ny*121).reshape(ny, 121); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); build('board', B(V), F, mask_mat(), smooth=True); g = np.random.default_rng(seed+1); L = plan(v0, v1, seed); Au = gold(); Sn = tin()
@@ -145,7 +151,7 @@ def board(FR, v0, v1, seed=5):
             u = u0+lane*1.7+(j-(n-1)/2)*1.05; ok = np.abs(u) < free(s)-1
             if ok.sum() > 8: e = np.where(ok)[0]; W.append(np.c_[u[e[0]:e[-1]+1], s[e[0]:e[-1]+1]])
     V, F, A = strips(W, .42, .035); cu_ = principled('c-wire', '#2B62D8', rough=.30, spec=.5, coat=.6, coat_rough=.1); build('wires', B(V), F, cu_, smooth=True); s = np.arange(v0, v1+1, 3.); V, F, A = strips([np.c_[np.full(len(s), x), s] for x in (-3.6, 0, 3.6)], (.5, 1.5, .5), .07); build('road', B(V), F, Au, smooth=True)
-    sel = [w for i, w in enumerate(W) if g.random() < .34]; V, F, A = strips(sel, .50, .09); be = np.concatenate([np.full(2*len(w), g.random()) for w in sel]); build('pulses', B(V), F, pulse_mat(FR), smooth=True, attrs=dict(along=V[:, 1], beat=be)); V, F, A = strips([np.c_[np.full(len(s), x), s] for x in (-3.6, 3.6)], .55, .12); build('pulses2', B(V), F, pulse_mat(FR, 'c-pulse2', '#FFD9A0', 48., 7., 21., 45.), smooth=True, attrs=dict(along=V[:, 1], beat=np.where(V[:, 0] > 0, .5, 0.)))
+    sel = [w for i, w in enumerate(W) if g.random() < .34]; V, F, A = strips(sel, .50, .09); be = np.concatenate([np.full(2*len(w), g.random()) for w in sel]); build('pulses', B(V), F, pulse_mat(FR), smooth=True, attrs=dict(along=V[:, 1], beat=be)); V, F, A = strips([np.c_[np.full(len(s), x), s] for x in (-3.6, 3.6)], .55, .12); build('pulses2', B(V), F, pulse_mat(FR, 'c-pulse2', '#FFD9A0', 48., 7., 21., 24.), smooth=True, attrs=dict(along=V[:, 1], beat=np.where(V[:, 0] > 0, .5, 0.)))
     n = int((v1-v0)/2.6)*2; C = np.c_[np.tile((-5.3, 5.3), n//2), np.repeat(v0+2.6*np.arange(n//2), 2)+1.3, np.full(n, .03)]; V, F = blocks(C, [(.62, .62, .05)]*n, .02); build('vias', B(V), F, Au); C2 = C[::8]+(0, 0, 0); V, F = blocks(C2, [(.5, .9, .42)]*len(C2), .06); build('lamps', B(V), F, emission('c-lamp', '#EAF1FF', 26.))
 # ------------------------------------------------------------------ the greetings
 GR = '/opt/phe/ttf/greet/'
@@ -157,20 +163,21 @@ def greet_font(name, size, w=650):
     try: ax = f.get_variation_axes(); f.set_variation_by_axes([w if b'eight' in a['name'] or 'eight' in str(a['name']) else 100 if 'idth' in str(a['name']) else a['default'] for a in ax])
     except OSError: pass
     return f
-def bubble(i, blue=False):
+STYLE = dict(b='#2563EB', n='#0E1A4E')                                                  # nothing white: white cards that fly past the lens flash
+def bubble(i, st='b'):
     """A greeting as a picture: (path, its proportion)."""
     from PIL import Image, ImageDraw
-    s, n = HELLO[i]; p = CACHE+'hello-%02d%s.png' % (i, 'b' if blue else ''); f = greet_font(n, 150); d = ImageDraw.Draw(Image.new('L', (8, 8))); x0, y0, x1, y1 = d.textbbox((0, 0), s, font=f); w, h = int(x1-x0)+170, 330
-    if not os.path.exists(p): im = Image.new('RGB', (w, h), '#2563EB' if blue else '#F3F6FF'); ImageDraw.Draw(im).text((85-x0, h/2-(y0+y1)/2), s, fill='#FFFFFF' if blue else '#0F1530', font=f); im.save(p)
-    return p, w/h
-def card(i, h, blue=False, k=.55):
+    s, n = HELLO[i]; p = CACHE+'hello-%02d%s.png' % (i, st)
+    if not os.path.exists(p): f = greet_font(n, 150); d = ImageDraw.Draw(Image.new('L', (8, 8))); x0, y0, x1, y1 = d.textbbox((0, 0), s, font=f); w, h = int(x1-x0)+170, 330; im = Image.new('RGB', (w, h), STYLE[st]); ImageDraw.Draw(im).text((85-x0, h/2-(y0+y1)/2), s, fill='#FFFFFF', font=f); im.save(p)
+    w, h = Image.open(p).size; return p, w/h
+def card(i, h, st='b', k=.55):
     """A speech bubble as a thin slab that stands upright and faces us, its middle at the origin."""
-    p, a = bubble(i, blue); w = h*a; O = np.array(rounded(w, h, h*.42, 10)); O[:, 1] -= h/2; tail = np.array([(-w/2+h*.62, -h/2), (-w/2+h*.18, -h*.5-h*.26), (-w/2+h*.30, -h*.42)]); root = empty('card'); m, kk = fresh('c-card%d%d' % (i, blue), '#FFFFFF', rough=.45, spec=.3)
+    p, a = bubble(i, st); w = h*a; O = np.array(rounded(w, h, h*.42, 10)); O[:, 1] -= h/2; tail = np.array([(-w/2+h*.62, -h/2), (-w/2+h*.18, -h*.5-h*.26), (-w/2+h*.30, -h*.42)]); root = empty('card'); m, kk = fresh('c-card%d%s' % (i, st), '#FFFFFF', rough=.5, spec=.2)
     if kk: b, N, K_ = kk[:3]; t = N('ShaderNodeTexImage'); t.image = bpy.data.images.load(p); t.extension = 'EXTEND'; K_(N('ShaderNodeUVMap').outputs[0], t.inputs[0]); K_(t.outputs[0], b.inputs['Base Color']); K_(t.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = k
-    n = len(O); f = mesh_obj('face', [(x, 0, y) for x, y in O], [tuple(range(n))], m, False, root); uvs(f, np.c_[O[:, 0]/w+.5, O[:, 1]/h+.5]); e = principled('c-edge%d' % blue, '#1B48B8' if blue else '#C9D5F2', rough=.4); mesh_obj('edge', [(x, 0, y) for x, y in O]+[(x, h*.09, y) for x, y in O], [(j, j+n, (j+1) % n+n, (j+1) % n) for j in range(n)]+[tuple(range(n, 2*n))[::-1]], e, False, root); mesh_obj('tail', [(x, .01, y) for x, y in tail]+[(x, h*.09, y) for x, y in tail], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2)], e if not blue else e, False, root); return root
+    n = len(O); f = mesh_obj('face', [(x, 0, y) for x, y in O], [tuple(range(n))], m, False, root); uvs(f, np.c_[O[:, 0]/w+.5, O[:, 1]/h+.5]); e = principled('c-edge'+st, '#1B48B8' if st == 'b' else '#0A1238', rough=.5); mesh_obj('edge', [(x, 0, y) for x, y in O]+[(x, h*.09, y) for x, y in O], [(j, j+n, (j+1) % n+n, (j+1) % n) for j in range(n)]+[tuple(range(n, 2*n))[::-1]], e, False, root); mesh_obj('tail', [(x, .01, y) for x, y in tail]+[(x, h*.09, y) for x, y in tail], [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2)], e, False, root); return root
 # ------------------------------------------------------------------ the lens
-ST = np.array([pix(*START_PIX)[0]+3., pix(*START_PIX)[1], HP]); FALL = np.array([pix(27, 0)[0]+P_/2, 40.])           # the blue point; the gap between two columns of the letters where we fall
-_w = path(((-3, (ST[0], ST[1], HP+2.75, 90., 24.)), (0, (ST[0], ST[1], HP+2.75, 90., 24.)), (3, (ST[0]-10, ST[1], HP+40., 90., 24.)), (8, (pix(58, 0)[0], ST[1]-30, HP+780., 90., 24.)), (12, (pix(52, 0)[0], ST[1]-30, HP+900., 90., 24.)), (19, (FALL[0], FALL[1]-60, HP+90., 60., 22.)), (23, (FALL[0], FALL[1]+20, HP-22., 24., 20.)), (27, (FALL[0], FALL[1]+100, 7.0, 6., 19.)), (30, (FALL[0], FALL[1]+180, 9.0, 8., 19.)), (36, (FALL[0]*.7, 316., 16., 13., 19.)), (44, (FALL[0]*.2, 428., 17., 11., 19.)), (60, (0., 610., 12., 3., 19.)), (72, (0., 760., 12.5, 0., 19.)), (82, (0., 900., R_, 0., 19.)), (102, (0., 1210., R_, 0., 20.)), (114, (0., 1420., R_, 0., 22.)), (117, (0., 1472., R_, 0., 22.))))
+ST = np.array([pix(*START_PIX)[0]+3., pix(*START_PIX)[1], HP]); FALL = np.array([0., 0.])           # the blue point of the button where we begin; the avenue between the two letters where we fall
+_w = path(((-3, (ST[0], ST[1], HP+2.75, 90., 24.)), (0, (ST[0], ST[1], HP+2.75, 90., 24.)), (3, (ST[0]-10, ST[1], HP+40., 90., 24.)), (8, (pix(57, 0)[0], ST[1]-30, HP+860., 90., 24.)), (12, (pix(52, 0)[0], ST[1]-34, HP+960., 90., 24.)), (19, (0., -170., HP+100., 55., 22.)), (23, (0., -52., HP-14., 22., 20.)), (27, (0., 60., 10.5, 7., 19.)), (30, (0., 145., 8.6, 4., 19.)), (36, (0., 300., 15., 10., 19.)), (44, (0., 430., 17., 11., 19.)), (60, (0., 610., 12., 3., 19.)), (72, (0., 760., 12.5, 0., 19.)), (82, (0., 900., R_, 0., 19.)), (101, (0., 1212., R_, 0., 20.)), (106, (0., 1300., R_, 0., 21.)), (110, (0., 1360., R_, 0., 22.)), (114, (0., 1404., R_, 0., 22.)), (117, (0., 1430., R_, 0., 22.))))
 def way(t):
     """The lens: where it is, and how many degrees it looks down."""
     x, y, z, down, mm = (float(v) for v in _w(t)); return np.array([x, y, z]), down, mm
