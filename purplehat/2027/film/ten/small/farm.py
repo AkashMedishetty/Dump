@@ -68,6 +68,40 @@ def film(T, C, END):
         Q = [sp.Popen(js(a, b), env={**ENV, 'MATTE': F+'/jpg/m'}) for a, b in P]
         if any([q.wait() for q in Q]): say('the words did not work'); return
     snd = ME+'look/sound.m4a'; os.makedirs(DONE, exist_ok=True); n = TITLE+' - film %d - 1080x1920.mp4' % T['film']; clip(F+'/out', 0, END, F+'/film.mp4', 1920, 17, snd) and shutil.copyfile(F+'/film.mp4', os.path.join(DONE, n)); clip(F+'/out', 0, END, OUT+'/film.mp4', 960, 25, snd); r = sp.run(PY+['tools/flicker.py', F+'/out', str(END)], env=ENV, capture_output=True, text=True); REPORT['flicker'] = r.stdout[-400:]; open(K, 'w').write(key); say('the film is ready:', os.path.join(DONE, n)); send('film %d' % T['film'])
+def others(T):
+    """Other films that use the same helper. takes.json: "others": ["ten/nextroom/laptop.json"]. In that file:
+    {"film": "nextroom", "prepared": 1, "prepare": [[command after python], ...], "finish": [[command], ...], "result": "film.mp4", "title": "...", "shots": [{"shot": "n01_send", "take": 1, "frames": [0, 54], "run": ["ten/run.py", "n01_send", "{a}", "{b}", "100", "24"], "out": "/opt/phe/...", "piece": 30}, ...]}
+    A shot is made anew when its take changes. A prepare or finish command that begins with ! is not a Python file but a program (node, ffmpeg)."""
+    def go(c, J, log): c = [ffmpeg() if w == '!ffmpeg' else w[1:] if w[:1] == '!' else w for w in c]; return sp.run(c if os.path.basename(c[0]).split('.')[0] in ('node', 'ffmpeg') or 'ffmpeg' in c[0] else PY+c, env={**ENV, 'FILM': J.get('film', 'small'), **J.get('env', {})}, stdin=sp.DEVNULL, stdout=open(log, 'w'), stderr=sp.STDOUT).returncode
+    end = lambda log: open(log, encoding='utf-8', errors='ignore').read()[-1500:]
+    for p in T.get('others', []):
+        if not os.path.exists(p): continue
+        J = json.load(open(p, encoding='utf-8')); tag = os.path.basename(os.path.dirname(p)); mark = '%s/%s-prepared-%s' % (WORK, tag, J.get('prepared', 1))
+        if not os.path.exists(mark):
+            if BAD.get(mark, (0, 0))[1] >= 2: continue
+            for i, c in enumerate(J.get('prepare', [])):
+                say(tag, 'prepares:', ' '.join(c)[:120])
+                if go(c, J, '%s/%s-prepare%d.log' % (WORK, tag, i)): say(tag, 'could not be prepared:', end('%s/%s-prepare%d.log' % (WORK, tag, i))); BAD[mark] = (0, BAD.get(mark, (0, 0))[1]+1); send(tag+' prepare failed'); return True
+            open(mark, 'w').close()
+        for S in J['shots']:
+            n, tk, (a, b), d = tag+'-'+S['shot'], S.get('take', 1), S['frames'], S['out']; tf = d+'/take.txt'; os.makedirs(d, exist_ok=True)
+            if (open(tf).read() if os.path.exists(tf) else '') != str(tk): [os.remove(f) for q in (d, S.get('mask')) if q for f in glob.glob(q+'/[0-9]*.*')]; open(tf, 'w').write(str(tk))
+            miss = sorted(set(range(a, b))-have(d))
+            if not miss or (BAD.get(n, (0, 0))[0] == tk and BAD[n][1] >= 2): continue
+            x = miss[0]; y = min(b, x+S.get('piece', 30)); t = time.time(); h = len(have(d)); log = '%s/%s.log' % (WORK, n); k = go([w.replace('{a}', str(x)).replace('{b}', str(y)) for w in S['run']], J, log); m = len(have(d))-h
+            if k or not m: REPORT['shots'][n] = 'FAILED'; say(n, 'stopped with an error:', end(log)); BAD[n] = (tk, BAD.get(n, (0, 0))[1]+1); send(n+' failed'); return True
+            q = (time.time()-t)/m; REPORT['seconds'][n] = round(q, 1); w = len(set(range(a, b)) & have(d)); REPORT['shots'][n] = '%d of %d' % (w, b-a); say('%s: %d of %d frames, %.1f s a frame' % (n, w, b-a, q))
+            if w >= b-a: REPORT['shots'][n] = 'take %d finished' % tk; os.makedirs(OUT, exist_ok=True); [os.remove(f) for f in glob.glob(OUT+'/%s-*.mp4' % n)]; clip(d, a, b, '%s/%s-%d.mp4' % (OUT, n, tk))
+            send('%s %d of %d' % (n, w, b-a)); return True
+        key = json.dumps(J); K = '%s/%s.key' % (WORK, tag)
+        if J.get('finish') and all(len(set(range(*S['frames']))-have(S['out'])) == 0 for S in J['shots']) and (open(K).read() if os.path.exists(K) else '') != key:
+            open(K, 'w').write(key)
+            for i, c in enumerate(J['finish']):
+                if go(c, J, '%s/%s-finish%d.log' % (WORK, tag, i)): say(tag, 'could not be finished:', end('%s/%s-finish%d.log' % (WORK, tag, i))); send(tag+' finish failed'); return True
+            r = J.get('result')
+            if r and os.path.exists(r): os.makedirs(DONE, exist_ok=True); shutil.copyfile(r, os.path.join(DONE, J.get('title', tag)+'.mp4')); sp.run([ffmpeg(), '-v', 'error', '-y', '-i', r, '-vf', 'scale=540:-2', '-c:v', 'libx264', '-crf', '25', '-c:a', 'aac', '-b:a', '128k', OUT+'/%s-film.mp4' % tag], stdin=sp.DEVNULL)
+            say(tag, 'is ready'); send(tag+' film'); return True
+    return False
 def main():
     os.makedirs(WORK, exist_ok=True); pull(); REPORT['computer'] = '%s, %s, %d processors, %.0f GB free' % (os.environ.get('COMPUTERNAME', ''), card() or 'NO GRAPHICS CARD FOUND', os.cpu_count() or 0, shutil.disk_usage(WORK).free/1e9); say('started on', REPORT['computer']); send('started'); get_things(); send('things are there'); idle = 0
     own = open(ME+'farm.py', encoding='utf-8').read()
@@ -80,6 +114,7 @@ def main():
             if shot(s, a, b, T): did = True; break
         if did: idle = 0; continue
         if all(len(have(folder(s, T))) >= b-a for s, a, b in C): film(T, C, END)
+        if others(T): idle = 0; continue
         if os.environ.get('ONCE'): return
         idle += 1; idle == 1 and say('nothing to do, waiting for corrections'); time.sleep(60)
 if __name__ == '__main__': main()

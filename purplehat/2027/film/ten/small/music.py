@@ -1,10 +1,11 @@
-"""Puts the orchestra together: the parts played by the model (python ten/small/music.py <folder with pno-1.wav ...> <out.wav> [seed]), recorded drums, cymbals and bells on the hits, the noises of the film, one big hall for everybody.
+"""Puts the orchestra together: python ten/small/music.py layers <folder with the model's parts> <folder for layers> [seeds]; then: finish <folder of layers> <out.wav> [layer=dB ...]. Parts played by the model, recorded strings, drums, cymbals and bells on the hits, the noises of the film, one big hall for everybody.
 The level of every part rides with the picture; nothing is cut off, everything rings out."""
 import os, sys, math; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H+'/../..']
 from ten.small.gear import *
 from ten.small.edit import *
 from ten.small import score as SC
-import numpy as np, soundfile as sf
+import numpy as np, soundfile as sf, json
+from scipy import signal
 N = int(END/24*SR)
 def curve(P): t = np.arange(N)/SR*24; return db(np.interp(t, [q[0] for q in P], [q[1] for q in P])).astype(np.float32)[:, None]
 def gate(part, pre=2, rel=26, floor=-70.):
@@ -59,7 +60,8 @@ TIMN = dict(D='D3', F='F3', G='G3', A='A2', Bb='Bb2', C='C3')
 def timpa(f, n, g=-4.): put('drum', (pitched(VP+'Timpani/Timpani2_Hit_v4_rr1_Sum.wav', 180.5, TIMN[n], cut=1.0, fade=.6), f, -4+g, -.15, -6))
 # ---------------------------------------------------------------- the desk
 DYN = ((0, -9), (60, -8), (100, -5), (118, -3), (120, 0), (178, 0), (181, -8), (205, -8), (208, 1), (228, 0), (234, -5), (290, -4), (300, -3), (358, 0), (360, 0), (456, .5), (491, 1.5), (563, 1.5), (566, -6), (598, -7), (658, -8), (662, -11), (706, -12), (709, -9), (739, -5), (741, 1), (752, -3), (767, -2), (769, -9), (800, -4), (827, 1), (828, 2), (911, 2.5), (914, 0), (924, -7), (936, -9), (971, 0), (972, 2.5), (1079, 2), (1080, 3), (END, 0))
-PART = dict(pno=(0., 1.5, -7), str=(0., .9, -5), ost=(-6., .8, -8), brs=(0., .8, -5), cho=(-4., .9, -3), mag=(-7., .9, -4), all=(-5., .5, -6), drm=(-7., .7, -7))   # dB, width of the two takes, share of the hall
+PART = dict(pno=(0., 1.5, -7), str=(-8., .9, -5), ost=(-9., .8, -8), brs=(-2., .8, -5), cho=(-2., .9, -3), mag=(-8., .9, -4), all=(-90., .5, -6), drm=(-90., .7, -7))   # the model's parts: dB, width of two takes, share of the hall
+REAL = dict(ost=(-3., -6), brs=(-8., -4), str=(1., -4), mag=(-9., -5))                         # the recorded players: strings mostly from here, brass mostly from the model
 DROP = dict(ost=((0, 0), (180, 0), (182, -4), (206, -4), (208, 0), (END, 0)), pno=((0, 0), (110, 0), (120, -4), (121, -30), (590, -30), (600, 0), (END, 0)))
 def active(x, part):
     """How loud a part is while it plays: the upper range of its 400 ms windows, K-weighted."""
@@ -69,23 +71,60 @@ def takes_(folder, part, seeds):
     o = []
     for s in seeds:
         p = '%s/%s-%s.wav' % (folder, part, s)
-        if os.path.exists(p): x = sf.read(p, dtype='float32', always_2d=True)[0]; x = x[LAG:]; x = x[:N+4*SR]; o.append(np.pad(x, ((0, max(0, N+4*SR-len(x))), (0, 0))))
+        if os.path.exists(p): x = sf.read(p, dtype='float32', always_2d=True)[0]; x = x[int(LAG[part]*SR):]; x = x[:N+4*SR]; o.append(np.pad(x, ((0, max(0, N+4*SR-len(x))), (0, 0))))
     return o
-LAG = int(.047*SR)                                                                       # the model answers a note about a twentieth of a second late
-def desk(folder, out, seeds=('1',), parts=None, loud=-13.5, only=None):
-    R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); n = M.n; t = np.arange(n)/SR*24; dyn = db(np.interp(t, *zip(*DYN))).astype(np.float32)[:, None]; mus = np.zeros((n, 2), np.float32); wet = np.zeros((n, 2), np.float32)
-    for part in (parts or PART):
-        g, width, send = PART[part]; T = takes_(folder, part, seeds)
-        if not T: print('missing', part); continue
-        gt = db(np.interp(t, *zip(*gate(part)))).astype(np.float32)[:, None] if part != 'drm' else 1.; dp = db(np.interp(t, *zip(*DROP[part]))).astype(np.float32)[:, None] if part in DROP else 1.; y = np.zeros((n, 2), np.float32)
-        for i, x in enumerate(T):
-            x = x[:n]*gt; x = x*db(-20-active(x, part)); m = x.mean(1, keepdims=True); s = x-m; q = 0. if len(T) == 1 else width*(-1 if i == 0 else 1); a = (q+1)*np.pi/4; y += (m*np.array([[np.cos(a), np.sin(a)]], np.float32)*1.4142+s*1.6)/math.sqrt(len(T))
-        y = filt(y, 'high', dict(ost=180, mag=250, cho=110, pno=45, str=60).get(part, 32), 2)*dp*db(g); print(part, len(T), 'takes'); mus += y; wet += y*db(send)
-    mus = mus*dyn; wet = wet*dyn
-    # under water the orchestra goes on, far away
-    from kit import lp_sweep
-    P_ = [(0, 16000), (179.5, 16000), (181.5, 420), (200, 300), (206.5, 380), (208, 16000), (END+99, 16000)]; mus = lp_sweep(mus, P_); wet = lp_sweep(wet, P_)
-    drums(); noises(); G_ = dict(drum=0, air=-3, fx=-2, sub=-3, click=-2, crowd=-3, tone=-2); print({k: round(float(20*np.log10(np.abs(v).max()+1e-9)), 1) for k, v in M.t.items()}, 'music', round(float(20*np.log10(np.abs(mus).max())), 1))
-    rest = sum(M.t[k]*db(G_.get(k, 0)) for k in M.t if k[:4] != 'hall'); M.tr('hall0')[:] += wet; x = mus+rest+M.halls(rt=2.9, bright=.55, pre=.028)*db(-3.5)
-    y = x[:N].copy(); y = shelf(y, 110, -1., False); y = shelf(y, 3000, 2.); y = comp(y, -10, 1.8, .02, .18, 0.); f = int(.9*SR); y[-f:] *= (np.linspace(1, 0, f)**1.4)[:, None]; y = master(y, END/24., loud, -1.6, 28); sf.write(out, y, SR, subtype='PCM_24'); return y
-if __name__ == '__main__': desk(sys.argv[1], sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else '1').split(','), sys.argv[4].split(',') if len(sys.argv) > 4 else None)
+@functools.lru_cache(6000)
+def from_root(name, m, k, dur, hard, rel, att, det):
+    """A note made from the recording of another key: the same note, another bow."""
+    from kit import TUNE, tone, loud, attack; from orch import section, load
+    q = section(name); vs = sorted(q.n[k]); L = q.n[k][vs[min(len(vs)-1, int(hard*len(vs)))]]; x = load(L[(m+k) % len(L)], m-k+TUNE.get(name, {}).get(str(k), 0.)+det/100.); n = int((dur+rel)*SR); x = x[:n].copy(); a = max(1, int(att*SR)); x[:a] *= np.linspace(0, 1, a)[:, None]**.7; st = min(len(x), int(dur*SR)); f = np.ones(len(x)); f[st:] = np.exp(-np.arange(len(x)-st)/(rel*SR)*4.5); t = min(400, len(x)); f[-t:] *= np.linspace(1, 0, t); x = x*f[:, None].astype(np.float32); return (x*db(-20-loud(x, .06 if dur < .5 else .4))).astype(np.float32), (attack(x) if dur < .5 else 0)
+SEAT = dict(vln=-.42, vla=.08, vc=.34, cb=.42)
+def lush(w, m, f, d, g, tr, hard=.8, rel=.4, att=.05, n=4):
+    """A large section: up to n recordings of neighbouring keys play the same note, a few hundredths of a second and a few cents apart, each on its own chair."""
+    from orch import section
+    K_ = [k for k in sorted(section(w).keys, key=lambda k: abs(k-m)+(.3 if k > m else 0)) if abs(k-m) <= 6][:n] or [min(section(w).keys, key=lambda k: abs(k-m))]; r = R.r; c = SEAT[w.split('.')[0]]
+    for i, k in enumerate(K_): R.M.put(tr, from_root(w, m, k, round(d/24, 3), hard, rel, att, (0, 5, -5, 8, -8)[i % 5]), f+(0 if i == 0 else abs(r.normal(0, .22 if d < 6 else .45))), g-3.*math.log2(max(1, len(K_))), float(np.clip(c+(0, .30, -.30, .5, -.5)[i % 5], -.9, .9)), None)
+def real(part):
+    """The same notes on recorded instruments (VSCO-2-CE, CC0): they give the model's orchestra its bite: bows on strings, tongues on brass."""
+    tr = 'real_'+part; L = [n for n in SC.NOTES if n[0] == part]; r = R.r
+    for q, m, f, d in L:
+        b = 1.5 if f % 12 == 0 else 0.
+        if part == 'ost': w = 'vln.spic' if m >= 62 else 'vla.spic' if m >= 55 else 'vc.spic'; lush(w, m, f, 2.4, -8+b, tr, .9, .16, .004, 3)
+        elif part == 'brs':
+            w = 'tpt' if m >= 69 else 'hn' if m >= 55 else 'tbn' if m >= 41 else 'tba'
+            if d < 9: play(w+'.stac', m, f, d+1, -8+b, .95, None, tr, .15)
+            else: play(w+'.stac', m, f, 4, -10, .95, None, tr, .15); play(w+'.sus', m, f-.6, d, -9, .9, None, tr, .3, .05)
+        elif part == 'str': w = 'vln' if m >= 62 else 'vla' if m >= 55 else 'vc' if m >= 41 else 'cb'; lush(w+'.sus', m, f-(1.5 if d < 14 else 3), d+(2.5 if d < 14 else 5), -9, tr, .9, .55, .08 if d < 14 else .22, 4)
+        elif part == 'mag': harp_(f, m, -8, tr) if m < 96 else None; m >= 86 and play('glock', m, f, 8, -13, .7, None, tr, .5)
+def harp_(f, m, g, tr): R.M.put(tr, tone('harp', m, .9, .8, .5), f+hum(.05), g, float(np.clip((m-72)/40, -.5, .5)), None)
+LAG = dict(pno=.045, str=.045, ost=.055, brs=.062, cho=.075, mag=.045, all=.062, drm=.045)      # the model answers a note about a twentieth of a second late (measured, part by part)
+PLAYERS = '/opt/phe/work/ten/small/snd/players'
+def play_one(part):
+    """The recorded players of one part, dry, as a file (made once, as long as the score stays the same)."""
+    keep = R.M, R.r; R.M = Mix(END/24.); R.r = np.random.default_rng(3); real(part); y = R.M.t.get('real_'+part); os.makedirs(PLAYERS, exist_ok=True); sf.write(PLAYERS+'/real_%s.wav' % part, y if y is not None else np.zeros((SR, 2)), SR, subtype='FLOAT'); R.M, R.r = keep; print('players', part, flush=True)
+GAIN_ = json.load(open(H+'/look/balance.json')) if os.path.exists(H+'/look/balance.json') else {}                 # found by trying: dB per layer
+def layers(folder, seeds=('1',), out=None):
+    """Every group with its own share of the hall, riding with the picture, as one layer each: n_ from the model, p_ recorded players, metal (drums, cymbals, bells), film (its noises)."""
+    from kit import lp_sweep; R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); n = M.n; t = np.arange(n)/SR*24; dyn = db(np.interp(t, *zip(*DYN))).astype(np.float32)[:, None]; L = {}; h = hall(rt=2.9, bright=.55, pre=.028); room = lambda x: signal.fftconvolve(x, h, axes=0)[:n].astype(np.float32)*db(-3.5); P_ = [(0, 16000), (179.5, 16000), (181.5, 420), (200, 300), (206.5, 380), (208, 16000), (END+99, 16000)]; ride = lambda part, x: x*dyn*(db(np.interp(t, *zip(*DROP[part]))).astype(np.float32)[:, None] if part in DROP else 1.)
+    for part, (g, width, send) in PART.items():
+        T = takes_(folder, part, seeds) if g > -60 else []
+        if not T: continue
+        gt = db(np.interp(t, *zip(*gate(part)))).astype(np.float32)[:, None]; y = np.zeros((n, 2), np.float32)
+        for i, x in enumerate(T): x = x[:n]*gt; x = x*db(-20-active(x, part)); m = x.mean(1, keepdims=True); s = x-m; q = 0. if len(T) == 1 else width*(-1 if i == 0 else 1); a = (q+1)*np.pi/4; y += (m*np.array([[np.cos(a), np.sin(a)]], np.float32)*1.4142+s*1.6)/math.sqrt(len(T))
+        y = lp_sweep(ride(part, filt(y, 'high', dict(ost=180, mag=250, cho=110, pno=45, str=60).get(part, 32), 2)*db(g)), P_); L['n_'+part] = y+room(y*db(send))
+    for part, (g, send) in REAL.items():
+        pf = PLAYERS+'/real_%s.wav' % part; os.path.exists(pf) or play_one(part); y = np.zeros((n, 2), np.float32); q = sf.read(pf, dtype='float32', always_2d=True)[0][:n]; y[:len(q)] = q; y = lp_sweep(ride(part, y*db(-20-active(y, part)+g)), P_); L['p_'+part] = y+room(y*db(send))
+    G_ = dict(drum=0, air=-3, fx=-2, sub=-3, click=-2, crowd=-3, tone=-2)
+    for name, fn in (('metal', drums), ('film', noises)): R.M = M = Mix(END/24.); fn(); L[name] = sum([M.t[k]*db(G_.get(k, 0)) for k in M.t if k[:4] != 'hall'], np.zeros((n, 2), np.float32))+M.halls(rt=2.9, bright=.55, pre=.028)*db(-3.5)
+    if out: os.makedirs(out, exist_ok=True); [sf.write('%s/%s.wav' % (out, k), v[:N], SR, subtype='FLOAT') for k, v in L.items()]
+    print({k: round(float(20*np.log10(np.abs(v).max()+1e-9)), 1) for k, v in L.items()}, flush=True); return L
+def finish(L, out, loud=-14., gains=None):
+    """All layers together, a little light on top, the peaks rounded instead of squeezed."""
+    G = {**GAIN_, **(gains or {})}; y = sum(v[:N]*db(G.get(k, 0.)) for k, v in L.items()); y = shelf(y, 130, G.get('low', -1.5), False); y = shelf(y, 2600, G.get('high', 2.5)); y = shelf(y, 7500, G.get('air', 4.)); f = int(.9*SR); y[-f:] *= (np.linspace(1, 0, f)**1.4)[:, None]; import pyloudnorm as pl; m = pl.Meter(SR); y = filt(y, 'high', 28, 2); g = 0.
+    for _ in range(6): z = db(-1.6)*np.tanh(y*db(g)/db(-1.6)); g += float(np.clip(loud-m.integrated_loudness(z.astype(np.float64)), -9, 9))
+    pk = 20*np.log10(np.abs(signal.resample_poly(z, 4, 1, axis=0)).max()+1e-9); print('finish %.1f LUFS, true peak %.2f dB, rounded %.2f %% of the time' % (m.integrated_loudness(z.astype(np.float64)), pk, 100*np.mean(np.abs(y*db(g)).max(1) > db(-1.6)*.8))); sf.write(out, z.astype(np.float32), SR, subtype='PCM_24'); return z
+if __name__ == '__main__':
+    w = sys.argv[1]
+    if w == 'players': [play_one(q) for q in sys.argv[2:]]                                       # after a change of the score: str ost brs mag
+    elif w == 'layers': layers(sys.argv[2], sys.argv[4].split(',') if len(sys.argv) > 4 else ('1',), sys.argv[3])
+    elif w == 'finish': finish({os.path.basename(p)[:-4]: sf.read(p, dtype='float32')[0] for p in glob.glob(sys.argv[2]+'/*.wav')}, sys.argv[3], gains=dict((a, float(b)) for a, b in (q.split('=') for q in sys.argv[4:])))
