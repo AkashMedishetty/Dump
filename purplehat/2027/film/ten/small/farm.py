@@ -30,6 +30,9 @@ def send(why, L=[0]):
     git('checkout', '-q', '--orphan', 'x%d' % time.time(), cwd=OUT); git('add', '-A', cwd=OUT); git('-c', 'user.name=laptop', '-c', 'user.email=laptop@localhost', 'commit', '-q', '-m', 'Previews: '+why, cwd=OUT); k, o = git('push', '-q', '-f', 'origin', 'HEAD:refs/heads/claude/laptop-previews', cwd=OUT)
     if k: say('PUSH FAILED (the previews stay in %s):' % OUT, o[-300:])
     else: print('  sent:', why, flush=True)
+def card():
+    """The name of the graphics card Blender can use, or None."""
+    r = sp.run(PY+['-c', "import sys; sys.path.insert(0, '.'); from phe3d import core; import bpy; sc = core.reset(); core.setup(); core.gpu(sc)"], env={**os.environ, 'GPU': '1'}, capture_output=True, text=True); m = re.search(r'graphics card: (.*)', r.stdout); return m.group(1) if m else None
 def get_things():
     if os.path.exists(WORK+'/things-1'): return
     say('fetching skies, surfaces and scanned things (about 1 GB, once)'); r = sp.run(PY+[ME+'ph.py', *THINGS], env=ENV); 
@@ -41,8 +44,9 @@ def shot(s, a, b, T, C=30):
     if not miss: return False
     x = miss[0]; y = min(b, x+C); t = time.time(); n = len(have(d)); log = '%s/%s.log' % (WORK, s); r = sp.run(PY+[ME+'run.py', s, str(x), str(y), str(T['size']), str(T['samples']), d], env={**ENV, 'BLOCK': '999'}, stdout=open(log, 'w'), stderr=sp.STDOUT); m = len(have(d))-n
     if r.returncode or not m: REPORT['shots'][s] = 'FAILED'; tail = open(log, encoding='utf-8', errors='ignore').read()[-1500:]; say(s, 'stopped with an error:', tail); send(s+' failed'); BAD[s] = (T['shots'].get(s, 1), BAD.get(s, (0, 0))[1]+1); return True
-    q = (time.time()-t)/m; REPORT['seconds'][s] = round(q, 1); say('%s: %d of %d frames, %.1f s a frame' % (s, len(have(d)), b-a, q))
+    q = (time.time()-t)/m; REPORT['seconds'][s] = round(q, 1); REPORT['shots'][s] = '%d of %d' % (len(have(d)), b-a); say('%s: %d of %d frames, %.1f s a frame' % (s, len(have(d)), b-a, q))
     if len(have(d)) >= b-a: REPORT['shots'][s] = 'take %d finished' % T['shots'].get(s, 1); [os.remove(f) for f in glob.glob(OUT+'/%s-*.mp4' % s)]; os.makedirs(OUT, exist_ok=True); clip(d, a, b, '%s/%s-%d.mp4' % (OUT, s, T['shots'].get(s, 1))); send(s)
+    else: send('%s %d of %d' % (s, len(have(d)), b-a))
     return True
 BAD = {}
 def film(T, C, END):
@@ -59,7 +63,7 @@ def film(T, C, END):
         if any([q.wait() for q in Q]): say('the words did not work'); return
     snd = ME+'look/sound.m4a'; os.makedirs(DONE, exist_ok=True); n = TITLE+' - film %d - 1080x1920.mp4' % T['film']; clip(F+'/out', 0, END, F+'/film.mp4', 1920, 17, snd) and shutil.copyfile(F+'/film.mp4', os.path.join(DONE, n)); clip(F+'/out', 0, END, OUT+'/film.mp4', 960, 25, snd); r = sp.run(PY+['tools/flicker.py', F+'/out', str(END)], env=ENV, capture_output=True, text=True); REPORT['flicker'] = r.stdout[-400:]; open(K, 'w').write(key); say('the film is ready:', os.path.join(DONE, n)); send('film %d' % T['film'])
 def main():
-    os.makedirs(WORK, exist_ok=True); pull(); get_things(); idle = 0
+    os.makedirs(WORK, exist_ok=True); pull(); REPORT['computer'] = '%s, %s, %d processors, %.0f GB free' % (os.environ.get('COMPUTERNAME', ''), card() or 'NO GRAPHICS CARD FOUND', os.cpu_count() or 0, shutil.disk_usage(WORK).free/1e9); say('started on', REPORT['computer']); send('started'); get_things(); send('things are there'); idle = 0
     while True:
         pull(); T = takes(); C, END = cuts(); did = False
         if T.get('stop'): return say('stop is set in takes.json, good bye')
