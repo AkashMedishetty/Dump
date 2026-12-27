@@ -20,7 +20,8 @@
   "s11_hole": 3,
   "s12_black": 1,
   "s13_bang": 4,
-  "s14_end": 3
+  "s14_end": 3,
+  "nr-try": 1
  },
  "keep": {
   "s01_wing": [
@@ -35,6 +36,7 @@
   "s04_fall",
   "s05_ride",
   "s05_work",
+  "nr-try",
   "s06_ball",
   "s06_caps",
   "s06_moon",
