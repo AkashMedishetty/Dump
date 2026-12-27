@@ -14,11 +14,11 @@ function over(f) {
   // under: the words sink with the ship
   if (f >= 183 && f < 208) { const k = Math.pow(ramp(f, 192, 208), 2.1) * 620; g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(1080, 0); for (let x = 1080; x >= 0; x -= 30) g.lineTo(x, 802 + .30 * x + 9 * Math.sin(x * .021 + f * .35)); g.closePath(); g.clip(); hit('You went', X0, 520 + k, 172, f, [183, 185], 208, { col: WHI, d: 3 }); hit('under.', X0, 700 + k * 1.05, 214, f, [188], 208, { col: WHI, d: 3 }); g.restore() }
   // back up: behind the duck, in the sky
-  hit('And came', X0, 470, fit('And came', 190), f, [214, 217], 291, { big: 1.35 }); hit('back up.', X0, 672, fit('back up.', 214), f, [221, 224], 291, { big: 1.35 });
+  hit('And came', X0, 392, fit('And came', 168), f, [214, 217], 291, { big: 1.35 }); hit('back up.', X0, 556, fit('back up.', 176), f, [221, 224], 291, { big: 1.35 });
   // weird
   if (f >= 309 && f < 354) { const w = (j, i, a) => { const t = f - a; return { r: 16 * Math.sin(t * .23 + j * 1.9) * ramp(f, a, a + 14), dy: 16 * Math.sin(t * .31 + j * 1.3), sx: j === 3 ? -1 : 1 } }; hit('It got', 0, 905, 150, f, [309, 315], 354, { col: WHI, cx: 540, big: 1.6 }); hit('weird.', 0, 1105, 240, f, [321], 354, { col: WHI, cx: 540, big: 2., fn: w }) }
   // the street
-  hit('You showed', X0, 450, fit('You showed', 170), f, [382, 385], 491, { big: 1.15 }); hit('up', X0, 640, 214, f, [394], 491, { big: 1.15 }); hit('anyway.', 0, 1120, fit('anyway.', 250, 840), f, [468], 491, { col: WHI, cx: 540, big: 1.5 });
+  hit('You showed', X0, 450, fit('You showed', 170), f, [382, 385], 491, { big: 1.15 }); hit('up anyway.', X0, 620, fit('up anyway.', 170), f, [394, 466], 491, { big: 1.3 });
   // one word to a picture
   hit('You', 0, 1418, 330, f, [494], 528, { col: WHI, cx: 525, big: 1.3 }); hit('won', 0, 1418, 330, f, [530], 564, { col: WHI, cx: 525, big: 1.3 }); hit('some.', 0, 1418, fit('some.', 330, 850), f, [566], 600, { col: WHI, cx: 525, big: 1.3 });
   // the tree goes by, and one word is another one
