@@ -71,7 +71,7 @@ def takes_(folder, part, seeds):
         p = '%s/%s-%s.wav' % (folder, part, s)
         if os.path.exists(p): x = sf.read(p, dtype='float32', always_2d=True)[0]; x = x[LAG:]; x = x[:N+4*SR]; o.append(np.pad(x, ((0, max(0, N+4*SR-len(x))), (0, 0))))
     return o
-LAG = 0
+LAG = int(.047*SR)                                                                       # the model answers a note about a twentieth of a second late
 def desk(folder, out, seeds=('1',), parts=None, loud=-13.5, only=None):
     R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); n = M.n; t = np.arange(n)/SR*24; dyn = db(np.interp(t, *zip(*DYN))).astype(np.float32)[:, None]; mus = np.zeros((n, 2), np.float32); wet = np.zeros((n, 2), np.float32)
     for part in (parts or PART):
