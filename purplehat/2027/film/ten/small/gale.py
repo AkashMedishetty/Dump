@@ -14,7 +14,7 @@ def H1(x, y, f): return float(height(np.array([x*1.]), np.array([y*1.]), f)[0][0
 class Water:
     fn = None
     """The skin, laid out anew in front of the lens for every frame."""
-    def __init__(s, wide=62.): s.R, s.A, Q = fan(wide=wide); s.o = np_mesh('sea', np.zeros((s.R.size, 3)), Q, haze(water('storm', '#02090C', '#0B4550', '#2E9FA6', .05, scale=2.6), AIR, D, 25., .95), smooth=True); s.a = {k: s.o.data.attributes.new(k, 'FLOAT', 'POINT') for k in ('foam', 'crest')}
+    def __init__(s, wide=62.): s.R, s.A, Q = fan(wide=wide); s.o = np_mesh('sea', np.zeros((s.R.size, 3)), Q, haze(water('storm', '#02090C', '#0B4550', '#2E9FA6', .05, scale=2.6, foam_hex=(.50, .57, .61)), AIR, D, 25., .95), smooth=True); s.a = {k: s.o.data.attributes.new(k, 'FLOAT', 'POINT') for k in ('foam', 'crest')}
     def lay(s, f, loc, head):
         X, Y = loc[0]+s.R*np.cos(head+s.A), loc[1]+s.R*np.sin(head+s.A); H, hz, r = (s.fn or height)(X, Y, f); S = SEA; k = np.clip(1.6-s.R/900., 0, 1); P = np.stack([X+S.look(S.DX, X, Y)*k, Y+S.look(S.DY, X, Y)*k, H], -1); put_at(s.o, P.reshape(-1, 3)); q = np.hypot((X-SHIP[0])/15., (Y-SHIP[1])/22.) if s.fn is None else np.full_like(X, 9.); foam = np.clip((.66-S.look(S.J, X, Y))*1.7, 0, 1)+np.exp(-((r-1.02-.25*(1-up(f)))/.14)**2)*1.2*min(1., up(f)*3)+1.0*np.exp(-(q/.9)**2)*(1-ss(np.full_like(X, f), POP-22, POP-6))
         foam = foam+(s.more(X, Y, f) if s.fn else 0.); s.a['foam'].data.foreach_set('value', np.float32(np.clip(foam, 0, 1.25)).ravel()); s.a['crest'].data.foreach_set('value', np.float32(np.clip(hz*.33+.45, 0, 1)).ravel())
@@ -34,7 +34,10 @@ def rest(f): u = up(f); return Matrix.Translation((*DUCK, -30.-232.*(1-u))) @ Ma
 def duck(FR):
     """The duck, and on its head, like a hat, the galleon that has just gone under."""
     r = empty('duck'); o = list(model('rubber_duck_toy').values())[0]; o.modifiers.clear(); link(o, r); o.location = (0, 0, 0); sb = o.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1; [(wet(m), haze(m, AIR, D, 25., .93)) for m in o.data.materials if m]; V = np.zeros(len(o.data.vertices)*3, np.float32); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3); top = V[V[:, 2].argmax()]; h = empty('hat'); [link(q, h) for q in model('dutch_ship_large_01').values()]; [haze(m, AIR, D*1.15, 25., .93) for q in h.children for m in q.data.materials if m]
-    for f in FR: M = rest(f); r.matrix_world = M @ Matrix.Diagonal((SZ, SZ, SZ, 1)); H = M @ Matrix.Translation(Vector(top)*SZ+Vector((0, 0, -7.))) @ Matrix.Rotation(math.radians(128), 4, 'Z') @ Matrix.Rotation(math.radians(-7), 4, 'X') @ Matrix.Rotation(math.radians(9), 4, 'Y'); h.matrix_world = H @ Matrix.Diagonal((3.1, 3.1, 3.1, 1)); [q.keyframe_insert(k, frame=f) for q in (r, h) for k in ('location', 'rotation_euler', 'scale')]
+    for f in FR:
+        M = rest(f); gone = up(f) < .02
+        for q in [r, h]+list(r.children_recursive)+list(h.children_recursive): q.hide_render = gone; q.keyframe_insert('hide_render', frame=f)
+        r.matrix_world = M @ Matrix.Diagonal((SZ, SZ, SZ, 1)); H = M @ Matrix.Translation(Vector(top)*SZ+Vector((0, -17., -7.))) @ Matrix.Rotation(math.radians(128), 4, 'Z') @ Matrix.Rotation(math.radians(12), 4, 'X') @ Matrix.Rotation(math.radians(-12), 4, 'Y'); h.matrix_world = H @ Matrix.Diagonal((3.3, 3.3, 3.3, 1)); [q.keyframe_insert(k, frame=f) for q in (r, h) for k in ('location', 'rotation_euler', 'scale')]
     return r
 class Splash:
     """The water it throws up: a crown of drops and rags that hangs in the air when time stops."""
@@ -60,8 +63,8 @@ class Rain:
 def flash(f):
     """How bright the sky's own light is: a glimmer, a double stroke on the beat, and the one that stays."""
     v = .13
-    for a, k in ((150, 1.), (154, .55), (POP+1, .55)): v += k*math.exp(-(f-a)/2.1) if f >= a else 0.
-    return v+(1.-.0*(f-FREEZE) if f >= FREEZE else 0.)
+    for a, k in ((150, 1.), (154, .55), (POP+1, .75)): v += k*math.exp(-(f-a)/2.1) if f >= a else 0.
+    return v+(1. if f >= FREEZE else .42 if f >= POP else 0.)
 def lights(FR):
     bg, k = sky(); fl, rm = sun('flash', Vector((.70, .52, -.46)), 1., '#E2F0FF', 3.), sun('rim', Vector((-.80, -.30, -.42)), 1., '#A9D4FF', 5.)
     for q in (fl, rm): q.data.specular_factor = .18
@@ -69,5 +72,5 @@ def lights(FR):
 def eye():
     """Where the duck's two black eyes are, on the toy itself."""
     o = list(model('rubber_duck_toy').values())[0]; X, N, c, _ = grains(o, Matrix.Identity(4), 200000, 1); k = (c.max(1) < .02) & (X[:, 2] > X[:, 2].min()+.55*np.ptp(X[:, 2])); X, N = X[k], N[k]; m = X[:, 0].mean(); return [(X[s].mean(0), N[s].mean(0)/np.linalg.norm(N[s].mean(0))) for s in (X[:, 0] < m, X[:, 0] >= m)]
-def grade(f): return dict(ev=.35, bloom=.14, thr=.9, vig=.26, contrast=1.16, sat=1.10, lilac=.6, deep=3., halo=.04, grain_amt=.022)
+def grade(f): return dict(HARD, ev=.35, contrast=1.26)
 def heading(M): d = M.to_3x3() @ Vector((0, 0, -1)); return math.atan2(d.y, d.x)

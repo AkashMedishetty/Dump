@@ -7,5 +7,5 @@ class Sea:
         if s.T == t: return s
         s.T = t; H = (s.h0*np.exp(1j*s.w*t)+np.conj(np.roll(np.roll(s.h0[::-1, ::-1], 1, 0), 1, 1))*np.exp(-1j*s.w*t))*s.k0; F = lambda q: np.float32(np.fft.ifft2(q).real); a = s.amp*s.chop; s.Z = F(H); s.DX, s.DY = F(1j*s.KX/s.K*H)*a, F(1j*s.KY/s.K*H)*a; xx, yy, xy = F(-s.KX*s.KX/s.K*H)*a, F(-s.KY*s.KY/s.K*H)*a, F(-s.KX*s.KY/s.K*H)*a; s.J = (1-xx)*(1-yy)-xy*xy; return s
     def look(s, A, x, y): n = s.n; u, v = (x/s.L % 1)*n, (y/s.L % 1)*n; i, j = np.floor(u).astype(np.int32), np.floor(v).astype(np.int32); a, b = u-i, v-j; i, j = i % n, j % n; i1, j1 = (i+1) % n, (j+1) % n; return (A[i, j]*(1-a)+A[i1, j]*a)*(1-b)+(A[i, j1]*(1-a)+A[i1, j1]*a)*b
-def fan(nr=1050, na=760, r0=1.0, r1=3400., wide=62.):
+def fan(nr=1050, na=760, r0=.35, r1=3400., wide=62.):
     r = r0*(r1/r0)**(np.linspace(0, 1, nr)); a = np.radians(np.linspace(-wide, wide, na)); R, A = np.meshgrid(r, a, indexing='ij'); q = np.arange(nr*na).reshape(nr, na); return R, A, np.stack([q[:-1, :-1], q[:-1, 1:], q[1:, 1:], q[1:, :-1]], -1).reshape(-1, 4)

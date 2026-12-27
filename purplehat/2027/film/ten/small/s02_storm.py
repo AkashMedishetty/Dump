@@ -19,4 +19,4 @@ def build(F):
     n = 26000; q0 = g0.random((n, 6)); sp = cloud('spray', np.zeros((n, 3)), np.full(n, .02), np.full((n, 3), .85), None, .5); pa, ra = sp.data.attributes['position'], sp.data.attributes['radius']
     def each(f):
         M = cam.matrix_world; w.lay(f, M.translation, heading(M)); rn.lay(f, M.translation, M.to_3x3() @ Vector((1, 0, 0))); t = f/24.; a = (q0[:, 0]+t*(.5+.5*q0[:, 1])) % 1.; m = n//2; X = np.empty((n, 3)); x = (q0[:m, 2]-.5)*150; yc = crest(f)+5.*np.sin(x*.043+.8)+2.2*np.sin(x*.117+f*.01); X[:m] = np.stack([x+a[:m]*5, yc-1-a[:m]*13-(q0[:m, 3])*2, wall(x, yc, f)[0]+.4+7*a[:m]*(1-a[:m])*q0[:m, 4]+a[:m]*1.2], 1); sx, sy = keel(f); b = a[m:]; an = (q0[m:, 2]-.5)*2.6; v = 4+13*q0[m:, 3]; X[m:] = np.stack([sx+4.2+np.sin(an)*b*v+(q0[m:, 5]-.5)*3, sy-17-np.cos(an)*b*v*.8, Hw(sx+4, sy-17, f)+1+b*(6+15*q0[m:, 4])*(1-b)*1.7], 1); pa.data.foreach_set('vector', np.float32(X).ravel()); ra.data.foreach_set('value', np.float32((.018+.075*q0[:, 5]**4)*(1-.6*a)*(1.+.02*0))); sp.data.update_tag()
-    return each, lambda f: dict(grade(f), ev=.95)
+    return each, lambda f: dict(grade(f), ev=1.0)

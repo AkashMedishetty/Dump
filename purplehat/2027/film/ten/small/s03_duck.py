@@ -1,6 +1,6 @@
 """180-300. The ship has gone under. Foam closes over it, bubbles, silence. Then a rubber duck as big as a mountain shoots out of the sea, with the galleon on its head like a hat. Lightning, and time stops: drops and rain hang in the air, and the lens flies once all the way round. Then into its black eye."""
 from ten.small.gale import *
-A = A3; C0 = np.array([12., 262., 62.]); ORB = (FREEZE+2, FREEZE+63)
+A = A3; HERO = lambda n: n.startswith(('sea', 'rubber_duck', 'dutch_ship', 'splash')); C0 = np.array([12., 262., 62.]); ORB = (FREEZE+2, FREEZE+63)
 def pose(f, E=[None]):
     if E[0] is None:
         e = eye(); r = rest(FREEZE) @ Matrix.Scale(SZ, 4); W = [(r @ Vector(p), (r.to_3x3() @ Vector(n)).normalized()) for p, n in e]; E[0] = max(W, key=lambda q: -q[1].y*1.+.3*q[1].x)

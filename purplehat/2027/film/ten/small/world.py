@@ -9,7 +9,7 @@ smooth01 = lambda x, a, b: (lambda t: t*t*(3-2*t))(np.clip((np.asarray(x, float)
 def np_mesh(name, V, Q, mats, uv=None, smooth=False, mi=None, col=None):
     """Quads (n, 4) or triangles (n, 3) straight from arrays."""
     V = np.asarray(V, np.float32); Q = np.asarray(Q, np.int32); me = bpy.data.meshes.new(name); k = Q.shape[1]; me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel()); me.loops.add(Q.size); me.loops.foreach_set('vertex_index', Q.ravel()); me.polygons.add(len(Q)); me.polygons.foreach_set('loop_start', np.arange(0, Q.size, k, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.full(len(Q), smooth))
-    for m in (mats if isinstance(mats, (list, tuple)) else [mats]): me.materials.append(m)
+    for m in (mats if isinstance(mats, (list, tuple)) else [mats] if mats is not None else []): me.materials.append(m)
     if mi is not None: me.polygons.foreach_set('material_index', np.asarray(mi, np.int32))
     if uv is not None: u = me.uv_layers.new(name='uv'); u.data.foreach_set('uv', np.asarray(uv, np.float32).ravel())
     if col is not None: a = me.attributes.new('tint', 'FLOAT', 'FACE'); a.data.foreach_set('value', np.asarray(col, np.float32))
@@ -145,3 +145,23 @@ def pane(m, tint='#EAF2FF', rough=.02):
     """Glass that costs nothing: seen through, with the reflections of real glass."""
     nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; o = N('ShaderNodeOutputMaterial'); a, b, x, f = N('ShaderNodeBsdfTransparent'), N('ShaderNodeBsdfGlossy'), N('ShaderNodeMixShader'), N('ShaderNodeFresnel'); a.inputs[0].default_value = (*lin(tint), 1); b.inputs['Roughness'].default_value = rough; f.inputs[0].default_value = 1.45; K(f.outputs[0], x.inputs[0]); K(a.outputs[0], x.inputs[1]); K(b.outputs[0], x.inputs[2]); K(x.outputs[0], o.inputs[0]); return m
 def fast(cam, f): bpy.context.scene.frame_set(f); return cam.matrix_world.copy()
+
+def facing(u, azimuth, res=None):
+    """How far a sky has to be turned so that its column u (0 to 1 from the left) stands at this azimuth (degrees, 0 = +x, 90 = +y)."""
+    return 180-360*u-azimuth
+HARD = dict(ev=0., bloom=.018, thr=2.2, halo=0., vig=.12, contrast=1.24, sat=1.05, lilac=0, deep=5., ink=.010, grain_amt=.013, ca=.15)
+def crisp(A, k=.38, clarity=.14):
+    """The opposite of a dreamy lens: edges and local contrast a little stronger, worked out on the light itself."""
+    import cv2; h = A.shape[0]/1920.; L = np.log(np.maximum(A.max(2), 1e-4)).astype(np.float32); d = k*np.clip(L-cv2.GaussianBlur(L, (0, 0), max(.6, 1.15*h)), -.5, .5)+clarity*np.clip(L-cv2.GaussianBlur(L, (0, 0), 22*h), -1., 1.); return A*np.exp(d)[..., None]
+
+def bake_all():
+    """Every modifier worked out once and for all: as live ones they are worked out again for every picture."""
+    dg = bpy.context.evaluated_depsgraph_get(); done = {}
+    for o in list(bpy.data.objects):
+        if o.type != 'MESH' or not len(o.modifiers): continue
+        k = (o.data.name, tuple((m.type, getattr(m, 'levels', 0), getattr(m, 'thickness', 0), getattr(m, 'split_angle', 0)) for m in o.modifiers))
+        if k not in done: done[k] = bpy.data.meshes.new_from_object(o.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        o.modifiers.clear(); o.data = done[k]
+def salt(size=3.2, lo=.12, hi=.50):
+    """White cracked salt: the cracks of the photographed mud, without its colour."""
+    m = pbr('salt', 'mud_cracked_dry_03', '4k', size, 1.0); nt, b, N, K = nodes_of(m); s = b.inputs['Base Color'].links[0].from_socket; g, r, x = N('ShaderNodeRGBToBW'), N('ShaderNodeMapRange'), N('ShaderNodeMix'); x.data_type = 'RGBA'; K(s, g.inputs[0]); K(g.outputs[0], r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value = .12, .55; K(r.outputs[0], x.inputs['Factor']); x.inputs[6].default_value = (lo*.96, lo*.98, lo*1.04, 1); x.inputs[7].default_value = (hi*.985, hi, hi*1.02, 1); K(x.outputs[2], b.inputs['Base Color']); return m
