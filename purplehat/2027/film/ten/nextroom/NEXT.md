@@ -17,3 +17,18 @@ Settled in the second round: the quilt (printed cotton, no moire: weaves end whe
 - Glass objects that hold something: switch their shadow off, or the tea inside is black.
 - Flashes: `tools/flicker.py` on all frames, at most 3 in a second.
 - Python on Windows cannot always join Indian or Arabic letters: whatever has such letters is painted here and kept in `painted/`.
+
+## Credits (for the post and for anyone who asks)
+
+| What | From | Licence |
+|---|---|---|
+| Music, half of the players | Magenta RealTime 2 (Google), our notes in `score.py` | weights CC BY 4.0: name it |
+| Music, the other half; drums | VSCO-2-CE and VCSL by Versilian Studios | CC0 |
+| Noises | VCSL, Kenney, Sonic Pi samples | CC0 |
+| 170,055 towns | GeoNames, through cities.json | CC BY 4.0: name it |
+| Land outlines | Natural Earth | public domain |
+| How bright a place is at night | NASA | public domain |
+| Letters | Anek (Ek Type), Noto (Google) | SIL OFL |
+| Pictures of Poly Haven | none in this film; every surface is made in code | |
+
+Captions, cover, alt text and time of posting: `POST.md`.
