@@ -59,10 +59,19 @@ def answering(text):
         k = w[:max(0, n)]; n -= len(w); y = 1480+150+i*190; d.text((96, y), k, fill=INK, font=f, anchor='lm'); x = 96+d.textlength(k, font=f)
         if n < 0 or i == 2: break
     d.rounded_rectangle((x+10, y-84, x+24, y+76), 7, fill=BLUE); d.ellipse((880, 2060, 1012, 2192), fill=BLUE); d.polygon([(920, 2096), (984, 2126), (920, 2156), (932, 2126)], fill='#FFFFFF'); return im
+# ------------------------------------------------------------------ five other telephones, shot 04
+THEIRS = (('అమ్మ', ('నూతన సంవత్సర', 'శుభాకాంక్షలు', 'అమ్మా'), 'anek-telugu'), ('അമ്മ', ('പുതുവത്സര', 'ആശംസകൾ', 'അമ്മേ'), 'anek-malayalam'), ('माँ', ('नया साल', 'मुबारक', 'माँ'), 'anek-devanagari'), ('ਮਾਂ', ('ਨਵਾਂ ਸਾਲ', 'ਮੁਬਾਰਕ', 'ਮਾਂ'), 'anek-gurmukhi'), ('মা', ('নতুন বছরের', 'শুভেচ্ছা', 'মা'), 'anek-bangla'))
+def script(name, size, w=650):
+    f = ImageFont.truetype('/opt/phe/ttf/greet/%s.ttf' % name, int(size), layout_engine=ImageFont.Layout.RAQM); ax = f.get_variation_axes(); f.set_variation_by_axes([w if 'eight' in str(a['name']) else 100 for a in ax]); return f
+def theirs(i):
+    """Somebody else's telephone at midnight: the same words to the same person, in another language."""
+    who, L, n = THEIRS[i]; im = Image.new('RGB', (W, H), '#0A1024'); d = ImageDraw.Draw(im); bar(d, '12:00', '#EAF0FF'); d.line((70, 196, 48, 218, 70, 240), fill='#7FA9FF', width=8, joint='curve'); d.ellipse((108, 172, 200, 264), fill='#27407F'); d.text((232, 222), who, fill='#EAF0FF', font=script(n, 66), anchor='lm'); d.line((0, 296, W, 296), fill='#1B2650', width=3); z = 176; f = script(n, z, 750)
+    while max(d.textlength(w, font=f) for w in L) > 840: z -= 4; f = script(n, z, 750)
+    q = max(d.textlength(w, font=f) for w in L); y0, lh = 720, 236; d.rounded_rectangle((W-48-q-130, y0, W-48, y0+lh*3+110), 100, fill='#2563EB'); [d.text((W-48-q-65, y0+165+k*lh), w, fill='#FFFFFF', font=f, anchor='lm') for k, w in enumerate(L)]; d.text((W-70, y0+lh*3+160), '12:00', fill='#8FA3DA', font=F('Medium', 50), anchor='rm'); d.rounded_rectangle((44, 2060, 880, 2192), 66, fill='#16204A', outline='#2B3A78', width=3); d.ellipse((900, 2060, 1032, 2192), fill='#2F6BFF'); d.polygon([(940, 2096), (1004, 2126), (940, 2156), (952, 2126)], fill='#FFFFFF'); return im
 def main(force=False):
     os.makedirs(CACHE, exist_ok=True)
     S = {}; [S.setdefault(shot(t), t) for t in range(54)]
     A = {}; [A.setdefault(hers_name(f), hers_state(f)) for f in range(528, 648)]
-    for n, fn in (*((n, lambda t=t: yours(t)) for n, t in S.items()), *((n, lambda k=k: answering(k)) for n, k in A.items() if k not in ('dark', 'read', 'sent')), ('hers', lambda: hers()), ('heard', heard), ('hers-reply', reply), ('hers-dark', lambda: Image.new('RGB', (W, H), '#04060C'))):
+    for n, fn in (*((n, lambda t=t: yours(t)) for n, t in S.items()), *((n, lambda k=k: answering(k)) for n, k in A.items() if k not in ('dark', 'read', 'sent')), ('hers', lambda: hers()), *(('theirs-%d' % i, lambda i=i: theirs(i)) for i in range(5)), ('heard', heard), ('hers-reply', reply), ('hers-dark', lambda: Image.new('RGB', (W, H), '#04060C'))):
         if force or not os.path.exists(CACHE+n+'.png'): fn().save(CACHE+n+'.png')
 if __name__ == '__main__': main(True)
