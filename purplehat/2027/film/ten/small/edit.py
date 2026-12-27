@@ -1,0 +1,6 @@
+"""The film "It starts small.": a butterfly flaps once, and a whole year falls out of it, with every genre a year has. 24 fps, 120 beats a minute (a beat is 12 frames)."""
+BEAT, BAR, END = 12, 48, 1080
+CUTS = (('s01_wing', 0, 120), ('s02_storm', 120, 180), ('s03_duck', 180, 300), ('s04_fall', 300, 360), ('s05_work', 360, 468), ('s06_best', 468, 564), ('s07_love', 564, 624), ('s08_loss', 624, 672), ('s09_panic', 672, 732), ('s10_snap', 732, 792), ('s11_hole', 792, 876), ('s12_black', 876, 936), ('s13_bang', 936, 996), ('s14_end', 996, 1080))
+SET = {}; HITS = ((110, .3), (122, 1.2), (150, .8), (170, .6), (210, 1.3), (301, .8), (360, .5), (468, .6), (625, .2), (716, .7), (733, .6), (936, 1.5)); CALM = ((0, 106), (182, 206), (232, 296), (564, 710), (876, 935), (956, 1080)); STILL = (); LOOK = dict(clean=0.); INK = {}
+FLAP, POP, FREEZE, BANG = 108, 208, 228, 936
+SAY = ((14, 104, 'This is how 2026 ends.'), (132, 178, 'You fought.'), (182, 206, 'You went under.'), (222, 290, 'And came back up.'), (312, 358, 'It got weird.'), (372, 460, 'You showed up anyway.'), (474, 560, 'You won some.'), (572, 622, 'You loved someone.'), (632, 670, 'You lost someone.'), (680, 728, 'You panicked.'), (738, 790, 'And you made it through all of it.'), (888, 932, 'Not alone.'), (1000, 1034, 'Get together.'), (1040, 1080, 'We compose experiences.'))
