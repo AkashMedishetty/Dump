@@ -1,6 +1,6 @@
 """228-276. Under the sea. Our light runs in the cable on the ground, the jellyfish close on the beat; the light jumps into one of them, and it shoots up like a rocket."""
 from ten.nextroom.deep import *
-A5 = START['n05_deep']; BOUNCES = (6, 3); JUMP = 25.
+A5 = START['n05_deep']; BOUNCES = (6, 3); JUMP = 25.; LOST = 42.5
 def on_beat(t, ph=0.): u = ((t+ph) % 12)/12.; return float(math.sin(min(u*3.2, 1)*math.pi/2)**2*(1-smooth(ramp(u, .3, .95))))
 def runs(f): t = f-A5; return 60.+16.*t
 Y5 = 60.+16.*JUMP
@@ -9,9 +9,9 @@ def hero(f):
 def shut(f): t = f-A5; return on_beat(t) if t < JUMP-1 else mix(.0, 1., smooth(ramp(t, JUMP, JUMP+3))) if t < JUMP+3 else 1.-.55*smooth(ramp(t, JUMP+3, JUMP+8))+.45*on_beat(t*3.)
 _e = path_ = None
 def eye(f):
-    """The lens: low over the cable, then it stops and looks up after the one that leaves, and is drawn up with it."""
-    t = f-A5; y = np.interp(t, (-3, 0, 10, 20, 27, 34, 51), (-60, -20, 120, 250, 318, 350, 365)); x = float(course(y))+24.*(1-ramp(t, 12, 26)); hz = hero(f)[2]; z = 34.+8*ramp(t, 8, 24)+max(0., (hz-150.))*smooth(ramp(t, 32, 44)); return np.array([x, y, z])
-def look_(f): t = f-A5; h = hero(f); a = np.array([float(course(eye(f)[1]+150)), eye(f)[1]+150, 26.]); u = smooth(ramp(t, 9, 23)); return a+(h+np.array([0, 0, -10.])-a)*u
+    """The lens: low over the cable, then it stops, looks up after the one that leaves and is drawn up with it, until it is too fast: it leaves the picture at the top, and in shot 06 comes in at the bottom."""
+    t = f-A5; y = np.interp(t, (-3, 0, 10, 20, 27, 34, 51), (-60, -20, 120, 250, 318, 350, 365)); x = float(course(y))+24.*(1-ramp(t, 12, 26)); hz = hero(min(f, A5+LOST))[2]; z = 34.+8*ramp(t, 8, 24)+max(0., (hz-150.))*smooth(ramp(t, 32, 42))+9.*max(0., t-LOST); return np.array([x, y, z])
+def look_(f): t = f-A5; h = hero(min(f, A5+LOST)); h = h-np.array([0., 0., .9*max(0., t-LOST)**1.7]); a = np.array([float(course(eye(f)[1]+150)), eye(f)[1]+150, 26.]); u = smooth(ramp(t, 9, 23)); return a+(h+np.array([0, 0, -10.])-a)*u
 def build(F):
     FR = list(F); T_ = lambda f: f-A5; cam = begin(24); world('#0A1A44', '#010208', .10); crisp(); sand(); cable(FR, lambda f: runs(f) if T_(f) < JUMP else Y5+18.*(T_(f)-JUMP)*0); jelly(FR, 'hero', 21., hero, shut, '#D6E4FF', 2, 5.2, lambda f: (.30*(1-smooth(ramp(T_(f), JUMP, JUMP+7))), .10*(1-smooth(ramp(T_(f), JUMP, JUMP+7)))))
     for i, (x, y, z, R, ph) in enumerate(((-96, 250, 92, 23, 0), (88, 330, 118, 30, 0), (-60, 560, 150, 40, 0), (150, 640, 170, 46, 0), (-190, 480, 190, 34, 0), (30, 820, 210, 52, 0), (-20, 60, 96, 13, 0), (-150, 880, 372, 40, 0), (70, 1010, 430, 46, 0), (-10, 760, 330, 24, 0))): jelly(FR, 'j%d' % i, R, lambda f, x=x, y=y, z=z, i=i: np.array([x+4*math.sin(T_(f)*.05+i), y, z+7.*on_beat(T_(f)-3)+.25*T_(f)]), lambda f, ph=ph: on_beat(T_(f), ph), ('#BFD4FF', '#A9C6FF', '#CFDDFF')[i % 3], 5+i, 4.4, (.34+.16*math.sin(i*2.3), .14*math.cos(i*1.7)))

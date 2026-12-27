@@ -325,9 +325,11 @@ def night(FR, k=lambda f: 1., flash=lambda f: 0., gold=lambda f: 0.):
     a = area('sky', (-W2-26, -102, 175), (40, -190, 30), 150, 1, '#A6BDFF', 124); bake_value(a.data, 'energy', FR, [float(130000*k(f)) for f in FR]); a.visible_camera = False; O = [a]
     for n, d, hex_, p, fn in (('moon', (214, -108, -162), '#C3D3FF', 4.6, k), ('blue', (300, 236, -96), '#6E9BFF', 9., flash), ('gold', (330, 205, -120), '#FFC06C', 8., gold)): l = sun(n, Vector(d).normalized(), 1., hex_, .45); bake_value(l.data, 'energy', FR, [float(p*fn(f)) for f in FR]); O.append(l)
     return O
-def under_door(k=1.):
-    """The line of warm light under the door. She has been there all the time."""
-    x0, x1 = DOOR; m = emission('f-gaplight', '#FFB45E', 7.*k); mesh_obj('line', [(x0+1.5, -2.4, .1), (x1-1.5, -2.4, .1), (x1-1.5, -2.4, 1.35), (x0+1.5, -2.4, 1.35)], [(0, 1, 2, 3)], m, False); a = area('spill', ((x0+x1)/2, -2.6, 1.1), ((x0+x1)/2, -60, -1.), x1-x0-4, 60000*k, '#FFC07A', 1.0); a.visible_camera = False; return a
+def under_door(k=1., FR=None, fn=None):
+    """The line of warm light under the door. She has been there all the time. fn(f): how bright, when the door opens and it is no longer a line."""
+    x0, x1 = DOOR; m = emission('f-gaplight', '#FFB45E', 7.*k); mesh_obj('line', [(x0+1.5, -2.4, .1), (x1-1.5, -2.4, .1), (x1-1.5, -2.4, 1.35), (x0+1.5, -2.4, 1.35)], [(0, 1, 2, 3)], m, False); a = area('spill', ((x0+x1)/2, -2.6, 1.1), ((x0+x1)/2, -60, -1.), x1-x0-4, 60000*k, '#FFC07A', 1.0); a.visible_camera = False
+    if fn: e = next(q for q in m.node_tree.nodes if q.type in ('EMISSION', 'BSDF_PRINCIPLED')).inputs; e = e['Strength'] if 'Strength' in e else e['Emission Strength']; v = float(e.default_value); bake_value(m.node_tree, e.path_from_id('default_value'), FR, [v*fn(f) for f in FR]); dim(a, FR, fn)
+    return a
 def outside(FR, T_, go=lambda f: 1.):
     """What is behind the window: a town far away, out of focus, and other people's fireworks over it."""
     g = np.random.default_rng(14); sk = mesh_obj('sky', [(-900, -40, 90), (-900, 660, 90), (-900, 660, 900), (-900, -40, 900)], [(0, 1, 2, 3)], glow('f-sky', '#0C1C4A', FR, lambda f: .55*go(f)), False); sk.visible_shadow = False                                                     # the moon and the fireworks stand behind it
