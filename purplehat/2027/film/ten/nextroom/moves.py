@@ -22,11 +22,11 @@ def lying():
 def on_glass(px, py):
     """A pixel of the telephone's picture (1080 x 2340) as a point of the room."""
     return (yours()@np.array([(px-540)/PH['px'], (1170-py)/PH['px'], PH['t'], 1.]))[:3]
-BTN = on_glass(966, 2126); TXT = on_glass(500, 2080)
-_c1 = path(((-3, (19.0, .6, 1.2, 34.)), (0, (19.0, .6, 1.2, 34.)), (10, (19.6, .9, 1.6, 34.)), (22, (25., 2.5, 4.5, 30.)), (33, (33., 4.0, 9.0, 26.)), (54, (38., 5.0, 10.0, 25.))))
+BUTTON = (966, 1446); BTN = on_glass(*BUTTON); FULL = on_glass(540, 1372)             # the Send button; what the first picture looks at: its frame is filled by the telephone's glass
+_c1 = path(((-3, (11.45, 0., 0., 34.)), (0, (11.45, 0., 0., 34.)), (15, (11.9, .1, .1, 34.)), (24, (23.5, 2.2, 4.0, 29.5)), (33, (34., 4.0, 9.0, 26.)), (54, (38.5, 5.0, 10.0, 25.))))
 def bed(t):
-    """Where the lens is in shot 01: distance, height above the point it looks at, where it looks, mm."""
-    d, up, side, lens = (float(v) for v in _c1(t)); a = np.radians(LEAN); n = np.r_[FACE*np.cos(a*.75), np.sin(a*.75)]; u = smooth(ramp(t, 8, 33)); at = TXT*(1-u)+(on_glass(540, 1180)+np.array([-3., 6., 5.5]))*u; return at+n*d+np.array([side*.5, side*.3, up*.6]), at, lens
+    """Where the lens is in shot 01: distance, height above the point it looks at, where it looks, mm. First nothing but the glass, as if it were the telephone in your own hand; then the room."""
+    d, up, side, lens = (float(v) for v in _c1(t)); u = smooth(ramp(t, 13, 33)); a = np.radians(LEAN)*(1-.25*u); n = np.r_[FACE*np.cos(a), np.sin(a)]; at = FULL*(1-u)+(on_glass(540, 1180)+np.array([-3., 6., 5.5]))*u; return at+n*d+np.array([side*.5, side*.3, up*.6]), at, lens
 def look(loc, at, up=(0, 0, 1.)): b = np.asarray(loc)-np.asarray(at); b = b/np.linalg.norm(b); r = np.cross(up, b); r /= np.linalg.norm(r); return np.stack([r, np.cross(b, r), b])
 def seen_from(loc, at, lens, P, w, h, up=(0, 0, 1.)): q = look(loc, at, up)@(np.asarray(P, float)-loc); f = lens/36*h; return w/2+f*q[0]/-q[2], h/2-f*q[1]/-q[2]
 def button(t, w, h): l, a, m = bed(t); return seen_from(l, a, m, BTN, w, h)

@@ -88,9 +88,10 @@ def ground(e, k=1., dawn=None, step=2, cl=.35):
     """The dark earth itself: land a little lighter than the sea, the air thicker towards the edge."""
     hit, N, cs, p, d = ball(e, step); la = np.arcsin(np.clip(N[..., 2], -1, 1)); lo = np.arctan2(N[..., 1], N[..., 0]); L = land(); h, w = L.shape; m = cv2.remap(L, ((lo/np.pi+1)/2*w-.5).astype(np.float32), ((.5-la/np.pi)*h-.5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP)
     sea, soil = lin('#050B1C'), lin('#0E1A33'); A = (sea+(soil-sea)*m[..., None])*(.55+.45*np.clip(cs, 0, 1))[..., None]; air = np.exp(-np.clip(cs, 0, 1)/.16)[..., None]; A = A+SKY*air*.10; A = A+(lin('#16264A')*.62*clouds(N)[..., None]*cl*np.clip(cs*1.6+.12, 0, 1)[..., None]*hit[..., None] if cl else 0); A = np.where(hit[..., None], A*k, 0).astype(np.float32); return A, hit, cs, p, N, d
-def halo(p, hit, cs, k=1., thin=.013, wide=.055):
+THIN = .010
+def halo(p, hit, cs, k=1., thin=THIN, wide=.045):
     """The thin blue line of air round the earth: brightest just above the edge, gone after a few hundredths of the radius."""
-    o = np.maximum(p-1, 0); a = np.where(hit, .75*np.exp(-np.clip(cs, 0, 1)/.13), .75*np.exp(-o/thin)+.13*np.exp(-o/wide)).astype(np.float32)[..., None]; core = np.where(hit, np.exp(-np.clip(cs, 0, 1)/.05), np.exp(-o/(thin*.45))).astype(np.float32)[..., None]; return k*(a*lin('#2A63F0')*.62+core*lin('#9CC2FF')*.20)
+    o = np.maximum(p-1, 0); a = np.where(hit, .75*np.exp(-np.clip(cs, 0, 1)/.13), .80*np.exp(-o/thin)+.045*np.exp(-o/wide)).astype(np.float32)[..., None]; core = np.where(hit, np.exp(-np.clip(cs, 0, 1)/.05), np.exp(-o/(thin*.45))).astype(np.float32)[..., None]; return k*(a*lin('#2A63F0')*.62+core*lin('#9CC2FF')*.24)
 # ------------------------------------------------------------------ stars that are something else
 LENS8, D8 = 50., 54.5                                                                     # the lens over the counter at frame 456, and how far above the stone it is: then the roti has the size of the earth
 RO, PXCM = 7.45, 48.9                                                                     # the roti's radius in cm; pixels (of 1080) on one cm of the counter when the earth is seen whole

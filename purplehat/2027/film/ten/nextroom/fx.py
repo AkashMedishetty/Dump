@@ -45,20 +45,20 @@ def eye6(t, w, h):
     """The lens drifts round the hanging sparks, so that one sees they are a ball."""
     u = smooth(ramp(t, 12, 74)); D = mix(3.3, 2.36, smooth(ramp(t, 8, 16))) if t < 16 else mix(2.36+.12*ramp(t, 16, 44), HOME['D'], smooth(ramp(t, 40, 76))); return Eye(unit(HOME['lat']-13*(1-u), HOME['lon']-46*(1-u))*D, (0, 0, 0), (0, 0, 1), HOME['lens'], w, h, 5*(1-u))
 def burst(t, w, h):
-    q = w/1080; T = towns(); e, e0 = eye6(t+.25, w, h), eye6(t-.25, w, h); tau = t-14; body = smooth(ramp(t, 54, 70)); hy = (1010+560*out3(ramp(t, 0, 14))+640*smooth(ramp(t, 40, 66)))*q; S = np.zeros((h, w, 3), np.float32); sky(S, e, .85*smooth(ramp(t, 0, 10))+.15); dy = int(round((hy-1570*q)*min(1, t < 14)))
+    q = w/1080; T = towns(); e, e0 = eye6(t+.15, w, h), eye6(t-.15, w, h); tau = t-14; body = smooth(ramp(t, 54, 70)); hy = (1010+560*out3(ramp(t, 0, 14))+640*smooth(ramp(t, 40, 66)))*q; S = np.zeros((h, w, 3), np.float32); sky(S, e, .85*smooth(ramp(t, 0, 10))+.15); dy = int(round((hy-1570*q)*min(1, t < 14)))
     if dy: S = np.roll(S, dy, 0); S[:max(0, dy)] = 0
     A = np.zeros((h, w, 3), np.float32)
     if t < 15:                                                                              # what climbs: a head, and glitter that stays behind
         up_, g = e.R[1], np.random.default_rng(8); n = 9000; b = g.random(n)*15-1; pos = lambda s: -1.95*(1-np.clip(s/14., 0, 1)**.62); alive = np.clip(1-(t-b)/7., 0, 1)*(b < t); P = up_*(pos(b))[:, None]+g.normal(size=(n, 3))*(.004+.0065*np.maximum(t-b, 0)**.75)[:, None]-up_*(.0035*np.maximum(t-b, 0)**1.6)[:, None]; m = alive > 0; x, y, _ = e.see(P[m]); dots(A, x, y, .8*q, (GOLD+(HOT-GOLD)*g.random(m.sum())[:, None]**2)*(alive[m]**1.6*E_*3.2*q*q*g.random(m.sum()))[:, None])
         x1, y1, _ = e.see((up_*pos(np.array([t+.25])))[None, 0] if False else np.array([up_*pos(np.array(t+.25))])); x0, y0, _ = e.see(np.array([up_*pos(np.array(t-.6))])); lines(A, x0, y0, x1, y1, 4.*q, ICE[None]*16000*q*q)
     if tau > 0:
-        D, v, b, inner, off, lit, c = shell(); P1, P0 = where(t+.25, 0), where(t-.25-1.1*(1-ramp(tau, 0, 9)), 0); u = morph(t); x, y, z = e.see(P1); x0, y0, _ = e0.see(P0); r = np.linalg.norm(P1, axis=1); hot = np.exp(-tau/4.5)
+        D, v, b, inner, off, lit, c = shell(); P1, P0 = where(t+.15, 0), where(t-.15-1.1*(1-ramp(tau, 0, 9)), 0); u = morph(t); x, y, z = e.see(P1); x0, y0, _ = e0.see(P0); r = np.linalg.norm(P1, axis=1); hot = np.exp(-tau/4.5)
         tw = .45+1.1*np.maximum(0, np.sin(t*(.35+.5*T['r'])+T['r2']*40))**3; few = np.where(lit < .5, 1., .22); F = few*(1.3-.95*b)*tw*(1+4*hot)*np.where(inner, .8, 1.05); F = np.where(b < .035, F*6., F)          # the tail glitters, the head shines
         Cf = np.where(inner[:, None], BLUE*2.9+(ICE-BLUE)*(b[:, None] < .05), GOLD*1.15+(HOT-GOLD)*(np.exp(-b*9)*.8)[:, None])+HOT*2.2*hot
         v_ = e.C-P1; vis = (P1*v_).sum(1)/np.linalg.norm(v_, axis=1); front = np.clip(vis/.30, 0, 1); hid = np.where(vis > 0, 1., 1-body); Ft = T['w']**2*(.30+1.9*T['r2']**4)*(front*body+(1-body)*.6); Ct = GOLD+(WHITE-GOLD)*(T['r']**3)[:, None]
         k = u[:, None]; C = (Cf*(F*(1-.25*body))[:, None]*(1-k)+Ct*Ft[:, None]*k)*(hid*E_*q*q)[:, None]*(1+.9*np.sin(np.pi*u))[:, None]; s = (.72*(1-u)+.60*u)*q*np.clip(2.9/np.maximum(z, .3), .7, 1.5); lines(A, x0, y0, x, y, s, C)
-        if tau < 7: X, Y = np.meshgrid(np.arange(w, dtype=np.float32)-w/2, np.arange(h, dtype=np.float32)-h/2); A += HOT*(np.exp(-np.sqrt(X*X+Y*Y)/(110*q*(1+tau*.4)))*2.2*np.exp(-tau/1.6))[..., None]
-    A = glow(A, .34, ((3, .5), (14, .32), (70, .18)))
+        if tau < 7: X, Y = np.meshgrid(np.arange(w, dtype=np.float32)-w/2, np.arange(h, dtype=np.float32)-h/2); A += HOT*(np.exp(-np.sqrt(X*X+Y*Y)/(60*q*(1+tau*.4)))*2.0*np.exp(-tau/1.4))[..., None]
+    A = glow(A*1.12, .10, ((2.5, .75), (9, .25)))
     if body > 0: G, hit, cs, p, N, d = ground(e, 1.); H_ = halo(p, hit, cs); m = up(hit.astype(np.float32), w, h).clip(0, 1)[..., None]; A = A+S*(1-m*body)+up(np.float32(G+H_*smooth(ramp(t, 58, 78))), w, h)*body
     else: A = A+S
     if hy < h: A = sea(A, hy, t, 70*smooth(ramp(t, 6, 15)))
@@ -107,7 +107,7 @@ def beam(A, x, y, r, C):
     h, w = A.shape[:2]; R = int(r*7); x0, x1, y0, y1 = max(0, int(x)-R), min(w, int(x)+R+1), max(0, int(y)-R), min(h, int(y)+R+1)
     if x0 < x1 and y0 < y1: X, Y = np.meshgrid(np.arange(x0, x1)+.5-x, np.arange(y0, y1)+.5-y); d = np.hypot(X, Y)/r; A[y0:y1, x0:x1] += (np.exp(-d)*np.clip(1-d/7, 0, 1)**2)[..., None].astype(np.float32)*C
 def around(t, w, h):
-    q = w/1080; T = towns(); e, e0 = eye7(t+.22, w, h), eye7(t-.22, w, h); k = smooth(ramp(t, 1, 13))*(1-smooth(ramp(t, 68, 82))); A = np.zeros((h, w, 3), np.float32); a = t-born(); s = gait(t)
+    q = w/1080; T = towns(); e, e0 = eye7(t+.15, w, h), eye7(t-.15, w, h); k = smooth(ramp(t, 1, 13))*(1-smooth(ramp(t, 68, 82))); A = np.zeros((h, w, 3), np.float32); a = t-born(); s = gait(t)
     lit = np.where(a > 0, .60+.8*np.exp(-np.maximum(a, 0)/4.), 0.); lit = mix(np.ones_like(lit), lit, smooth(ramp(t, 0, 7))*(1-smooth(ramp(t, 70, 81)))); m, x, y, z = towns_light(A, e, e0, 1., lit, extra=mix(1., .62, k))
     near = np.where(m)[0]; near = near[z[near] < 1.0]
     if len(near) and k > .05:                                                               # a town that is near is a handful of lights
@@ -115,7 +115,7 @@ def around(t, w, h):
     c = places(); c = c[(a[c] > 0) & (a[c] < 16) & (z[c] < 1.5) & (z[c] > .05) & ((T['T'][c]*(e.C-T['T'][c])).sum(1) > -.06)]
     if len(c) and k > .02:                                                                  # where midnight has just been, something goes up: a stem, then a ball of sparks
         g = np.random.default_rng(6); n = 46; F = g.normal(size=(n, 3)); F /= np.linalg.norm(F, axis=1)[:, None]; N = T['T'][c]; size = .019+.032*T['r2'][c]**1.6; ac = a[c]; top = N*(1+size*1.5*(1-np.exp(-ac/1.9)))[:, None]; hue = T['r3'][c, 0]; col = np.where((hue < -.45)[:, None], BLUE*3.2, np.where((hue < .10)[:, None], HOT*1.0, GOLD*1.5)); fade = np.exp(-np.maximum(ac-7, 0)/2.6)*k; x1, y1, z1 = e.see(top); x0, y0, z0 = e.see(N); ok = (z1 > .05) & (z0 > .05) & (ac < 6); Z = np.clip(.6/np.maximum(z1, .05), .3, 3); lines(A, x0[ok], y0[ok], x1[ok], y1[ok], (.6*q*Z**.5)[ok], (GOLD[None]*(np.exp(-ac/2.)*E_*14*q*q*Z)[:, None])[ok])
-        o = ac > 1.4; ab = ac[o]-1.4; no = int(o.sum()); kind = np.where(T['r3'][c][o][:, 1] < -.35, 1, np.where(T['r3'][c][o][:, 1] > .75, 2, 0)); G_ = 9; Ea, Eb = eye7(t-.16, w, h), eye7(t+.16, w, h)                        # 0 chrysanthemum: tails of glitter; 1 peony: only the heads, in two shells; 2 willow: long gold threads that fall
+        o = ac > 1.4; ab = ac[o]-1.4; no = int(o.sum()); kind = np.where(T['r3'][c][o][:, 1] < -.35, 1, np.where(T['r3'][c][o][:, 1] > .75, 2, 0)); G_ = 9; Ea, Eb = eye7(t-.13, w, h), eye7(t+.13, w, h)                        # 0 chrysanthemum: tails of glitter; 1 peony: only the heads, in two shells; 2 willow: long gold threads that fall
         if no:
             v = (.80*(1-np.exp(-ab/np.where(kind == 2, 3.0, 2.3))))[:, None, None]*size[o][:, None, None]; Rn = np.stack([np.roll(F, i, 1)*(1 if i else -1) for i in range(3)])[np.arange(no) % 3]; b = (np.arange(G_)/G_)[None, None, :]; tl = np.where(kind == 1, 0., np.where(kind == 2, .85, .60))[:, None, None]*np.clip(ab/3., 0, 1)[:, None, None]; rad = v*(1-tl*b); sh = np.where((np.arange(n) % 3 == 0)[None] & (kind == 1)[:, None], .52, 1.)[..., None]; fall = (np.where(kind == 2, .0022, .0007)[:, None]*np.maximum(ab-2.5, 0)[:, None]**1.5)[..., None]*(1-.55*b)
             P1 = top[o][:, None, None]+Rn[:, :, None]*(rad*sh)[..., None]-N[o][:, None, None]*fall[..., None]; J = np.random.default_rng(12); jit = J.normal(0, 1, (n, G_, 3))*.007; P1 = P1+jit[None]*size[o][:, None, None, None]*(1+3*b[..., None]); br = np.exp(-b*np.where(kind == 2, 1.1, 2.4)[:, None, None])*np.where(b == 0, 3.4, .75)*np.where((kind == 1)[:, None, None], (b == 0)*2.2, 1.)*(.35+1.3*J.random((n, G_))**2)[None]*(.55+.9*np.maximum(0, np.sin(t*1.7+J.random((n, G_))*40)))[None]; br = br*((1+3.*np.exp(-ab/1.3))*fade[o])[:, None, None]; C = np.repeat(np.where((kind == 2)[:, None], GOLD*1.6, col[o]), n*G_, 0)*br.reshape(-1, 1)
@@ -123,22 +123,22 @@ def around(t, w, h):
             xa, ya, za = Ea.see(P1); xb, yb, zb = Eb.see(P1); ok = (za > .05) & (zb > .05); Z = np.clip(.6/np.maximum(zb, .05), .3, 3); lines(A, xa[ok], ya[ok], xb[ok], yb[ok], (.56*q*Z**.55)[ok], (C*(E_*3.6*q*q*Z**1.3)[:, None])[ok])
         for i in np.where(ab < 2.5)[0]:                                                      # the flash lights the ground
             xx, yy, zz = (v[0] for v in e.see(top[o][i:i+1]))
-            if zz > .05 and -200*q < xx < w+200*q and -200*q < yy < h+200*q: beam(A, xx, yy, 26*q*min(3, .5/zz)*(size[o][i]/.03), col[o][i]*.16*np.exp(-ab[i]/1.0)*k)
+            if zz > .05 and -200*q < xx < w+200*q and -200*q < yy < h+200*q: beam(A, xx, yy, 20*q*min(3, .5/zz)*(size[o][i]/.03), col[o][i]*.09*np.exp(-ab[i]/1.0)*k)
     if k > .02:                                                                              # midnight itself: a fine line on the ground, and a veil of light that stands on it
         T_, _, W_ = clock7(); lo = np.arctan2(way()[0][1], way()[0][0])-np.radians(np.interp(t, T_, W_)); la = np.radians(np.linspace(-78, 84, 3400)); M = np.stack([np.cos(la)*np.cos(lo), np.cos(la)*np.sin(lo), np.sin(la)], 1); V = (M*(e.C-M)).sum(1) > -.03; n1 = fbm(np.stack([la*26, np.full_like(la, t*.10), la*0], 1).astype(np.float32), 4); x1, y1, z1 = e.see(M*1.0006); ok = V & (z1 > .06); j = np.where(ok[:-1] & ok[1:])[0]; Z = np.clip(.6/z1[j], .3, 3)
         if len(j): Ln = np.hypot(x1[j+1]-x1[j], y1[j+1]-y1[j])/q; lines(A, x1[j], y1[j], x1[j+1], y1[j+1], .8*q*Z**.6, (BLUE*1.2+ICE*.5)[None]*(E_*q*q*2.2*Z*k*Ln*.5)[:, None])
         j = np.where(ok)[0]; H1 = .045*np.clip(.6+n1[j]*.35, .2, 1.2); B1 = np.clip(.42+n1[j]*.8, .02, 1.6)*(.7+.5*fbm(np.stack([la[j]*300, 0*j+t*.3, 0*j], 1).astype(np.float32), 2)); pr = e.see(M[j]*1.001)[:2]
         for u in range(1, 8): nx = e.see(M[j]*(1+H1*(u/7.)**1.3)[:, None])[:2]; lines(A, *pr, *nx, 1.7*q*np.clip(.6/z1[j], .4, 3), (BLUE*1.25+ICE*.10)[None]*(E_*q*q*np.clip(.6/z1[j], .3, 3)*k*.42*B1*np.exp(-u/2.4))[:, None]); pr = nx
         S_ = np.minimum(s+np.linspace(-.060, .030*smooth(ramp(t, 0, 12)), 120), .99999); kk = smooth(ramp(t, 2, 10))*(1-ramp(t, 74, 82)); Q = np.array([on(v)[0] for v in S_]); Sd = np.array([np.cross(*on(v)) for v in S_]); Q = Q*(1+.020+.006*np.sin(S_*140)[:, None])+Sd*(.012*np.sin(S_*95))[:, None]; x1, y1, z1 = e.see(Q); vis = ((Q*(e.C-Q)).sum(1) > -.10) & (z1 > .04); j = np.where(vis[:-1] & vis[1:])[0]                # our message: a blue light, close over the ground
-        if len(j): f = (np.linspace(0, 1, 120)**3.2)[j]; Z = np.clip(.5/z1[j], .3, 2.5); Ln = np.hypot(x1[j+1]-x1[j], y1[j+1]-y1[j])/q; lines(A, x1[j], y1[j], x1[j+1], y1[j+1], (.55+1.2*f)*q*Z**.6, (BLUE*2.4+ICE*1.1*f[:, None])*((f*5.5*Ln*Z+.01)*q*q*E_*kk)[:, None]); i = j[-1]+1; Zh = float(np.clip(.5/z1[i], .4, 2.5)); beam(A, x1[i], y1[i], 5.*q*Zh**.6, ICE*9*kk); beam(A, x1[i], y1[i], 30*q*Zh**.6, BLUE*1.1*kk)
-    A = glow(A, .34, ((3, .5), (14, .32), (60, .18))); G, hit, cs, p, N, d = ground(e, 1.+.8*k, cl=.35+.9*k); H_ = halo(p, hit, cs); mm = up(hit.astype(np.float32), w, h).clip(0, 1)[..., None]; S = np.zeros((h, w, 3), np.float32); sky(S, e, 1., e0 if k > .02 else None); return A+S*(1-mm)+up(np.float32(G+H_), w, h)
+        if len(j): f = (np.linspace(0, 1, 120)**3.2)[j]; Z = np.clip(.5/z1[j], .3, 2.5); Ln = np.hypot(x1[j+1]-x1[j], y1[j+1]-y1[j])/q; lines(A, x1[j], y1[j], x1[j+1], y1[j+1], (.55+1.2*f)*q*Z**.6, (BLUE*2.4+ICE*1.1*f[:, None])*((f*5.5*Ln*Z+.01)*q*q*E_*kk)[:, None]); i = j[-1]+1; Zh = float(np.clip(.5/z1[i], .4, 2.5)); beam(A, x1[i], y1[i], 5.*q*Zh**.6, ICE*9*kk); beam(A, x1[i], y1[i], 14*q*Zh**.6, BLUE*.9*kk)
+    A = glow(A*1.12, .10, ((2.5, .75), (9, .25))); G, hit, cs, p, N, d = ground(e, 1.+.8*k, cl=.35+.9*k); H_ = halo(p, hit, cs); mm = up(hit.astype(np.float32), w, h).clip(0, 1)[..., None]; S = np.zeros((h, w, 3), np.float32); sky(S, e, 1., e0 if k > .02 else None); return A+S*(1-mm)+up(np.float32(G+H_), w, h)
 # ------------------------------------------------------------------ 08: the halo is a gas flame
 _H = np.random.default_rng(31).random(97).astype(np.float32)
 def fire(w, h, X0, Y0, R, u, t, k=1.):
     """The ring of light outside a disc of R pixels round X0, Y0. u = 0: air round a planet, quite even; u = 1: gas under a pan, about forty small tongues that lick round the rim."""
     q = w/1080; x0, x1, y0, y1 = max(0, int(X0-R*1.9)), min(w, int(X0+R*1.9)), max(0, int(Y0-R*1.9)), min(h, int(Y0+R*1.9)); A = np.zeros((h, w, 3), np.float32)
     if x1 <= x0 or y1 <= y0: return A
-    X, Y = np.meshgrid(np.arange(x0, x1, dtype=np.float32)+.5-X0, np.arange(y0, y1, dtype=np.float32)+.5-Y0); r = np.hypot(X, Y); d = r/R-1; c, s = X/np.maximum(r, 1), Y/np.maximum(r, 1); o = np.maximum(d, 0); rim = np.clip(d*R/(1.6*q)+.5, 0, 1); calm = (.75*np.exp(-o/.013)+.13*np.exp(-o/.055))[..., None]*lin('#2A63F0')*.62+np.exp(-o/.006)[..., None]*lin('#9CC2FF')*.20; out = calm*(1-u)
+    X, Y = np.meshgrid(np.arange(x0, x1, dtype=np.float32)+.5-X0, np.arange(y0, y1, dtype=np.float32)+.5-Y0); r = np.hypot(X, Y); d = r/R-1; c, s = X/np.maximum(r, 1), Y/np.maximum(r, 1); o = np.maximum(d, 0); rim = np.clip(d*R/(1.6*q)+.5, 0, 1); calm = (.80*np.exp(-o/THIN)+.045*np.exp(-o/.045))[..., None]*lin('#2A63F0')*.62+np.exp(-o/(THIN*.45))[..., None]*lin('#9CC2FF')*.24; out = calm*(1-u)
     if u > 0:                                                                               # each tongue: a pale cone at its root, a clear blue body, a thin dark-blue mantle that tears off
         th = np.arctan2(s, c); n_ = 42; wob_ = fbm(np.stack([c*3., s*3., np.full_like(c, t*.16)], -1), 3); ph = th/(2*np.pi)*n_+.30*wob_; lick = fbm(np.stack([c*13.+3, s*13., o*11.-t*.42], -1), 4, .55); sway = .17*lick*np.clip(o/.10, 0, 1.6); body = cone = edge_ = 0
         for jj in (-1, 0, 1):                                                                # the neighbours reach over, so that nothing is cut off between two tongues
@@ -157,29 +157,22 @@ def from_earth(A, t, w, h):
     # the earth in the disc bakes from the edge inwards
     X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-X0, np.arange(h, dtype=np.float32)+.5-Y0); r = np.hypot(X, Y)/R; disc = np.clip((1-r)*R/(1.4*q)+.5, 0, 1); n = fbm(np.stack([X/R*2.6, Y/R*2.6, np.full_like(X, 3.)], -1), 4); front_ = mix(1.55, -.75, smooth(ramp(t, 16, 38))); bake = np.clip((r+n*.16-front_)/.34, 0, 1); bake = bake*bake*(3-2*bake); keep = disc*(1-bake)
     if keep.max() > .003:
-        T = towns(); P = T['T']; x, y, z = e.see(P); v = e.C-P; vis = (P*v).sum(1)/np.linalg.norm(v, axis=1); m = vis > 0; f = np.clip(vis[m]/.30, 0, 1); D = R/(400.5*q); C = (GOLD+(WHITE-GOLD)*(T['r'][m]**3)[:, None])*(T['w'][m]**2*f*(.30+1.9*T['r2'][m]**4))[:, None]; E = np.zeros((h, w, 3), np.float32); dots(E, x[m], y[m], .60*q*max(D, .8), C*E_*q*q*D*D); E = glow(E, .34, ((3, .5), (14, .32), (60, .18))); G, hit, cs, p, N, d = ground(e, 1.); inner = halo(p, hit, cs); E = E+up(np.float32((G+inner)*hit[..., None]), w, h)
+        T = towns(); P = T['T']; x, y, z = e.see(P); v = e.C-P; vis = (P*v).sum(1)/np.linalg.norm(v, axis=1); m = vis > 0; f = np.clip(vis[m]/.30, 0, 1); D = R/(400.5*q); C = (GOLD+(WHITE-GOLD)*(T['r'][m]**3)[:, None])*(T['w'][m]**2*f*(.30+1.9*T['r2'][m]**4))[:, None]; E = np.zeros((h, w, 3), np.float32); dots(E, x[m], y[m], .60*q*max(D, .8), C*E_*q*q*D*D); E = glow(E*1.12, .10, ((2.5, .75), (9, .25))); G, hit, cs, p, N, d = ground(e, 1.); inner = halo(p, hit, cs); E = E+up(np.float32((G+inner)*hit[..., None]), w, h)
         ember = np.exp(-((r+n*.16-front_-.17)/.10)**2)*disc*np.clip(ramp(t, 15, 20), 0, 1)*(1-ramp(t, 34, 38)); E = E*(1-.0*bake[..., None])+(ember*np.clip(.6+n, 0, 1.5))[..., None]*lin('#FF7A1E')*.35; L = L+E*keep[..., None]+(ember*bake*.6)[..., None]*lin('#FF7A1E')*.12
     F = film(L, 456+t, vig=0., grain_=0.); a = (keep*1.)[..., None]; B = A.astype(np.float32)*(1-a); return 255-(255-B)*(255-F)/255
-# ------------------------------------------------------------------ 01: the button swallows the room
-def drain(A, cx, cy, M, spin):
-    """The picture runs into the point cx, cy like water into a drain: a ring of the picture that was at sqrt(r^2 + M) is at r now, and has turned on the way. Returns the picture and how much of it is still there (its own edge comes along)."""
-    h, w = A.shape[:2]; X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-cx, np.arange(h, dtype=np.float32)+.5-cy); r2 = X*X+Y*Y+1.; out = np.empty((h, w, 3), np.float32); alpha = 0
-    for ch, k in ((0, 1.), (1, 1.012), (2, 1.026)):
-        q0 = r2+M*k; g = np.sqrt(q0/r2); a = spin*.5*np.log(q0/r2); c, s = np.cos(a), np.sin(a); sx, sy = cx+(X*c-Y*s)*g, cy+(X*s+Y*c)*g; out[..., ch] = cv2.remap(np.ascontiguousarray(A[..., ch]), np.float32(sx-.5), np.float32(sy-.5), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        if ch == 1: m = np.minimum(np.minimum(sx, w-sx), np.minimum(sy, h-sy)); alpha = np.clip(m/np.maximum(g, 1.)/1.4+.5, 0, 1); rim = np.exp(-(np.maximum(m, 0)/np.maximum(g, 1.)/(3.2*w/1080))**1.5)*(m > -3)
-    return out, alpha, rim, np.sqrt(r2)
+# ------------------------------------------------------------------ 01: the button swallows the room (swallow.py moves the room; here is what is behind it, and the button)
+def void(t, w, h):
+    """What is left when there is no room any more: dark blue, and light that runs into the button. Linear light."""
+    from ten.nextroom import moves as M_
+    q = w/1080; cx, cy = M_.button(t, w, h); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); X, Y = X+.5-cx, Y+.5-cy; r = np.hypot(X, Y); L = 0
+    for d in (-.2, 0., .2): th = np.arctan2(Y, X)+.55*np.log(r/(300*q)+.2)*.5; L = L+fbm(np.stack([np.cos(th)*24, np.sin(th)*24, np.log(r/q+8)*1.1+(t+d)*.62], -1), 3, .55)/3
+    f_ = np.clip(1.2-r/(1300*q), 0, 1); return np.float32(lin('#050B26')*(.5+1.4*np.exp(-r/(420*q)))[..., None]+BLUE*(np.clip(L-.55, 0, 1)**1.35*1.5*f_)[..., None]+ICE*(np.clip(L-1.05, 0, 1)**1.5*1.6*f_)[..., None])
 def swallow(A, t, w, h):
     from ten.nextroom import moves as M_
-    q = w/1080; cx, cy = M_.button(t, w, h); l, a_, m_ = M_.bed(t); ex = M_.seen_from(l, a_, m_, M_.on_glass(966+66, 2126), w, h); Rb = max(6., float(np.hypot(ex[0]-cx, ex[1]-cy))); far = max(np.hypot(x-cx, y-cy) for x in (0, w) for y in (0, h)); B = A.astype(np.float32)
-    if 30 <= t < 44: from ten.fx import wave; B = wave(B, cx/q, cy/q, (t-30)*150.+30, 120, 34*np.exp(-(t-30)/6.), .22*np.exp(-(t-30)/5.))
-    if t > 32.5:
-        acc = np.zeros((h, w, 3), np.float32); n = 9
-        for d in np.linspace(-.24, .24, n):
-            u = ramp(t+d, 32.5, 49.); mm = (far*1.12*u**1.55)**2; P, al, rim, r = drain(B, cx, cy, mm, 1.15*u+.25); th = np.arctan2(np.mgrid[0:h, 0:w][0]+.5-cy, np.mgrid[0:h, 0:w][1]+.5-cx).astype(np.float32); ray = fbm(np.stack([np.cos(th)*26, np.sin(th)*26, np.log(r+8)*1.15+(t+d)*.62], -1), 3, .55); void = (lin('#071033')*(.35+.9*np.exp(-r/(420*q)))[..., None]+BLUE*(np.clip(ray-.62, 0, 1)**1.35*.95*np.clip(1.15-r/(1300*q), 0, 1))[..., None]+ICE*(np.clip(ray-1.15, 0, 1)**1.5*.8*np.clip(1-r/(1000*q), 0, 1))[..., None]); V = film(np.float32(void), 0, vig=0., grain_=0.)
-            deep = 1-.62*np.exp(-r/(130*q))*min(1, u*3); acc += ((P*deep[..., None])*(1-rim[..., None]*.55)+np.float32([196, 216, 255])*rim[..., None]*.55)*al[..., None]+V*(1-al[..., None])
-        B = acc/n
+    q = w/1080; cx, cy = M_.button(t, w, h); l, a_, m_ = M_.bed(t); ex = M_.seen_from(l, a_, m_, M_.on_glass(M_.BUTTON[0]+66, M_.BUTTON[1]), w, h); Rb = max(6., float(np.hypot(ex[0]-cx, ex[1]-cy))); far = max(np.hypot(x-cx, y-cy) for x in (0, w) for y in (0, h)); B = A.astype(np.float32)
+    if 30 <= t < 40: from ten.fx import wave; B = wave(B, cx/q, cy/q, (t-30)*150.+30, 120, 30*np.exp(-(t-30)/5.), .20*np.exp(-(t-30)/5.))
     if t >= 29.5:                                                                           # the button itself: the last thing that is left, and then everything
-        X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-cx, np.arange(h, dtype=np.float32)+.5-cy); r = np.hypot(X, Y); s_ = 1-.14*np.exp(-((t-31)/1.4)**2)+.95*smooth(ramp(t, 33, 44)); R = Rb*s_*(1+.05*np.sin(t*1.9)*ramp(t, 34, 40)); R = R+(far*1.15-R)*ramp(t, 48, 53.4)**2.6; k = ramp(t, 29.5, 31); body = np.clip((R-r)/(1.3*q)+.5, 0, 1)*k; glow_ = np.exp(-np.maximum(r-R, 0)/(Rb*(.5+1.5*ramp(t, 33, 46))))*(.30+.55*ramp(t, 32, 46))*k; f_ = np.clip(1-r/np.maximum(R, 1), 0, 1)[..., None]; blue = np.float32([37, 99, 235])*(1-.35*f_)+np.float32([96, 156, 255])*.35*f_; B = 255-(255-B)*(1-glow_[..., None]*np.float32([.16, .42, 1.])); B = B*(1-body[..., None])+blue*body[..., None]
+        X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-cx, np.arange(h, dtype=np.float32)+.5-cy); r = np.hypot(X, Y); s_ = 1-.14*np.exp(-((t-31)/1.4)**2)+.95*smooth(ramp(t, 33, 44)); R = Rb*s_*(1+.05*np.sin(t*1.9)*ramp(t, 34, 40)); R = R+(far*1.15-R)*ramp(t, 49.5, 53.4)**2.2; k = ramp(t, 29.5, 31); body = np.clip((R-r)/(1.3*q)+.5, 0, 1)*k; glow_ = np.exp(-np.maximum(r-R, 0)/(Rb*(.5+1.5*ramp(t, 33, 46))))*(.16+.14*ramp(t, 32, 46))*k; f_ = np.clip(1-r/np.maximum(R, 1), 0, 1)[..., None]; blue = np.float32([37, 99, 235])*(1-.35*f_)+np.float32([96, 156, 255])*.35*f_; B = 255-(255-B)*(1-glow_[..., None]*np.float32([.16, .42, 1.])); B = B*(1-body[..., None])+blue*body[..., None]
         z = R/66.; arrow = 1-ramp(t, 40, 46)
         if arrow > 0:
             S = 4; bx = int(R*1.2)+2; im = np.zeros((2*bx*S, 2*bx*S), np.uint8); L_ = 180-0; ang = np.arctan2(ex[1]-cy, ex[0]-cx); p_ = np.array([(-26, -30), (38, 0), (-26, 30), (-14, 0)], np.float32)*z; p_ = np.stack([p_[:, 0]*np.cos(ang)-p_[:, 1]*np.sin(ang), p_[:, 0]*np.sin(ang)+p_[:, 1]*np.cos(ang)], 1); cv2.fillPoly(im, [np.int32((p_+bx+[cx-int(cx), cy-int(cy)])*S)], 255); im = cv2.resize(im, (2*bx, 2*bx), interpolation=cv2.INTER_AREA).astype(np.float32)/255*arrow*k; x0, y0 = int(cx)-bx, int(cy)-bx; xa, xb, ya, yb = max(0, x0), min(w, x0+2*bx), max(0, y0), min(h, y0+2*bx); g = im[ya-y0:yb-y0, xa-x0:xb-x0, None]; B[ya:yb, xa:xb] = B[ya:yb, xa:xb]*(1-g)+255*g
@@ -192,13 +185,16 @@ def measure(A, t, w, h):
     """The line between the two telephones, and what it measures."""
     from ten.nextroom import moves as M_
     if t < 30: return A
-    q = w/1080; a, b = np.array(M_.plan(t, (*M_.MA, M_.ZC+.9), w, h)), np.array(M_.plan(t, (*M_.YOU, 54.), w, h)); u = smooth(ramp(t, 32, 44)); B = A.astype(np.float32); e = a+(b-a)*u; Y, X = np.mgrid[0:h, 0:w].astype(np.float32); d = e-a; L = max(1., np.hypot(*d)); s_ = np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1])/L**2, 0, 1); r = np.hypot(X-a[0]-s_*d[0], Y-a[1]-s_*d[1]); dash = np.clip(.5+(np.abs(((s_*L/q) % 34)-17)-6)/1.2, 0, 1)
+    RI = 34.
+    q = w/1080; a, b = np.array(M_.plan(t, (*M_.MA, M_.ZC+.9), w, h)), np.array(M_.plan(t, (*M_.YOU, 54.), w, h)); u = smooth(ramp(t, 32, 44)); B = A.astype(np.float32); e = a+(b-a)*u; Y, X = np.mgrid[0:h, 0:w].astype(np.float32); d = e-a; L = max(1., np.hypot(*d)); s_ = np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1])/L**2, 0, 1); r = np.hypot(X-a[0]-s_*d[0], Y-a[1]-s_*d[1]); dash = np.clip(.5+(np.abs(((s_*L/q) % 34)-17)-6)/1.2, 0, 1)*(np.hypot(X-a[0], Y-a[1]) > (RI+4)*q)*(np.hypot(X-b[0], Y-b[1]) > (RI+4)*q)
     def put(m, c): nonlocal B; m = m[..., None]; B = B*(1-m)+np.float32(c)*m
     sh = np.exp(-(r/(9*q))**2)*.35*ramp(t, 31, 34); put(sh, (6, 10, 30)); put(np.clip((3.2*q-r)/1.1+.5, 0, 1)*dash*ramp(t, 31, 33), (255, 255, 255))
-    for p, k in ((a, ramp(t, 30, 34)), (b, ramp(t, 43, 47))): rr = np.hypot(X-p[0], Y-p[1]); z = k*(1+.5*(1-k)); put(np.clip((15*q*z-rr)/1.1+.5, 0, 1)*(k > 0), (255, 255, 255)); put(np.clip((9.5*q*z-rr)/1.1+.5, 0, 1)*(k > 0), (37, 99, 235))
+    for p, k in ((a, ramp(t, 30, 34)), (b, ramp(t, 43, 47))):                              # a ring round each telephone, and one that runs away from it like a call
+        rr = np.hypot(X-p[0], Y-p[1]); z = k*(1+.5*(1-k))
+        if k > 0: put(np.clip((3.4*q-np.abs(rr-RI*q*z))/1.1+.5, 0, 1), (255, 255, 255)); c_ = ((t-(30 if p is a else 43)) % 16)/16; put(np.clip((2.2*q-np.abs(rr-(RI+40*c_)*q))/1.1+.5, 0, 1)*(1-c_)**1.5*.8*k, (255, 255, 255))
     k = ramp(t, 43, 48); k = 1+2.2*(k-1)**3+1.2*(k-1)**2 if k > 0 else 0
     if k > 0:
-        im = word('5 m', 92*q); H_, W_ = im.shape; cx, cy = (a+b)/2; W2_, H2_ = (W_/2+44*q)*k, (H_/2+30*q)*k; dx, dy = np.abs(X-cx)-(W2_-H2_), np.abs(Y-cy); dd = np.where(dx > 0, np.hypot(dx, dy), dy); put(np.exp(-np.maximum(dd-H2_, 0)/(16*q))*.30*(dd > H2_-1), (6, 10, 30)); put(np.clip(H2_-dd+.5, 0, 1), (255, 255, 255)); im = cv2.resize(im, (max(1, int(W_*k)), max(1, int(H_*k))), interpolation=cv2.INTER_AREA); H_, W_ = im.shape; x0, y0 = int(round(cx-W_/2)), int(round(cy-H_/2)); m = np.zeros((h, w), np.float32); m[y0:y0+H_, x0:x0+W_] = im; put(m, (42, 13, 110))
+        im = word('5 m', 92*q); H_, W_ = im.shape; cx, cy = (a+b)/2; W2_, H2_ = (W_/2+44*q)*k, (H_/2+30*q)*k; dx, dy = np.abs(X-cx)-(W2_-H2_), np.abs(Y-cy); dd = np.where(dx > 0, np.hypot(dx, dy), dy); put(np.exp(-np.maximum(dd-H2_, 0)/(16*q))*.30*(dd > H2_-1), (6, 10, 30)); put(np.clip(H2_-dd+.5, 0, 1), (255, 255, 255)); im = cv2.resize(im, (max(1, int(W_*k)), max(1, int(H_*k))), interpolation=cv2.INTER_AREA); H_, W_ = im.shape; x0, y0 = int(round(cx-W_/2)), int(round(cy-H_/2)); m = np.zeros((h, w), np.float32); m[y0:y0+H_, x0:x0+W_] = im; put(m, (15, 21, 48))
     return B
 # ------------------------------------------------------------------ the two shots as pictures
 def picture(A, s, t, P=None):

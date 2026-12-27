@@ -161,7 +161,7 @@ def telephone(where, turn, pic, k=1., cover=True, name='hers'):
     if cover: le = pile_cloth('f-cover', '#16204E'); rbox('flap', 7.7, 15.9, .22, .10, le, loc=(-8.6, 0, .12), parent=root); rbox('back', 7.8, 16., .20, .09, le, loc=(0, 0, -.06), parent=root); rbox('hinge', 1.3, 15.6, .16, .07, le, loc=(-4.5, 0, .02), parent=root)
     return root, mt
 def kitchen_things():
-    burner((FIRE.x-38, FIRE.y, ZC)); cooker(FIRE.x-38, FIRE.y, 214); board(71, 290); dusting(71, 290, 17, 900, 3); dusting(56, 279, 8, 200, 5); bowl(97, 312); balls(((92.5, 279.5, 2.2), (97.4, 281.6, 2.1), (94.6, 285., 2.15))); thali(27, 316.5); towel(62, 318, 15, 21, 78); glasses(47.5, 272., 196); bangles(54.0, 273.5); tongs(-7, 270.5, 6); dabba(-76, 303)
+    burner((FIRE.x-38, FIRE.y, ZC)); cooker(FIRE.x-38, FIRE.y, 214); board(71, 290); dusting(71, 290, 17, 900, 3); dusting(56, 279, 8, 200, 5); bowl(97, 312); balls(((92.5, 279.5, 2.2), (97.4, 281.6, 2.1), (94.6, 285., 2.15))); thali(27, 316.5); towel(62, 318, 15, 21, 78); bangles(54.0, 273.5); tongs(-7, 270.5, 6); dabba(-76, 303)
 # ------------------------------------------------------------------ the rooms
 def box(x0, x1, y0, y1, z0, z1, mat, name='box', b=0.):
     if b: return rbox(name, x1-x0, y1-y0, z1-z0, b, mat, loc=((x0+x1)/2, (y0+y1)/2, (z0+z1)/2))
@@ -172,10 +172,10 @@ def plaster(name, hex_, rough=.92):
     return m
 def tiles():
     """Cement tiles, handmade: no two quite the same, worn where one stands, with dark joints."""
-    m, k = fresh('f-tiles', '#E9DFC8', rough=.35, spec=.4, coat=.25, coat_rough=.2)
+    m, k = fresh('f-tiles', '#E9DFC8', rough=.5, spec=.3, coat=.10, coat_rough=.25)
     if k:
         b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; uv = N('ShaderNodeUVMap').outputs[0]; t = N('ShaderNodeTexImage'); t.image = tex('tile.png'); t.interpolation = 'Cubic'; t.extension = 'REPEAT'; K_(uv, t.inputs[0]); sp = N('ShaderNodeSeparateXYZ'); K_(uv, sp.inputs[0]); fx_, fy_ = M('FRACT', sp.outputs[0]), M('FRACT', sp.outputs[1]); e = M('MINIMUM', M('MINIMUM', fx_, M('SUBTRACT', 1., fx_)), M('MINIMUM', fy_, M('SUBTRACT', 1., fy_))); joint = rng(e, .004, .011, 1, 0, True); wn = N('ShaderNodeTexWhiteNoise'); cb = N('ShaderNodeCombineXYZ'); K_(M('FLOOR', sp.outputs[0]), cb.inputs[0]); K_(M('FLOOR', sp.outputs[1]), cb.inputs[1]); K_(cb.outputs[0], wn.inputs['Vector']); P = N('ShaderNodeTexCoord').outputs['Object']; w1 = noise(P, .035, 7, .68)
-        c = mix_(M('ADD', M('MULTIPLY', wn.outputs[0], .18), .16), t.outputs[0], '#6E6553'); c = mix_(M('MULTIPLY', rng(w1, .45, .75, 0, 1, True), .30), c, '#B9AC92'); K_(mix_(joint, c, '#4A443B'), b.inputs['Base Color']); K_(rng(w1, .35, .7, .24, .55), b.inputs['Roughness']); K_(bump(M('SUBTRACT', M('MULTIPLY', noise(P, .4, 4, .6), .25), joint), .35, .08), b.inputs['Normal'])
+        c = mix_(M('ADD', M('MULTIPLY', wn.outputs[0], .18), .16), t.outputs[0], '#6E6553'); c = mix_(M('MULTIPLY', rng(w1, .45, .75, 0, 1, True), .30), c, '#B9AC92'); K_(mix_(joint, c, '#4A443B'), b.inputs['Base Color']); K_(rng(w1, .35, .7, .38, .66), b.inputs['Roughness']); K_(bump(M('SUBTRACT', M('MULTIPLY', noise(P, .4, 4, .6), .25), joint), .35, .08), b.inputs['Normal'])
     return m
 def terrazzo():
     m, k = fresh('f-terrazzo', '#B9B7B2', rough=.22, spec=.45, coat=.3, coat_rough=.12)
@@ -211,16 +211,22 @@ def door(open_=0.):
     br = brass('f-knob', '#D0A255', .22)
     for q in (-1, 1): tube('handle', [(w-6, q*1.6, 100), (w-6, q*6., 100), (w-17, q*6.2, 100)], .85, br, 18, 5, root); r_ = lathe('rose', [(0, .5), (2.3, .5), (2.5, .2), (2.5, 0), (0, 0)], br, 40, root); r_.location = (w-6, q*1.6, 100); r_.rotation_euler = (-q*math.pi/2, 0, 0)
     fr = plank_('f-frame-d', '#7A4C2A', '#43260F', 2, .42, .8); box(x0-5, x0, -7.4, 7.4, 0, 208, fr); box(x1, x1+5, -7.4, 7.4, 0, 208, fr); box(x0-5, x1+5, -7.4, 7.4, 203.6, 209, fr); return root
+def cut_mat():
+    """What the knife shows: bricks between two skins of plaster, bright enough to be read at once."""
+    m, k = fresh('f-cut', '#E9E2D6', rough=.95, spec=.05)
+    if k:
+        b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); n = noise(P, .8, 6, .65); br = N('ShaderNodeTexBrick'); K_(P, br.inputs['Vector']); br.inputs['Scale'].default_value = 1.; br.inputs['Brick Width'].default_value = 21.; br.inputs['Row Height'].default_value = 4.6; br.inputs['Mortar Size'].default_value = .42; br.inputs['Mortar Smooth'].default_value = .2; br.offset = .5; br.inputs['Color1'].default_value = (*lin('#C9A98C'), 1); br.inputs['Color2'].default_value = (*lin('#D9C0A6'), 1); br.inputs['Mortar'].default_value = (*lin('#F3EEE4'), 1); c = mix_(M('MULTIPLY', rng(n, .4, .7, 0, 1, True), .35), br.outputs[0], '#F6F2EA'); ay = M('ABSOLUTE', sp.outputs[1]); c = mix_(M('MULTIPLY', M('GREATER_THAN', ay, 4.5), M('LESS_THAN', ay, 6.6)), c, '#FBF8F2'); K_(c, b.inputs['Base Color']); K_(c, b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = .42
+    return m
 def walls(top=HT):
     """The walls as if a knife had gone through the building: what is cut shows plaster, brick and plaster."""
-    k = plaster('f-wall-k', '#C9B48E'); b = plaster('f-wall-b', '#AEBBD6'); cut = emission('f-cut', '#F2F0EA', .80); T = 11.
+    k = plaster('f-wall-k', '#C9B48E'); b = plaster('f-wall-b', '#AEBBD6'); cut = cut_mat(); T = 11.
     def wall(x0, x1, y0, y1, z0, z1, mat): box(x0, x1, y0, y1, z0, z1, mat, 'wall'); box(x0, x1, y0, y1, z1, z1+.6, cut, 'cut') if z1 >= top-1 else None
     wall(-W2-T, -W2, WT, KY+T, 0, top, k); wall(W2, W2+T, WT, KY+T, 0, top, k); wall(-W2-T, W2+T, KY, KY+T, 0, top, k); wall(W2, W2+T, BY-T, -WT, 0, top, b); wall(-W2-T, W2+T, BY-T, BY, 0, top, b)
     for x0, x1, z0 in ((-W2-T, DOOR[0]-5, 0), (DOOR[1]+5, W2+T, 0), (DOOR[0]-5, DOOR[1]+5, 209)): box(x0, x1, 0, WT, z0, top, k, 'wall'); box(x0, x1, -WT, 0, z0, top, b, 'wall'); box(x0, x1, -WT, WT, top, top+.6, cut, 'cut')
     wy0, wy1, wz0, wz1 = -168., -36., 84., 226.                                              # the window
     for y0, y1, z0, z1 in ((BY-T, wy0, 0, top), (wy1, -WT, 0, top), (wy0, wy1, 0, wz0), (wy0, wy1, wz1, top)): box(-W2-T, -W2, y0, y1, z0, z1, b, 'wall')
     box(-W2-T, -W2, BY-T, -WT, top, top+.6, cut, 'cut'); wh = principled('f-white', '#E8ECF5', rough=.45); [box(-W2-7, -W2-3, y-1.8, y+1.8, wz0, wz1, wh) for y in (wy0+1.8, (wy0+wy1)/2, wy1-1.8)]; [box(-W2-7, -W2-3, wy0, wy1, z-1.8, z+1.8, wh) for z in (wz0+1.8, wz1-1.8)]; box(-W2-9, -W2+4, wy0-3, wy1+3, wz0-3, wz0, wh, 'sill', .5); ir = principled('f-grille', '#0E1424', rough=.5); [box(-W2-9.6, -W2-8.8, y-.5, y+.5, wz0, wz1, ir) for y in np.linspace(wy0, wy1, 13)[1:-1]]; [box(-W2-9.9, -W2-8.5, wy0, wy1, z-.7, z+.7, ir) for z in np.linspace(wz0, wz1, 5)[1:-1]]
-def bedroom(FR, phone_k=1.35, pic='yours', lying=False):
+def bedroom(FR, phone_k=1.35, pic='heard', lying=False):
     """Your room at night. Returns the telephone's root and the material of its screen."""
     from ten.nextroom.prepare import BED
     B = BED; wd = plank_('f-bed', '#6E4526', '#3A2110', 0, .4, .7); box(B['x0']-3, B['x1']+3, B['y0']-2, B['y1']+3, 16, 34, wd, 'frame', 1.); box(B['x0']-3, B['x1']+3, BY+.5, BY+5, 16, 108, wd, 'head', 1.2); box(B['x0'], B['x1'], B['y0'], B['y1'], 32, B['z'], cotton_('f-sheet', '#DDE6FA'), 'mattress', 4.); D = np.load(CACHE+'blanket.npz'); P = D['P']; ny, nx = P.shape[:2]; bl = mesh_obj('blanket', P.reshape(-1, 3), [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)], cotton_('f-blanket', '#BFCBE6', '#FFFFFF', 26.), True); uvs(bl, D['uv'].reshape(-1, 2)); pillow(16, -305, B['z']+2, 6, seed=3); pillow(88, -303, B['z']+2, -9, seed=8)
@@ -230,7 +236,7 @@ def bedroom(FR, phone_k=1.35, pic='yours', lying=False):
     tb2 = plank_('f-desk', '#6B4427', '#3B2212', 1, .42, .8); box(116, 168, -104, -12, 72, 75, tb2, 'desk', .6); [box(x-2, x+2, y-2, y+2, 0, 72, tb2) for x in (120, 164) for y in (-100, -16)]; notebook((146, -66, 75), .12, 15, 21, 2.6, False); notebook((147, -65, 77.7), -.2, 13, 19, 1.8, False); lp = principled('f-laptop', '#59647E', rough=.35, metal=.8); box(126, 158, -50, -27, 75, 76.6, lp, 'laptop', .6); ch = plank_('f-chair', '#7A4E2C', '#4A2B14', 1, .45, .8); box(76, 112, -78, -42, 43, 46, ch, 'seat', 1.2); [box(x-1.7, x+1.7, y-1.7, y+1.7, 0, 43, ch) for x in (79, 109) for y in (-75, -45)]; box(75, 78, -78, -42, 60, 84, ch, 'rest', 1.)
     pile_ = [('#C9D3EA', 0, 0, 4), ('#26408F', 6, 8, 3), ('#E3B45E', -7, 3, 2.6), ('#8794B5', 14, -5, 3.4)]; [towel(94, -60, 24+4*i, 28-3*i, 25*i-20, 20+i) for i in range(3)]; [setattr(o, 'location', (94+2*i, -60+3*i, 46+2.4*i)) for i, o in enumerate([q for q in bpy.data.objects if q.name.startswith('towel')][-3:])]
     for i, o in enumerate([q for q in bpy.data.objects if q.name.startswith('towel')][-3:]): o.data.materials.clear(); o.data.materials.append(cotton_('f-cl%d' % i, ('#C9D3EA', '#26408F', '#D8AE62')[i], pitch=30.))
-    curtain(-W2+7, -196, -146, 60, 238, seed=1); curtain(-W2+7, -54, -16, 60, 238, seed=4); tube('rail', [(-W2+7, -202, 240), (-W2+7, -12, 240)], 1.2, brass('f-rail', '#B8945A', .3), 16, 4); fan(-14, -165, 238, FR)
+    curtain(-W2+7, -196, -146, 60, 238, seed=1); curtain(-W2+7, -54, -16, 60, 238, seed=4); tube('rail', [(-W2+7, -202, 240), (-W2+7, -12, 240)], 1.2, brass('f-rail', '#B8945A', .3), 16, 4); None if lying else fan(-14, -165, 238, FR)                       # from above there is no ceiling, so there is no fan
     root, mt = phone(CACHE+pic+'.png', k=phone_k); M = _mv.lying() if lying else _mv.yours(); root.matrix_world = Matrix([list(r) for r in M]); c, n_ = M[:3, 3]+M[:3, 2]*1.1, M[:3, 2]; g = area('screenlight', tuple(c), tuple(c+n_*10), 6.4, 4200*phone_k, '#D6E2FF', 14.); g.visible_camera = False; g.visible_glossy = False; return root, mt
 def dinner():
     """The small table in the kitchen: a plate that waits, covered with another one."""
@@ -242,23 +248,34 @@ def kitchen_room(FR):
     w = 2*W2; o = mesh_obj('kfloor', [(-W2, -WT, 0), (W2, -WT, 0), (W2, KY, 0), (-W2, KY, 0)], [(0, 1, 2, 3)], tiles(), False); uvs(o, [(0, 0), (w/20, 0), (w/20, (KY+WT)/20), (0, (KY+WT)/20)]); cb = principled('f-cab', '#E4E8F1', rough=.4, coat=.3); box(-W2, W2, 268, KY, 0, ZC-3.2, cb, 'cabinet'); [box(x-.2, x+.2, 267.6, 268.2, 10, ZC-6, principled('f-gap', '#1A2030')) for x in np.arange(-W2+56, W2, 56)]; fr = principled('f-fridge', '#C4CEDD', rough=.35, metal=.6); box(-168, -104, 96, 166, 0, 172, fr, 'fridge', 3.); c = towel(-136, 131, 50, 46, 4, 31); c.location = (-136, 131, 172); st = steel(); turned('tin', [(0, 172), (7, 172), (7.4, 172.6), (7.4, 186), (7.0, 186.6), (0, 186.8)], st, 96, 1).location = (-146, 118, 0); turned('tin2', [(0, 172), (5, 172), (5.4, 172.6), (5.4, 182), (5.0, 182.6), (0, 182.8)], st, 96, 1).location = (-126, 142, 0); dinner()
     sk = steel('f-sink', .24); box(-150, -98, 272, 318, ZC-1.0, ZC+.25, sk, 'sink', .6); box(-146, -102, 276, 314, ZC-.2, ZC+.35, principled('f-sinkin', '#6E747E', rough=.3, metal=1.), 'well', .5); tube('tap', bez((-124, 322, ZC), (-124, 322, ZC+16), (-124, 314, ZC+23), (-124, 302, ZC+19), n=10), 1.1, steel('f-tap', .12), 18, 5); bowl(146, 300, 9.5, 'none'); dabba(122, 288, 9.4)
 def bed_floor(): mesh_obj('bfloor', [(-W2, BY, 0), (W2, BY, 0), (W2, -WT, 0), (-W2, -WT, 0)], [(0, 1, 2, 3)], terrazzo(), False)
-# ------------------------------------------------------------------ light
-def warm(k=1., seen=True):
-    """The kitchen lamp: one warm lamp under the ceiling, a little to the side, and what the walls give back."""
-    a = area('lamp', (-120, 205, 232), (10, 292, ZC), 46, 1250000*k, '#FFC98A', 46); a.visible_glossy = seen; b = area('wall', (140, 120, 220), (0, 290, ZC), 160, 420000*k, '#FFB878', 120); b.visible_glossy = False; a.visible_camera = b.visible_camera = False; return a, b
+# ------------------------------------------------------------------ light. The rule for all of it: small, hard, from one direction, with real shadows and real black; no glow, no haze
+def crisp(): bpy.context.scene.render.motion_blur_shutter = .28
+LAMP = (-50., 192., 204.)
+def pendant(FR, fn=lambda f: 1., k=1.):
+    """The kitchen's only lamp: a bulb under an enamel shade on its cord. It is small, so everything it lights has a hard shadow, and what it does not light is black."""
+    x, y, z = LAMP; en, wh = principled('f-enamel', '#1B3FA6', rough=.22, coat=.6, coat_rough=.08), principled('f-enamel-w', '#F2F0EA', rough=.35); root = empty('pendant', LAMP); turned('shade', [(2.2, 9.5), (3.4, 9.2), (5.2, 7.2), (9.5, 4.4), (14.6, .4), (15.4, -1.2), (15.7, -1.3)], en, 128, 1, parent=root); turned('inside', [(15.6, -1.4), (14.4, .1), (9.3, 4.1), (5.0, 6.9), (3.2, 8.8), (0, 9.0)], wh, 128, 1, parent=root); turned('cap', [(0, 13.2), (1.5, 13.), (2.1, 12.2), (2.2, 9.5)], brass('f-cap', '#C89B4E', .25), 48, 1, parent=root); tube('cord', [(0, 0, 13), (0, 0, 57)], .28, principled('f-cord', '#0C0E14', rough=.6), 10, 2, root); b = turned('bulb', [(0, -1.4), (1.6, -1.0), (2.7, .4), (2.9, 2.2), (2.3, 4.2), (1.3, 6.0), (1.2, 8.4)], glow('f-bulb', '#FFDDB0', FR, lambda f: 26.*k*fn(f)), 48, 1, parent=root); b.visible_shadow = False; [setattr(q, 'visible_glossy', False) for q in root.children]
+    l = bpy.data.lights.new('bulb', 'SPOT'); l.color = lin('#FFDCB2'); l.spot_size = math.radians(152); l.spot_blend = .10; l.shadow_soft_size = 2.4; o = bpy.data.objects.new('bulb-light', l); bpy.context.collection.objects.link(o); o.location = (x, y, z+1.); bake_value(l, 'energy', FR, [float(3100000*k*fn(f)) for f in FR]); o.visible_camera = False; return o
+def ceilings(rooms=('k', 'b')):
+    """There are ceilings: the light knows them, the lens does not."""
+    m = plaster('f-ceil', '#9C968A', .95); O = []
+    for n, y0, y1 in (('k', 0, KY+11), ('b', BY-11, 0)):
+        if n in rooms: o = mesh_obj('ceiling', [(-W2-11, y0, HT+.7), (W2+11, y0, HT+.7), (W2+11, y1, HT+.7), (-W2-11, y1, HT+.7)], [(0, 1, 2, 3)], m, False); o.visible_camera = False; O.append(o)
+    return O
 def dim(o, FR, fn): e = o.data.energy; bake_value(o.data, 'energy', FR, [float(e*fn(f)) for f in FR])
 # ------------------------------------------------------------------ the lens straight above
 def over(x, y, D, lens=LENS8, up=(-1, 0, 0), fstop=11., dx=0., dy=0.): return dict(loc=(x+dx, y+dy, ZC+D), at=(x, y, ZC), up=up, lens=lens, fstop=fstop, focus=float(D-4.5), roll=0.)
 def night(FR, k=lambda f: 1., flash=lambda f: 0., gold=lambda f: 0.):
-    """What comes through your window: the blue of the night, and the fireworks of the others."""
-    a = area('night', (-W2-26, -102, 175), (40, -190, 30), 150, 300000, '#A6BDFF', 124); bake_value(a.data, 'energy', FR, [float(420000*k(f)) for f in FR]); a.visible_camera = False; b = area('blue', (-W2-40, -70, 235), (10, -200, 30), 90, 1, '#7FA4FF', 90); bake_value(b.data, 'energy', FR, [float(1500000*flash(f)) for f in FR]); b.visible_camera = False; c = area('gold', (-W2-40, -140, 235), (30, -180, 30), 90, 1, '#FFBE6A', 90); bake_value(c.data, 'energy', FR, [float(1300000*gold(f)) for f in FR]); c.visible_camera = False; return a, b, c
+    """What comes through your window: the moon, hard, with the bars of the window in it, a little sky, and the fireworks of the others, just as hard."""
+    a = area('sky', (-W2-26, -102, 175), (40, -190, 30), 150, 1, '#A6BDFF', 124); bake_value(a.data, 'energy', FR, [float(130000*k(f)) for f in FR]); a.visible_camera = False; O = [a]
+    for n, d, hex_, p, fn in (('moon', (214, -108, -162), '#C3D3FF', 4.6, k), ('blue', (300, 236, -96), '#6E9BFF', 9., flash), ('gold', (330, 205, -120), '#FFC06C', 8., gold)): l = sun(n, Vector(d).normalized(), 1., hex_, .45); bake_value(l.data, 'energy', FR, [float(p*fn(f)) for f in FR]); O.append(l)
+    return O
 def under_door(k=1.):
     """The line of warm light under the door. She has been there all the time."""
-    x0, x1 = DOOR; m = emission('f-gaplight', '#FFB45E', 7.*k); mesh_obj('line', [(x0+1.5, -2.4, .1), (x1-1.5, -2.4, .1), (x1-1.5, -2.4, 1.35), (x0+1.5, -2.4, 1.35)], [(0, 1, 2, 3)], m, False); a = area('spill', ((x0+x1)/2, -2.6, .9), ((x0+x1)/2, -60, -1.), x1-x0-4, 42000*k, '#FFB45E', 1.4); a.visible_camera = False; return a
-def ceiling_lamp(FR, fn=lambda f: 1.): a = area('ceiling', (18, 160, 236), (18, 165, 0), 60, 1, '#FFC78A', 60); bake_value(a.data, 'energy', FR, [float(210000*fn(f)) for f in FR]); a.visible_camera = False; return a
-def outside(FR, T_):
+    x0, x1 = DOOR; m = emission('f-gaplight', '#FFB45E', 7.*k); mesh_obj('line', [(x0+1.5, -2.4, .1), (x1-1.5, -2.4, .1), (x1-1.5, -2.4, 1.35), (x0+1.5, -2.4, 1.35)], [(0, 1, 2, 3)], m, False); a = area('spill', ((x0+x1)/2, -2.6, 1.1), ((x0+x1)/2, -60, -1.), x1-x0-4, 60000*k, '#FFC07A', 1.0); a.visible_camera = False; return a
+def outside(FR, T_, go=lambda f: 1.):
     """What is behind the window: a town far away, out of focus, and other people's fireworks over it."""
-    g = np.random.default_rng(14); mesh_obj('sky', [(-900, -900, -200), (-900, 900, -200), (-900, 900, 900), (-900, -900, 900)], [(0, 1, 2, 3)], emission('f-sky', '#0C1C4A', .55), False); cols = ('#FFC46E', '#FFDFA8', '#7FA8FF', '#FFFFFF')
-    for c in range(4): P = [(*ball_part((-820+g.uniform(-30, 30), g.uniform(-560, 420), g.uniform(-40, 60)), g.uniform(.8, 2.2), (1, 1, 1), 5, 8), 0) for _ in range(46)]; merged('town', P, [emission('f-town%d' % c, cols[c], 14.)], True)
-    for i, (t0, y, z, h) in enumerate(((24, 210, 300, '#4F86FF'), (28, 330, 360, '#FFC06A'), (33, 120, 390, '#CFE0FF'), (39, 270, 260, '#FFB04E'), (44, 200, 350, '#4F86FF'))):
-        v = g.normal(size=(90, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; m = glow('f-fw%d' % i, h, FR, lambda f, t0=t0: 0. if T_(f) < t0 else 70*math.exp(-(T_(f)-t0)/8.)); P = [(*ball_part(tuple(q*(1 if j % 3 else .55)), .030, (1, 1, 1), 4, 6), 0) for j, q in enumerate(v)]; o = merged('burst', P, [m], True); bake(o, FR, [Matrix.Translation((-700, y, z)) @ Matrix.Scale(max(.5, 95*(1-math.exp(-max(0, T_(f)-t0)/5.))), 4) for f in FR])
+    g = np.random.default_rng(14); sk = mesh_obj('sky', [(-900, -900, -200), (-900, 900, -200), (-900, 900, 900), (-900, -900, 900)], [(0, 1, 2, 3)], glow('f-sky', '#0C1C4A', FR, lambda f: .55*go(f)), False); sk.visible_shadow = False                                                     # the moon and the fireworks stand behind it
+    cols = ('#FFC46E', '#FFDFA8', '#7FA8FF', '#FFFFFF')
+    for c in range(4): P = [(*ball_part((-820+g.uniform(-30, 30), g.uniform(-560, 420), g.uniform(-40, 60)), g.uniform(.8, 2.2), (1, 1, 1), 5, 8), 0) for _ in range(46)]; merged('town', P, [glow('f-town%d' % c, cols[c], FR, lambda f: 14.*go(f))], True)
+    for i, (t0, y, z, h) in enumerate(((24, 235, 235, '#4F86FF'), (28, 330, 260, '#FFC06A'), (33, 170, 285, '#CFE0FF'), (39, 270, 215, '#FFB04E'), (44, 220, 270, '#4F86FF'))):
+        v = g.normal(size=(90, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; m = glow('f-fw%d' % i, h, FR, lambda f, t0=t0: 0. if T_(f) < t0 else 70*go(f)*math.exp(-(T_(f)-t0)/8.)); P = [(*ball_part(tuple(q*(1 if j % 3 else .55)), .030, (1, 1, 1), 4, 6), 0) for j, q in enumerate(v)]; o = merged('burst', P, [m], True); bake(o, FR, [Matrix.Translation((-700, y, z)) @ Matrix.Scale(max(.5, 95*(1-math.exp(-max(0, T_(f)-t0)/5.))), 4) for f in FR])
