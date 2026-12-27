@@ -258,7 +258,7 @@ def stage(c, t):
     if t < 15.5: menu(c, mx, my, MENU, seg(t, 15.06, 15.24) * 1.0 + (0 if t < 15.24 else 0), (3, hot), INK, CREAM, BLUE, WHITE, press=pr)
     q = ((x0 + x1) / 2, (y0 + y1) / 2 + 10); x, y = keys(t, [(14.1, 980, 1560), (14.62, 650, q[1] + 40), (15.0, *q), (15.05, *q), (15.24, mx + 200, my + 14 + 62 * 3 + 32), (15.5, mx + 200, my + 14 + 62 * 3 + 32), (15.98, 545.6, 1158 - 0)])
     if t >= 15.5: k = io(seg(t, 15.52, 15.98)); a = (mx + 200, my + 232); b = _start(); x, y = lerp(a[0], b[0], k), lerp(a[1], b[1], k)
-    cc, ci = (VIOLET, CREAM) if t < 15 else (CREAM, VIOLET); cursor(c, x, y, cc, ci, a=seg(t, 14.1, 14.2), press=max(pr, seg(t, 14.97, 15) * (1 - seg(t, 15.05, 15.12))))
+    cc, ci = (BLUE, WHITE) if t < 15 else (CREAM, VIOLET); cursor(c, x, y, cc, ci, a=seg(t, 14.1, 14.2), press=max(pr, seg(t, 14.97, 15) * (1 - seg(t, 15.05, 15.12))))
 def _start():
     k = 3.75; e = outq(seg(0, -.12, .30)); y = 12.37 + (143.73 - 12.37) * e; return 540 + (187.24 - 231.7) * k + 3, CY + (y - 78) * k + 12 * k * .9 + 3
 
