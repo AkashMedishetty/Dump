@@ -4,7 +4,7 @@ import ten.nextroom.moves as mv, ten.nextroom.ui as ui, ten.nextroom.fx as fx, t
 A = START['n01_send']; BOUNCES = (6, 3)
 def burst_(f, a, d=7.): return math.exp(-(f-a)/d)*min(1., (f-a)*.7) if f >= a else 0.
 def build(F):
-    FR = list(F); T_ = lambda f: f-A; cam = begin(34); world('#22386F', '#0B1226', .16); bed_floor(); walls(); root, mt = bedroom(FR, 1.9, ui.shot(T_(FR[0]))); door(); under_door(1.25); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.startswith('cut')]; go = lambda f: 1-ramp(T_(f), 50, 52); O = set(bpy.data.objects); outside(FR, T_, go); O = [o for o in bpy.data.objects if o not in O]
+    FR = list(F); T_ = lambda f: f-A; cam = begin(34); world('#22386F', '#0B1226', .16); bed_floor(); walls(); root, mt = bedroom(FR, 1.9, ui.shot(T_(FR[0]))); door(); under_door(1.25); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.startswith('cut') or (o.name.startswith('wall') and o.data.materials[0].name.startswith('f-wall-k'))]; go = lambda f: 1-ramp(T_(f), 50, 52); O = set(bpy.data.objects); outside(FR, T_, go); O = [o for o in bpy.data.objects if o not in O]
     CE = ceilings(('b',)); crisp(); night(FR, lambda f: (.10+.90*go(f)), lambda f: burst_(T_(f), 24)*1.1+burst_(T_(f), 33)*.9+burst_(T_(f), 42)*1.1*go(f), lambda f: (burst_(T_(f), 28)+burst_(T_(f), 38)*1.1+burst_(T_(f), 45)*1.2)*go(f))
     im = {n: bpy.data.images.load(CACHE+n+'.png') for n in {ui.shot(T_(f)) for f in FR}}; tx = mt.node_tree.nodes[mt['tex']]; V = R = None; w_ = bpy.context.scene.world.node_tree.nodes['Background'].inputs[1]
     if T_(FR[-1]) > 19:                                                                     # from the moment one sees the room: what is behind the lens is not there, so the light is the same before and after

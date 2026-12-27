@@ -303,7 +303,7 @@ def under_door(k=1.):
     x0, x1 = DOOR; m = emission('f-gaplight', '#FFB45E', 7.*k); mesh_obj('line', [(x0+1.5, -2.4, .1), (x1-1.5, -2.4, .1), (x1-1.5, -2.4, 1.35), (x0+1.5, -2.4, 1.35)], [(0, 1, 2, 3)], m, False); a = area('spill', ((x0+x1)/2, -2.6, 1.1), ((x0+x1)/2, -60, -1.), x1-x0-4, 60000*k, '#FFC07A', 1.0); a.visible_camera = False; return a
 def outside(FR, T_, go=lambda f: 1.):
     """What is behind the window: a town far away, out of focus, and other people's fireworks over it."""
-    g = np.random.default_rng(14); sk = mesh_obj('sky', [(-900, -900, -200), (-900, 900, -200), (-900, 900, 900), (-900, -900, 900)], [(0, 1, 2, 3)], glow('f-sky', '#0C1C4A', FR, lambda f: .55*go(f)), False); sk.visible_shadow = False                                                     # the moon and the fireworks stand behind it
+    g = np.random.default_rng(14); sk = mesh_obj('sky', [(-900, -40, 90), (-900, 660, 90), (-900, 660, 900), (-900, -40, 900)], [(0, 1, 2, 3)], glow('f-sky', '#0C1C4A', FR, lambda f: .55*go(f)), False); sk.visible_shadow = False                                                     # the moon and the fireworks stand behind it
     cols = ('#FFC46E', '#FFDFA8', '#7FA8FF', '#FFFFFF')
     for c in range(4): P = [(*ball_part((-820+g.uniform(-30, 30), g.uniform(-560, 420), g.uniform(-40, 60)), g.uniform(.8, 2.2), (1, 1, 1), 5, 8), 0) for _ in range(46)]; merged('town', P, [glow('f-town%d' % c, cols[c], FR, lambda f: 14.*go(f))], True)
     for i, (t0, y, z, h) in enumerate(((24, 235, 235, '#4F86FF'), (28, 330, 260, '#FFC06A'), (33, 170, 285, '#CFE0FF'), (39, 270, 215, '#FFB04E'), (44, 220, 270, '#4F86FF'))):
