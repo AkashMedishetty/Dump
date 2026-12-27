@@ -27,7 +27,7 @@ def towns_light(A, e, e0, k=1., lit=None, body=1., extra=1.):
     """The towns on the round earth, those behind it hidden as far as it is solid."""
     T = towns(); P = T['T']; q = e.w/1080; x, y, z = e.see(P); x0, y0, z0 = e0.see(P); v = e.C-P; vis = (P*v).sum(1)/np.linalg.norm(v, axis=1); m = (vis > 0) & (z > .02) & (z0 > .02) & (x > -60*q) & (x < e.w+60*q) & (y > -60*q) & (y < e.h+60*q)
     f = np.clip(vis[m]/.30, 0, 1)*k; L = T['w'][m]**2*f*(.30+1.9*T['r2'][m]**4); C = (GOLD+(WHITE-GOLD)*(T['r'][m]**3)[:, None])*L[:, None]
-    if lit is not None: g = lit[m]; C = C*(g*np.sqrt(g))[:, None]+BLUE*(L*np.maximum(1-g, 0)**2*.62)[:, None]
+    if lit is not None: g = lit[m]; C = C*(g*np.sqrt(g)*smooth(np.clip((g-.25)/.30, 0, 1)))[:, None]+BLUE*(L*np.maximum(1-g/.35, 0)**2*.62)[:, None]             # from gold to blue through the dark, never through grey
     D = e.f/np.maximum(z[m], .02)/(e.f/2.9); s = .60*q*np.clip(D, 1, 5)**.8; lines(A, x0[m], y0[m], x[m], y[m], s, C*(E_*q*q*extra*np.clip(D, 1, 5)**1.25)[:, None]); return m, x, y, z
 # ------------------------------------------------------------------ 06: the burst
 @functools.lru_cache(1)
