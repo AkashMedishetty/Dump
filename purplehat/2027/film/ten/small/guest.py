@@ -25,7 +25,7 @@ def main(name, f0, f1, pct, spp, out, *_):
     if name == 'film':
         log = out+'/film.log'; k = call(['ten/nextroom/laptop.py', 'film'], log); r = J.get('result', '/opt/phe/work/nextroom/film.mp4'); s = J.get('small', '/opt/phe/work/nextroom/film-540.mp4')
         if k or not os.path.exists(r): print(tail(log)); sys.exit(1)
-        done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % J.get('film', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
+        done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % J.get('number', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
     S = next(S for S in J['shots'] if S['shot'] == name); log = '%s/run.log' % out; k = call(fill(S, f0-OFF, f1-OFF), log); n = 0
     for f in range(f0-OFF, f1-OFF):
         p = '%s/%04d.jpg' % (S['out'], f)
