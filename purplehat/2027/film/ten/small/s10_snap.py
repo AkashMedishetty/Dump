@@ -34,25 +34,25 @@ def build(F):
     white = salt(); np_mesh('plain', [[-4000, -4000, 0], [4000, -4000, 0], [4000, 4000, 0], [-4000, 4000, 0]], [[0, 1, 2, 3]], white, uv=[[-4000, -4000], [4000, -4000], [4000, 4000], [-4000, 4000]]); group(); D = Dust(); J = []; E = lambda q: Matrix.Rotation(math.radians(q), 4, 'Z')
     def mon(objs, M, az, n, seed, tint=None, size=1., when=0.):
         """A monument: put it there, let it go from one side to the other between its own two moments."""
-        bake_all(); bpy.context.view_layer.update()
+        [link(o) for o in objs if not o.users_collection]; bake_all(); bpy.context.view_layer.update()
         for o in objs: o.matrix_world = M @ o.matrix_world
         bpy.context.view_layer.update(); W = np.concatenate([world_of(o) for o in objs]); d = np.array([-math.sin(math.radians(az)), math.cos(math.radians(az)), -.55]); d /= np.linalg.norm(d); lo, hi = (W@d).min(), (W@d).max(); fr = lambda P: when+.62*((np.asarray(P, float)@d-lo)/(hi-lo))+.16*(vnoise(np.asarray(P, float), .055, 3+seed)-.5)*2+.05*(vnoise(np.asarray(P, float), .22, 5+seed)-.5)*2; tot = sum(len(o.data.polygons) for o in objs)
         for i, o in enumerate(objs): D.add(o, fr, int(n*max(.12, len(o.data.polygons)/tot)), seed*10+i, tint if not isinstance(tint, dict) else tint.get(o.name.split('.')[0]), size); J.append(fading(o, fr))
     at = lambda az, dist, z, turn, s, tilt=(0, 0): Matrix.Translation((dist*math.cos(math.radians(az)), dist*math.sin(math.radians(az)), z)) @ E(turn) @ Matrix.Rotation(math.radians(tilt[0]), 4, 'X') @ Matrix.Rotation(math.radians(tilt[1]), 4, 'Y') @ Matrix.Scale(s, 4)
-    b = leather_ball(n=120); mon([b], at(36, 185, 27, 0, 260, (20, 30)), 36, 70000, 1, '#C9CDD2', 1., .02)
-    k = list(model('rubber_duck_toy').values())[0]; k.modifiers.clear(); wet(k.data.materials[0], .5, .2); mon([k], at(86, 250, -8, 86-90+8, 1000, (3, 0)), 86, 170000, 2, '#F0A010', 1.2, .10); S = [o for o in model('dutch_ship_large_01').values()]; V = world_of(k); top = V[V[:, 2].argmax()]; mon(S, Matrix.Translation(Vector(top)+Vector((0, 0, -7))) @ E(86+30) @ Matrix.Scale(3.4, 4), 86, 70000, 3, None, .8, .04)
-    w = [o for o in model('vintage_pocket_watch').values()]; mon(w, at(136, 190, 26, 136-90+22, 900, (-14, 9)), 136, 100000, 4, '#A98A52', 1., .16)
-    c = [list(model('Rockingchair_01').values())[0]]; mon(c, at(188, 175, -6, 188+90+28, 62, (0, 0)), 188, 80000, 5, '#5A3420', 1., .26); p, _ = __import__('ten.small.s09_panic', fromlist=['handy']).handy(); bpy.context.view_layer.update(); q = list(p.children)
+    b = leather_ball(n=120); mon([b], at(38, 150, 50, 0, 262, (20, 30)), 38, 70000, 1, '#C9CDD2', .8, -.10)
+    k = list(model('rubber_duck_toy').values())[0]; k.modifiers.clear(); wet(k.data.materials[0], .5, .2); mon([k], at(84, 225, -8, 84-90+8, 800, (3, 0)), 84, 170000, 2, '#F0A010', 1., .0); S = [o for o in model('dutch_ship_large_01').values()]; V = world_of(k); top = V[V[:, 2].argmax()]; mon(S, Matrix.Translation(Vector(top)+Vector((0, 0, -6))) @ E(84+30) @ Matrix.Scale(3.0, 4), 84, 70000, 3, None, .7, -.05)
+    w = [o for o in model('vintage_pocket_watch').values()]; mon(w, at(160, 132, 27, 160-90+22, 900, (-14, 9)), 160, 100000, 4, '#A98A52', .7, .42)
+    c = [list(model('Rockingchair_01').values())[0]]; mon(c, at(202, 122, -6, 202+90+28, 64, (0, 0)), 202, 80000, 5, '#5A3420', .7, .66); p, _ = __import__('ten.small.s09_panic', fromlist=['handy']).handy(); bpy.context.view_layer.update(); q = list(p.children)
     for o in q: m_ = o.matrix_world.copy(); o.parent = None; o.matrix_world = m_
     for o in q:                                                                              # few big faces: the front needs points to travel along
         s_ = o.modifiers.new('t', 'TRIANGULATE'); r_ = o.modifiers.new('r', 'SUBSURF'); r_.subdivision_type = 'SIMPLE'; r_.levels = 5; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
-    mon(q, at(236, 170, 46, 236+90-12, 640, (82, 0)), 236, 80000, 6, '#1A1D24', 1., .34); D.pack(); print(len(D.X), 'grains', flush=True)
+    print('phone'); mon(q, at(240, 125, 46, 240+90-12, 620, (82, 0)), 240, 80000, 6, '#1A1D24', .7, .86); D.pack(); print(len(D.X), 'grains', flush=True)
     P = paper(26, ((-6, 6), (-6, 6), (.6, 5.2)), 5); V0 = [(Vector(q.location), g.normal(0, 1, 3), g.uniform(-.09, .09, 3)) for q in P]
     for q, (l, v, r_) in zip(P, V0):
         if math.hypot(l.x, l.y) < 1.9: l.x, l.y = l.x*3.2/max(.5, math.hypot(l.x, l.y)), l.y*3.2/max(.5, math.hypot(l.x, l.y))
         r0 = np.array(q.rotation_euler)
         for f in FR: t = T_(f); q.location = l+Vector((-.035*t+v[0]*.006*t, .02*t+v[1]*.006*t, .022*t)); q.rotation_euler = r0+r_*t; q.keyframe_insert('location', frame=f); q.keyframe_insert('rotation_euler', frame=f)
     wind = np.array([-120., -46., 175.])
-    def each(f): T = -.02+1.12*ramp(T_(f), 1, 58); [j(T) for j in J]; D.lay(T, wind, 2.6)
+    def each(f): T = float(os.environ.get('SNAPT', -.02+1.16*ramp(T_(f), 1, 60))); [j(T) for j in J]; D.lay(T, wind, 2.6)
     def fn(f): t = T_(f); u = float(spline(t, [(-3, -.04), (6, .10), (30, .50), (54, .92), (63, 1.03)])); an = math.radians(-138+196*u); r = 3.55-.25*math.sin(math.pi*min(1, max(0, u))); up_ = smooth(ramp(t, 44, 62)); return dict(loc=(r*math.cos(an), r*math.sin(an), .86-.22*u), at=(0, 0, 1.62+.62*up_), lens=25-1.5*up_, fstop=11., focus=(1.0*math.cos(an), 1.0*math.sin(an), 1.5), roll=-4+8*u)
     Cam(cam, fn, FR); return each, lambda f: dict(HARD, ev=.08, contrast=1.2)
