@@ -251,7 +251,7 @@ def track(f):
 _cache_tr = {}
 def stage(c, t):
     c.clear(skia.Color4f(*(CREAM if t < 15 else BLUE), 1)); f = int(t * FPS + 1e-6); im = stage_frame(f)
-    if im: c.drawImage(im, 0, 0)
+    if im: c.drawImage(im, 0, 15600 * max(0, t - 15.5) ** 3)         # extra gravity: the frame is clear before the loop point
     x0, y0, x1, y1 = track(f); 
     if 15.0 <= t < 15.5: handles(c, x0 - 16, y0 - 16, x1 + 16, y1 + 16, WHITE, outq(seg(t, 15.0, 15.12)))
     mx, my = 640, 1010; hot = smooth(seg(t, 15.2, 15.27)); pr = seg(t, 15.36, 15.40) * (1 - seg(t, 15.42, 15.48))
