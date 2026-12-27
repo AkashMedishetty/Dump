@@ -12,7 +12,7 @@ def gate(part, pre=2, rel=26, floor=-70.):
     """A part is open while it has notes, and rings for about a second after them."""
     t = np.arange(0, END+1, .5); o = np.zeros(len(t))
     for q, m, f, d in SC.NOTES:
-        if q == part: o[(t >= f-pre) & (t <= f+d)] = 1
+        if q == part or (part == 'tut' and q in ('str', 'ost', 'brs', 'cho')): o[(t >= f-pre) & (t <= f+d)] = 1
     g = np.full(len(t), floor); last = -999
     for i, x in enumerate(t):
         if o[i]: last = x; g[i] = 0
@@ -60,7 +60,7 @@ TIMN = dict(D='D3', F='F3', G='G3', A='A2', Bb='Bb2', C='C3')
 def timpa(f, n, g=-4.): put('drum', (pitched(VP+'Timpani/Timpani2_Hit_v4_rr1_Sum.wav', 180.5, TIMN[n], cut=1.0, fade=.6), f, -4+g, -.15, -6))
 # ---------------------------------------------------------------- the desk
 DYN = ((0, -9), (60, -8), (100, -5), (118, -3), (120, 0), (178, 0), (181, -8), (205, -8), (208, 1), (228, 0), (234, -5), (290, -4), (300, -3), (358, 0), (360, 0), (456, .5), (491, 1.5), (563, 1.5), (566, -6), (598, -7), (658, -8), (662, -11), (706, -12), (709, -9), (739, -5), (741, 1), (752, -3), (767, -2), (769, -9), (800, -4), (827, 1), (828, 2), (911, 2.5), (914, 0), (924, -7), (936, -9), (971, 0), (972, 2.5), (1079, 2), (1080, 3), (END, 0))
-PART = dict(pno=(0., 1.5, -7), str=(-8., .9, -5), ost=(-9., .8, -8), brs=(-2., .8, -5), cho=(-2., .9, -3), mag=(-8., .9, -4), all=(-90., .5, -6), drm=(-90., .7, -7))   # the model's parts: dB, width of two takes, share of the hall
+PART = dict(pno=(0., 1.5, -7), str=(-8., .9, -5), ost=(-9., .8, -8), brs=(-2., .8, -5), cho=(-2., .9, -3), mag=(-8., .9, -4), tut=(0., 1., -5), all=(-90., .5, -6), drm=(-90., .7, -7))   # the model's parts: dB, width of two takes, share of the hall
 REAL = dict(ost=(-3., -6), brs=(-8., -4), str=(1., -4), mag=(-9., -5))                         # the recorded players: strings mostly from here, brass mostly from the model
 DROP = dict(ost=((0, 0), (180, 0), (182, -4), (206, -4), (208, 0), (END, 0)), pno=((0, 0), (110, 0), (120, -4), (121, -30), (590, -30), (600, 0), (END, 0)))
 def active(x, part):
@@ -97,7 +97,7 @@ def real(part):
         elif part == 'str': w = 'vln' if m >= 62 else 'vla' if m >= 55 else 'vc' if m >= 41 else 'cb'; lush(w+'.sus', m, f-(1.5 if d < 14 else 3), d+(2.5 if d < 14 else 5), -9, tr, .9, .55, .08 if d < 14 else .22, 4)
         elif part == 'mag': harp_(f, m, -8, tr) if m < 96 else None; m >= 86 and play('glock', m, f, 8, -13, .7, None, tr, .5)
 def harp_(f, m, g, tr): R.M.put(tr, tone('harp', m, .9, .8, .5), f+hum(.05), g, float(np.clip((m-72)/40, -.5, .5)), None)
-LAG = dict(pno=.045, str=.045, ost=.055, brs=.062, cho=.075, mag=.045, all=.062, drm=.045)      # the model answers a note about a twentieth of a second late (measured, part by part)
+LAG = dict(tut=.060, pno=.045, str=.045, ost=.055, brs=.062, cho=.075, mag=.045, all=.062, drm=.045)      # the model answers a note about a twentieth of a second late (measured, part by part)
 PLAYERS = '/opt/phe/work/ten/small/snd/players'
 def play_one(part):
     """The recorded players of one part, dry, as a file (made once, as long as the score stays the same)."""
