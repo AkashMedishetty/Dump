@@ -31,7 +31,7 @@ def sinking(FR, a, b):
     """The last of the ship: its masts, leaning, going down between frame a and b."""
     r = empty('wreck'); [link(o, r) for o in model('dutch_ship_large_01').values()]; [haze(m, AIR, D*3., 25., .93) for o in r.children for m in o.data.materials if m]
     for f in FR:
-        x, y = SHIP; u = (f-a)/(b-a); M = Matrix.Translation((x, y, H1(x, y, f)-9.-52.*u**1.15)) @ Matrix.Rotation(math.radians(118), 4, 'Z') @ Matrix.Rotation(math.radians(-9-10*u), 4, 'X') @ Matrix.Rotation(math.radians(12+10*u), 4, 'Y'); r.matrix_world = M @ Matrix.Diagonal((2.1, 2.1, 2.1, 1)); [r.keyframe_insert(k, frame=f) for k in ('location', 'rotation_euler', 'scale')]
+        x, y = SHIP; u = max(0., (f-a)/(b-a)); M = Matrix.Translation((x, y, H1(x, y, f)-9.-52.*u**1.15)) @ Matrix.Rotation(math.radians(118), 4, 'Z') @ Matrix.Rotation(math.radians(-9-10*u), 4, 'X') @ Matrix.Rotation(math.radians(12+10*u), 4, 'Y'); r.matrix_world = M @ Matrix.Diagonal((2.1, 2.1, 2.1, 1)); [r.keyframe_insert(k, frame=f) for k in ('location', 'rotation_euler', 'scale')]
         for q in r.children_recursive: q.hide_render = u > 1; q.keyframe_insert('hide_render', frame=f)
 def wet(m, k=.7, r=.16):
     b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
