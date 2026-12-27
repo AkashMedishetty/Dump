@@ -1,0 +1,9 @@
+"""The snap: the galleon turns to dust, from the stern to the bow, and the evening wind takes it."""
+from dust import *
+import sea
+def pts(o): V = np.zeros(len(o.data.vertices)*3, np.float32); o.data.vertices.foreach_get('co', V); return V.reshape(-1, 3)[::5]
+def build(t=0.):
+    sea.BALL = sea.SHIP = False; cam, gr = sea.build(0.); r = sea.build.root; bpy.context.view_layer.update(); O = list(model('dutch_ship_large_01').values()); [link(o, r) for o in O]; bpy.context.view_layer.update(); W = np.concatenate([(pts(o)@np.array(o.matrix_world.to_3x3()).T+np.array(o.matrix_world.translation)) for o in O]); d = np.array([-.80, .10, -.42]); d /= np.linalg.norm(d); lo, hi = (W@d).min(), (W@d).max(); f = lambda P: (P@d-lo)+3.4*(vnoise(np.asarray(P, float), .16, 3)-.5)*2+1.1*(vnoise(np.asarray(P, float), .6, 5)-.5)*2; T = (hi-lo)*(.52+.02*t); wind = np.array([15., -5., 6.5]); P_, R_, C_, E_ = [], [], [], []
+    for i, o in enumerate(O):
+        n = (520000, 260000, 420000)[i % 3]; X, N, c, A = grains(o, o.matrix_world, n, 3+i); age = (T-f(X))/7.5; k = age > -.02; X, N, c, age = X[k], N[k], c[k], np.maximum(age[k], 0); g = np.random.default_rng(9+i); sp = g.uniform(.45, 1.25, len(X)); w = curl(X+wind*age[:, None]*.35, .085, 21)*2.6+curl(X, .30, 22)*.9; Y = X+N*(.25*np.minimum(age, .5)[:, None])+wind*(age**1.55*sp)[:, None]*.62+w*(age**1.25)[:, None]*2.6+g.normal(0, .05, X.shape)*(1+3*age)[:, None]; life = np.clip(1-age/3.4, 0, 1); q = g.random(len(X)) < .30+.70*life; r_ = (.010+.050*g.random(len(X))**3.2)*(.35+.65*life); P_.append(Y[q]); R_.append(r_[q]); C_.append((c*(.55+.45*life[:, None])+.05)[q]); E_.append((5.5*np.exp(-age/.16)*g.random(len(X))**2)[q])
+    P_, R_, C_, E_ = map(np.concatenate, (P_, R_, C_, E_)); print(len(P_), 'grains in the air'); cloud('dust', P_, R_, C_, E_); [dissolve(o, f, T) for o in O]; return cam, dict(gr, ev=.12, bloom=.11)

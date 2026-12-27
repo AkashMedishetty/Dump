@@ -1,0 +1,27 @@
+"""The end of the year: everything we have seen falls into the black hole. The things come from Cycles, the hole and the bent light from hole.py.
+python fall.py <out.jpg> <percent> <samples> [t]"""
+import sys, os
+from real import *
+import hole as BH
+def stream(g, n, r0, r1, a0, turns, thick, rise=0.):
+    """A river of small things on its way in: the closer, the faster and the thinner."""
+    u = g.random(n)**.75; r = r1+(r0-r1)*u; a = a0+turns*2*math.pi*(np.log(r0/r)/np.log(r0/r1)); w = thick*(.10+u**1.2); P = np.stack([r*np.cos(a), r*np.sin(a), rise*u], 1)+g.normal(size=(n, 3))*w[:, None]*np.array([1, 1, .55]); T = np.stack([-np.sin(a), np.cos(a), 0*a], 1)*1.+np.stack([-np.cos(a), -np.sin(a), 0*a-.02], 1)*.45; T /= np.linalg.norm(T, axis=1)[:, None]; return P, T, u
+def bits(name, P, T, size, stretch, mat, g):
+    n = len(P); R = np.cross(T, g.normal(size=(n, 3))); R /= np.linalg.norm(R, axis=1)[:, None]; S = np.cross(T, R); c = np.array([[-1, 0, 0], [0, -1, 0], [1, 0, 0], [0, 1, 0], [0, 0, .35], [0, 0, -.35]]); f = np.array([[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4], [1, 0, 5], [2, 1, 5], [3, 2, 5], [0, 3, 5]]); V = P[:, None]+(T[:, None]*(c[None, :, :1]*stretch[:, None, None])+R[:, None]*c[None, :, 1:2]*.42+S[:, None]*c[None, :, 2:3])*size[:, None, None]; return np_mesh(name, V.reshape(-1, 3), (f[None]+np.arange(n)[:, None, None]*6).reshape(-1, 3), mat)
+def main(out, pct, spp, t=3.):
+    g = np.random.default_rng(12); sc = start(pct, spp); c = sc.cycles; c.max_bounces, c.diffuse_bounces, c.glossy_bounces = 4, 2, 3; sc.render.use_motion_blur = False; sc.render.film_transparent = True; cam = begin(34); cam.data.clip_start = .01; cam.data.clip_end = 900; world('#0A1430', None, .22)
+    dist, el, az, lens, roll, at = 25., 9., -90., 27., -15., (0, 0, -4.6); e, a = math.radians(el), math.radians(az); C = Vector((dist*math.cos(e)*math.cos(a), dist*math.cos(e)*math.sin(a), dist*math.sin(e))); look(cam, C, at, roll, lens); bpy.context.view_layer.update(); M = cam.matrix_world.copy()
+    def put(i, s, x, y, z, rot):                                                             # x, y: place in the picture (-1..1), z: how far from the lens
+        h = z*18/lens; p = M @ Vector((x*h*9/16, y*h, -z)); r = empty(i, p); r.rotation_euler = tuple(math.radians(q) for q in rot); r.scale = (s,)*3
+        for o in model(i).values(): o.modifiers.clear(); link(o, r)
+        return r
+    put('dutch_ship_large_01', .175, -.40, -.27, 10.5, (30, 20, 148)); put('rubber_duck_toy', 7.4, .50, -.52, 7.6, (24, -32, -24)); put('Rockingchair_01', 1.15, -.62, -.80, 6.2, (-30, 40, 60)); put('Rockingchair_01', .85, .20, -.05, 13., (70, 20, -30)); put('Chandelier_01', .0165, .66, .02, 11.5, (-140, 24, 10)); put('quiver_tree_01', .55, -.80, .10, 15., (60, -50, 20))
+    for j, (x, y, z, s) in enumerate(((-.05, -.72, 8., .55), (.30, -.86, 6., .35), (-.86, -.36, 9., .6), (.86, -.20, 10., .5), (.05, -.22, 14., .45))): put('namaqualand_boulder_02', s, x, y, z, tuple(g.uniform(-180, 180, 3)))
+    K = [ob for i in ('flower_gazania', 'flower_ursinia') for ob in model(i, lambda n: 'LOD1' in n).values()]; P, T, u = stream(g, 1500, 21., 3.0, math.radians(-128), .62, 2.3, -4.2); col = bpy.context.scene.collection.objects
+    for j in range(len(P)): ob = bpy.data.objects.new('fl%04d' % j, K[j % len(K)].data); col.link(ob); s = .52*g.uniform(.6, 1.3)/max(K[j % len(K)].dimensions)*(.45+.75*u[j]); ob.location = P[j]; ob.rotation_euler = tuple(g.uniform(0, 6.28, 3)); ob.scale = (s, s, s*(1+1.6*(1-u[j])))
+    pet = principled('petal', '#FF7A14', rough=.6, emit=.10); sand = principled('sandg', '#E08A45', rough=.9, emit=.05); drop = principled('spray', '#BFE4F0', rough=.1, spec=.8, emit=.10)
+    for nm, n, r0, a0, tu, th, ri, sz, mt in (('petals', 16000, 21., -124, .66, 2.2, -4., .035, pet), ('sand', 70000, 19., -70, .72, 1.3, -3.2, .013, sand), ('sand2', 60000, 23., 160, .60, 1.5, -1.0, .013, sand), ('spray', 26000, 20., -100, .70, 1.5, -4.6, .013, drop)): P, T, u = stream(g, n, r0, 2.7, math.radians(a0), tu, th, ri); bits(nm, P, T, sz*(.35+u)*g.uniform(.5, 1.5, n), 1+9*(1-u)**2, mt, g)
+    l = bpy.data.lights.new('disc', 'AREA'); l.shape = 'DISK'; l.size = 9; l.energy = 15000; l.color = lin('#9CC2FF'); o = link(bpy.data.objects.new('disc', l)); o.location = (0, 0, .5); aim(o, C); o.visible_camera = False; l2 = bpy.data.lights.new('core', 'POINT'); l2.energy = 9000; l2.shadow_soft_size = 1.6; l2.color = lin('#CFE0FF'); link(bpy.data.objects.new('core', l2)); area('front', M @ Vector((8, 7, 3)), M @ Vector((-1, -2, -10)), 7, 5200, '#FFD2A0'); area('side', M @ Vector((-13, 3, -6)), M @ Vector((-2, -2, -11)), 6, 5200, '#8DB8FF')
+    p = out[:-4]+'.exr'; r = sc.render; r.image_settings.color_mode = 'RGBA'; shoot(p); import OpenEXR; X = np.stack([OpenEXR.File(p).channels()[k].pixels for k in ('RGBA',)], 0)[0] if 'RGBA' in OpenEXR.File(p).channels() else np.stack([OpenEXR.File(p).channels()[k].pixels for k in 'RGBA'], -1); X = X.astype(np.float32); H, W = X.shape[:2]; B = BH.view(W, H, dist, el, az, lens, roll, at, t, False, k_sky=1.); A = B*(1-X[..., 3:])+X[..., :3]
+    I = G.finish3(A, 0, ev=.1, bloom=.24, thr=.85, halo=.06, vig=.20, contrast=1.10, sat=1.08, lilac=.5, deep=5., grain_amt=.016); G.save(out, I); print(out, W, H, 'done', flush=True)
+if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), float(sys.argv[4]) if len(sys.argv) > 4 else 3.)
