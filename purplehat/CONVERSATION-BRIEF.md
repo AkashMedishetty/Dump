@@ -34,7 +34,10 @@ Hand this file to a new session (on the Mac or in the cloud) so it can continue 
    13. Akash is **CTO**, not Founder.
 5. **30–31 Oct, handover.** A brand kit zip for other agents; this repo copy with BUILT.md and this brief.
 
+6. **27 Dec, GO LIVE reel.** He sent a Netflix logo concept reel (DhcxsIGRHi7) and asked for one like it for PhE with excellent sound and visuals. He rejected a first neon-and-bloom look in favour of the reference's flat, crisp style. Result: `films/go-live/`, `videos/PurpleHat-PhE-Go-Live-9x16.mp4`.
+
 ## Decisions in force
+- **Films made from a reference:** stay close to the reference's shots, pacing and restraint. No neon, bloom or glow.
 - Logo: use `brand/svg/phe-mark-*.svg`. **Never retrace.** Strokes Violet, dots Electric Blue, ground Warm White.
 - Type: Satoshi intended. **DM Sans 500 stand-in** until Akash supplies the Satoshi files; the swap is one config change (`brand/README.md`).
 - Hero animation: flat colour only (Warm White, Electric Blue, white). No violet backgrounds, no gradients, glows or soft blurs. At the end the three dots must be free, not joined to their strokes.

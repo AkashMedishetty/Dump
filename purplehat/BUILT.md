@@ -26,6 +26,7 @@ The client's new logo is the **PhE monogram**. It has round-capped monoline stro
 | Video (`videos/`) | Source | What |
 |---|---|---|
 | `PurpleHat-PhE-Hero-Motion-{16x9,9x16}.mp4` | `brand/motion-hero/` | Hero logo animation v2, 16 s |
+| `PurpleHat-PhE-Go-Live-9x16.mp4` | `films/go-live/` | **GO LIVE**: 16 s looping logo reel at 120 BPM. Build → house lights → GO LIVE → the show → STRIKE. Flat vector film (Skia) plus one Cycles stage shot; original score from CC0 samples. |
 | `PurpleHat-43-Worlds-PhE-{16x9,9x16}.mp4` | `films/worlds2/` | **43 Worlds**: 75 s, 43 art styles, one PhE mark carried through every cut; v2 logo, Warm White end card |
 | `PurpleHat-43-Worlds-{16x9,9x16}.mp4` | `films/worlds/` | The same film with the old four-lens logo |
 | `PurpleHat-Standby-{16x9,9x16}.mp4` | `films/standby/` (`TREATMENT.md`) | **STANDBY**: 40 s dark-keynote film; 2,400 messages, one call, STANDBY → GO |
