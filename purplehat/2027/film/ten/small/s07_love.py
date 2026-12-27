@@ -47,6 +47,8 @@ def place(season, FR):
         for f in FR: q = math.radians(amp*math.sin((f-A0)*2*math.pi/62.+ph)); [(setattr(o, 'rotation_euler', (q, 0, 0) if o is c else (-q, 0, math.pi)), setattr(o, 'location', (o.location.x, -q*.9 if 0 else 0, 0)), o.keyframe_insert('rotation_euler', frame=f)) for o in (c, p) if o]
     # the tree in front of the lens: on this side summer, on that side winter
     t = list(model('dead_quiver_trunk').values()); t.sort(key=lambda q: -len(q.data.vertices)); q = link(t[0]); d = max(q.dimensions); L = [q]; an = math.radians(-90+4.1); q.location = ((R_-.78)*math.cos(an), (R_-.78)*math.sin(an), -.15); q.scale = (6.2/d,)*3
+    for m in q.data.materials:                                                               # so close to the lens the bleached wood would be a white wall: dark, dry bark
+        nt, b_, N, K = nodes_of(m); sk = b_.inputs['Base Color']; v = N('ShaderNodeVectorMath', operation='SCALE'); (K(sk.links[0].from_socket, v.inputs[0]) if sk.links else setattr(v.inputs[0], 'default_value', tuple(sk.default_value)[:3])); v.inputs['Scale'].default_value = .16; h_ = N('ShaderNodeVectorMath', operation='MULTIPLY'); K(v.outputs[0], h_.inputs[0]); h_.inputs[1].default_value = (1.12, .90, .72); K(h_.outputs[0], sk); b_.inputs['Specular IOR Level'].default_value = .15
     if W:
         n = 5200; X = np.stack([g.uniform(-5, 5, n), g.uniform(-5, 8, n), g.uniform(0, 4.5, n)], 1); rr = np.abs(np.hypot(X[:, 0], X[:, 1])-R_); X = X[(rr > .9) | (X[:, 1] > .5)]; s = drops(X, .0020+.0032*g.random(len(X))**2, principled('flake', '#F4F8FC', rough=.6), 'flakes', 2, .3)
         for f in FR: s.location = (.010*(f-A1), -.004*(f-A1), -.016*(f-A1)); s.keyframe_insert('location', frame=f)
