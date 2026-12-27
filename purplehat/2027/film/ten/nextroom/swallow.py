@@ -24,9 +24,9 @@ def fine(V, F, UV, W, k=.036, lo=.10, rounds=9):
         s = n == 3; A, B, C = F[s].T; x, y, z = m[s].T; G += [np.stack([A, x, z], 1), np.stack([x, B, y], 1), np.stack([z, y, C], 1), np.stack([x, y, z], 1)]; F = np.vstack(G)
     return V, F, UV
 def seen(P): v = P-_l; z = np.maximum(-(v@N), 3.); return (v@E1)/z*ZB, (v@E2)/z*ZB, -(v@N)
-def sheet():
+def sheet(a=1.55, b=1.28, c_=1.34):
     """How much of the room is drawn in: a little more than the picture shows (in cm beside the button, at its distance). What is left behind its edge is nothing."""
-    f = _m/36.; c = _a-_l; z = -(c@N); X, Y = (c@E1)/z*ZB, (c@E2)/z*ZB; hh = .5/f*ZB; hw = hh*9/16; return X-hw*1.55, X+hw*1.55, Y-hh*1.28, Y+hh*1.34
+    f = _m/36.; c = _a-_l; z = -(c@N); X, Y = (c@E1)/z*ZB, (c@E2)/z*ZB; hh = .5/f*ZB; hw = hh*9/16; return X-hw*a, X+hw*a, Y-hh*b, Y+hh*c_
 class Room:
     """Every mesh of the room, made of small triangles. at(f) puts all of it where it is at frame f and leaves away what is gone."""
     def __init__(self, FR, t_of, skip=()):
@@ -44,7 +44,7 @@ class Room:
             if not sm.any() and len(me.polygons) >= 6: a, b, c = c_[F[:, 0]], c_[F[:, 1]], c_[F[:, 2]]; F = F[(np.cross(b-a, c-a)*(_l-a)).sum(1) > 0]      # of a box only the sides one can see
             if not len(F): o.hide_render = True; continue
             V, G, uv = fine(co, F, uv, W); mats |= {m for m in me.materials if m}; o.parent = None; o.animation_data_clear(); o.matrix_world = Matrix(); still = all(np.abs(q-W).max() < 1e-6 for q in WS[o.name].values()); cut = None
-            if still: Q = V@W[:3, :3].T+W[:3, 3]; Q0 = Q.copy(); X, Y, z = seen(Q); x0, x1, y0, y1 = sheet(); X1, Y1 = np.clip(X, x0, x1), np.clip(Y, y0, y1); off = (X1 != X) | (Y1 != Y); Q[off] += (((X1-X)*np.maximum(z, 3.)/ZB)[:, None]*E1+((Y1-Y)*np.maximum(z, 3.)/ZB)[:, None]*E2)[off]; cut = (off[G].all(1), Q.astype(np.float32), z[G].min(1) < 90, np.where((z < 90)[:, None], Q, Q0).astype(np.float32))
+            if still: Q = V@W[:3, :3].T+W[:3, 3]; Q0 = Q.copy(); X, Y, z = seen(Q); x0, x1, y0, y1 = sheet(); X1, Y1 = np.clip(X, x0, x1), np.clip(Y, y0, y1); off = (X1 != X) | (Y1 != Y); Q[off] += (((X1-X)*np.maximum(z, 3.)/ZB)[:, None]*E1+((Y1-Y)*np.maximum(z, 3.)/ZB)[:, None]*E2)[off]; X0, X9, Y0, Y9 = sheet(1.02, 1.02, 1.02); o.visible_camera = bool(((X > X0) & (X < X9) & (Y > Y0) & (Y < Y9) & (z > 1)).any()); cut = (off[G].all(1), Q.astype(np.float32),                  # what one never saw does not come in at the end either z[G].min(1) < 90, np.where((z < 90)[:, None], Q, Q0).astype(np.float32))
             self.things.append((o, V.astype(np.float32), G.astype(np.int32), uv, WS[o.name], list(me.materials), cut))
         for m in mats:                                                                       # the grain of the wood must travel with the wood
             nt = m.node_tree; a = None

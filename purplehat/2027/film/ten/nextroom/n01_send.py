@@ -7,7 +7,7 @@ def build(F):
     FR = list(F); T_ = lambda f: f-A; cam = begin(34); world('#22386F', '#0B1226', .16); bed_floor(); walls(); root, mt = bedroom(FR, 1.9, ui.shot(T_(FR[0]))); door(); under_door(1.25); [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.startswith('cut')]; go = lambda f: 1-ramp(T_(f), 50, 52); O = set(bpy.data.objects); outside(FR, T_, go); O = [o for o in bpy.data.objects if o not in O]
     CE = ceilings(('b',)); crisp(); night(FR, lambda f: (.10+.90*go(f)), lambda f: burst_(T_(f), 24)*1.1+burst_(T_(f), 33)*.9+burst_(T_(f), 42)*1.1*go(f), lambda f: (burst_(T_(f), 28)+burst_(T_(f), 38)*1.1+burst_(T_(f), 45)*1.2)*go(f))
     im = {n: bpy.data.images.load(CACHE+n+'.png') for n in {ui.shot(T_(f)) for f in FR}}; tx = mt.node_tree.nodes[mt['tex']]; V = R = None; w_ = bpy.context.scene.world.node_tree.nodes['Background'].inputs[1]
-    if T_(FR[-1]) > swallow.T0:
+    if T_(FR[-1]) > 19:                                                                     # from the moment one sees the room: what is behind the lens is not there, so the light is the same before and after
         bpy.context.view_layer.update(); R = swallow.Room(FR, T_, ('motor', 'wing', 'rod', 'ringb', 'cut', 'ceiling')); L = bpy.data.objects.new('sucked', bpy.data.lights.new('sucked', 'POINT')); bpy.context.collection.objects.link(L); L.location = tuple(mv.BTN+swallow.N*5); L.data.color = lin('#3F7BFF'); L.data.shadow_soft_size = .5; bake_value(L.data, 'energy', FR, [float(3600*smooth(ramp(T_(f), 34, 44))**1.5*(1+3.*ramp(T_(f), 44, 50))) for f in FR]); L.visible_camera = False; L.visible_glossy = False
         for o in bpy.data.objects:
             if o.name.startswith('screenlight'): dim(o, FR, lambda f: 1-ramp(T_(f), 34, 39))

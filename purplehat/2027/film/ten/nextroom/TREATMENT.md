@@ -1,6 +1,6 @@
 # The next room.
 
-A New Year film for everyone, 1080 x 1920, 24 pictures a second, 120 beats a minute (a beat is 12 frames), 840 frames = 35 seconds.
+A New Year film for everyone, 1080 x 1920, 24 pictures a second, 120 beats a minute (a beat is 12 frames), 912 frames = 38 seconds.
 
 **In one sentence:** at midnight your "Happy new year, Ma" flies once around the world, only to arrive in the next room.
 
@@ -22,7 +22,7 @@ First you are amazed, then you laugh, then you have a lump in your throat. Nobod
 | `n10_reply` | 576-648 | "typing..." for far too long. | "I can hear you typing." |
 | `n11_rise` | 648-708 | The lens goes straight up, through where the ceiling would be, and turns by a quarter. A wall, cut open, bricks. Behind it your bed, thrown open, your phone in the light of the moon. A line runs from phone to phone, and a number rattles down on it: 40,075 km ... 58 km ... 314 m ... 5 m. | "She's in the next room." |
 | `n12_walk` | 708-768 | At eye height through the dark room to the door with the light under it. One step a beat. The only countdown that matters. | 5 m, 4 m, 3 m, 2 m, 1 m |
-| `n13_door` | 768-840 | The door opens, warm light pours in. | "Happy new year, Ma." (as if said). End: "Happy 2027. Say it in person.", mark, "PurpleHat Events", button "Send this to someone in the next room" |
+| `n13_door` | 768-912 | The door opens, hard warm light falls into the room: the lamp, the flame, a plate that waits. | "Happy new year, Ma." (as if said). End: "Happy 2027. Say it in person.", mark, "PurpleHat Events", "Send this to someone in the next room." and under it the blue Send button of the first picture, pressed once |
 
 **The counter** at the top left is a character of its own: 0 km while you type, then it runs: 3 (chips), 4,200 (tunnel), 9,000 (five places), 14,000 (sea), 18,000 (burst) and exactly **40,075 km**, once around the earth, at frame 456. It stands still until the lens rises, then it falls to **5 m**. Then 4, 3, 2, 1 and at the door 0 m.
 

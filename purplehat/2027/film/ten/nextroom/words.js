@@ -1,0 +1,27 @@
+// "The next room." What is said: a counter top left that measures how far your message has flown, short captions on white labels, the steps to the door, and the end with the Send button of the first picture.
+const FS = 172, STAY = ' ', GAP = '', act = {}, NAMEAT = {};
+const PING = 536, TYPES = 584, SENT = 636, LINE = 679, WALK = 708, DOOR = 768;
+// how many kilometres at which frame: slow while we look at a pixel, then faster and faster, once around the world on the frame
+const KM = [[33, 0], [54, 0], [60, 1], [84, 3], [100, 120], [132, 1500], [168, 4200], [228, 9000], [262, 12400], [276, 14000], [290, 18000], [381, 18000], [456, 40075]];
+const km = f => { if (f <= KM[0][0]) return 0; for (let i = 1; i < KM.length; i++) if (f <= KM[i][0]) { const [a, u] = KM[i - 1], [b, v] = KM[i]; return Math.round(u + (v - u) * ramp(f, a, b)) } return 40075 };
+const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function counter(f) { if (f >= LINE) return; const n = km(f), T = num(n), k = back(ramp(f, 6, 13), 1.6) * (1 - in3(ramp(f, LINE - 5, LINE))), hit = f >= 456 ? kick(f, 456, 4) : 0; g.font = PF; const D = Math.max(...'0123456789'.split('').map(d => wid(d, PF))), w = [...T].reduce((s, c) => s + (c === ',' ? wid(',', PF) : D), 0), m = wid(' km', PF); pill(w + m, k * (1 + .10 * hit), f >= 33 && f < 456 ? BLU : f >= 456 && f < 470 ? BLU : WHI, (x, y) => { for (const c of T) { const q = c === ',' ? wid(',', PF) : D; g.fillText(c, x + (q - wid(c, PF)) / 2, y); x += q } g.fillText(' km', x, y) }) }
+// captions: [from, to, baseline, lines, size]
+const SAID = [
+  [330, 368, 1440, [[['Every', 331], ['light', 334]], [['is', 338], ['a', 339], ['town.', 341]]], 92],
+  [376, 402, 1440, [[['Once', 377], ['around', 380]], [['the', 384], ['world.', 386]]], 92],
+  [690, 720, 1440, [[["She's", 691], ['in', 694]], [['the', 697], ['next', 699], ['room.', 702]]], 92]];
+// a caption that is drawn into the button like the rest of the room
+function sucked(f) { const t = f; if (t < 24 || t >= 50) return; const u = in3(ramp(t, 37, 48)), bx = 551, by = 1330 - 1.6 * (t - 40); g.save(); g.translate(bx, by); g.rotate(1.5 * u * u); g.scale(1 - u, 1 - u); g.translate(-bx, -by); capLines([[['You', 24], ['press', 27]], [['send.', 30]]], t, 24, 1e9, 560, 92, 'S'); g.restore() }
+// a wide white label with one word or number, in the middle
+function label(s, y, px, k, r = 0) { if (k <= 0) return; g.save(); g.globalCompositeOperation = 'source-over'; const w = wid(s, X(px)) + px * .95, h = px * 1.38; g.translate(540, y); g.rotate(r * PI / 180); g.scale(k, k); g.fillStyle = WHI; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill(); g.fillStyle = IND; g.font = X(px); g.textAlign = 'center'; g.fillText(s, 0, px * .345); g.restore() }
+function typing(f) { if (f < TYPES || f >= SENT) return; const t = f - TYPES, k = back(ramp(t, 0, 7), 1.6) * (1 - in3(ramp(f, SENT - 4, SENT))); g.save(); g.globalCompositeOperation = 'source-over'; const s = 'Ma is typing', px = 58, w = wid(s, px + 'px S') + 210; g.translate(540, 400); g.scale(k, k); g.fillStyle = WHI; g.beginPath(); g.roundRect(-w / 2, -58, w, 116, 58); g.fill(); g.fillStyle = IND; g.font = px + 'px S'; g.fillText(s, -w / 2 + 48, 20); for (let i = 0; i < 3; i++) { const b = Math.max(0, sin((t - i * 3) * 2 * PI / 15)); g.fillStyle = BLU; g.beginPath(); g.arc(w / 2 - 118 + i * 32, 6 - 16 * b, 10, 0, 7); g.fill() } g.restore() }
+function steps(f) { const t = f - WALK; if (t < 0 || t >= 66) return; const n = 5 - Math.floor(t / 12), u = t % 12; label(n > 0 ? n + ' m' : '0 m', 470, 210, (1 + .34 * exp(-u / 1.8)) * (1 - in3(ramp(t, 60, 66)))) }
+// the end: the wish, who it comes from, and the button of the first picture
+function end(f) {
+  const t = f - 792; if (t < 0) return; const a = 1 - smooth(ramp(t, 18, 24)); if (a > 0) capLines([[['Happy', 792], ['new', 795]], [['year,', 798], ['Ma.', 802]]], f, 792, 816, 1400, 92, 'S');
+  const e = f - 816; if (e < 0) return; const two = [['Happy 2027.', 0, 400, 112], ['Say it in person.', 10, 516, 76]]; two.forEach(([s, t0, y, px]) => { const u = out5(ramp(e, t0, t0 + 10)); if (u > 0) { g.save(); g.beginPath(); g.rect(0, y - px * 1.05, 1080, px * 1.42); g.clip(); word(s, 540 - wid(s, X(px)) / 2, y + (1 - u) * px * 1.2, px, () => ({ a: clamp(u * 1.6) })); g.restore() } });
+  mark(e - 14, 540, 812, 1.62, RED, undefined, undefined, undefined, BLU); say('PurpleHat Events', 'X', 62, 1010, e, 26, 1e9);
+  say('Send this to someone', 'S', 50, 1200, e, 34, 1e9); say('in the next room.', 'S', 50, 1264, e, 42, 1e9);
+  const k = back(ramp(e, 44, 53), 1.7), p = e < 72 ? 0 : exp(-(e - 72) / 2.6); if (k > 0) { g.save(); g.translate(540, 1392); for (const [d, l] of [[0, 9], [5, 6]]) { const v = (e - 72 - d) / 16; if (v > 0 && v < 1) { g.globalAlpha = 1 - v; g.strokeStyle = WHI; g.lineWidth = l * (1 - v * .5); g.beginPath(); g.arc(0, 0, 76 + out3(v) * 60, 0, 7); g.stroke() } } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.scale(k * (1 - .10 * p), k * (1 - .10 * p)); g.fillStyle = BLU; g.beginPath(); g.arc(0, 0, 76, 0, 7); g.fill(); g.fillStyle = WHI; g.beginPath(); g.moveTo(-30, -35); g.lineTo(44, 0); g.lineTo(-30, 35); g.lineTo(-16, 0); g.closePath(); g.fill(); g.restore() } }
+function over(f) { counter(f); sucked(f); SAID.forEach(([a, b, y, l, px]) => capLines(l, f, a, b, y, px)); if (f >= 60 && f < 84) capLines([[['Then', 61], ['this', 64]], [['happens.', 68]]], f, 60, 84, 1400, 92, 'S'); typing(f); steps(f); end(f) }
