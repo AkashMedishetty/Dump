@@ -32,9 +32,10 @@ def stone_mat():
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; c = noise(P, .9, 7, .7, .6); K_(mix_(rng(c, .40, .75, 0, 1, True), '#040507', '#12151C'), b.inputs['Base Color']); s = noise(P, .10, 6, .62); K_(rng(s, .35, .68, .07, .24), b.inputs['Roughness']); K_(bump(noise(P, .06, 3, .5), .05, .4), b.inputs['Normal'])
     return m
 def plank_(name, a, b_, axis=0, rough=.42, s=1.): return walnut(name, a, b_, axis, rough, s)
-def cotton_(name, hex_, light='#FFFFFF', pitch=70., rough=.88):
+def cotton_(name, hex_, light='#FFFFFF', pitch=70., rough=.88, back=None):
     m, k = fresh(name, hex_, rough=rough, spec=.12, sheen=.35, sheen_tint=light)
     if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); w = M('MULTIPLY', M('SINE', M('MULTIPLY', sp.outputs[0], pitch)), M('SINE', M('MULTIPLY', sp.outputs[1], pitch))); K_(bump(M('ADD', M('MULTIPLY', w, .35), M('MULTIPLY', noise(P, 5., 5, .7), .65)), .35, .03), b.inputs['Normal'])
+    if k and back: g_ = N('ShaderNodeNewGeometry'); K_(mix_(g_.outputs['Backfacing'], hex_, back), b.inputs['Base Color'])
     return m
 # ------------------------------------------------------------------ the counter
 def at_fire(px, py, z=0.): return (FIRE.x-py, FIRE.y+px, FIRE.z+z)                        # the picture's right and up (cm round the roti) -> the room
@@ -172,7 +173,7 @@ def plaster(name, hex_, rough=.92):
     return m
 def tiles():
     """Cement tiles, handmade: no two quite the same, worn where one stands, with dark joints."""
-    m, k = fresh('f-tiles', '#E9DFC8', rough=.5, spec=.3, coat=.10, coat_rough=.25)
+    m, k = fresh('f-tiles', '#E9DFC8', rough=.6, spec=.10)
     if k:
         b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; uv = N('ShaderNodeUVMap').outputs[0]; t = N('ShaderNodeTexImage'); t.image = tex('tile.png'); t.interpolation = 'Cubic'; t.extension = 'REPEAT'; K_(uv, t.inputs[0]); sp = N('ShaderNodeSeparateXYZ'); K_(uv, sp.inputs[0]); fx_, fy_ = M('FRACT', sp.outputs[0]), M('FRACT', sp.outputs[1]); e = M('MINIMUM', M('MINIMUM', fx_, M('SUBTRACT', 1., fx_)), M('MINIMUM', fy_, M('SUBTRACT', 1., fy_))); joint = rng(e, .004, .011, 1, 0, True); wn = N('ShaderNodeTexWhiteNoise'); cb = N('ShaderNodeCombineXYZ'); K_(M('FLOOR', sp.outputs[0]), cb.inputs[0]); K_(M('FLOOR', sp.outputs[1]), cb.inputs[1]); K_(cb.outputs[0], wn.inputs['Vector']); P = N('ShaderNodeTexCoord').outputs['Object']; w1 = noise(P, .035, 7, .68)
         c = mix_(M('ADD', M('MULTIPLY', wn.outputs[0], .18), .16), t.outputs[0], '#6E6553'); c = mix_(M('MULTIPLY', rng(w1, .45, .75, 0, 1, True), .30), c, '#B9AC92'); K_(mix_(joint, c, '#4A443B'), b.inputs['Base Color']); K_(rng(w1, .35, .7, .38, .66), b.inputs['Roughness']); K_(bump(M('SUBTRACT', M('MULTIPLY', noise(P, .4, 4, .6), .25), joint), .35, .08), b.inputs['Normal'])
@@ -229,7 +230,7 @@ def walls(top=HT):
 def bedroom(FR, phone_k=1.35, pic='heard', lying=False):
     """Your room at night. Returns the telephone's root and the material of its screen."""
     from ten.nextroom.prepare import BED
-    B = BED; wd = plank_('f-bed', '#6E4526', '#3A2110', 0, .4, .7); box(B['x0']-3, B['x1']+3, B['y0']-2, B['y1']+3, 16, 34, wd, 'frame', 1.); box(B['x0']-3, B['x1']+3, BY+.5, BY+5, 16, 108, wd, 'head', 1.2); box(B['x0'], B['x1'], B['y0'], B['y1'], 32, B['z'], cotton_('f-sheet', '#DDE6FA'), 'mattress', 4.); D = np.load(CACHE+'blanket.npz'); P = D['P']; ny, nx = P.shape[:2]; bl = mesh_obj('blanket', P.reshape(-1, 3), [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)], cotton_('f-blanket', '#BFCBE6', '#FFFFFF', 26.), True); uvs(bl, D['uv'].reshape(-1, 2)); pillow(16, -305, B['z']+2, 6, seed=3); pillow(88, -303, B['z']+2, -9, seed=8)
+    B = BED; wd = plank_('f-bed', '#6E4526', '#3A2110', 0, .4, .7); box(B['x0']-3, B['x1']+3, B['y0']-2, B['y1']+3, 16, 34, wd, 'frame', 1.); box(B['x0']-3, B['x1']+3, BY+.5, BY+5, 16, 108, wd, 'head', 1.2); box(B['x0'], B['x1'], B['y0'], B['y1'], 32, B['z'], cotton_('f-sheet', '#DDE6FA'), 'mattress', 4.); D = np.load(CACHE+('blanket-open.npz' if lying else 'blanket.npz')); P = D['P']; ny, nx = P.shape[:2]; bl = mesh_obj('blanket', P.reshape(-1, 3), [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)], cotton_('f-blanket', '#BFCBE6', '#FFFFFF', 26., back='#2A4FC4'), True); uvs(bl, D['uv'].reshape(-1, 2)); pillow(*((12, -306, B['z']+.3, 11) if lying else (16, -305, B['z']+2, 6)), seed=3); pillow(88, -304, B['z']+(.3 if lying else 2), -7, seed=8)
     stripes = cotton_('f-rug', '#2B3F86', '#A9BCEB', 9., .95); rg = [box(-128+0*i, -46, -262+13.2*i, -262+13.2*i+(9.2 if i % 2 else 13.2), .1, 1.0, stripes if i % 2 else cotton_('f-rug2', '#D8D2C4', '#FFFFFF', 9., .95), 'rug', .3) for i in range(12)]; slipper(-34, -196, 14, True); slipper(-22.5, -193, 3, False)
     tb = plank_('f-table', '#7A4E2C', '#45280F', 0, .4, .9); box(-64, -28, -322, -290, 40, 43, tb, 'top', .6); [box(x-1.6, x+1.6, y-1.6, y+1.6, 0, 40, tb) for x in (-61, -31) for y in (-319, -293)]; notebook((-46, -306, 43), .25, 14, 20, 2.2, False); g_ = principled('f-water', '#FFFFFF', rough=.02, trans=1., ior=1.4); turned('bottle', [(0, 43), (3.4, 43), (3.7, 43.6), (3.7, 58), (3.0, 61), (1.5, 63.5), (1.4, 66), (0, 66)], steel('f-bottle', .22, '#8FA6D8'), 64, 1).location = (-34.5, -297.5, 0)
     wr = plank_('f-ward', '#8C8F98', '#6C707C', 2, .5, .7); box(-168, -112, -326, -222, 0, 212, wr, 'wardrobe', .8); sc = principled('f-case', '#1B2A66', rough=.5, coat=.2); box(-164, -118, -318, -252, 212.5, 236, sc, 'case', 4.); box(-160, -124, -246, -226, 212.5, 224, plank_('f-carton', '#B08A5E', '#8F6C46', 0, .9, .3), 'carton', .4)

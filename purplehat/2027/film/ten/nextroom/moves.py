@@ -11,6 +11,7 @@ def spot(t, x, y, z, w, h):
     """A point of the room in the picture of shot 08: pixels, and pixels for one cm at that height. Up in the picture is -x, right is +y."""
     f = LENS8/36*h; D = away(t); cx, cy = aside(t); k = f/(D-z); return w/2+(y-cy)*k, h/2+(x-cx)*k, k
 # ------------------------------------------------------------------ shot 01: in bed. The telephone leans on the blanket; its button swallows the room
+LIE = 57.                                                                                # how high it lies then
 YOU, FACE, LEAN = (30., -206.9), np.array([.616, -.788]), 27.                              # your telephone on the plan, where it looks, how far it leans back
 PH = dict(z=50.6, h=15.46, w=7.32, t=.82, px=1080/6.98)
 def yours():
@@ -18,7 +19,7 @@ def yours():
     a = np.radians(LEAN); n = np.r_[FACE*np.cos(a), np.sin(a)]; up = np.r_[-FACE*np.sin(a), np.cos(a)]; x = np.cross(up, n); c = np.r_[YOU, PH['z']]+up*PH['h']/2; M = np.eye(4); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = x, up, n, c-n*PH['t']; return M
 def lying():
     """Your telephone later, when it has been put down on the blanket, its face up."""
-    a = np.radians(-14); M = np.eye(4); M[:2, 0], M[:2, 1], M[:3, 3] = (np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a)), (YOU[0], YOU[1], 53.2); return M
+    a = np.radians(-14); M = np.eye(4); M[:2, 0], M[:2, 1], M[:3, 3] = (np.cos(a), np.sin(a)), (-np.sin(a), np.cos(a)), (YOU[0], YOU[1], LIE); return M
 def on_glass(px, py):
     """A pixel of the telephone's picture (1080 x 2340) as a point of the room."""
     return (yours()@np.array([(px-540)/PH['px'], (1170-py)/PH['px'], PH['t'], 1.]))[:3]

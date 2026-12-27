@@ -1,6 +1,6 @@
 # The next room.
 
-A New Year film for everyone, 1080 x 1920, 24 pictures a second, 120 beats a minute (a beat is 12 frames), 828 frames = 34.5 seconds.
+A New Year film for everyone, 1080 x 1920, 24 pictures a second, 120 beats a minute (a beat is 12 frames), 840 frames = 35 seconds.
 
 **In one sentence:** at midnight your "Happy new year, Ma" flies once around the world, only to arrive in the next room.
 
@@ -10,45 +10,52 @@ First you are amazed, then you laugh, then you have a lump in your throat. Nobod
 
 | Shot | Frames | What happens | Words |
 |---|---|---|---|
-| `n01_send` | 0-54 | You lie in bed. The phone leans on the blanket, the message is typed. Blue night, the first fireworks light the room from the window. Behind the phone a door, with a line of warm light under it (it is Ma, all along). Frame 24: midnight. Frame 30: the Send button goes in. From 33 the whole room is swallowed by the button: curtain, fan, bed, door, in one turn. | on the phone "Happy new year, Ma"; caption "You press send." |
+| `n01_send` | 0-54 | The first picture is a telephone screen that fills the whole frame, as if it were the one in your own hand. "Happy new y" is being typed, one key after the other (loud: the clicks are the set-up of the joke). The lens pulls back: a dark bedroom, the phone leans on the blanket. Behind it a door, with a line of warm light under it (it is Ma, all along). Frame 24: 12:00, the first firework throws the bars of the window on the door. Frame 30: Send goes in. From 33 the button swallows the room: phone, blanket, bed, rug, floor, door, window, even the fireworks behind it, one layer after the other, as if all of it were one cloth drawn through a ring. Behind it is nothing but dark blue and running light. The blue disc opens. | on the phone "Happy new year, Ma"; caption "You press send." |
 | `n02_pixels` | 54-84 | Through the glass. The letters are towers of red, green and blue bars; we fall between them. | caption "Then this happens." |
 | `n03_line` | 84-168 | The bars become a city of chips: gold roads, lamps that run. The ground ahead curls up, the city closes over us and is a tunnel. Every message of the world flies along with ours, in 25 languages. | the greetings |
 | `n04_midnights` | 168-228 | Five places, a beat each. The phone does not move, the world around it turns over: auto dashboard, hospital night desk, tea stall, truck, train berth. | on the phone the same greeting: Telugu, Malayalam, Hindi, Punjabi, Bengali |
 | `n05_deep` | 228-276 | Through the last screen into the sea. Our light runs through the cable on the ground, jellyfish open and close on the beat. One shoots up, its threads become a trail, it breaks the surface. | |
-| `n06_burst` | 276-372 | The trail climbs, frame 290: the largest firework ever. Time stops. 170,000 sparks hang in the air, then each one drifts to its own town: the firework is the Earth at night. | "Every light is a town." |
-| `n07_around` | 372-444 | Down, and once around the world with midnight itself: a wall of fireworks from pole to pole, we ride behind it. | "Once around the world." |
-| `n08_roti` | 444-516 | Back to the whole Earth with its thin blue halo. The halo starts to flicker. It is a gas flame. The Earth puffs up: it is Ma's roti, its continents are the brown spots. The stars are the speckles in the black granite. | |
-| `n09_ping` | 516-564 | Silence, only the flame. A phone on the counter lights up. Ma's letters are huge: one word a line. | "Happy / new / year, / Ma" |
-| `n10_reply` | 564-636 | "typing..." for far too long. | "I can hear you typing." |
-| `n11_rise` | 636-696 | The lens goes straight up, through where the ceiling would be. A wall. Behind the wall your bed, your phone, still glowing. | "She's in the next room." |
-| `n12_walk` | 696-756 | At eye height through the dark room to the door with the light under it. One step a beat. The only countdown that matters. | 5 m, 4 m, 3 m, 2 m, 1 m |
-| `n13_door` | 756-828 | The door opens, warm light pours in. | "Happy new year, Ma." (as if said). End: "Happy 2027. Say it in person.", mark, "PurpleHat Events", button "Send this to someone in the next room" |
+| `n06_burst` | 276-372 | The trail climbs, frame 290: the largest firework ever, over the sea. Time stops, the lens goes round it. 170,000 sparks hang in the air, then each one drifts to its own town: the firework is the Earth at night. | "Every light is a town." |
+| `n07_around` | 372-456 | Down, and once around the world with midnight itself. A whip across the oceans, slow motion over Europe, over the east of America, over Japan, on every second beat, while everything below goes up in fireworks. | "Once around the world." |
+| `n08_roti` | 456-528 | Back to the whole Earth with its thin blue line of air. The line starts to flicker. It is a gas flame. The Earth bakes from its edge to the middle and puffs up: it is Ma's roti, its continents are the brown spots. The stars are the mica in the black granite of the counter. | |
+| `n09_ping` | 528-576 | Silence, only the flame. A phone on the counter lights up. Ma's letters are huge: one word a line. | "Happy / new / year, / Ma" |
+| `n10_reply` | 576-648 | "typing..." for far too long. | "I can hear you typing." |
+| `n11_rise` | 648-708 | The lens goes straight up, through where the ceiling would be, and turns by a quarter. A wall, cut open, bricks. Behind it your bed, thrown open, your phone in the light of the moon. A line runs from phone to phone, and a number rattles down on it: 40,075 km ... 58 km ... 314 m ... 5 m. | "She's in the next room." |
+| `n12_walk` | 708-768 | At eye height through the dark room to the door with the light under it. One step a beat. The only countdown that matters. | 5 m, 4 m, 3 m, 2 m, 1 m |
+| `n13_door` | 768-840 | The door opens, warm light pours in. | "Happy new year, Ma." (as if said). End: "Happy 2027. Say it in person.", mark, "PurpleHat Events", button "Send this to someone in the next room" |
 
-**The counter** at the top left is a character of its own: 0 km while you type, then it runs: 3 (chips), 4,200 (tunnel), 9,000 (five places), 14,000 (sea), 18,000 (burst) and exactly **40,075 km**, once around the earth, at frame 444. It stands still until frame 650, then it falls to **5 m**. Then 4, 3, 2, 1 and at the door 0 m.
+**The counter** at the top left is a character of its own: 0 km while you type, then it runs: 3 (chips), 4,200 (tunnel), 9,000 (five places), 14,000 (sea), 18,000 (burst) and exactly **40,075 km**, once around the earth, at frame 456. It stands still until the lens rises, then it falls to **5 m**. Then 4, 3, 2, 1 and at the door 0 m.
 
 ## How one place becomes the next
 
-1. Room to phone: everything turns and is drawn into the blue button. The last thing left is the button, a blue disc; it opens as the first pixel.
+1. Room to phone: the room itself is geometry that flows into the Send button (`swallow.py`), near things first. The last thing left is the button, a blue disc; it opens as the first pixel.
 2. Pixels to chips: the bars sink to different heights and are chips.
 3. City to tunnel: nothing moves but us. The ground is built flat at first and curls up along the way until it is a tube.
 4. Tunnel to places: the light at the end is a phone screen.
 5. Sea to sky: the bell of the jellyfish and the head of the rocket have the same place in the picture.
 6. Firework to earth: the same sparks. Uniform on a ball, then every one takes the shortest way to a town.
-7. Earth to roti: same disc, same place, same size. The halo is drawn by the same rule as the flame, only calm. The land stays where it is and turns from lights into brown spots. The stars keep their places and are mica in the granite.
+7. Earth to roti: same disc, same place, same size. The line of air is drawn by the same rule as the flame, only calm. The land stays where it is and turns from lights into brown spots. The stars keep their places and are mica in the granite.
 8. Kitchen to bedroom: one lens, straight up.
 
 ## Look
 
-Two worlds: the night is blue (electric blue #2563EB as light, never purple), home is warm (lamp light, brass, steel, wheat). Real materials, shallow focus, blur of movement. Gold only where there is fire. Nothing cute, nothing glossy for its own sake.
+Two worlds: the night is blue (electric blue #2563EB, never purple), home is warm (lamp light, brass, steel, wheat).
+
+**Light (a rule of the client: nothing dreamy).** Every light is small, hard and comes from one direction: one bulb under an enamel shade in the kitchen, the moon and other people's fireworks through the bars of the bedroom window, the telephone, the gas. So every shadow has an edge and what is not lit is black. No glow round bright things, no haze, no soft golden light. Bloom at most .02. The background stays readable (f/9 to f/16). The shutter is short (.28), so that movement is crisp.
+
+Real materials, nothing cute, nothing glossy for its own sake.
 
 ## Sound
 
-Bars 1 to 9 rise without a pause: breath in, clock, clicks of relays, drums that get closer, voices are not used. Under water everything is dull. At the burst: nothing, for one bar. Then the drums come back as the wave of midnight. At the roti the music turns into the hiss of the flame; it was the flame all the time. From the ping to the door there is no music at all: flame, a spoon, the fan, slippers. At the door one warm chord.
+Bar 1: only keys, seven of them, loud, in a silent room. Send. Then everything rises without a pause: breath in, clock, relays, drums that get closer; voices are not used. Under water everything is dull. At the burst: nothing, for one bar. Then the drums come back as the wave of midnight. At the roti the music turns into the hiss of the flame; it was the flame all the time. From the ping to the door there is no music at all: flame, a spoon, slippers. At the door one warm chord.
 
 ## True
 
-The towns are all towns with more than 1,000 people (GeoNames, CC BY 4.0, through cities.json), the land is Natural Earth (public domain), how bright a place is at night comes from NASA (public domain). 40,075 km is the length of the equator.
+The towns are all 170,055 places with more than 1,000 people (GeoNames, CC BY 4.0, through cities.json), the land is Natural Earth (public domain), how bright a place is at night comes from NASA (public domain). 40,075 km is the length of the equator. The counter is Black Galaxy, a granite from Andhra Pradesh whose golden mica really does look like stars. The two telephones in the set are exactly 5.00 m apart.
 
 ## Made of
 
-`towns.py` made `towns.npz` and `land.png` (once, they lie here). `lights.py` draws points of light with numba; `fx.py` uses it for the shots 06 to 08, so they are as sharp in 4K as in 1080. `flat.py` is the flat, one set for the shots 01 and 08 to 13.
+- `towns.py` made `towns.npz` and `land.png` (once, they lie here). `lights.py` draws points of light with numba; `fx.py` uses it for the shots 06 to 08, so they are as sharp in 4K as in 1080, and draws what lies over the rendered pictures: the button, the flame, the line of five metres.
+- `flat.py` is the flat, one set for the shots 01 and 08 to 13. `moves.py` says where the lens is; Blender and `fx.py` both read it.
+- `swallow.py` is the room as one cloth. `ui.py` paints the telephones, `prepare.py` the roti, the tiles and the blankets (into `/opt/phe/cache/nextroom`, by `python ten/nextroom/prepare.py`).
+- Pictures: `FILM=nextroom THREADS=1 python ten/run.py <shot> <from> <to> <percent> <samples> <folder> 1 <k>/<n>`; then `fx.picture()` and the words are laid over them by `ten/caps.py`.

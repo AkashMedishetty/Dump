@@ -192,10 +192,14 @@ def measure(A, t, w, h):
     for p, k in ((a, ramp(t, 30, 34)), (b, ramp(t, 43, 47))):                              # a ring round each telephone, and one that runs away from it like a call
         rr = np.hypot(X-p[0], Y-p[1]); z = k*(1+.5*(1-k))
         if k > 0: put(np.clip((3.4*q-np.abs(rr-RI*q*z))/1.1+.5, 0, 1), (255, 255, 255)); c_ = ((t-(30 if p is a else 43)) % 16)/16; put(np.clip((2.2*q-np.abs(rr-(RI+40*c_)*q))/1.1+.5, 0, 1)*(1-c_)**1.5*.8*k, (255, 255, 255))
-    k = ramp(t, 43, 48); k = 1+2.2*(k-1)**3+1.2*(k-1)**2 if k > 0 else 0
+    k = ramp(t, 31, 35); k = 1+2.2*(k-1)**3+1.2*(k-1)**2 if k > 0 else 0
     if k > 0:
-        im = word('5 m', 92*q); H_, W_ = im.shape; cx, cy = (a+b)/2; W2_, H2_ = (W_/2+44*q)*k, (H_/2+30*q)*k; dx, dy = np.abs(X-cx)-(W2_-H2_), np.abs(Y-cy); dd = np.where(dx > 0, np.hypot(dx, dy), dy); put(np.exp(-np.maximum(dd-H2_, 0)/(16*q))*.30*(dd > H2_-1), (6, 10, 30)); put(np.clip(H2_-dd+.5, 0, 1), (255, 255, 255)); im = cv2.resize(im, (max(1, int(W_*k)), max(1, int(H_*k))), interpolation=cv2.INTER_AREA); H_, W_ = im.shape; x0, y0 = int(round(cx-W_/2)), int(round(cy-H_/2)); m = np.zeros((h, w), np.float32); m[y0:y0+H_, x0:x0+W_] = im; put(m, (15, 21, 48))
+        im = word(reading(t), 92*q); H_, W_ = im.shape; tall = word('5', 92*q).shape[0]; hit = np.exp(-max(0., t-FIVE)/2.6)*(t >= FIVE); k = k*(1+.16*hit); wide = mix(560*q, W_+88*q, smooth(ramp(t, FIVE-7, FIVE)) if W_ < 470*q else 0.); cx, cy = (a+b)/2; W2_, H2_ = wide/2*k, (tall/2+30*q)*k; dx, dy = np.abs(X-cx)-(W2_-H2_), np.abs(Y-cy); dd = np.where(dx > 0, np.hypot(dx, dy), dy); put(np.exp(-np.maximum(dd-H2_, 0)/(5*q))*.35*(dd > H2_-1), (4, 6, 18)); put(np.clip(H2_-dd+.5, 0, 1), (255, 255, 255)); im = cv2.resize(im, (max(1, int(W_*k)), max(1, int(H_*k))), interpolation=cv2.INTER_AREA); H_, W_ = im.shape; x0, y0 = int(round(cx-W_/2)), int(round(cy+tall*k/2-H_+4*k if ',' not in reading(t) else cy-tall*k/2-4*k)); m = np.zeros((h, w), np.float32); m[y0:y0+H_, x0:x0+W_] = im; put(m, (37, 99, 235) if hit > .35 else (15, 21, 48))
     return B
+FIVE = 46
+def reading(t):
+    """What the line measures at frame t: from once around the world down to the wall between you."""
+    u = ramp(t, 33, FIVE); v = float(np.exp(mix(np.log(40075000.), np.log(5.), u**1.15))); return ('{:,.0f} km'.format(v/1000) if v >= 9950 else '%.1f km' % (v/1000) if v >= 995 else '%d m' % round(v)) if t < FIVE else '5 m'
 # ------------------------------------------------------------------ the two shots as pictures
 def picture(A, s, t, P=None):
     h, w = A.shape[:2]
