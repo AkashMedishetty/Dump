@@ -1,0 +1,28 @@
+# Where the film stands and how it goes on
+
+(Working notes for whoever builds the next step. The story is in TREATMENT.md.)
+
+## Done, looked at, good
+
+- `n06_burst`, `n07_around` (drawn by `fx.py`), `n08_roti`, `n11_rise`, `n01_send` with `swallow.py`: moving tests in hard light. Bases at 50 percent, 12 to 14 samples: 35 s a frame on one core; the swallowing (frames 33 to 53) 40 to 70 s and 1 GB.
+- The telephones: yours with a keyboard that is typed on (`ui.STROKES`), Ma's with giant letters and her answer letter by letter (`ui.HERS`).
+
+## Written, needs looking at
+
+- `n09_ping`, `n10_reply` (same counter, the lens goes down to the phone: `moves.reading_`), `n12_walk`, `n13_door` (`moves.walk`, `moves.swing`): never rendered yet.
+- `city.py`, `n02_pixels`, `n03_line`: one world from the pixels to the end of the tunnel. Seen small (25 percent, 6 samples, 6 s a frame): "Ma ▶" of pixel towers, the fall between them, the chip city that curls up, greetings in 26 languages. To do: the first picture must have the blue of the last one of `n01` (#2563EB); the street between the towers (frames 77 to 83) is still dark; the tunnel after frame 145 is empty and needs an end: a telephone's screen that grows into the place where the phone stands in `n04`.
+- Fonts for the greetings: `/opt/phe/ttf/greet/` (Anek for the Indian scripts, Noto for the rest, all OFL, from github.com/google/fonts). They have to be fetched on every new machine.
+
+## Still to build
+
+- `n04_midnights` (168-228): the phone is fixed in the picture, the world is a wheel round it with five rooms, 72 degrees apart; on every beat it turns on by one in 4 frames. Close sets, three to five things each, one hard light each: auto (handlebar, meter with red digits, marigolds, street lamps that pass), hospital desk at night (files, stethoscope, monitor with a green line), tea stall (glasses in their wire carrier, kettle, jar; no flame, the flame belongs to Ma), truck (steering wheel, painted dashboard, lemon and chillies, headlights), train (barred window, folding table, tiffin). Greetings on the phone in Telugu, Malayalam, Hindi, Punjabi, Bengali.
+- `n05_deep` (228-276): black water, jellyfish lit hard from the side as in a good aquarium photograph (sharp, not dreamy), our light in the cable on the ground, one jellyfish shoots up and becomes the rocket of `n06` (same place in the picture: its head at frame 276 is at x 540, y 1500 of 1080 x 1920).
+- `words.js`: counter top left (0 km, runs to 40,075 km at frame 456, stands, falls with the line in `n11`: `fx.reading`), captions, the end. No caption over the giant letters.
+- `sound.py`: see "Sound" in TREATMENT.md. Key clicks at `ui.STROKES`, Send at 30, burst at 290, flame from 474, buzz at 536, Ma's keys at `ui.HERS`, sent at 636, steps on every beat from 708, door from 771.
+
+## Rules that cost time to learn
+
+- Light: small, hard, from one side; real black; bloom at most .02; no haze (NEW from the client, see TREATMENT.md).
+- In shot 01 the outside sky must not throw a shadow, or no moon gets in. Ceilings are there for the light and invisible to the lens.
+- `swallow.py`: never raise a tiny negative number to a power (it tears holes), leave away what is gone (or a frame takes minutes).
+- Two workers at a time while another film is made on the same machine; the swallowing and other films together can fill the 15 GB.

@@ -71,11 +71,11 @@ START_PIX = (91, ROW)                                                           
 def height(x, y):
     """How high the towers are: all the same under the message, lower and lower ahead."""
     g = np.sin(x*.071+1.3)*np.sin(y*.053+.4)+.6*np.sin(x*.19+y*.11); return np.maximum(1.0, HP*(1-sm((y-110)/150.))**1.5)*(1+.30*g*sm((y-100)/60.)*(1-.4*sm((y-230)/60.)))
-PHOS = np.array([(1., .10, .035), (.10, .85, .13), (.055, .20, 1.)])                         # the light of the three kinds of points, as a lens sees it
+PHOS = np.array([(1., .10, .035), (.10, .85, .13), (.022, .135, .92)])                         # the light of the three kinds of points, as a lens sees it
 def towers(keep=lambda x, y: True):
     A = mosaic(); h, w = A.shape[:2]; J, I = np.meshgrid(np.arange(w), np.arange(h)); x, y = pix(J+0., I+0.); x, y = x.ravel(), y.ravel(); L = np.where(A <= .04045, A/12.92, ((A+.055)/1.055)**2.4).reshape(-1, 3); m = keep(x, y) & (y < 285) & (y > -560); x, y, L = x[m], y[m], L[m]; H = height(x, y); dim = 1-sm((y-150)/130.); C, S, K = [], [], []
     for i, dx in enumerate((-3., 0., 3.)): C.append(np.c_[x+dx, y, np.zeros(len(x))]); S.append(np.c_[np.full(len(x), 2.45), np.full(len(x), 8.4), H]); K.append(L[:, i, None]*dim[:, None]*PHOS[i]+L*.02*dim[:, None])
-    C, S, K = np.vstack(C), np.vstack(S), np.vstack(K); V, F = blocks(C, S, .28); f = np.tile(np.r_[np.full(4, .16), np.full(4, .42), np.full(4, 2.8)], len(C)); col = np.repeat(K, 12, 0)*(f*2.6)[:, None]; return build('towers', V, F, lit(), col)
+    C, S, K = np.vstack(C), np.vstack(S), np.vstack(K); V, F = blocks(C, S, .28); f = np.tile(np.r_[np.full(4, .16), np.full(4, .42), np.full(4, 1.15)], len(C)); col = np.repeat(K, 12, 0)*(f*2.6)[:, None]; return build('towers', V, F, lit(), col)
 # ------------------------------------------------------------------ the board
 MOTHERS = ('MA', 'AMMA', 'MAA', 'MUM', 'MAMÁ', 'AAI', 'BEBE', 'MOM', 'MAMAN', 'EOMMA', 'MADRE', 'UMMA', 'MÃE', 'IBU', 'MUTTI', 'ANNE', 'MẸ', 'NANAY', 'MAMMA', 'AMMI', 'BAA', 'IMMA', 'MAMI', 'HAHA')
 def atlas():
