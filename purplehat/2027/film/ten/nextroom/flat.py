@@ -28,8 +28,8 @@ def iron(name='f-iron'):
     return m
 def stone_mat():
     """Black Galaxy, a granite from Andhra Pradesh: black, polished, full of small golden mica. The mica are objects (stone())."""
-    m, k = fresh('f-stone', '#06070A', rough=.13, spec=.5, coat=.25, coat_rough=.05)
-    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; c = noise(P, .9, 7, .7, .6); K_(mix_(rng(c, .40, .75, 0, 1, True), '#040507', '#12151C'), b.inputs['Base Color']); s = noise(P, .10, 6, .62); K_(rng(s, .35, .68, .07, .24), b.inputs['Roughness']); K_(bump(noise(P, .06, 3, .5), .05, .4), b.inputs['Normal'])
+    m, k = fresh('f-stone', '#06070A', rough=.08, spec=.4)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; c = noise(P, .9, 7, .7, .6); K_(mix_(rng(c, .40, .75, 0, 1, True), '#040507', '#12151C'), b.inputs['Base Color']); s = noise(P, .10, 6, .62); K_(rng(s, .35, .68, .05, .085), b.inputs['Roughness']); K_(bump(noise(P, .06, 3, .5), .05, .4), b.inputs['Normal'])
     return m
 def plank_(name, a, b_, axis=0, rough=.42, s=1.): return walnut(name, a, b_, axis, rough, s)
 def cotton_(name, hex_, light='#FFFFFF', pitch=70., rough=.88, back=None):

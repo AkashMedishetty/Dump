@@ -4,8 +4,8 @@ from ten.nextroom.lights import fbm
 from ten.nextroom.city import build as mesh_
 def sand(w=700., y0=-80., y1=1500.):
     """Ripples of sand, sharp-crested, as the current makes them."""
-    x, y = np.linspace(-w, w, 360), np.linspace(y0, y1, 760); X, Y = np.meshgrid(x, y); q = np.stack([X*.006, Y*.006, X*0], -1).astype(np.float32); n = fbm(q, 4); ph = Y*.30+X*.05+3.4*fbm(q*1.7+5, 3); r = np.abs(np.sin(ph*.5))**.7; Z = 2.3*r+7*n+.35*fbm(q*22, 3); Z = Z-Z[:, 175:185].mean()*0-6*np.exp(-(X/26)**2)*0; i = np.arange(X.size).reshape(X.shape); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); m, k = fresh('d-sand', '#6F7F92', rough=.9, spec=.15)
-    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; g = noise(P, 1.6, 6, .75); K_(mix_(rng(g, .3, .7, 0, 1), '#55647A', '#94A2B3'), b.inputs['Base Color']); K_(bump(M('ADD', g, M('MULTIPLY', noise(P, .25, 5, .6), .8)), .7, .5), b.inputs['Normal'])
+    x, y = np.linspace(-w, w, 360), np.linspace(y0, y1, 760); X, Y = np.meshgrid(x, y); q = np.stack([X*.006, Y*.006, X*0], -1).astype(np.float32); n = fbm(q, 4); ph = Y*.30+X*.05+3.4*fbm(q*1.7+5, 3); r = np.abs(np.sin(ph*.5))**.7; Z = 2.3*r+7*n+.35*fbm(q*22, 3); Z = Z-Z[:, 175:185].mean()*0-6*np.exp(-(X/26)**2)*0; i = np.arange(X.size).reshape(X.shape); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); m, k = fresh('d-sand', '#3A4656', rough=.9, spec=.15)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; g = noise(P, 1.6, 6, .75); K_(mix_(rng(g, .3, .7, 0, 1), '#263140', '#56657A'), b.inputs['Base Color']); K_(bump(M('ADD', g, M('MULTIPLY', noise(P, .25, 5, .6), .8)), .7, .5), b.inputs['Normal'])
     mesh_('sand', np.stack([X, Y, Z], -1).reshape(-1, 3), F, m, smooth=True); return lambda x_, y_: float(np.interp(y_, y, Z[:, int(np.argmin(np.abs(x-x_)))]))
 def course(y): return 16*np.sin(np.asarray(y)*.0062+.5)+7*np.sin(np.asarray(y)*.017)          # how the cable lies
 def cable(FR, light, R=5.2):
@@ -29,7 +29,7 @@ def jelly(FR, name, R, place, beat, hex_='#BFD4FF', seed=1, tail=5.0, lean=(0, 0
     """A moon jelly's cousin, R cm across half its bell. place(f): where; beat(f): 0 open .. 1 shut. Bell with its lobes, four frilled arms, thirty-two threads that follow later."""
     g = np.random.default_rng(seed); nr, nt = 44, 128; s = np.linspace(0, 1, nr); a = np.linspace(0, 2*math.pi, nt, endpoint=False); S, A = np.meshgrid(s, a, indexing='ij'); lob = .5+.5*np.cos(16*A)
     def bell(b):
-        w = 1-.36*b; h = .62+.34*b; r = np.sin(S*1.72)*w*(1-.10*b*S**3); z = h*np.cos(S*1.72)-(.10+.16*b)*S**6; r = r*(1+.030*lob*S**5); z = z-.055*lob*S**7+.012*np.cos(8*A)*S**2; return np.stack([R*r*np.cos(A), R*r*np.sin(A), R*z], -1).reshape(-1, 3)
+        w = 1-.34*b; h = .50+.30*b; r = np.sin(S*1.78)*w*(1-.10*b*S**3); z = h*np.cos(S*1.78)-(.10+.16*b)*S**6; r = r*(1+.030*lob*S**5); z = z-.055*lob*S**7+.012*np.cos(8*A)*S**2; return np.stack([R*r*np.cos(A), R*r*np.sin(A), R*z], -1).reshape(-1, 3)
     i = np.arange(nr*nt).reshape(nr, nt); F = np.stack([i[:-1], np.roll(i, -1, 1)[:-1], np.roll(i, -1, 1)[1:], i[1:]], -1).reshape(-1, 4); den = (.05+.30*np.clip(np.cos(16*A), 0, 1)**10*S*(S < .93)+.55*np.exp(-((S-.985)/.02)**2)+.55*np.exp(-((np.hypot(S*np.cos(A)-0, S*np.sin(A))-.34)/.045)**2)*(.5+.5*np.cos(4*A))**2).reshape(-1); m = jelly_mat('d-jelly'+hex_[1:], hex_); o = mesh_(name, bell(beat(FR[0])), F, m, smooth=True, attrs=dict(dense=den)); shape_anim(o, FR, [bell(beat(f)) for f in FR]); q = 60; v = np.linspace(0, 1, q); at_ = lambda f, l: np.asarray(place(f-9.*l), float)
     def threads(f):
         out = []; b = beat(f)
