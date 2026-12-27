@@ -9,7 +9,7 @@
 
 ## Written, needs looking at
 
-- `n09_ping`, `n10_reply` (same counter, the lens goes down to the phone: `moves.reading_`), `n12_walk`, `n13_door` (`moves.walk`, `moves.swing`): never rendered yet.
+- `n09_ping`, `n10_reply` (same counter, the lens goes down to the phone: `moves.reading_`): seen small, good as they are. `n12_walk`: seen small, very good (the moon through the bars, the line of light). `n13_door`: works, but at eye height the kitchen is still too bare and looks like a stage: it needs the wall behind the counter (tiles, a shelf with steel vessels and jars, hooks with ladles, a clock at 12:01, a calendar, a switchboard), a gas cylinder, the drawn flame of `fx.fire` or real tongues of light, and for the words at the end a darker, calmer upper half.
 - `city.py`, `n02_pixels`, `n03_line`: one world from the pixels to the end of the tunnel. Seen small (25 percent, 6 samples, 6 s a frame): "Ma ▶" of pixel towers, the fall between them, the chip city that curls up, greetings in 26 languages. To do: the first picture must have the blue of the last one of `n01` (#2563EB); the street between the towers (frames 77 to 83) is still dark; the tunnel after frame 145 is empty and needs an end: a telephone's screen that grows into the place where the phone stands in `n04`.
 - Fonts for the greetings: `/opt/phe/ttf/greet/` (Anek for the Indian scripts, Noto for the rest, all OFL, from github.com/google/fonts). They have to be fetched on every new machine.
 
@@ -18,7 +18,7 @@
 - `n04_midnights` (168-228), `five.py`: seen small, all five places read at once; to be looked at in motion and large. The phone is fixed in the picture, the world is a wheel round it with five rooms, 72 degrees apart; on every beat it turns on by one in 4 frames. Close sets, three to five things each, one hard light each: auto (handlebar, meter with red digits, marigolds, street lamps that pass), hospital desk at night (files, stethoscope, monitor with a green line), tea stall (glasses in their wire carrier, kettle, jar; no flame, the flame belongs to Ma), truck (steering wheel, painted dashboard, lemon and chillies, headlights), train (barred window, folding table, tiffin). Greetings on the phone in Telugu, Malayalam, Hindi, Punjabi, Bengali.
 - `n05_deep` (228-276), `deep.py`: seen small once, works; sand and bells changed since then, not looked at again. Black water, jellyfish lit hard from the side as in a good aquarium photograph (sharp, not dreamy), our light in the cable on the ground, one jellyfish shoots up and becomes the rocket of `n06` (same place in the picture: its head at frame 276 is at x 540, y 1500 of 1080 x 1920).
 - `words.js` is written and drawn once on a plain ground (`FILM=nextroom node ten/type/type.js <out> 1080 0 912`): counter, captions, "Ma is typing", the steps to the door, the end with the Send button. To be checked over the pictures. No caption over the giant letters.
-- `sound.py`: see "Sound" in TREATMENT.md. Key clicks at `ui.STROKES`, Send at 30, burst at 290, flame from 474, buzz at 536, Ma's keys at `ui.HERS`, sent at 636, steps on every beat from 708, door from 771.
+- `sound.py`: written, plays (38 s, -14 LUFS, true peak -1.1 dB), not judged by ear. `python ten/nextroom/sound.py <out.wav>`, 20 seconds.
 
 ## Rules that cost time to learn
 
