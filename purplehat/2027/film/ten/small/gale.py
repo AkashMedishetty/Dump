@@ -14,7 +14,7 @@ def H1(x, y, f): return float(height(np.array([x*1.]), np.array([y*1.]), f)[0][0
 class Water:
     fn = None
     """The skin, laid out anew in front of the lens for every frame."""
-    def __init__(s, wide=62.): s.R, s.A, Q = fan(wide=wide); s.o = np_mesh('sea', np.zeros((s.R.size, 3)), Q, haze(water('storm', '#02090C', '#0B4550', '#2E9FA6', .05, scale=2.6, foam_hex=(.50, .57, .61)), AIR, D, 25., .95), smooth=True); s.a = {k: s.o.data.attributes.new(k, 'FLOAT', 'POINT') for k in ('foam', 'crest')}
+    def __init__(s, wide=62.): s.R, s.A, Q = fan(wide=wide); s.o = np_mesh('sea', np.zeros((s.R.size, 3)), Q, haze(water('storm', '#010709', '#06303A', '#1F8088', .035, scale=2.6, foam_hex=(.46, .52, .56)), AIR, D, 25., .95), smooth=True); s.a = {k: s.o.data.attributes.new(k, 'FLOAT', 'POINT') for k in ('foam', 'crest')}
     def lay(s, f, loc, head):
         X, Y = loc[0]+s.R*np.cos(head+s.A), loc[1]+s.R*np.sin(head+s.A); H, hz, r = (s.fn or height)(X, Y, f); S = SEA; k = np.clip(1.6-s.R/900., 0, 1); P = np.stack([X+S.look(S.DX, X, Y)*k, Y+S.look(S.DY, X, Y)*k, H], -1); put_at(s.o, P.reshape(-1, 3)); q = np.hypot((X-SHIP[0])/15., (Y-SHIP[1])/22.) if s.fn is None else np.full_like(X, 9.); foam = np.clip((.66-S.look(S.J, X, Y))*1.7, 0, 1)+np.exp(-((r-1.02-.25*(1-up(f)))/.14)**2)*1.2*min(1., up(f)*3)+1.0*np.exp(-(q/.9)**2)*(1-ss(np.full_like(X, f), POP-22, POP-6))
         foam = foam+(s.more(X, Y, f) if s.fn else 0.); s.a['foam'].data.foreach_set('value', np.float32(np.clip(foam, 0, 1.25)).ravel()); s.a['crest'].data.foreach_set('value', np.float32(np.clip(hz*.33+.45, 0, 1)).ravel())

@@ -5,7 +5,7 @@ def crest(f): return 66.-.36*(f-A)                                              
 def wall(x, y, f):
     """The one wave: gentle behind, steep in front, its edge uneven."""
     S = SEA.at(clock(f)); yc = crest(f)+5.*np.sin(x*.043+.8)+2.2*np.sin(x*.117+f*.01); d = y-yc; h = 25.*np.where(d < 0, np.exp(-(np.abs(d)/17.)**2.1), np.exp(-(d/46.)**2)); k = .45+.55*np.exp(-(d/40.)**2); hz = S.look(S.Z, x, y); h2 = S.look(S.Z, x*4.1+7, y*4.1+3); rill = .55*np.sin(x*1.3+2.2*np.sin(d*.11+x*.09)+1.7*np.sin(x*.31))*np.exp(-((d+11.)/11.)**2); return h+rill+(S.amp*.62*hz+S.small*1.3*h2)*k+2.2*np.sin(y*.045+x*.02+f*.02)*(d < -30), hz, np.full_like(x, 9.)
-def froth(x, y, f): yc = crest(f)+5.*np.sin(x*.043+.8)+2.2*np.sin(x*.117+f*.01); d = y-yc; S = SEA; sx, sy = keel(f); q = np.abs(x-sx-(y-sy)*-.30)/6.5; v = np.exp(-(q-1.05)**2/.09)*ss(y, sy-24, sy-12)*(1-ss(y, sy+6, sy+34)); return .95*np.exp(-((d+1.)/2.4)**2)+.95*np.exp(-((d+9.)/9.)**2)*np.clip(.15+.75*S.look(S.Z, x*3.1, y*.35)+.35*np.sin(x*1.3+2.2*np.sin(d*.11+x*.09)), 0, 1)+1.1*v
+def froth(x, y, f): yc = crest(f)+5.*np.sin(x*.043+.8)+2.2*np.sin(x*.117+f*.01); d = y-yc; S = SEA; sx, sy = keel(f); q = np.abs(x-sx-(y-sy)*-.30)/6.5; v = np.exp(-(q-1.05)**2/.09)*ss(y, sy-24, sy-12)*(1-ss(y, sy+6, sy+34)); n1 = S.look(S.Z, x*5.3+11, y*5.3); n2 = S.look(S.Z, x*1.9, y*.5+3); return np.clip(.74*np.exp(-((d+1.)/2.2)**2)*(.75+.25*n1)+.62*np.exp(-((d+10.)/11.)**2)*np.clip(.30+.42*n2+.22*n1, 0, 1)+.70*v*np.clip(.72+.35*n1+.2*n2, 0, 1.1)+.20*np.clip(.2+.5*n2, 0, 1)*np.exp(-((d+30.)/30.)**2), 0, .92)
 def keel(f): t = f-A; return -2.+.055*t, crest(f)+31.-1.02*t+.0010*t*t
 def Hw(x, y, f): return float(wall(np.array([x*1.]), np.array([y*1.]), f)[0][0])
 def pose(f):

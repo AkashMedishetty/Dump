@@ -5,8 +5,8 @@
  "film": 1,
  "shots": {
   "s01_wing": 2,
-  "s02_storm": 1,
-  "s03_duck": 2,
+  "s02_storm": 2,
+  "s03_duck": 3,
   "s04_fall": 1,
   "s05_ride": 1,
   "s05_work": 1,
