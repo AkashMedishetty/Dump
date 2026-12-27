@@ -1,6 +1,7 @@
 """Renders frames of "It starts small.": python ten/small/run.py <shot|all> <f0> <f1> <percent> <samples> <folder> [step] [k/n]      frames that exist are kept; several of these can run side by side
 Every set gives build(F) -> each(f), grade(f). In the grade, 'pre' is a function (picture as linear RGBA, frame) -> linear RGB: what is laid under, over and into the light before the film look."""
 import sys, os, time, importlib; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(os.path.dirname(H))]; os.environ['FILM'] = 'small'
+if len(sys.argv) > 1 and sys.argv[1][:3] == 'nr-': from ten.small.guest import main as guest; guest(*sys.argv[1:]); sys.exit()      # another film as a guest
 import numpy as np, bpy, OpenEXR, cv2
 from remember.film import start
 from phe3d import grade as G

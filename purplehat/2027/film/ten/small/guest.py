@@ -1,0 +1,34 @@
+"""Another film as a guest of the helper that renders this one (farm.py): its shots appear in the list of cuts under names that begin with nr-, their pictures are numbered from 2000 on.
+run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together."""
+import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM = 2000, 3000, 4000; LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
+def jobs(): return json.load(open(LIST, encoding='utf-8'))
+def cuts(which):
+    """What the helper sees: which = 'try', 'shots' or 'film'."""
+    J = jobs(); o = []
+    if 'try' in which: o.append(('nr-try', TRY, TRY+len(J['shots'])))
+    if 'shots' in which: o += [('nr-'+S['shot'], OFF+S['frames'][0], OFF+S['frames'][1]) for S in J['shots']]
+    if 'film' in which: o.append(('nr-film', FILM, FILM+1))
+    return tuple(o)
+def call(c, log): return sp.run([sys.executable, '-W', 'ignore', *c], env={**os.environ, **jobs().get('env', {}), 'PYTHONUTF8': '1'}, stdin=sp.DEVNULL, stdout=open(log, 'w'), stderr=sp.STDOUT).returncode
+def tail(log): return open(log, encoding='utf-8', errors='ignore').read()[-1800:]
+def main(name, f0, f1, pct, spp, out, *_):
+    name = name[3:]; f0, f1 = int(f0), int(f1); os.makedirs(out, exist_ok=True); J = jobs(); send = os.path.join(os.path.dirname(out), 'send'); os.makedirs(send, exist_ok=True); fill = lambda S, a, b: [w.replace('{a}', str(a)).replace('{b}', str(b)) for w in S['run']]
+    if name == 'try':
+        R = {}
+        for i, S in enumerate(J['shots']):
+            if not f0 <= TRY+i < f1: continue
+            m = sum(S['frames'])//2; log = '%s/%s.log' % (out, S['shot']); t = time.time(); k = call(fill(S, m, m+1), log); p = '%s/%04d.jpg' % (S['out'], m); ok = os.path.exists(p); R[S['shot']] = dict(seconds=round(time.time()-t, 1), ok=ok, error='' if ok else tail(log))
+            if ok: shutil.copyfile(p, '%s/%04d.jpg' % (out, TRY+i))
+            else: import numpy as np, cv2; cv2.imwrite('%s/%04d.jpg' % (out, TRY+i), np.full((1920, 1080, 3), (30, 30, 200), np.uint8))
+            json.dump(R, open(send+'/nr-try.json', 'w'), indent=1); print(S['shot'], R[S['shot']], flush=True)
+        return
+    if name == 'film':
+        log = out+'/film.log'; k = call(['ten/nextroom/laptop.py', 'film'], log); r = J.get('result', '/opt/phe/work/nextroom/film.mp4'); s = J.get('small', '/opt/phe/work/nextroom/film-540.mp4')
+        if k or not os.path.exists(r): print(tail(log)); sys.exit(1)
+        done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % J.get('film', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
+    S = next(S for S in J['shots'] if S['shot'] == name); log = '%s/run.log' % out; k = call(fill(S, f0-OFF, f1-OFF), log); n = 0
+    for f in range(f0-OFF, f1-OFF):
+        p = '%s/%04d.jpg' % (S['out'], f)
+        if os.path.exists(p): shutil.copyfile(p, '%s/%04d.jpg' % (out, f+OFF)); n += 1
+    print(tail(log)); sys.exit(0 if n == f1-f0 else 1)
+if __name__ == '__main__': main(*sys.argv[1:])
