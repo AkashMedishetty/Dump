@@ -10,7 +10,7 @@ function counter(f) { if (f >= LINE) return; const n = km(f), T = num(n), k = ba
 const SAID = [
   [330, 368, 1440, [[['Every', 331], ['light', 334]], [['is', 338], ['a', 339], ['town.', 341]]], 92],
   [376, 402, 1440, [[['Once', 377], ['around', 380]], [['the', 384], ['world.', 386]]], 92],
-  [696, 708, 500, [[["She's", 697]], [['in', 698], ['the', 700]], [['next', 701], ['room.', 703]]], 76]];                   // on the kitchen floor, left of the line: neither telephone is covered
+  [696, 708, 500, [[['She’s', 697]], [['in', 698], ['the', 700]], [['next', 701], ['room.', 703]]], 76]];                   // on the kitchen floor, left of the line: neither telephone is covered
 // a caption that is drawn into the button like the rest of the room
 function sucked(f) { const t = f; if (t < 24 || t >= 50) return; const u = in3(ramp(t, 37, 48)), bx = 551, by = 1330 - 1.6 * (t - 40); g.save(); g.translate(bx, by); g.rotate(1.5 * u * u); g.scale(1 - u, 1 - u); g.translate(-bx, -by); capLines([[['You', 24], ['press', 27]], [['send.', 30]]], t, 24, 1e9, 560, 92, 'S'); g.restore() }
 // a wide white label with one word or number, in the middle
