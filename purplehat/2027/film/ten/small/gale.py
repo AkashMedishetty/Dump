@@ -1,7 +1,7 @@
 """The storm, for two scenes: the ship on its wave, and what comes up behind it."""
 from ten.small.ocean import *
 from ten.small.edit import FREEZE, POP
-A2, A3 = START['s02_storm'], START['s03_duck']; SHIP = np.array([-15., 128.]); DUCK = np.array([20., 300.]); AIR, D = '#1C2E38', 330.; SZ = 840.
+A2, A3 = START['s02_storm'], START['s03_duck']; SHIP = np.array([-15., 128.]); DUCK = np.array([20., 300.]); AIR, D = '#1C2E38', 330.; SZ = 840.; TURN = 36.                # the duck is seen half from the side when it comes up: beak, eye and body at once
 SEA = Sea(); T_ = lambda f: f-A2
 def clock(f): return 6.+min(f, FREEZE)*1/24.*1.25                                            # the sea's own time; at midnight minus a second it stands still
 def up(f):
@@ -27,17 +27,23 @@ def ship(FR):
     def M(f): x, y = SHIP; e = 11.; z = H1(x, y, f); a = math.atan2(H1(x+e, y+4, f)-H1(x-e, y-4, f), 2*e); b = math.atan2(H1(x, y+7, f)-H1(x, y-7, f), 14.); return Matrix.Translation((x, y, z-2.2)) @ Matrix.Rotation(math.radians(118), 4, 'Z') @ Matrix.Rotation(math.radians(-9)+.55*b+.04*math.sin(min(f, FREEZE)*.21), 4, 'X') @ Matrix.Rotation(math.radians(13)-.6*a, 4, 'Y')
     for f in FR: k = Matrix(M(f)); r.matrix_world = k @ Matrix.Diagonal((1.5, 1.5, 1.5, 1)); r.keyframe_insert('location', frame=f); r.keyframe_insert('rotation_euler', frame=f)
     return r
+def sinking(FR, a, b):
+    """The last of the ship: its masts, leaning, going down between frame a and b."""
+    r = empty('wreck'); [link(o, r) for o in model('dutch_ship_large_01').values()]; [haze(m, AIR, D*3., 25., .93) for o in r.children for m in o.data.materials if m]
+    for f in FR:
+        x, y = SHIP; u = (f-a)/(b-a); M = Matrix.Translation((x, y, H1(x, y, f)-9.-52.*u**1.15)) @ Matrix.Rotation(math.radians(118), 4, 'Z') @ Matrix.Rotation(math.radians(-9-10*u), 4, 'X') @ Matrix.Rotation(math.radians(12+10*u), 4, 'Y'); r.matrix_world = M @ Matrix.Diagonal((2.1, 2.1, 2.1, 1)); [r.keyframe_insert(k, frame=f) for k in ('location', 'rotation_euler', 'scale')]
+        for q in r.children_recursive: q.hide_render = u > 1; q.keyframe_insert('hide_render', frame=f)
 def wet(m, k=.7, r=.16):
     b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
     if b: b.inputs['Coat Weight'].default_value = k; b.inputs['Coat Roughness'].default_value = r
-def rest(f): u = up(f); return Matrix.Translation((*DUCK, -30.-232.*(1-u))) @ Matrix.Rotation(math.radians(-9), 4, 'Z') @ Matrix.Rotation(math.radians(4+5*math.sin(min(f, FREEZE)*.16)*(1.15-min(u, 1.1))), 4, 'Y') @ Matrix.Rotation(math.radians(9-34*(1-min(u, 1.))-9*max(0, u-1)*5), 4, 'X')
+def rest(f): u = up(f); return Matrix.Translation((*DUCK, -30.-232.*(1-u))) @ Matrix.Rotation(math.radians(TURN), 4, 'Z') @ Matrix.Rotation(math.radians(4+5*math.sin(min(f, FREEZE)*.16)*(1.15-min(u, 1.1))), 4, 'Y') @ Matrix.Rotation(math.radians(9-34*(1-min(u, 1.))-9*max(0, u-1)*5), 4, 'X')
 def duck(FR):
     """The duck, and on its head, like a hat, the galleon that has just gone under."""
-    r = empty('duck'); o = list(model('rubber_duck_toy').values())[0]; o.modifiers.clear(); link(o, r); o.location = (0, 0, 0); sb = o.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1; [(wet(m), haze(m, AIR, D, 25., .93)) for m in o.data.materials if m]; V = np.zeros(len(o.data.vertices)*3, np.float32); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3); top = V[V[:, 2].argmax()]; h = empty('hat'); [link(q, h) for q in model('dutch_ship_large_01').values()]; [haze(m, AIR, D*1.15, 25., .93) for q in h.children for m in q.data.materials if m]
+    r = empty('duck'); o = list(model('rubber_duck_toy').values())[0]; o.modifiers.clear(); link(o, r); o.location = (0, 0, 0); sb = o.modifiers.new('s', 'SUBSURF'); sb.levels = sb.render_levels = 1; [(wet(m), haze(m, AIR, D, 25., .93)) for m in o.data.materials if m]; V = np.zeros(len(o.data.vertices)*3, np.float32); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3); top = V[V[:, 2].argmax()]; h = empty('hat'); [link(q, h) for q in model('dutch_ship_large_01').values()]; [haze(m, AIR, D*4., 25., .93) for q in h.children for m in q.data.materials if m]
     for f in FR:
         M = rest(f); gone = up(f) < .02
         for q in [r, h]+list(r.children_recursive)+list(h.children_recursive): q.hide_render = gone; q.keyframe_insert('hide_render', frame=f)
-        r.matrix_world = M @ Matrix.Diagonal((SZ, SZ, SZ, 1)); H = M @ Matrix.Translation(Vector(top)*SZ+Vector((0, -17., -7.))) @ Matrix.Rotation(math.radians(128), 4, 'Z') @ Matrix.Rotation(math.radians(12), 4, 'X') @ Matrix.Rotation(math.radians(-12), 4, 'Y'); h.matrix_world = H @ Matrix.Diagonal((3.3, 3.3, 3.3, 1)); [q.keyframe_insert(k, frame=f) for q in (r, h) for k in ('location', 'rotation_euler', 'scale')]
+        r.matrix_world = M @ Matrix.Diagonal((SZ, SZ, SZ, 1)); H = M @ Matrix.Translation(Vector(top)*SZ+Vector((0, -10., -15.))) @ Matrix.Rotation(math.radians(128), 4, 'Z') @ Matrix.Rotation(math.radians(12), 4, 'X') @ Matrix.Rotation(math.radians(-12), 4, 'Y'); h.matrix_world = H @ Matrix.Diagonal((5.6, 5.6, 5.6, 1)); [q.keyframe_insert(k, frame=f) for q in (r, h) for k in ('location', 'rotation_euler', 'scale')]
     return r
 class Splash:
     """The water it throws up: a crown of drops and rags that hangs in the air when time stops."""
@@ -63,7 +69,7 @@ class Rain:
 def flash(f):
     """How bright the sky's own light is: a glimmer, a double stroke on the beat, and the one that stays."""
     v = .13
-    for a, k in ((150, 1.), (154, .55), (POP+1, .75)): v += k*math.exp(-(f-a)/2.1) if f >= a else 0.
+    for a, k in ((150, 1.), (154, .55), (184, .50), (POP+1, .75)): v += k*math.exp(-(f-a)/2.1) if f >= a else 0.
     return v+(1. if f >= FREEZE else .42 if f >= POP else 0.)
 def lights(FR):
     bg, k = sky(); fl, rm = sun('flash', Vector((.70, .52, -.46)), 1., '#E2F0FF', 3.), sun('rim', Vector((-.80, -.30, -.42)), 1., '#A9D4FF', 5.)
