@@ -26,5 +26,6 @@ def main(D):
             for q_ in c:
                 if not taken[q_]: taken[q_] = True; j[e] = free[q_]; first[e] = True; break
     left = extra[[not first[e] for e in extra]]; j[left] = np.random.default_rng(1).permutation(free[~taken])[:len(left)]; print('towns that got a spark: %.1f %%' % (100*len(np.unique(j))/n))
+    near = np.array([len(q) for q in cKDTree(T).query_ball_point(T, .022, workers=-1)], np.float32); B = B*np.clip((40/near)**.62, .12, 1.25)                                          # the list knows every village in Europe: where towns stand close, each one shines less
     np.savez_compressed(H+'/towns.npz', T=np.int16(np.round(T[j]*32767)), U=np.int16(np.round(U*32767)), w=np.uint8(np.clip(B[j]*120, 0, 255)), home=int(np.where(j == home)[0][0])); print(os.path.getsize(H+'/towns.npz')/1e6, 'MB')
 if __name__ == '__main__': main(sys.argv[1])
