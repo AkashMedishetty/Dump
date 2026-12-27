@@ -20,6 +20,12 @@
 - `words.js` is written and drawn once on a plain ground (`FILM=nextroom node ten/type/type.js <out> 1080 0 912`): counter, captions, "Ma is typing", the steps to the door, the end with the Send button. To be checked over the pictures. No caption over the giant letters.
 - `sound.py`: written, plays (38 s, -14 LUFS, true peak -1.1 dB), not judged by ear. `python ten/nextroom/sound.py <out.wav>`, 20 seconds.
 
+## The chain, tried on five frames
+
+`ten/run.py` (bases, 50 percent) → `node ten/type/type.js <words> 1080 0 912` → `FILM=nextroom python ten/caps.py <bases> <words> <out>` (lays `fx.py` and the words over them, 1080 x 1920) → MP4 with `ten/nextroom/sound.py`. Finished bases of `n01`, `n08`, `n11` lie in `/opt/phe/work/ten/nextroom/b01, b08, b11` (file names are the film's frames), `n06` and `n07` are drawn by `caps.py` over black pictures. Missing: 54-276, 528-648, 708-912 = 462 frames, about 3 hours on one core.
+
+Seen, to be mended: fine vertical lines (moire) in the weave of the blanket at full size, frame 28; the caption in `n11` stands on the kitchen floor now, clear of both telephones: keep it there.
+
 ## Rules that cost time to learn
 
 - Light: small, hard, from one side; real black; bloom at most .02; no haze (NEW from the client, see TREATMENT.md).
