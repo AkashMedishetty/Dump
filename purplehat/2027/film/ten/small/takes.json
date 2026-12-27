@@ -1,2 +1,25 @@
-{"size": 100, "samples": 22, "stop": false, "film": 1,
- "shots": {"s01_wing": 1, "s02_storm": 1, "s03_duck": 1, "s04_fall": 1, "s05_ride": 1, "s05_work": 1, "s06_ball": 1, "s06_caps": 1, "s06_moon": 1, "s07_love": 1, "s08_loss": 1, "s09_panic": 1, "s10_snap": 1, "s11_hole": 1, "s12_black": 1, "s13_bang": 1, "s14_end": 1}}
+{
+ "size": 100,
+ "samples": 22,
+ "stop": false,
+ "film": 1,
+ "shots": {
+  "s01_wing": 1,
+  "s02_storm": 1,
+  "s03_duck": 1,
+  "s04_fall": 1,
+  "s05_ride": 1,
+  "s05_work": 1,
+  "s06_ball": 1,
+  "s06_caps": 2,
+  "s06_moon": 2,
+  "s07_love": 2,
+  "s08_loss": 2,
+  "s09_panic": 1,
+  "s10_snap": 1,
+  "s11_hole": 1,
+  "s12_black": 1,
+  "s13_bang": 1,
+  "s14_end": 1
+ }
+}

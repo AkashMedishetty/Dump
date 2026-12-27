@@ -46,7 +46,7 @@ def place(season, FR):
     for (c, p), (amp, ph) in zip(S, ((1.3, 0.), (3.4 if W else 1.3, .8))):
         for f in FR: q = math.radians(amp*math.sin((f-A0)*2*math.pi/62.+ph)); [(setattr(o, 'rotation_euler', (q, 0, 0) if o is c else (-q, 0, math.pi)), setattr(o, 'location', (o.location.x, -q*.9 if 0 else 0, 0)), o.keyframe_insert('rotation_euler', frame=f)) for o in (c, p) if o]
     # the tree in front of the lens: on this side summer, on that side winter
-    t = list(model('dead_quiver_trunk').values()); t.sort(key=lambda q: -len(q.data.vertices)); q = t[0]; d = max(q.dimensions); L = [q]; an = math.radians(-90+4.1); q.location = ((R_-.78)*math.cos(an), (R_-.78)*math.sin(an), -.15); q.scale = (3.6/d,)*3
+    t = list(model('dead_quiver_trunk').values()); t.sort(key=lambda q: -len(q.data.vertices)); q = link(t[0]); d = max(q.dimensions); L = [q]; an = math.radians(-90+4.1); q.location = ((R_-.78)*math.cos(an), (R_-.78)*math.sin(an), -.15); q.scale = (6.2/d,)*3
     if W:
         n = 5200; X = np.stack([g.uniform(-5, 5, n), g.uniform(-5, 8, n), g.uniform(0, 4.5, n)], 1); rr = np.abs(np.hypot(X[:, 0], X[:, 1])-R_); X = X[(rr > .9) | (X[:, 1] > .5)]; s = drops(X, .0020+.0032*g.random(len(X))**2, principled('flake', '#F4F8FC', rough=.6), 'flakes', 2, .3)
         for f in FR: s.location = (.010*(f-A1), -.004*(f-A1), -.016*(f-A1)); s.keyframe_insert('location', frame=f)

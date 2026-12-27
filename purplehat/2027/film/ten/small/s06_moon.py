@@ -50,7 +50,7 @@ def orion():
     return r
 def build(F):
     FR = list(F); g = np.random.default_rng(5); cam = begin(34); cam.data.clip_end = 90000; world('#000000', None, 0.); s = Vector((-.90, -.20, .17)).normalized(); sun('sun', -s, 7.2, '#FFFDF8', .53); sh = orion(); fl = sun('shine', Vector((.25, .35, 1.)), .16, '#D8DCE4', 20.)
-    M = moon(); M.location = (330, 1380, -980); M.rotation_euler = (math.radians(58), math.radians(-14), math.radians(20)); E = earth(2300., (-2900, 26500, 2900.)); n = 900; d = g.normal(size=(n, 3)); d[:, 1] = np.abs(d[:, 1]); d /= np.linalg.norm(d, axis=1)[:, None]; st = drops(d*60000, 16+52*g.random(n)**7, emission('star', '#E8EEFF', 1.1), 'stars', 1, 0.)
+    M = moon(); M.location = (330, 1380, -980); M.rotation_euler = (math.radians(58), math.radians(-14), math.radians(20)); E = earth(2300., (-4500, 26500, 3700.)); n = 900; d = g.normal(size=(n, 3)); d[:, 1] = np.abs(d[:, 1]); d /= np.linalg.norm(d, axis=1)[:, None]; st = drops(d*60000, 16+52*g.random(n)**7, emission('star', '#E8EEFF', 1.1), 'stars', 1, 0.)
     for f in FR: t = T_(f); sh.rotation_euler = (math.radians(16+t*.35), math.radians(-24), math.radians(148+t*.10)); sh.keyframe_insert('rotation_euler', frame=f); M.rotation_euler = (math.radians(58+t*.05), math.radians(-14), math.radians(20)); M.keyframe_insert('rotation_euler', frame=f)
     def fn(f): t = T_(f); u = float(spline(t, [(-3, -.03), (5, .12), (18, .52), (32, .89), (39, 1.06)])); a = math.radians(-112+34*u); r = 25.-3.5*u; return dict(loc=(r*math.cos(a), r*math.sin(a), -3.2+3.4*u), at=(-.6+1.0*u, 0, 3.4-.5*u), lens=30, fstop=22., focus=(0, 0, 0), roll=8-13*u)
     Cam(cam, fn, FR); return None, lambda f: dict(HARD, ev=.0, contrast=1.16)
