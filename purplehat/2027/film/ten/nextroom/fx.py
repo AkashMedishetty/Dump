@@ -132,9 +132,80 @@ def around(t, w, h):
         S_ = np.minimum(s+np.linspace(-.060, .030*smooth(ramp(t, 0, 12)), 120), .99999); kk = smooth(ramp(t, 2, 10))*(1-ramp(t, 74, 82)); Q = np.array([on(v)[0] for v in S_]); Sd = np.array([np.cross(*on(v)) for v in S_]); Q = Q*(1+.020+.006*np.sin(S_*140)[:, None])+Sd*(.012*np.sin(S_*95))[:, None]; x1, y1, z1 = e.see(Q); vis = ((Q*(e.C-Q)).sum(1) > -.10) & (z1 > .04); j = np.where(vis[:-1] & vis[1:])[0]                # our message: a blue light, close over the ground
         if len(j): f = (np.linspace(0, 1, 120)**3.2)[j]; Z = np.clip(.5/z1[j], .3, 2.5); Ln = np.hypot(x1[j+1]-x1[j], y1[j+1]-y1[j])/q; lines(A, x1[j], y1[j], x1[j+1], y1[j+1], (.55+1.2*f)*q*Z**.6, (BLUE*2.4+ICE*1.1*f[:, None])*((f*5.5*Ln*Z+.01)*q*q*E_*kk)[:, None]); i = j[-1]+1; Zh = float(np.clip(.5/z1[i], .4, 2.5)); beam(A, x1[i], y1[i], 5.*q*Zh**.6, ICE*9*kk); beam(A, x1[i], y1[i], 30*q*Zh**.6, BLUE*1.1*kk)
     A = glow(A, .34, ((3, .5), (14, .32), (60, .18))); G, hit, cs, p, N, d = ground(e, 1.+.8*k, cl=.35+.9*k); H_ = halo(p, hit, cs); mm = up(hit.astype(np.float32), w, h).clip(0, 1)[..., None]; S = np.zeros((h, w, 3), np.float32); sky(S, e, 1., e0 if k > .02 else None); return A+S*(1-mm)+up(np.float32(G+H_), w, h)
+# ------------------------------------------------------------------ 08: the halo is a gas flame
+_H = np.random.default_rng(31).random(97).astype(np.float32)
+def fire(w, h, X0, Y0, R, u, t, k=1.):
+    """The ring of light outside a disc of R pixels round X0, Y0. u = 0: air round a planet, quite even; u = 1: gas under a pan, about forty small tongues that lick round the rim."""
+    q = w/1080; x0, x1, y0, y1 = max(0, int(X0-R*1.9)), min(w, int(X0+R*1.9)), max(0, int(Y0-R*1.9)), min(h, int(Y0+R*1.9)); A = np.zeros((h, w, 3), np.float32)
+    if x1 <= x0 or y1 <= y0: return A
+    X, Y = np.meshgrid(np.arange(x0, x1, dtype=np.float32)+.5-X0, np.arange(y0, y1, dtype=np.float32)+.5-Y0); r = np.hypot(X, Y); d = r/R-1; c, s = X/np.maximum(r, 1), Y/np.maximum(r, 1); o = np.maximum(d, 0); rim = np.clip(d*R/(1.6*q)+.5, 0, 1); calm = (.75*np.exp(-o/.013)+.13*np.exp(-o/.055))[..., None]*lin('#2A63F0')*.62+np.exp(-o/.006)[..., None]*lin('#9CC2FF')*.20; out = calm*(1-u)
+    if u > 0:                                                                               # each tongue: a pale cone at its root, a clear blue body, a thin dark-blue mantle that tears off
+        th = np.arctan2(s, c); n_ = 42; wob_ = fbm(np.stack([c*3., s*3., np.full_like(c, t*.16)], -1), 3); ph = th/(2*np.pi)*n_+.30*wob_; lick = fbm(np.stack([c*13.+3, s*13., o*11.-t*.42], -1), 4, .55); sway = .17*lick*np.clip(o/.10, 0, 1.6); body = cone = edge_ = 0
+        for jj in (-1, 0, 1):                                                                # the neighbours reach over, so that nothing is cut off between two tongues
+            cell = np.floor(ph)+jj; fr = ph-cell-.5; ci = np.mod(cell, n_).astype(int); g, g2 = _H[ci % 97], _H[(ci*7+3) % 97]; fl = .5+.5*np.sin(t*(1.3+1.4*g)+g2*40)*np.sin(t*(.7+.5*g2)+g*17); hgt = (.112+.050*g+.058*fl+.030*wob_)*(.30+.70*u); v = np.clip(o/np.maximum(hgt, .02), 0, 3); wid = .44*np.sqrt(np.clip(1-v, 0, 1))+.10*np.exp(-v*3); a_ = np.abs(fr+sway)
+            body = np.maximum(body, 1/(1+np.exp(np.minimum((a_-wid)/.055, 40)))*np.clip(1.25-v, 0, 1)**.7); cone = np.maximum(cone, np.exp(-(a_/.17)**2)*np.exp(-(v/.42)**2)); edge_ = np.maximum(edge_, np.exp(-((a_-wid)/.075)**2)*np.clip(1.15-v, 0, 1))
+        mantle = np.exp(-(o/((.165+.035*wob_)*(.30+.70*u)*1.3))**1.5)*(.50+.50*np.clip(lick+.5, 0, 1.5)); root_ = np.exp(-o/.011)
+        out = out+u*(mantle[..., None]*lin('#1238B8')*.55+body[..., None]*lin('#1B52FF')*.95+edge_[..., None]*lin('#4F8DFF')*.50+cone[..., None]*lin('#A9CBFF')*1.0+root_[..., None]*lin('#7FB0FF')*.75)
+    A[y0:y1, x0:x1] = out*rim[..., None]*k; return A
+def from_earth(A, t, w, h):
+    from ten.nextroom import moves as M
+    q = w/1080; X0, Y0, k = M.spot(t, *M.FIRE, M.ROTI_Z, w, h); R = RO*k; e = eye0(w, h); e.f *= R/(e.f/np.sqrt(HOME['D']**2-1)); e.cx, e.cy = X0, Y0; u = smooth(ramp(t, 9, 30)); L = fire(w, h, X0, Y0, R, u, t, 1+.9*u)
+    # the stars: the same mica that lies in the stone, until the lamp of the kitchen lights the real one
+    st = 1-smooth(ramp(t, 22, 42))
+    if st > 0:
+        fx_, fy_, s_, b_, c_ = flakes(); X1, Y1, k1 = M.spot(t, *M.FIRE, 0., w, h); x, y = X1+fx_*k1, Y1-fy_*k1; m = (x > -9) & (x < w+9) & (y > -9) & (y < h+9) & (np.hypot(x-X0, y-Y0) > R*1.004); C = (lin('#FFFFFF')+(lin('#FFD9A0')-1)*(c_[m, None]**2))*(b_[m]*st*.042*q*q)[:, None]*2.2; dots(L, x[m], y[m], np.maximum(s_[m]*PXCM*.20*(k1/(PXCM*q)), .55)*q, C)
+    # the earth in the disc bakes from the edge inwards
+    X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-X0, np.arange(h, dtype=np.float32)+.5-Y0); r = np.hypot(X, Y)/R; disc = np.clip((1-r)*R/(1.4*q)+.5, 0, 1); n = fbm(np.stack([X/R*2.6, Y/R*2.6, np.full_like(X, 3.)], -1), 4); front_ = mix(1.55, -.75, smooth(ramp(t, 16, 38))); bake = np.clip((r+n*.16-front_)/.34, 0, 1); bake = bake*bake*(3-2*bake); keep = disc*(1-bake)
+    if keep.max() > .003:
+        T = towns(); P = T['T']; x, y, z = e.see(P); v = e.C-P; vis = (P*v).sum(1)/np.linalg.norm(v, axis=1); m = vis > 0; f = np.clip(vis[m]/.30, 0, 1); D = R/(400.5*q); C = (GOLD+(WHITE-GOLD)*(T['r'][m]**3)[:, None])*(T['w'][m]**2*f*(.30+1.9*T['r2'][m]**4))[:, None]; E = np.zeros((h, w, 3), np.float32); dots(E, x[m], y[m], .60*q*max(D, .8), C*E_*q*q*D*D); E = glow(E, .34, ((3, .5), (14, .32), (60, .18))); G, hit, cs, p, N, d = ground(e, 1.); inner = halo(p, hit, cs); E = E+up(np.float32((G+inner)*hit[..., None]), w, h)
+        ember = np.exp(-((r+n*.16-front_-.17)/.10)**2)*disc*np.clip(ramp(t, 15, 20), 0, 1)*(1-ramp(t, 34, 38)); E = E*(1-.0*bake[..., None])+(ember*np.clip(.6+n, 0, 1.5))[..., None]*lin('#FF7A1E')*.35; L = L+E*keep[..., None]+(ember*bake*.6)[..., None]*lin('#FF7A1E')*.12
+    F = film(L, 456+t, vig=0., grain_=0.); a = (keep*1.)[..., None]; B = A.astype(np.float32)*(1-a); return 255-(255-B)*(255-F)/255
+# ------------------------------------------------------------------ 01: the button swallows the room
+def drain(A, cx, cy, M, spin):
+    """The picture runs into the point cx, cy like water into a drain: a ring of the picture that was at sqrt(r^2 + M) is at r now, and has turned on the way. Returns the picture and how much of it is still there (its own edge comes along)."""
+    h, w = A.shape[:2]; X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-cx, np.arange(h, dtype=np.float32)+.5-cy); r2 = X*X+Y*Y+1.; out = np.empty((h, w, 3), np.float32); alpha = 0
+    for ch, k in ((0, 1.), (1, 1.012), (2, 1.026)):
+        q0 = r2+M*k; g = np.sqrt(q0/r2); a = spin*.5*np.log(q0/r2); c, s = np.cos(a), np.sin(a); sx, sy = cx+(X*c-Y*s)*g, cy+(X*s+Y*c)*g; out[..., ch] = cv2.remap(np.ascontiguousarray(A[..., ch]), np.float32(sx-.5), np.float32(sy-.5), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        if ch == 1: m = np.minimum(np.minimum(sx, w-sx), np.minimum(sy, h-sy)); alpha = np.clip(m/np.maximum(g, 1.)/1.4+.5, 0, 1); rim = np.exp(-(np.maximum(m, 0)/np.maximum(g, 1.)/(3.2*w/1080))**1.5)*(m > -3)
+    return out, alpha, rim, np.sqrt(r2)
+def swallow(A, t, w, h):
+    from ten.nextroom import moves as M_
+    q = w/1080; cx, cy = M_.button(t, w, h); l, a_, m_ = M_.bed(t); ex = M_.seen_from(l, a_, m_, M_.on_glass(966+66, 2126), w, h); Rb = max(6., float(np.hypot(ex[0]-cx, ex[1]-cy))); far = max(np.hypot(x-cx, y-cy) for x in (0, w) for y in (0, h)); B = A.astype(np.float32)
+    if 30 <= t < 44: from ten.fx import wave; B = wave(B, cx/q, cy/q, (t-30)*150.+30, 120, 34*np.exp(-(t-30)/6.), .22*np.exp(-(t-30)/5.))
+    if t > 32.5:
+        acc = np.zeros((h, w, 3), np.float32); n = 9
+        for d in np.linspace(-.24, .24, n):
+            u = ramp(t+d, 32.5, 49.); mm = (far*1.12*u**1.55)**2; P, al, rim, r = drain(B, cx, cy, mm, 1.15*u+.25); th = np.arctan2(np.mgrid[0:h, 0:w][0]+.5-cy, np.mgrid[0:h, 0:w][1]+.5-cx).astype(np.float32); ray = fbm(np.stack([np.cos(th)*26, np.sin(th)*26, np.log(r+8)*1.15+(t+d)*.62], -1), 3, .55); void = (lin('#071033')*(.35+.9*np.exp(-r/(420*q)))[..., None]+BLUE*(np.clip(ray-.62, 0, 1)**1.35*.95*np.clip(1.15-r/(1300*q), 0, 1))[..., None]+ICE*(np.clip(ray-1.15, 0, 1)**1.5*.8*np.clip(1-r/(1000*q), 0, 1))[..., None]); V = film(np.float32(void), 0, vig=0., grain_=0.)
+            deep = 1-.62*np.exp(-r/(130*q))*min(1, u*3); acc += ((P*deep[..., None])*(1-rim[..., None]*.55)+np.float32([196, 216, 255])*rim[..., None]*.55)*al[..., None]+V*(1-al[..., None])
+        B = acc/n
+    if t >= 29.5:                                                                           # the button itself: the last thing that is left, and then everything
+        X, Y = np.meshgrid(np.arange(w, dtype=np.float32)+.5-cx, np.arange(h, dtype=np.float32)+.5-cy); r = np.hypot(X, Y); s_ = 1-.14*np.exp(-((t-31)/1.4)**2)+.95*smooth(ramp(t, 33, 44)); R = Rb*s_*(1+.05*np.sin(t*1.9)*ramp(t, 34, 40)); R = R+(far*1.15-R)*ramp(t, 48, 53.4)**2.6; k = ramp(t, 29.5, 31); body = np.clip((R-r)/(1.3*q)+.5, 0, 1)*k; glow_ = np.exp(-np.maximum(r-R, 0)/(Rb*(.5+1.5*ramp(t, 33, 46))))*(.30+.55*ramp(t, 32, 46))*k; f_ = np.clip(1-r/np.maximum(R, 1), 0, 1)[..., None]; blue = np.float32([37, 99, 235])*(1-.35*f_)+np.float32([96, 156, 255])*.35*f_; B = 255-(255-B)*(1-glow_[..., None]*np.float32([.16, .42, 1.])); B = B*(1-body[..., None])+blue*body[..., None]
+        z = R/66.; arrow = 1-ramp(t, 40, 46)
+        if arrow > 0:
+            S = 4; bx = int(R*1.2)+2; im = np.zeros((2*bx*S, 2*bx*S), np.uint8); L_ = 180-0; ang = np.arctan2(ex[1]-cy, ex[0]-cx); p_ = np.array([(-26, -30), (38, 0), (-26, 30), (-14, 0)], np.float32)*z; p_ = np.stack([p_[:, 0]*np.cos(ang)-p_[:, 1]*np.sin(ang), p_[:, 0]*np.sin(ang)+p_[:, 1]*np.cos(ang)], 1); cv2.fillPoly(im, [np.int32((p_+bx+[cx-int(cx), cy-int(cy)])*S)], 255); im = cv2.resize(im, (2*bx, 2*bx), interpolation=cv2.INTER_AREA).astype(np.float32)/255*arrow*k; x0, y0 = int(cx)-bx, int(cy)-bx; xa, xb, ya, yb = max(0, x0), min(w, x0+2*bx), max(0, y0), min(h, y0+2*bx); g = im[ya-y0:yb-y0, xa-x0:xb-x0, None]; B[ya:yb, xa:xb] = B[ya:yb, xa:xb]*(1-g)+255*g
+    return np.clip(B, 0, 255)
+# ------------------------------------------------------------------ 11: five metres
+def word(s, size, face='ExpandedExtraBold'):
+    from PIL import Image, ImageDraw, ImageFont
+    f = ImageFont.truetype('/opt/phe/ttf/AnekLatin-%s.ttf' % face, int(size)); b = f.getbbox(s); im = Image.new('L', (b[2]-b[0]+8, b[3]-b[1]+8), 0); ImageDraw.Draw(im).text((4-b[0], 4-b[1]), s, 255, font=f); return np.asarray(im, np.float32)/255
+def measure(A, t, w, h):
+    """The line between the two telephones, and what it measures."""
+    from ten.nextroom import moves as M_
+    if t < 30: return A
+    q = w/1080; a, b = np.array(M_.plan(t, (*M_.MA, M_.ZC+.9), w, h)), np.array(M_.plan(t, (*M_.YOU, 54.), w, h)); u = smooth(ramp(t, 32, 44)); B = A.astype(np.float32); e = a+(b-a)*u; Y, X = np.mgrid[0:h, 0:w].astype(np.float32); d = e-a; L = max(1., np.hypot(*d)); s_ = np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1])/L**2, 0, 1); r = np.hypot(X-a[0]-s_*d[0], Y-a[1]-s_*d[1]); dash = np.clip(.5+(np.abs(((s_*L/q) % 34)-17)-6)/1.2, 0, 1)
+    def put(m, c): nonlocal B; m = m[..., None]; B = B*(1-m)+np.float32(c)*m
+    sh = np.exp(-(r/(9*q))**2)*.35*ramp(t, 31, 34); put(sh, (6, 10, 30)); put(np.clip((3.2*q-r)/1.1+.5, 0, 1)*dash*ramp(t, 31, 33), (255, 255, 255))
+    for p, k in ((a, ramp(t, 30, 34)), (b, ramp(t, 43, 47))): rr = np.hypot(X-p[0], Y-p[1]); z = k*(1+.5*(1-k)); put(np.clip((15*q*z-rr)/1.1+.5, 0, 1)*(k > 0), (255, 255, 255)); put(np.clip((9.5*q*z-rr)/1.1+.5, 0, 1)*(k > 0), (37, 99, 235))
+    k = ramp(t, 43, 48); k = 1+2.2*(k-1)**3+1.2*(k-1)**2 if k > 0 else 0
+    if k > 0:
+        im = word('5 m', 92*q); H_, W_ = im.shape; cx, cy = (a+b)/2; W2_, H2_ = (W_/2+44*q)*k, (H_/2+30*q)*k; dx, dy = np.abs(X-cx)-(W2_-H2_), np.abs(Y-cy); dd = np.where(dx > 0, np.hypot(dx, dy), dy); put(np.exp(-np.maximum(dd-H2_, 0)/(16*q))*.30*(dd > H2_-1), (6, 10, 30)); put(np.clip(H2_-dd+.5, 0, 1), (255, 255, 255)); im = cv2.resize(im, (max(1, int(W_*k)), max(1, int(H_*k))), interpolation=cv2.INTER_AREA); H_, W_ = im.shape; x0, y0 = int(round(cx-W_/2)), int(round(cy-H_/2)); m = np.zeros((h, w), np.float32); m[y0:y0+H_, x0:x0+W_] = im; put(m, (42, 13, 110))
+    return B
 # ------------------------------------------------------------------ the two shots as pictures
 def picture(A, s, t, P=None):
     h, w = A.shape[:2]
     if s == 'n06_burst': return film(burst(float(t), w, h), 276+t)
     if s == 'n07_around': return film(around(float(t), w, h), 372+t)
+    if s == 'n08_roti': return from_earth(A, float(t), w, h)
+    if s == 'n01_send': return swallow(A, float(t), w, h) if t >= 29 else A
+    if s == 'n11_rise': return measure(A, float(t), w, h)
     return A

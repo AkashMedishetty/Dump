@@ -41,7 +41,7 @@ def _fbm(P, L, oct_, gain, lac):
         x, y, z = P[i, 0], P[i, 1], P[i, 2]; a = 1.; v = 0.
         for o in range(oct_):
             fx, fy, fz = np.floor(x), np.floor(y), np.floor(z); u, w, q = x-fx, y-fy, z-fz; u = u*u*(3-2*u); w = w*w*(3-2*w); q = q*q*(3-2*q); a0, b0, c0 = int(fx) % m, int(fy) % m, int(fz) % m; a1, b1, c1 = (a0+1) % m, (b0+1) % m, (c0+1) % m
-            v += a*(((L[a0, b0, c0]*(1-u)+L[a1, b0, c0]*u)*(1-w)+(L[a0, b1, c0]*(1-u)+L[a1, b1, c0]*u)*w)*(1-q)+((L[a0, b0, c1]*(1-u)+L[a1, b0, c1]*u)*(1-w)+(L[a0, b1, c1]*(1-u)+L[a1, b1, c1]*u)*w)*q); a *= gain; x = x*lac+17.3; y = y*lac+5.1; z = z*lac+31.7
+            v += a*(((L[a0, b0, c0]*(1-u)+L[a1, b0, c0]*u)*(1-w)+(L[a0, b1, c0]*(1-u)+L[a1, b1, c0]*u)*w)*(1-q)+((L[a0, b0, c1]*(1-u)+L[a1, b0, c1]*u)*(1-w)+(L[a0, b1, c1]*(1-u)+L[a1, b1, c1]*u)*w)*q); a *= gain; xx, yy, zz = (.80*x+.48*y-.36*z)*lac+17.3, (-.60*x+.64*y-.48*z)*lac+5.1, (.60*y+.80*z)*lac+31.7; x, y, z = xx, yy, zz
         out[i] = v
     return out
 _LAT = np.random.default_rng(99).normal(size=(32, 32, 32)).astype(np.float32)
@@ -57,19 +57,19 @@ def glow(A, k=.12, sizes=((6, .5), (22, .3), (80, .2)), tint=None):
     return A+k*G*(1 if tint is None else np.float32(tint))
 def film(A, f, ev=0., vig=.16, sat=1.06, contrast=1.06, grain_=.012, **k):
     """Linear light to the finished picture, 0..255, with the same grade as the rest of the film."""
-    A = np.maximum(A, 0)*2**ev; A = vignette(A, vig); k.setdefault('ink', .012); return grain(tone(A, contrast=contrast, sat=sat, clean=1., **k), grain_*min(1, A.shape[0]/1920+.25), f).astype(np.float32)*255
+    A = np.maximum(A, 0)*2**ev; A = vignette(A, vig); k.setdefault('ink', .012); return grain(tone(A, contrast=contrast, sat=sat, clean=1., **k), grain_*min(1, A.shape[0]/1920+.25), int(f)).astype(np.float32)*255
 
 # ------------------------------------------------------------------ the camera
 class Eye:
     """A camera at C that looks at A; up: what is above. lens in mm as in Blender (36 mm for the height of the picture)."""
     def __init__(s, C, A, up, lens, w, h, roll=0.):
-        s.C = np.asarray(C, float); b = s.C-np.asarray(A, float); b /= np.linalg.norm(b); r = np.cross(up, b); r /= np.linalg.norm(r); u = np.cross(b, r); a = np.radians(roll); s.R = np.stack([r*np.cos(a)+u*np.sin(a), u*np.cos(a)-r*np.sin(a), b]); s.f = lens/36*h; s.w, s.h = w, h
+        s.C = np.asarray(C, float); b = s.C-np.asarray(A, float); b /= np.linalg.norm(b); r = np.cross(up, b); r /= np.linalg.norm(r); u = np.cross(b, r); a = np.radians(roll); s.R = np.stack([r*np.cos(a)+u*np.sin(a), u*np.cos(a)-r*np.sin(a), b]); s.f = lens/36*h; s.w, s.h = w, h; s.cx, s.cy = w/2, h/2
     def see(s, P):
         """World to picture: x, y in pixels, distance along the view (negative: behind the lens)."""
-        q = (P-s.C)@s.R.T; z = np.maximum(-q[:, 2], 1e-4); return s.w/2+s.f*q[:, 0]/z, s.h/2-s.f*q[:, 1]/z, -q[:, 2]
-    def far(s, D): q = D@s.R.T; z = np.maximum(-q[:, 2], 1e-4); return s.w/2+s.f*q[:, 0]/z, s.h/2-s.f*q[:, 1]/z, -q[:, 2]      # directions without a distance: the stars
+        q = (P-s.C)@s.R.T; z = np.maximum(-q[:, 2], 1e-4); return s.cx+s.f*q[:, 0]/z, s.cy-s.f*q[:, 1]/z, -q[:, 2]
+    def far(s, D): q = D@s.R.T; z = np.maximum(-q[:, 2], 1e-4); return s.cx+s.f*q[:, 0]/z, s.cy-s.f*q[:, 1]/z, -q[:, 2]      # directions without a distance: the stars
     def rays(s, step=1):
-        x, y = np.meshgrid((np.arange(0, s.w, step, dtype=np.float32)+step/2-s.w/2)/s.f, -(np.arange(0, s.h, step, dtype=np.float32)+step/2-s.h/2)/s.f); d = x[..., None]*np.float32(s.R[0])+y[..., None]*np.float32(s.R[1])-np.float32(s.R[2]); return d/np.linalg.norm(d, axis=2, keepdims=True)
+        x, y = np.meshgrid((np.arange(0, s.w, step, dtype=np.float32)+step/2-s.cx)/s.f, -(np.arange(0, s.h, step, dtype=np.float32)+step/2-s.cy)/s.f); d = x[..., None]*np.float32(s.R[0])+y[..., None]*np.float32(s.R[1])-np.float32(s.R[2]); return d/np.linalg.norm(d, axis=2, keepdims=True)
 
 # ------------------------------------------------------------------ the earth
 @functools.lru_cache(1)
@@ -92,11 +92,12 @@ def halo(p, hit, cs, k=1., thin=.013, wide=.055):
     """The thin blue line of air round the earth: brightest just above the edge, gone after a few hundredths of the radius."""
     o = np.maximum(p-1, 0); a = np.where(hit, .75*np.exp(-np.clip(cs, 0, 1)/.13), .75*np.exp(-o/thin)+.13*np.exp(-o/wide)).astype(np.float32)[..., None]; core = np.where(hit, np.exp(-np.clip(cs, 0, 1)/.05), np.exp(-o/(thin*.45))).astype(np.float32)[..., None]; return k*(a*lin('#2A63F0')*.62+core*lin('#9CC2FF')*.20)
 # ------------------------------------------------------------------ stars that are something else
-RO, PXCM = 8.2, 48.2                                                                     # the roti's radius in cm; pixels (of 1080) on one cm of the counter when the earth is seen whole
+LENS8, D8 = 50., 54.5                                                                     # the lens over the counter at frame 456, and how far above the stone it is: then the roti has the size of the earth
+RO, PXCM = 7.45, 48.9                                                                     # the roti's radius in cm; pixels (of 1080) on one cm of the counter when the earth is seen whole
 @functools.lru_cache(1)
 def flakes():
     """The mica in the kitchen counter, in cm round the middle of the roti: x, y, size, light, colour (0 white, 1 gold). As long as nobody knows it is a counter, they are the stars."""
-    g = np.random.default_rng(11); n = 26000; x, y = g.uniform(-170, 170, n), g.uniform(-75, 55, n); s = .028*(1-g.random(n))**-.42; s = np.minimum(s, .19); return x, y, s, np.minimum((s/.028)**1.7, 26)*g.uniform(.4, 1.3, n), g.random(n)
+    g = np.random.default_rng(11); n = 30000; x, y = g.uniform(-36, 36, n), g.uniform(-172, 172, n); s = .028*(1-g.random(n))**-.42; s = np.minimum(s, .19); return x, y, s, np.minimum((s/.028)**1.7, 26)*g.uniform(.4, 1.3, n), g.random(n)
 HOME = dict(lat=17., lon=77., D=3.86, lens=28.)                                           # where the lens stands when the earth is seen whole
 def eye0(w, h, D=None): return Eye(unit(HOME['lat'], HOME['lon'])*(D or HOME['D']), (0, 0, 0), (0, 0, 1), HOME['lens'], w, h)
 @functools.lru_cache(1)

@@ -1,0 +1,264 @@
+"""The flat: one set for the shots 01 and 08 to 13. 1 unit = 1 cm, z up. The wall between the two rooms stands on y = 0; the kitchen lies above it (y > 0), the bedroom below (y < 0). Seen from above there is nothing between the two telephones but that wall, and they are exactly 5 metres apart.
+In the kitchen's own pictures 'up' is -x: the counter runs through the picture from top to bottom."""
+from ten.kit import *
+from ten.nextroom.lights import flakes, RO, LENS8, D8
+from ten.nextroom.prepare import CACHE, SPAN
+import ten.nextroom.moves as _mv
+from ten.nextroom.moves import ZC, ROTI_Z
+W2, KY, BY, WT, HT = 170., 330., -330., 6., 262.                                          # half the rooms' width, the outer walls, half the thickness of the wall, how high the walls are
+FIRE = Vector((*_mv.FIRE, ZC))                                                # the burner the roti sits on; how high the roti's rim is above the stone
+MA = Vector((*_mv.MA, ZC)); YOU = _mv.YOU                                               # the two telephones: 5.00 m on the plan
+DOOR = (-140., -60.)
+def tex(name, colour=True):
+    im = bpy.data.images.load(CACHE+name)
+    if not colour: im.colorspace_settings.name = 'Non-Color'
+    return im
+def picture_node(k, im, uv=True):
+    b, N, K_ = k[:3]; t = N('ShaderNodeTexImage'); t.image = im; t.interpolation = 'Cubic'; t.extension = 'EXTEND'; K_(N('ShaderNodeUVMap').outputs[0], t.inputs[0]) if uv else None; return t.outputs[0]
+# ------------------------------------------------------------------ materials
+def steel(name='f-steel', rough=.16, hex_='#D5D8DD', turn=True):
+    """Kitchen steel: bright, with fine rings from the polishing and a thousand small scratches."""
+    m, k = fresh(name, hex_, metal=1., rough=rough)
+    if not k: return m
+    b, N, K_, M, rng, noise, mix_, mapping, attr, bump, flakes_ = k; P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); r = M('SQRT', M('ADD', M('MULTIPLY', sp.outputs[0], sp.outputs[0]), M('MULTIPLY', sp.outputs[1], sp.outputs[1]))); cx = N('ShaderNodeCombineXYZ'); K_(M('MULTIPLY', r, 9.), cx.inputs[0]); K_(M('MULTIPLY', sp.outputs[2], 9.), cx.inputs[1]); ring_ = noise(cx.outputs[0], 1.3, 3, .7); hand = noise(P, .25, 6, .65); scr = noise(mapping(P, (3., .3, 3.)), 1.4, 7, .8, 2.)
+    K_(M('ADD', rng(hand, .35, .65, rough-.06, rough+.12), M('MULTIPLY', rng(scr, .60, .70, 0, 1, True), .10)), b.inputs['Roughness']); K_(bump(M('ADD', M('MULTIPLY', ring_, 1. if turn else 0.), M('MULTIPLY', scr, .35)), .10, .012), b.inputs['Normal']); return m
+def iron(name='f-iron'):
+    m, k = fresh(name, '#14161B', rough=.55, spec=.35)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; n = noise(P, 5., 6, .7); K_(bump(n, .5, .05), b.inputs['Normal']); K_(rng(n, .35, .65, .42, .72), b.inputs['Roughness']); K_(mix_(rng(noise(P, .5, 5, .6), .45, .75, 0, 1, True), '#121419', '#2A221E'), b.inputs['Base Color'])
+    return m
+def stone_mat():
+    """Black Galaxy, a granite from Andhra Pradesh: black, polished, full of small golden mica. The mica are objects (stone())."""
+    m, k = fresh('f-stone', '#06070A', rough=.13, spec=.5, coat=.25, coat_rough=.05)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; c = noise(P, .9, 7, .7, .6); K_(mix_(rng(c, .40, .75, 0, 1, True), '#040507', '#12151C'), b.inputs['Base Color']); s = noise(P, .10, 6, .62); K_(rng(s, .35, .68, .07, .24), b.inputs['Roughness']); K_(bump(noise(P, .06, 3, .5), .05, .4), b.inputs['Normal'])
+    return m
+def plank_(name, a, b_, axis=0, rough=.42, s=1.): return walnut(name, a, b_, axis, rough, s)
+def cotton_(name, hex_, light='#FFFFFF', pitch=70., rough=.88):
+    m, k = fresh(name, hex_, rough=rough, spec=.12, sheen=.35, sheen_tint=light)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; sp = N('ShaderNodeSeparateXYZ'); K_(P, sp.inputs[0]); w = M('MULTIPLY', M('SINE', M('MULTIPLY', sp.outputs[0], pitch)), M('SINE', M('MULTIPLY', sp.outputs[1], pitch))); K_(bump(M('ADD', M('MULTIPLY', w, .35), M('MULTIPLY', noise(P, 5., 5, .7), .65)), .35, .03), b.inputs['Normal'])
+    return m
+# ------------------------------------------------------------------ the counter
+def at_fire(px, py, z=0.): return (FIRE.x-py, FIRE.y+px, FIRE.z+z)                        # the picture's right and up (cm round the roti) -> the room
+def stone(x0=-W2, x1=W2):
+    """The slab with its rounded front edge, and the mica: thousands of small mirrors lying in the stone, each a little askew."""
+    o = rbox('slab', x1-x0, KY-262., 3.2, .7, stone_mat(), loc=((x0+x1)/2, (KY+262.)/2, ZC-1.6)); X, Y, s, b, c = flakes(); g = np.random.default_rng(2); parts = [[], [], []]; V = [[], [], []]
+    for i in range(len(X)):
+        x, y, z = at_fire(X[i], Y[i], .012); r = s[i]*1.05
+        if not (x0+1 < x < x1-1 and 263.2 < y < KY-.5): continue
+        n = 6; a = np.sort(g.uniform(0, 2*math.pi, n)); q = r*g.uniform(.55, 1.15, n); tx, ty = g.normal(0, .16, 2); m = 0 if c[i] < .25 else 1 if c[i] < .8 else 2; k = len(V[m]); V[m] += [(x+q[j]*math.cos(a[j]), y+q[j]*math.sin(a[j]), z+tx*q[j]*math.cos(a[j])*.5+ty*q[j]*math.sin(a[j])*.5) for j in range(n)]; parts[m].append(tuple(range(k, k+n)))
+    for m, (hx, ro) in enumerate((('#F3F0E8', .20), ('#E8C48A', .24), ('#C98A45', .28))): mesh_obj('mica', V[m], parts[m], principled('f-mica%d' % m, hx, metal=.75, rough=ro+.18, spec=.6, emit=.05, emit_hex=hx), False)
+    return o
+def burner(c, lit=False, arms=True):
+    """A brass burner set straight into the stone, and the iron cross that carries the pan."""
+    root = empty('burner', c); br = brass('f-brass', '#D9A44A', .20); ir = iron(); lathe('well', [(6.6, .0), (6.7, .35), (6.35, .55), (5.9, .30), (5.6, .05), (0, .05)], steel('f-rim', .22), 96, root); V, F = [], []; n = 36; prof = [(0, 2.05), (3.1, 2.05), (3.75, 1.9), (4.15, 1.55), (4.2, 1.1), (3.9, .9), (3.9, .1)]; lathe('cap', prof, br, 144, root); lathe('lid', [(0, 2.45), (2.9, 2.42), (3.2, 2.25), (3.2, 2.04)], ir, 96, root)
+    if arms:
+        for k in range(4):
+            a = math.radians(45+90*k); u, v = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)]); P = [(*(u*11.4), .25), (*(u*11.2), 2.4), (*(u*10.4), 3.7), (*(u*8.2), 4.05), (*(u*4.8), 4.05)]; tube('arm', bez(*P, n=10), .42, ir, 14, 5, root)
+        tube('ring', [(11.2*math.cos(t), 11.2*math.sin(t), .5) for t in np.linspace(0, 2*math.pi, 121)], .42, ir, 14, 2, root)
+    return root
+def dough_mat(pic='roti'):
+    m, k = fresh('f-'+pic, '#E9CF9C', rough=.82, spec=.18, sss=.22, sss_radius=(1., .55, .25))
+    if k:
+        b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; b.inputs['Subsurface Scale'].default_value = .5; c = picture_node(k, tex(pic+'.png')); h = picture_node(k, tex(pic+'-h.png', False)); K_(c, b.inputs['Base Color']); K_(rng(h, .2, .9, .88, .60), b.inputs['Roughness']); P = N('ShaderNodeTexCoord').outputs['Object']; K_(bump(M('ADD', h, M('MULTIPLY', noise(P, 9., 5, .7), .16)), .55, .10), b.inputs['Normal'])
+    return m
+def dome(r, puff, seed=3):
+    """Height of a roti over its radius (0..1): a thin disc when puff = 0, a balloon with a seam when it is 1."""
+    r = np.clip(r, 0, 1); flat = .16+.10*np.sqrt(np.clip(1-r**6, 0, 1)); return flat*(1-puff)+puff*(3.3*np.sqrt(np.clip(1-r**2.6, 0, 1))+.12)
+def roti(FR, puff, turn=0.):
+    """The roti on the fire. puff(f): 0..1. Its picture is the earth's (prepare.py)."""
+    nr, nt = 110, 288; r = np.linspace(0, 1, nr)**.85; a = np.linspace(0, 2*math.pi, nt, endpoint=False); R_, A_ = np.meshgrid(r, a, indexing='ij'); im = cv2_height(); u, v = R_*np.cos(A_), R_*np.sin(A_); wob = 1+.010*np.sin(3*A_+1.)+.007*np.sin(5*A_+.4)+.004*np.sin(11*A_); H = im(u, v); low = fbm_(u*1.7, v*1.7)
+    def shape(p):
+        z = dome(R_, p)*(1+.10*low*p)+(H-.35)*(.10+.10*p)*np.clip((1-R_)*9, 0, 1); x, y = u*RO*wob*(1-.018*p), v*RO*wob*(1-.018*p); return np.stack([-y, x, z], -1).reshape(-1, 3)
+    idx = np.arange(nr*nt).reshape(nr, nt); q = np.stack([idx[:-1], np.roll(idx, -1, 1)[:-1], np.roll(idx, -1, 1)[1:], idx[1:]], -1).reshape(-1, 4)[:, ::-1]; o = mesh_obj('roti', shape(puff(FR[0])), q, dough_mat(), True); o.location = FIRE+Vector((0, 0, ROTI_Z-.2)); uvs(o, np.stack([(u/SPAN+1)/2, (v/SPAN+1)/2], -1).reshape(-1, 2)); bot = shape(0.); bot[:, 2] = -.05-.0*bot[:, 2]
+    if len(FR) > 1: shape_anim(o, FR, [shape(puff(f)) for f in FR])
+    return o
+def cv2_height():
+    import cv2
+    h = cv2.imread(CACHE+'roti-h.png', cv2.IMREAD_UNCHANGED).astype(np.float32)/65535; h = cv2.GaussianBlur(h, (0, 0), 7); n = h.shape[0]; return lambda u, v: cv2.remap(h, ((u/SPAN+1)/2*n-.5).astype(np.float32), ((1-(v/SPAN+1)/2)*n-.5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+def fbm_(x, y):
+    from ten.nextroom.lights import fbm
+    return fbm(np.stack([x, y, np.zeros_like(x)], -1).astype(np.float32)+np.float32([5, 9, 2]), 4)
+def flame_light(FR, k):
+    """What the flame throws on the stone, the iron and the edge of the roti. The flame itself is drawn in fx.py."""
+    m = glow('f-flame', '#2E6BFF', FR, lambda f: 26.*k(f)); r = RO+.55; o = tube('flame', [(FIRE.x+r*math.cos(t), FIRE.y+r*math.sin(t), ZC+ROTI_Z-1.5) for t in np.linspace(0, 2*math.pi, 97)], .34, m, 8, 1); o.visible_camera = False; o.visible_glossy = True; return o
+# ------------------------------------------------------------------ Ma's things
+def on_top(x, y, z=0.): return (x, y, ZC+z)
+def powder(name, hex_, dark):
+    m, k = fresh(name, hex_, rough=.95, spec=.05)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; n = noise(P, 7., 6, .75); K_(mix_(rng(n, .35, .68, 0, 1, True), dark, hex_), b.inputs['Base Color']); K_(bump(M('ADD', n, M('MULTIPLY', noise(P, 1.1, 4, .6), 1.6)), .8, .12), b.inputs['Normal'])
+    return m
+def cooker(x, y, turn=30.):
+    """The pressure cooker: from above, its lid with the weight in the middle, the black handle to one side."""
+    root = empty('cooker', on_top(x, y, 4.1)); root.rotation_euler = (0, 0, math.radians(turn)); st = steel('f-cook', .20, '#C9CDD3'); bk = principled('f-bake', '#101218', rough=.32, spec=.5, coat=.2); turned('pot', [(0, 0), (10.2, 0), (11.2, .8), (11.5, 3), (11.5, 14), (11.9, 14.3), (12.1, 14.9), (11.7, 15.3), (11.0, 15.4), (10.6, 15.0), (10.2, 15.6), (8.0, 16.9), (4., 17.6), (0, 17.8)], st, 144, 1, parent=root)
+    turned('weight', [(0, 21.8), (.7, 21.8), (.95, 21.5), (.95, 20.6), (1.25, 20.4), (1.25, 19.2), (.6, 18.9), (.55, 17.6)], bk, 48, 1, parent=root); turned('collar', [(1.5, 17.6), (1.45, 18.2), (.6, 18.35)], st, 48, 1, parent=root); turned('valve', [(0, 18.4), (.7, 18.4), (.8, 18.1), (.8, 17.0)], principled('f-valve', '#8E1F1B', rough=.4), 32, 1, parent=root).location = (5.2, 2.4, -.35)
+    rbox('grip', 15.5, 2.9, 2.3, 1.0, bk, loc=(18.6, 0, 16.0), parent=root); rbox('grip2', 13.5, 2.5, 1.6, .7, bk, loc=(17.6, 0, 13.4), parent=root); rbox('bracket', 5.5, 2.2, .35, .15, st, loc=(10.4, 0, 16.9), parent=root); rbox('ear', 4.2, 4.6, 1.5, .7, bk, loc=(-12.6, 0, 13.2), parent=root); return root
+def dusting(cx, cy, r, n, seed=1, z=.02):
+    """Flour that has fallen: many small grains, denser near the middle."""
+    g = np.random.default_rng(seed); q = r*np.abs(g.normal(0, .5, n)); a = g.uniform(0, 6.28, n); V, F = [], []
+    for i in range(n): x, y = cx+q[i]*math.cos(a[i]), cy+q[i]*math.sin(a[i]); s = .018*(1-g.random())**-.45; s = min(s, .11); b = len(V); m = 5; t = g.uniform(0, 6.28); V += [(x+s*g.uniform(.6, 1.2)*math.cos(t+j*1.2566), y+s*g.uniform(.6, 1.2)*math.sin(t+j*1.2566), ZC+z) for j in range(m)]+[(x, y, ZC+z+s*.6)]; F += [(b+j, b+(j+1) % m, b+m) for j in range(m)]
+    return mesh_obj('flour', V, F, principled('f-flour', '#F2EDE2', rough=.95, spec=.05), True)
+def board(x, y):
+    """The rolling board with a half rolled roti on it, and the pin."""
+    root = empty('chakla', on_top(x, y)); wd = plank_('f-chakla', '#B98450', '#7E5128', 0, .55, 1.6); turned('disc', [(0, .8), (11.6, .8), (12.4, 1.1), (12.6, 1.7), (12.3, 2.3), (11.6, 2.45), (0, 2.45)], wd, 128, 1, parent=root); dm, k = fresh('f-dough', '#EFDDB9', rough=.72, spec=.2, sss=.25, sss_radius=(1., .6, .3))
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; n = noise(P, .9, 6, .65); K_(mix_(rng(n, .42, .66, 0, 1, True), '#E4CFA4', '#F6EBD2'), b.inputs['Base Color']); K_(bump(M('ADD', n, M('MULTIPLY', noise(P, 6., 5, .7), .4)), .5, .10), b.inputs['Normal'])
+    nr, nt = 26, 160; V, F = [], []; g = np.random.default_rng(4)
+    for i in range(nr):
+        r_ = (i/(nr-1))**.8
+        for j in range(nt): a = 2*math.pi*j/nt; R = 7.9*(1+.035*math.sin(2*a+.5)+.02*math.sin(3*a+2)+.008*math.sin(9*a)); V.append((R*r_*math.cos(a)-.6, R*r_*math.sin(a)+.4, 2.46+.22*math.sqrt(max(0, 1-r_**10))+.03*math.sin(5*r_*math.cos(a)+3*r_*math.sin(a))))
+    F = [(i*nt+j, (i+1)*nt+j, (i+1)*nt+(j+1) % nt, i*nt+(j+1) % nt) for i in range(nr-1) for j in range(nt)]; mesh_obj('dough', V, F, dm, True, root)
+    pin = lathe('belan', [(0, -16.4), (.75, -16.2), (1.0, -15.4), (.95, -13.6), (.7, -12.2), (1.15, -11.4), (1.62, -10.2), (1.78, 0), (1.62, 10.2), (1.15, 11.4), (.7, 12.2), (.95, 13.6), (1.0, 15.4), (.75, 16.2), (0, 16.4)], plank_('f-belan', '#C4935C', '#8E5F30', 2, .42, 1.3), 64, root); pin.rotation_euler = (math.pi/2, 0, math.radians(62)); pin.location = (6.4, -4.2, 2.45+1.78+.2); return root
+def dabba(x, y, r=10.2):
+    """The round spice box, open: seven small bowls. Every kitchen in India has one."""
+    root = empty('dabba', on_top(x, y)); st = steel(); turned('box', [(0, .0), (r-.5, 0), (r, .5), (r, 5.4), (r+.12, 5.55), (r-.1, 5.7), (r-.25, 5.4), (r-.25, .5), (0, .35)], st, 144, 1, parent=root); sp = (('#E3A51C', '#B97A0E'), ('#A5230F', '#6E1408'), ('#7A4A22', '#4F2C12'), ('#C9B27A', '#8E7A45'), ('#F1EDE4', '#D5CDBD'), ('#2F2117', '#160F0A'), ('#8F9A3A', '#5E6A22'))
+    for i, (h, d) in enumerate(sp):
+        a = math.radians(60*(i-1)+12); c = (0, 0) if i == 0 else (6.55*math.cos(a), 6.55*math.sin(a)); q = empty('b', (*c, .4), root); turned('bowl', [(0, .1), (2.4, .1), (2.85, .6), (2.95, 3.9), (3.05, 4.0), (2.85, 4.1), (2.75, 3.8), (2.7, 1.), (0, .8)], st, 64, 1, parent=q); nr, nt = 14, 40; g = np.random.default_rng(i); V = [(2.76*(k/(nr-1))*math.cos(t), 2.76*(k/(nr-1))*math.sin(t), 2.9+.75*(1-(k/(nr-1))**1.6)+.10*math.sin(3*t+i)*(k/(nr-1))) for k in range(nr) for t in np.linspace(0, 2*math.pi, nt, endpoint=False)]; F = [(k*nt+j, (k+1)*nt+j, (k+1)*nt+(j+1) % nt, k*nt+(j+1) % nt) for k in range(nr-1) for j in range(nt)]; mesh_obj('spice', V, F, powder('f-sp%d' % i, h, d), True, q)
+    sn = tube('spoon', bez((2.2, -.8, 4.6), (3.4, -2.6, 5.0), (5.4, -5.6, 6.0), (7.4, -8.4, 6.7), n=8), .13, st, 10, 3, root); return root
+def thali(x, y, n=4, r=10.6):
+    """A steel plate with finished rotis under a corner of cloth."""
+    root = empty('thali', on_top(x, y)); turned('plate', [(0, .3), (r-2.2, .3), (r-1.5, .5), (r-.9, 1.5), (r-.2, 1.75), (r, 1.6), (r-.3, 1.3), (r-1., .9), (r-1.8, .1), (0, 0)], steel(), 128, 1, parent=root); g = np.random.default_rng(9); m = dough_mat('roti2'); nr, nt = 40, 120
+    for i in range(n):
+        ph = g.uniform(0, 6.28); dx, dy = g.normal(0, .35, 2); V, U = [], []
+        for k in range(nr):
+            q = (k/(nr-1))**.85
+            for t in np.linspace(0, 2*math.pi, nt, endpoint=False): V.append((7.3*q*math.cos(t)+dx, 7.3*q*math.sin(t)+dy, .35+.42*i+.30*math.sqrt(max(0, 1-q**8))+.16*math.sin(3*t+ph)*q*q+.10*math.sin(2*t-ph)*q)); U.append(((q*math.cos(t+ph)/SPAN+1)/2, (q*math.sin(t+ph)/SPAN+1)/2))
+        uvs(mesh_obj('done', V, [(k*nt+j, (k+1)*nt+j, (k+1)*nt+(j+1) % nt, k*nt+(j+1) % nt) for k in range(nr-1) for j in range(nt)], m, True, root), U)
+    return root
+def glasses(x, y, turn=0.):
+    """Reading glasses, folded open, lying on the stone."""
+    root = empty('specs', on_top(x, y)); root.rotation_euler = (0, 0, math.radians(turn)); fr = brass('f-frame', '#C89A4A', .18); gl = principled('f-lens', '#FFFFFF', rough=.0, trans=1., ior=1.45, spec=.5); ts = principled('f-tip', '#2A1710', rough=.35, coat=.4)
+    for s in (-1, 1):
+        P = [(s*3.35+2.55*math.cos(t)*(1+.05*math.cos(2*t)), 0+.0, 2.05+1.95*math.sin(t)) for t in np.linspace(0, 2*math.pi, 73)]; tube('rim', P, .10, fr, 10, 1, root); L_ = lathe('glass', [(0, .10), (1.5, .07), (2.42, 0)], gl, 48, root); L_.location = (s*3.35, 0, 2.05); L_.rotation_euler = (math.pi/2, 0, 0); L_.scale = (1.05, .78, 1); tube('arm', bez((s*5.95, .1, 2.9), (s*6.1, 4., 2.8), (s*6.0, 9.4, 2.4), n=8), .10, fr, 8, 3, root); tube('tip', bez((s*6.0, 9.2, 2.42), (s*5.95, 12., 1.7), (s*5.8, 13.6, .35), n=8), .19, ts, 10, 4, root)
+    tube('bridge', bez((-.85, 0, 2.5), (0, .1, 2.95), (.85, 0, 2.5), n=8), .11, fr, 8, 3, root); return root
+def bangles(x, y):
+    """Glass bangles, taken off before the dough."""
+    root = empty('bangles', on_top(x, y)); cols = (('#1E50E0', 0), ('#1E50E0', 0), ('#D9A23C', 1), ('#0F2F9E', 0), ('#1E50E0', 0), ('#D9A23C', 1)); g = np.random.default_rng(12)
+    for i, (h, gold) in enumerate(cols): m = brass('f-bg', '#DFA83E', .14) if gold else principled('f-bangle-'+h[1:], h, rough=.05, coat=1., coat_rough=.02, spec=.6, trans=.35); a = math.radians(6*i); o = tube('bangle', [(3.05*math.cos(t), 3.05*math.sin(t), 0) for t in np.linspace(0, 2*math.pi, 97)], .16, m, 12, 1, root); o.location = (g.normal(0, .5)+.35*i, g.normal(0, .4), .18+.30*i); o.rotation_euler = (g.normal(0, .05)+.03*i, g.normal(0, .05), 0)
+    return root
+def tongs(x, y, turn=0.):
+    """Chimta: one band of steel, bent over and lying on its side a little open."""
+    root = empty('chimta', on_top(x, y)); root.rotation_euler = (0, 0, math.radians(turn)); st = steel()
+    for s in (-1, 1):
+        P = np.array(bez((0, 0), (2.5, s*.8), (10., s*2.1), (20., s*2.2), (29., s*1.5), n=14)); n_ = len(P); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; N_ = np.stack([-d[:, 1], d[:, 0]], 1); q = np.linspace(0, 1, n_); wd = (.62+.10*np.sin(q*3))*np.sqrt(np.clip((1-q)*16, 0, 1)); L_, R_ = P+N_*wd[:, None], P-N_*wd[:, None]; zt = .42+.10*np.sin(q*9); rows = [np.c_[L_, zt-.09], np.c_[L_, zt], np.c_[P, zt+.05], np.c_[R_, zt], np.c_[R_, zt-.09]]; V = np.vstack(rows); mesh_obj('blade', V, [(j*n_+i, j*n_+i+1, (j+1)*n_+i+1, (j+1)*n_+i) for j in range(4) for i in range(n_-1)], st, True, root)
+    tube('bend', [(.8*math.cos(t)-.2, 1.1*math.sin(t), .42) for t in np.linspace(math.pi*.55, math.pi*1.45, 20)], .34, st, 12, 3, root); return root
+def towel(x, y, w=19., h=26., turn=0., seed=5):
+    """A checked kitchen cloth, folded, with real folds."""
+    from ten.nextroom.lights import fbm
+    m, k = fresh('f-check', '#F0F1F4', rough=.9, spec=.1, sheen=.3)
+    if k:
+        b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; sp = N('ShaderNodeSeparateXYZ'); K_(N('ShaderNodeUVMap').outputs[0], sp.inputs[0]); f = lambda c: M('LESS_THAN', M('FLOORED_MODULO', c, 2.6), 1.3); a, c = f(sp.outputs[0]), f(sp.outputs[1]); K_(mix_(M('MULTIPLY', M('ADD', a, c), .5), '#EFF1F6', '#2A56C8'), b.inputs['Base Color']); P = N('ShaderNodeUVMap').outputs[0]; w_ = M('MULTIPLY', M('SINE', M('MULTIPLY', sp.outputs[0], 60.)), M('SINE', M('MULTIPLY', sp.outputs[1], 60.))); K_(bump(w_, .3, .03), b.inputs['Normal'])
+    nx, ny = 90, 120; X, Y = np.meshgrid(np.linspace(-w/2, w/2, nx), np.linspace(-h/2, h/2, ny)); n = fbm(np.stack([X*.10+seed, Y*.07, X*0], -1).astype(np.float32), 4); Z = 1.1+.75*np.maximum(n, -1.1)+.35*np.sin(Y*.55+n*2)*np.exp(-((X/w)**2)*3); e = np.minimum(np.minimum(w/2-np.abs(X), h/2-np.abs(Y)), 1.2)/1.2; Z = Z*np.sqrt(np.clip(e, 0, 1))+.05; X = X+.5*np.sin(Y*.23)+n*.4; o = mesh_obj('towel', np.stack([X, Y, Z], -1).reshape(-1, 3), [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)], m, True); uvs(o, np.stack([X, Y], -1).reshape(-1, 2)); o.location = on_top(x, y); o.rotation_euler = (0, 0, math.radians(turn)); return o
+def bowl(x, y, r=7.6, what='flour'):
+    root = empty('bowl', on_top(x, y)); turned('b', [(0, .1), (r*.45, .1), (r*.7, 1.0), (r*.93, 3.6), (r, 5.2), (r+.12, 5.35), (r-.12, 5.4), (r*.90, 3.7), (r*.66, 1.3), (0, .6)], steel(), 128, 1, parent=root); fl = principled('f-flour', '#F2EDE2', rough=.95, spec=.05)
+    if what == 'flour':
+        from ten.nextroom.lights import fbm
+        nr, nt = 40, 120; q, t = np.meshgrid(np.linspace(0, 1, nr), np.linspace(0, 2*math.pi, nt, endpoint=False), indexing='ij'); X, Y = q*np.cos(t), q*np.sin(t); n = fbm(np.stack([X*2.2+3, Y*2.2, X*0], -1).astype(np.float32), 5); Z = 3.4+1.7*(1-q**1.7)+.38*n-1.5*np.exp(-((X-.25)**2+(Y+.2)**2)/.05); mesh_obj('heap', np.stack([X*r*.89, Y*r*.89, Z], -1).reshape(-1, 3), [(k*nt+j, (k+1)*nt+j, (k+1)*nt+(j+1) % nt, k*nt+(j+1) % nt) for k in range(nr-1) for j in range(nt)], fl, True, root)
+    return root
+def balls(L):
+    dm = principled('f-dough', '#EFDDB9'); 
+    for i, (x, y, r) in enumerate(L): V, F = ball_part((0, 0, 0), r, (1, 1, .72), 20, 40); g = np.random.default_rng(i); V = np.asarray(V); V = V*(1+.03*np.sin(V[:, :1]*2+i)+.02*np.sin(V[:, 1:2]*3)); o = mesh_obj('ball', V, F, dm, True); o.location = on_top(x, y, r*.70)
+def telephone(where, turn, pic, k=1., cover=True, name='hers'):
+    """A telephone on its back; turn 90: its top towards -x. pic: a picture's name in CACHE. Returns root and the screen's material."""
+    root, mt = phone(CACHE+pic+'.png', k=k); root.location = where; root.rotation_euler = (0, 0, math.radians(turn))
+    if cover: le = pile_cloth('f-cover', '#16204E'); rbox('flap', 7.7, 15.9, .22, .10, le, loc=(-8.6, 0, .12), parent=root); rbox('back', 7.8, 16., .20, .09, le, loc=(0, 0, -.06), parent=root); rbox('hinge', 1.3, 15.6, .16, .07, le, loc=(-4.5, 0, .02), parent=root)
+    return root, mt
+def kitchen_things():
+    burner((FIRE.x-38, FIRE.y, ZC)); cooker(FIRE.x-38, FIRE.y, 214); board(71, 290); dusting(71, 290, 17, 900, 3); dusting(56, 279, 8, 200, 5); bowl(97, 312); balls(((92.5, 279.5, 2.2), (97.4, 281.6, 2.1), (94.6, 285., 2.15))); thali(27, 316.5); towel(62, 318, 15, 21, 78); glasses(47.5, 272., 196); bangles(54.0, 273.5); tongs(-7, 270.5, 6); dabba(-76, 303)
+# ------------------------------------------------------------------ the rooms
+def box(x0, x1, y0, y1, z0, z1, mat, name='box', b=0.):
+    if b: return rbox(name, x1-x0, y1-y0, z1-z0, b, mat, loc=((x0+x1)/2, (y0+y1)/2, (z0+z1)/2))
+    V = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)]; return mesh_obj(name, V, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)], mat, False)
+def plaster(name, hex_, rough=.92):
+    m, k = fresh(name, hex_, rough=rough, spec=.12)
+    if k: b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; n = noise(P, .35, 7, .7); K_(bump(M('ADD', M('MULTIPLY', n, .6), M('MULTIPLY', noise(P, 2.4, 4, .6), .4)), .22, .10), b.inputs['Normal'])
+    return m
+def tiles():
+    """Cement tiles, handmade: no two quite the same, worn where one stands, with dark joints."""
+    m, k = fresh('f-tiles', '#E9DFC8', rough=.35, spec=.4, coat=.25, coat_rough=.2)
+    if k:
+        b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; uv = N('ShaderNodeUVMap').outputs[0]; t = N('ShaderNodeTexImage'); t.image = tex('tile.png'); t.interpolation = 'Cubic'; t.extension = 'REPEAT'; K_(uv, t.inputs[0]); sp = N('ShaderNodeSeparateXYZ'); K_(uv, sp.inputs[0]); fx_, fy_ = M('FRACT', sp.outputs[0]), M('FRACT', sp.outputs[1]); e = M('MINIMUM', M('MINIMUM', fx_, M('SUBTRACT', 1., fx_)), M('MINIMUM', fy_, M('SUBTRACT', 1., fy_))); joint = rng(e, .004, .011, 1, 0, True); wn = N('ShaderNodeTexWhiteNoise'); cb = N('ShaderNodeCombineXYZ'); K_(M('FLOOR', sp.outputs[0]), cb.inputs[0]); K_(M('FLOOR', sp.outputs[1]), cb.inputs[1]); K_(cb.outputs[0], wn.inputs['Vector']); P = N('ShaderNodeTexCoord').outputs['Object']; w1 = noise(P, .035, 7, .68)
+        c = mix_(M('ADD', M('MULTIPLY', wn.outputs[0], .18), .16), t.outputs[0], '#6E6553'); c = mix_(M('MULTIPLY', rng(w1, .45, .75, 0, 1, True), .30), c, '#B9AC92'); K_(mix_(joint, c, '#4A443B'), b.inputs['Base Color']); K_(rng(w1, .35, .7, .24, .55), b.inputs['Roughness']); K_(bump(M('SUBTRACT', M('MULTIPLY', noise(P, .4, 4, .6), .25), joint), .35, .08), b.inputs['Normal'])
+    return m
+def terrazzo():
+    m, k = fresh('f-terrazzo', '#B9B7B2', rough=.22, spec=.45, coat=.3, coat_rough=.12)
+    if k:
+        b, N, K_, M, rng, noise, mix_, mapping, attr, bump, fl = k; P = N('ShaderNodeTexCoord').outputs['Object']; v = N('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = .55; K_(P, v.inputs['Vector']); v2 = N('ShaderNodeTexVoronoi'); v2.inputs['Scale'].default_value = 1.3; K_(P, v2.inputs['Vector']); sp = N('ShaderNodeSeparateColor'); K_(v.outputs['Color'], sp.inputs[0]); sp2 = N('ShaderNodeSeparateColor'); K_(v2.outputs['Color'], sp2.inputs[0]); c = mix_(rng(v2.outputs['Distance'], .22, .30, 1, 0, True), '#8F8D8A', mix_(rng(sp2.outputs[1], .3, .7, 0, 1), '#5C5A5C', '#D8D3C8')); c = mix_(M('MULTIPLY', rng(v.outputs['Distance'], .42, .52, 1, 0, True), M('GREATER_THAN', sp.outputs[0], .45)), c, mix_(rng(sp.outputs[1], .3, .7, 0, 1), '#3F4552', '#C9BFB0')); K_(c, b.inputs['Base Color']); K_(rng(noise(P, .03, 6, .65), .35, .65, .12, .34), b.inputs['Roughness'])
+    return m
+def curtain(x, y0, y1, z0, z1, turn=0, seed=1):
+    """A thin curtain in pleats; light comes through."""
+    m, k = fresh('f-curtain', '#C9D6F5', rough=.8, spec=.1)
+    if k: nt = m.node_tree; N_, K_ = nt.nodes.new, nt.links.new; o = next(q for q in nt.nodes if q.type == 'OUTPUT_MATERIAL'); tr, mx = N_('ShaderNodeBsdfTranslucent'), N_('ShaderNodeMixShader'); tr.inputs[0].default_value = (*lin('#BFD0FF'), 1); mx.inputs[0].default_value = .55; K_(k[0].outputs[0], mx.inputs[1]); K_(tr.outputs[0], mx.inputs[2]); K_(mx.outputs[0], o.inputs['Surface'])
+    g = np.random.default_rng(seed); ny, nz = 220, 26; Y, Z = np.meshgrid(np.linspace(0, 1, ny), np.linspace(0, 1, nz)); ph = Y*(y1-y0)/7.2*2*math.pi+.8*np.sin(Y*9+seed); X = x+(2.3+1.2*(1-Z))*np.sin(ph+.25*np.sin(Z*3+seed))+.8*np.sin(ph*.37+Z*2); V = np.stack([X, y0+Y*(y1-y0)+1.2*np.cos(ph), z0+Z*(z1-z0)], -1).reshape(-1, 3); return mesh_obj('curtain', V, [(j*ny+i, j*ny+i+1, (j+1)*ny+i+1, (j+1)*ny+i) for j in range(nz-1) for i in range(ny-1)], m, True)
+def pillow(x, y, z, turn, w=62., h=40., t=15., hex_='#E9EEFB', seed=1):
+    from ten.nextroom.lights import fbm
+    n = 72; U, V = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n)); b = np.clip((1-np.abs(U)**3.4)*(1-np.abs(V)**3.4), 0, 1)**.42; w1 = fbm(np.stack([U*1.6+seed, V*1.3, U*0], -1).astype(np.float32), 4, .55); P = []
+    for s_ in (1, -1): k = 1-.075*(np.abs(U)*np.abs(V))**1.5; X, Y = U*w/2*(1-.05*(1-np.abs(V)**2))*k, V*h/2*(1-.06*(1-np.abs(U)**2))*k; P.append(np.stack([X, Y, s_*b*t/2*(1+.16*w1)+(.55*w1*b if s_ > 0 else 0)], -1).reshape(-1, 3))
+    F = [(j*n+i, j*n+i+1, (j+1)*n+i+1, (j+1)*n+i) for j in range(n-1) for i in range(n-1)]; o = mesh_obj('pillow', np.vstack(P), F+[tuple(q+n*n for q in f[::-1]) for f in F], cotton_('f-pillow'+hex_[1:], hex_, pitch=40.), True); o.location = (x, y, z+t*.42); o.rotation_euler = (0, 0, math.radians(turn)); return o
+def slipper(x, y, turn, left=True):
+    """A rubber slipper: white footbed, blue sole and strap. The most worn shoe of India."""
+    root = empty('chappal', (x, y, 0)); root.rotation_euler = (0, 0, math.radians(turn)); s = -1 if left else 1; t = np.linspace(0, 2*math.pi, 72, endpoint=False); v = np.sin(t); u = np.cos(t); W = np.where(v > 0, 4.9+.35*np.sin(v*math.pi), 3.9)*(1-.10*np.exp(-((v-.05)/.35)**2)); P = np.stack([u*W+s*.5*v*np.abs(v)-s*.35*np.exp(-((v+.1)/.4)**2), v*13.2], 1); slab(P, 0, 1.15, .22, principled('f-sole', '#1F4FD8', rough=.6), 'sole', root); slab(P*.985, 1.10, 1.75, .28, principled('f-foot', '#ECEFF5', rough=.75), 'bed', root); st = principled('f-strap', '#1C49CC', rough=.42, spec=.5)
+    for q in (-1, 1): tube('strap', bez((s*-.7, 7.2, 1.7), (s*-.7+q*1.0, 6.4, 3.3), (q*3.0, 2.6, 4.4), (q*4.15, -1.2, 3.0), (q*4.0, -2.4, 1.6), n=10), .62, st, 12, 4, root)
+    return root
+def fan(x, y, z, FR, speed=52., phase=10.):
+    """The ceiling fan, seen from above when the lens passes it."""
+    root = empty('fan', (x, y, z)); br = principled('f-fan', '#DDE3F0', rough=.4, coat=.3, coat_rough=.2); gd = brass('f-fanb', '#C9A05A', .25); turned('motor', [(0, 5.5), (5., 5.2), (9.5, 3.6), (11., 1.), (10.6, -2.2), (7.5, -4.6), (0, -5.2)], br, 96, 1, parent=root); turned('ringb', [(9.6, 3.75), (10.1, 3.6), (10.1, 3.2), (9.6, 3.2)], gd, 96, 1, parent=root); tube('rod', [(0, 0, 5), (0, 0, 24)], 1.1, br, 20, 2, root)
+    for k in range(3):
+        b = empty('blade', (0, 0, 0), root); b.rotation_euler = (0, 0, 2*math.pi*k/3); P = np.array([(10., -2.6), (17., -3.6), (30., -7.0), (58., -7.8), (62.5, -6.4), (63.5, 0), (62.5, 6.4), (58., 7.4), (30., 5.6), (17., 3.6), (10., 2.6)]); o = slab(P, -.35, .15, .1, br, 'wing', b); o.rotation_euler = (math.radians(9), 0, 0)
+    bake(root, FR, [Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(phase+speed*f), 4, 'Z') for f in FR]); return root
+def door(open_=0.):
+    """The door between the two rooms, hinged at its left (x = DOOR[0]), opening into the kitchen. open_: degrees."""
+    x0, x1 = DOOR; root = empty('door', (x0+1, 2., 0)); root.rotation_euler = (0, 0, math.radians(open_)); wd = plank_('f-door', '#8A5A34', '#4E2E18', 2, .38, .8); w = x1-x0-2; slabx = lambda a, b, c, d, y0, y1, mt, r=.25: rbox('p', b-a, y1-y0, d-c, r, mt, loc=((a+b)/2, (y0+y1)/2, (c+d)/2), parent=root); slabx(0, w, 1.5, 203, -1.6, 1.6, wd, .3)
+    for a, b, c, d in ((9, w/2-3, 20, 92), (w/2+3, w-9, 20, 92), (9, w/2-3, 108, 192), (w/2+3, w-9, 108, 192)):
+        for q in (-1, 1): slabx(a, b, c, d, q*1.75-.35, q*1.75+.35, wd, .3)
+    br = brass('f-knob', '#D0A255', .22)
+    for q in (-1, 1): tube('handle', [(w-6, q*1.6, 100), (w-6, q*6., 100), (w-17, q*6.2, 100)], .85, br, 18, 5, root); r_ = lathe('rose', [(0, .5), (2.3, .5), (2.5, .2), (2.5, 0), (0, 0)], br, 40, root); r_.location = (w-6, q*1.6, 100); r_.rotation_euler = (-q*math.pi/2, 0, 0)
+    fr = plank_('f-frame-d', '#7A4C2A', '#43260F', 2, .42, .8); box(x0-5, x0, -7.4, 7.4, 0, 208, fr); box(x1, x1+5, -7.4, 7.4, 0, 208, fr); box(x0-5, x1+5, -7.4, 7.4, 203.6, 209, fr); return root
+def walls(top=HT):
+    """The walls as if a knife had gone through the building: what is cut shows plaster, brick and plaster."""
+    k = plaster('f-wall-k', '#C9B48E'); b = plaster('f-wall-b', '#AEBBD6'); cut = emission('f-cut', '#F2F0EA', .80); T = 11.
+    def wall(x0, x1, y0, y1, z0, z1, mat): box(x0, x1, y0, y1, z0, z1, mat, 'wall'); box(x0, x1, y0, y1, z1, z1+.6, cut, 'cut') if z1 >= top-1 else None
+    wall(-W2-T, -W2, WT, KY+T, 0, top, k); wall(W2, W2+T, WT, KY+T, 0, top, k); wall(-W2-T, W2+T, KY, KY+T, 0, top, k); wall(W2, W2+T, BY-T, -WT, 0, top, b); wall(-W2-T, W2+T, BY-T, BY, 0, top, b)
+    for x0, x1, z0 in ((-W2-T, DOOR[0]-5, 0), (DOOR[1]+5, W2+T, 0), (DOOR[0]-5, DOOR[1]+5, 209)): box(x0, x1, 0, WT, z0, top, k, 'wall'); box(x0, x1, -WT, 0, z0, top, b, 'wall'); box(x0, x1, -WT, WT, top, top+.6, cut, 'cut')
+    wy0, wy1, wz0, wz1 = -168., -36., 84., 226.                                              # the window
+    for y0, y1, z0, z1 in ((BY-T, wy0, 0, top), (wy1, -WT, 0, top), (wy0, wy1, 0, wz0), (wy0, wy1, wz1, top)): box(-W2-T, -W2, y0, y1, z0, z1, b, 'wall')
+    box(-W2-T, -W2, BY-T, -WT, top, top+.6, cut, 'cut'); wh = principled('f-white', '#E8ECF5', rough=.45); [box(-W2-7, -W2-3, y-1.8, y+1.8, wz0, wz1, wh) for y in (wy0+1.8, (wy0+wy1)/2, wy1-1.8)]; [box(-W2-7, -W2-3, wy0, wy1, z-1.8, z+1.8, wh) for z in (wz0+1.8, wz1-1.8)]; box(-W2-9, -W2+4, wy0-3, wy1+3, wz0-3, wz0, wh, 'sill', .5); ir = principled('f-grille', '#0E1424', rough=.5); [box(-W2-9.6, -W2-8.8, y-.5, y+.5, wz0, wz1, ir) for y in np.linspace(wy0, wy1, 13)[1:-1]]; [box(-W2-9.9, -W2-8.5, wy0, wy1, z-.7, z+.7, ir) for z in np.linspace(wz0, wz1, 5)[1:-1]]
+def bedroom(FR, phone_k=1.35, pic='yours', lying=False):
+    """Your room at night. Returns the telephone's root and the material of its screen."""
+    from ten.nextroom.prepare import BED
+    B = BED; wd = plank_('f-bed', '#6E4526', '#3A2110', 0, .4, .7); box(B['x0']-3, B['x1']+3, B['y0']-2, B['y1']+3, 16, 34, wd, 'frame', 1.); box(B['x0']-3, B['x1']+3, BY+.5, BY+5, 16, 108, wd, 'head', 1.2); box(B['x0'], B['x1'], B['y0'], B['y1'], 32, B['z'], cotton_('f-sheet', '#DDE6FA'), 'mattress', 4.); D = np.load(CACHE+'blanket.npz'); P = D['P']; ny, nx = P.shape[:2]; bl = mesh_obj('blanket', P.reshape(-1, 3), [(j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i) for j in range(ny-1) for i in range(nx-1)], cotton_('f-blanket', '#BFCBE6', '#FFFFFF', 26.), True); uvs(bl, D['uv'].reshape(-1, 2)); pillow(16, -305, B['z']+2, 6, seed=3); pillow(88, -303, B['z']+2, -9, seed=8)
+    stripes = cotton_('f-rug', '#2B3F86', '#A9BCEB', 9., .95); rg = [box(-128+0*i, -46, -262+13.2*i, -262+13.2*i+(9.2 if i % 2 else 13.2), .1, 1.0, stripes if i % 2 else cotton_('f-rug2', '#D8D2C4', '#FFFFFF', 9., .95), 'rug', .3) for i in range(12)]; slipper(-34, -196, 14, True); slipper(-22.5, -193, 3, False)
+    tb = plank_('f-table', '#7A4E2C', '#45280F', 0, .4, .9); box(-64, -28, -322, -290, 40, 43, tb, 'top', .6); [box(x-1.6, x+1.6, y-1.6, y+1.6, 0, 40, tb) for x in (-61, -31) for y in (-319, -293)]; notebook((-46, -306, 43), .25, 14, 20, 2.2, False); g_ = principled('f-water', '#FFFFFF', rough=.02, trans=1., ior=1.4); turned('bottle', [(0, 43), (3.4, 43), (3.7, 43.6), (3.7, 58), (3.0, 61), (1.5, 63.5), (1.4, 66), (0, 66)], steel('f-bottle', .22, '#8FA6D8'), 64, 1).location = (-34.5, -297.5, 0)
+    wr = plank_('f-ward', '#8C8F98', '#6C707C', 2, .5, .7); box(-168, -112, -326, -222, 0, 212, wr, 'wardrobe', .8); sc = principled('f-case', '#1B2A66', rough=.5, coat=.2); box(-164, -118, -318, -252, 212.5, 236, sc, 'case', 4.); box(-160, -124, -246, -226, 212.5, 224, plank_('f-carton', '#B08A5E', '#8F6C46', 0, .9, .3), 'carton', .4)
+    tb2 = plank_('f-desk', '#6B4427', '#3B2212', 1, .42, .8); box(116, 168, -104, -12, 72, 75, tb2, 'desk', .6); [box(x-2, x+2, y-2, y+2, 0, 72, tb2) for x in (120, 164) for y in (-100, -16)]; notebook((146, -66, 75), .12, 15, 21, 2.6, False); notebook((147, -65, 77.7), -.2, 13, 19, 1.8, False); lp = principled('f-laptop', '#59647E', rough=.35, metal=.8); box(126, 158, -50, -27, 75, 76.6, lp, 'laptop', .6); ch = plank_('f-chair', '#7A4E2C', '#4A2B14', 1, .45, .8); box(76, 112, -78, -42, 43, 46, ch, 'seat', 1.2); [box(x-1.7, x+1.7, y-1.7, y+1.7, 0, 43, ch) for x in (79, 109) for y in (-75, -45)]; box(75, 78, -78, -42, 60, 84, ch, 'rest', 1.)
+    pile_ = [('#C9D3EA', 0, 0, 4), ('#26408F', 6, 8, 3), ('#E3B45E', -7, 3, 2.6), ('#8794B5', 14, -5, 3.4)]; [towel(94, -60, 24+4*i, 28-3*i, 25*i-20, 20+i) for i in range(3)]; [setattr(o, 'location', (94+2*i, -60+3*i, 46+2.4*i)) for i, o in enumerate([q for q in bpy.data.objects if q.name.startswith('towel')][-3:])]
+    for i, o in enumerate([q for q in bpy.data.objects if q.name.startswith('towel')][-3:]): o.data.materials.clear(); o.data.materials.append(cotton_('f-cl%d' % i, ('#C9D3EA', '#26408F', '#D8AE62')[i], pitch=30.))
+    curtain(-W2+7, -196, -146, 60, 238, seed=1); curtain(-W2+7, -54, -16, 60, 238, seed=4); tube('rail', [(-W2+7, -202, 240), (-W2+7, -12, 240)], 1.2, brass('f-rail', '#B8945A', .3), 16, 4); fan(-14, -165, 238, FR)
+    root, mt = phone(CACHE+pic+'.png', k=phone_k); M = _mv.lying() if lying else _mv.yours(); root.matrix_world = Matrix([list(r) for r in M]); c, n_ = M[:3, 3]+M[:3, 2]*1.1, M[:3, 2]; g = area('screenlight', tuple(c), tuple(c+n_*10), 6.4, 4200*phone_k, '#D6E2FF', 14.); g.visible_camera = False; g.visible_glossy = False; return root, mt
+def dinner():
+    """The small table in the kitchen: a plate that waits, covered with another one."""
+    wd = plank_('f-table', '#7A4E2C', '#45280F'); box(52, 128, 62, 138, 70, 74, wd, 'top', 1.); [box(x-2.4, x+2.4, y-2.4, y+2.4, 0, 70, wd) for x in (57, 123) for y in (67, 133)]; c = towel(90, 100, 60, 60, 0, 11); c.location = (90, 100, 73.6); c.scale = (1, 1, .16); st = steel()
+    root = empty('p', (84, 104, 74.4)); turned('under', [(0, .3), (10.2, .3), (11.6, 1.3), (13.2, 1.9), (13.4, 1.7), (12.4, .8), (10.6, 0), (0, 0)], st, 128, 1, parent=root); turned('over', [(0, 6.4), (8.6, 6.3), (10.2, 5.6), (11.4, 3.2), (12.4, 2.6), (12.4, 2.3), (11.2, 2.7), (9.8, 5.2), (0, 6.0)], st, 128, 1, parent=root); turned('glass', [(0, 0), (3.0, 0), (3.3, .4), (3.9, 10.6), (4.1, 10.9), (3.8, 11.), (3.6, 10.6), (3.0, 1.), (0, .8)], st, 96, 1, parent=root).location = (19, 12, 0); tube('spoon', bez((17, -10, .6), (17.5, -2, .8), (18, 4, .9), n=8), .22, st, 10, 3, root)
+    for x, y in ((90, 38), (28, 100)): turned('stool', [(0, 45), (15.5, 45), (16.4, 44.4), (16.4, 42.6), (15.5, 42), (0, 42)], plank_('f-stool', '#8A5A34', '#4E2E18', 0, .45, .8), 96, 1).location = (x, y, 0)
+def kitchen_room(FR):
+    """The rest of the kitchen, for the pictures that show more than the counter."""
+    w = 2*W2; o = mesh_obj('kfloor', [(-W2, -WT, 0), (W2, -WT, 0), (W2, KY, 0), (-W2, KY, 0)], [(0, 1, 2, 3)], tiles(), False); uvs(o, [(0, 0), (w/20, 0), (w/20, (KY+WT)/20), (0, (KY+WT)/20)]); cb = principled('f-cab', '#E4E8F1', rough=.4, coat=.3); box(-W2, W2, 268, KY, 0, ZC-3.2, cb, 'cabinet'); [box(x-.2, x+.2, 267.6, 268.2, 10, ZC-6, principled('f-gap', '#1A2030')) for x in np.arange(-W2+56, W2, 56)]; fr = principled('f-fridge', '#C4CEDD', rough=.35, metal=.6); box(-168, -104, 96, 166, 0, 172, fr, 'fridge', 3.); c = towel(-136, 131, 50, 46, 4, 31); c.location = (-136, 131, 172); st = steel(); turned('tin', [(0, 172), (7, 172), (7.4, 172.6), (7.4, 186), (7.0, 186.6), (0, 186.8)], st, 96, 1).location = (-146, 118, 0); turned('tin2', [(0, 172), (5, 172), (5.4, 172.6), (5.4, 182), (5.0, 182.6), (0, 182.8)], st, 96, 1).location = (-126, 142, 0); dinner()
+    sk = steel('f-sink', .24); box(-150, -98, 272, 318, ZC-1.0, ZC+.25, sk, 'sink', .6); box(-146, -102, 276, 314, ZC-.2, ZC+.35, principled('f-sinkin', '#6E747E', rough=.3, metal=1.), 'well', .5); tube('tap', bez((-124, 322, ZC), (-124, 322, ZC+16), (-124, 314, ZC+23), (-124, 302, ZC+19), n=10), 1.1, steel('f-tap', .12), 18, 5); bowl(146, 300, 9.5, 'none'); dabba(122, 288, 9.4)
+def bed_floor(): mesh_obj('bfloor', [(-W2, BY, 0), (W2, BY, 0), (W2, -WT, 0), (-W2, -WT, 0)], [(0, 1, 2, 3)], terrazzo(), False)
+# ------------------------------------------------------------------ light
+def warm(k=1., seen=True):
+    """The kitchen lamp: one warm lamp under the ceiling, a little to the side, and what the walls give back."""
+    a = area('lamp', (-120, 205, 232), (10, 292, ZC), 46, 1250000*k, '#FFC98A', 46); a.visible_glossy = seen; b = area('wall', (140, 120, 220), (0, 290, ZC), 160, 420000*k, '#FFB878', 120); b.visible_glossy = False; a.visible_camera = b.visible_camera = False; return a, b
+def dim(o, FR, fn): e = o.data.energy; bake_value(o.data, 'energy', FR, [float(e*fn(f)) for f in FR])
+# ------------------------------------------------------------------ the lens straight above
+def over(x, y, D, lens=LENS8, up=(-1, 0, 0), fstop=11., dx=0., dy=0.): return dict(loc=(x+dx, y+dy, ZC+D), at=(x, y, ZC), up=up, lens=lens, fstop=fstop, focus=float(D-4.5), roll=0.)
+def night(FR, k=lambda f: 1., flash=lambda f: 0., gold=lambda f: 0.):
+    """What comes through your window: the blue of the night, and the fireworks of the others."""
+    a = area('night', (-W2-26, -102, 175), (40, -190, 30), 150, 300000, '#A6BDFF', 124); bake_value(a.data, 'energy', FR, [float(420000*k(f)) for f in FR]); a.visible_camera = False; b = area('blue', (-W2-40, -70, 235), (10, -200, 30), 90, 1, '#7FA4FF', 90); bake_value(b.data, 'energy', FR, [float(1500000*flash(f)) for f in FR]); b.visible_camera = False; c = area('gold', (-W2-40, -140, 235), (30, -180, 30), 90, 1, '#FFBE6A', 90); bake_value(c.data, 'energy', FR, [float(1300000*gold(f)) for f in FR]); c.visible_camera = False; return a, b, c
+def under_door(k=1.):
+    """The line of warm light under the door. She has been there all the time."""
+    x0, x1 = DOOR; m = emission('f-gaplight', '#FFB45E', 7.*k); mesh_obj('line', [(x0+1.5, -2.4, .1), (x1-1.5, -2.4, .1), (x1-1.5, -2.4, 1.35), (x0+1.5, -2.4, 1.35)], [(0, 1, 2, 3)], m, False); a = area('spill', ((x0+x1)/2, -2.6, .9), ((x0+x1)/2, -60, -1.), x1-x0-4, 42000*k, '#FFB45E', 1.4); a.visible_camera = False; return a
+def ceiling_lamp(FR, fn=lambda f: 1.): a = area('ceiling', (18, 160, 236), (18, 165, 0), 60, 1, '#FFC78A', 60); bake_value(a.data, 'energy', FR, [float(210000*fn(f)) for f in FR]); a.visible_camera = False; return a
+def outside(FR, T_):
+    """What is behind the window: a town far away, out of focus, and other people's fireworks over it."""
+    g = np.random.default_rng(14); mesh_obj('sky', [(-900, -900, -200), (-900, 900, -200), (-900, 900, 900), (-900, -900, 900)], [(0, 1, 2, 3)], emission('f-sky', '#0C1C4A', .55), False); cols = ('#FFC46E', '#FFDFA8', '#7FA8FF', '#FFFFFF')
+    for c in range(4): P = [(*ball_part((-820+g.uniform(-30, 30), g.uniform(-560, 420), g.uniform(-40, 60)), g.uniform(.8, 2.2), (1, 1, 1), 5, 8), 0) for _ in range(46)]; merged('town', P, [emission('f-town%d' % c, cols[c], 14.)], True)
+    for i, (t0, y, z, h) in enumerate(((24, 210, 300, '#4F86FF'), (28, 330, 360, '#FFC06A'), (33, 120, 390, '#CFE0FF'), (39, 270, 260, '#FFB04E'), (44, 200, 350, '#4F86FF'))):
+        v = g.normal(size=(90, 3)); v /= np.linalg.norm(v, axis=1)[:, None]; m = glow('f-fw%d' % i, h, FR, lambda f, t0=t0: 0. if T_(f) < t0 else 70*math.exp(-(T_(f)-t0)/8.)); P = [(*ball_part(tuple(q*(1 if j % 3 else .55)), .030, (1, 1, 1), 4, 6), 0) for j, q in enumerate(v)]; o = merged('burst', P, [m], True); bake(o, FR, [Matrix.Translation((-700, y, z)) @ Matrix.Scale(max(.5, 95*(1-math.exp(-max(0, T_(f)-t0)/5.))), 4) for f in FR])
