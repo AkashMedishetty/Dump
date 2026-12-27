@@ -72,6 +72,28 @@ def rounder(c, z):
     if not os.path.exists(f):
         o = np_mesh('tmp', z['V'], z['F'], None, uv=z['U'], smooth=True, mi=z['K']); m = o.modifiers.new('s', 'SUBSURF'); m.levels = m.render_levels = 1; bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); n, k = len(me.vertices), len(me.polygons); V, L, U, K = np.zeros(n*3, np.float32), np.zeros(len(me.loops), np.int32), np.zeros(len(me.loops)*2, np.float32), np.zeros(k, np.int32); me.vertices.foreach_get('co', V); me.loops.foreach_get('vertex_index', L); me.uv_layers[0].data.foreach_get('uv', U); me.polygons.foreach_get('material_index', K); np.savez(f+'.%d.npz' % os.getpid(), V=V.reshape(-1, 3), F=L.reshape(-1, 4), U=U.reshape(-1, 2), K=K); os.replace(f+'.%d.npz' % os.getpid(), f); e.to_mesh_clear(); bpy.data.objects.remove(o)
     return np.load(f)
+def movie(name, anim, a, n, step=2):
+    """A person in movement: the skin at n moments of a recorded movement (30 a second), every step-th one, from moment a. -> points (n, m, 3), feet on the ground."""
+    c = PEOPLE+'movie/%s-%s-%d-%d-%d.npy' % (name, anim.replace(' ', '_'), a, n, step)
+    if os.path.exists(c): return np.load(c)
+    fbx, T = avatar(name); O = _import(fbx); arm = next(o for o in O if o.type == 'ARMATURE'); M = [o for o in O if o.type == 'MESH']; la = next(l for l in files() if l.endswith('/%s.max.fbx' % anim)); A = _import(_get(la, PEOPLE+'m/'+anim.replace(' ', '_')+'.fbx')); src = next(o for o in A if o.type == 'ARMATURE'); sc = bpy.context.scene; keep = sc.frame_current; arm.animation_data_clear(); inv = arm.matrix_world.inverted(); out = []; end = int(src.animation_data.action.frame_range[1]) if src.animation_data and src.animation_data.action else 10**6
+    for k in range(n):
+        q = a+k*step; q = q if q <= end else end-(q-end) % max(1, end-1); sc.frame_set(int(max(1, q)))
+        for o in M: o.hide_viewport = True
+        bpy.context.view_layer.update(); W = {b.name: (src.matrix_world @ b.matrix).to_quaternion() for b in src.pose.bones}
+        for b in arm.pose.bones:
+            if b.name in W and 'Eye' not in b.name: w = arm.matrix_world @ b.matrix; b.matrix = inv @ Matrix.LocRotScale(w.to_translation(), W[b.name], w.to_scale()); bpy.context.view_layer.update()
+        for o in M: o.hide_viewport = False
+        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); V = []
+        for o in M: e = o.evaluated_get(dg); m = e.to_mesh(); v = np.zeros(len(m.vertices)*3, np.float32); m.vertices.foreach_get('co', v); mw = np.array(o.matrix_world); V.append(v.reshape(-1, 3) @ mw[:3, :3].T+mw[:3, 3]); e.to_mesh_clear()
+        V = np.concatenate(V); V[:, 2] -= V[:, 2].min(); out.append(V.astype(np.float32))
+    [bpy.data.objects.remove(o, do_unlink=True) for o in O+A]; sc.frame_set(keep); os.makedirs(os.path.dirname(c), exist_ok=True); np.save(c+'.%d.npy' % os.getpid(), np.stack(out)); os.replace(c+'.%d.npy' % os.getpid(), c); return np.load(c)
+class Alive:
+    """People who move while the film runs. add(...) gives an object, others may share its skin; lay(t) sets them all to film frame t of the shot."""
+    def __init__(s): s.L = []
+    def add(s, name, anim, a, n, wet=.1, px=1024, speed=1.25): z = freeze(name, anim, max(1, a)); fbx, T = avatar(name); part = lambda q: 'opacity' if 'opac' in q.lower() else 'head' if 'head' in q.lower() else 'body'; V = movie(name, anim, a, n); o = np_mesh(name, V[0], z['F'], [skin(name, part(q), T, wet, None, px) for q in z['N']], uv=z['U'], smooth=True, mi=z['K']); s.L.append((o, V, speed)); return o
+    def lay(s, t):
+        for o, V, sp in s.L: k = min(max(t, 0)*sp/2., len(V)-1.001); i = int(k); u = k-i; o.data.vertices.foreach_set('co', (V[i]*(1-u)+V[i+1]*u).ravel()); o.data.update()
 def person(name, anim, frame, at=(0, 0, 0), turn=0., wet=.12, sub=1, scale=1., key='', fn=None, post=None, ground=True, px=2048):
     z = freeze(name, anim, frame, key, fn, post); fbx, T = avatar(name); part = lambda n: 'opacity' if 'opac' in n.lower() else 'head' if 'head' in n.lower() else 'body'; q = rounder(PEOPLE+'frozen/%s-%s-%d%s.npz' % (name, anim.replace(' ', '_'), frame, key), z) if sub else z; V = q['V']; lo = z['V'][:, 2].min() if ground else 0.; o = np_mesh(name, V-np.array([0, 0, lo]), q['F'], [skin(name, part(n), T, wet, None, px) for n in z['N']], uv=q['U'], smooth=True, mi=q['K'])
     o.location = at; o.rotation_euler = (0, 0, math.radians(turn)); o.scale = (scale,)*3; o['lo'] = float(lo); return o
