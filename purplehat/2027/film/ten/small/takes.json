@@ -4,7 +4,7 @@
  "stop": false,
  "film": 1,
  "shots": {
-  "s01_wing": 1,
+  "s01_wing": 2,
   "s02_storm": 1,
   "s03_duck": 1,
   "s04_fall": 1,
@@ -21,5 +21,30 @@
   "s12_black": 1,
   "s13_bang": 3,
   "s14_end": 2
- }
+ },
+ "keep": {
+  "s01_wing": [
+   1,
+   0,
+   109
+  ]
+ },
+ "first": [
+  "s02_storm",
+  "s03_duck",
+  "s04_fall",
+  "s05_ride",
+  "s05_work",
+  "s06_ball",
+  "s06_caps",
+  "s06_moon",
+  "s07_love",
+  "s08_loss",
+  "s09_panic",
+  "s10_snap",
+  "s11_hole",
+  "s12_black",
+  "s13_bang",
+  "s14_end"
+ ]
 }

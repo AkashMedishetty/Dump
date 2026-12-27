@@ -40,7 +40,13 @@ def get_things():
     os.makedirs(WORK, exist_ok=True); open(WORK+'/things-1', 'w').close()
 def shot(s, a, b, T, C=30):
     """Renders what is missing, a piece at a time, so that a correction can come in between."""
-    d = folder(s, T); os.makedirs(d, exist_ok=True); [os.rmdir(x) for x in glob.glob(d+'/.[0-9]*') if os.path.isdir(x)]; miss = sorted(set(range(a, b))-have(d))
+    d = folder(s, T); k = T.get('keep', {}).get(s)                                            # [old take, first, last+1]: pictures a correction does not touch are taken over from an older take
+    if k and k[0] != T['shots'].get(s, 1) and not os.path.isdir(d) and os.path.isdir('%s/%s-%d' % (WORK, s, k[0])):
+        o = '%s/%s-%d' % (WORK, s, k[0]); os.makedirs(d+'/m', exist_ok=True)
+        for g in range(k[1], k[2]):
+            for x in ('%04d.jpg' % g, 'm/%04d.png' % g): os.path.exists(o+'/'+x) and shutil.copyfile(o+'/'+x, d+'/'+x)
+        say('%s: took over %d pictures from take %d' % (s, len(have(d)), k[0]))
+    os.makedirs(d, exist_ok=True); [os.rmdir(x) for x in glob.glob(d+'/.[0-9]*') if os.path.isdir(x)]; miss = sorted(set(range(a, b))-have(d))
     if not miss: return False
     x = miss[0]; y = min(b, x+C); t = time.time(); n = len(have(d)); log = '%s/%s.log' % (WORK, s); r = sp.run(PY+[ME+'run.py', s, str(x), str(y), str(T['size']), str(T['samples']), d], env={**ENV, 'BLOCK': '999'}, stdout=open(log, 'w'), stderr=sp.STDOUT); m = len(have(d))-n
     if r.returncode or not m: REPORT['shots'][s] = 'FAILED'; tail = open(log, encoding='utf-8', errors='ignore').read()[-1500:]; say(s, 'stopped with an error:', tail); send(s+' failed'); BAD[s] = (T['shots'].get(s, 1), BAD.get(s, (0, 0))[1]+1); return True
@@ -64,8 +70,10 @@ def film(T, C, END):
     snd = ME+'look/sound.m4a'; os.makedirs(DONE, exist_ok=True); n = TITLE+' - film %d - 1080x1920.mp4' % T['film']; clip(F+'/out', 0, END, F+'/film.mp4', 1920, 17, snd) and shutil.copyfile(F+'/film.mp4', os.path.join(DONE, n)); clip(F+'/out', 0, END, OUT+'/film.mp4', 960, 25, snd); r = sp.run(PY+['tools/flicker.py', F+'/out', str(END)], env=ENV, capture_output=True, text=True); REPORT['flicker'] = r.stdout[-400:]; open(K, 'w').write(key); say('the film is ready:', os.path.join(DONE, n)); send('film %d' % T['film'])
 def main():
     os.makedirs(WORK, exist_ok=True); pull(); REPORT['computer'] = '%s, %s, %d processors, %.0f GB free' % (os.environ.get('COMPUTERNAME', ''), card() or 'NO GRAPHICS CARD FOUND', os.cpu_count() or 0, shutil.disk_usage(WORK).free/1e9); say('started on', REPORT['computer']); send('started'); get_things(); send('things are there'); idle = 0
+    own = open(ME+'farm.py', encoding='utf-8').read()
     while True:
         pull(); T = takes(); C, END = cuts(); did = False
+        if open(ME+'farm.py', encoding='utf-8').read() != own: say('the helper itself has been corrected, starting again'); os.environ['AGAIN'] = '1'; sys.exit(sp.call(PY+[ME+'farm.py'], env={**os.environ}))
         if T.get('stop'): return say('stop is set in takes.json, good bye')
         for s, a, b in sorted(C, key=lambda c: T.get('first', []).index(c[0]) if c[0] in T.get('first', []) else 99):
             if BAD.get(s, (0, 0))[0] == T['shots'].get(s, 1) and BAD[s][1] >= 2: continue               # it failed twice as it is: wait for a correction

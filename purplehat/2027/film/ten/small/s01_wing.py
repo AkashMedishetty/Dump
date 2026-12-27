@@ -21,5 +21,5 @@ def build(F):
     def post(I, f):
         t = T_(f)-FL-1.5
         if t < 0: return I
-        return np.float32(FX2.wave(I*255., 575, 960, 60+150*t, 120+10*t, 46*math.exp(-t/5.), .10*math.exp(-t/4.))/255.)
+        return np.float32(FX2.wave(I*255., 575, 900, 120+170*t, 190+12*t, 13*math.exp(-t/5.), .05*math.exp(-t/4.))/255.)
     return each, lambda f: dict(HARD, ev=.45, contrast=1.2, post=post)
