@@ -4,3 +4,4 @@ CUTS = (('n01_send', 0, 54), ('n02_pixels', 54, 84), ('n03_line', 84, 168), ('n0
 SET = {}; NAME = {}; WORD = {}; HITS = (); CALM = ((0, 840),); STILL = (); LOOK = dict(clean=1.)
 INK = {}
 MIDNIGHT, SEND, SWALLOW, BURST, FLAME = 24, 30, 33, 290, 474            # frames of the film
+START_, START_W = 528, 708                                       # where the lens's way over Ma's telephone begins, and the walk to the door

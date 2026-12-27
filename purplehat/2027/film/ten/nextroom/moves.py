@@ -32,10 +32,25 @@ def look(loc, at, up=(0, 0, 1.)): b = np.asarray(loc)-np.asarray(at); b = b/np.l
 def seen_from(loc, at, lens, P, w, h, up=(0, 0, 1.)): q = look(loc, at, up)@(np.asarray(P, float)-loc); f = lens/36*h; return w/2+f*q[0]/-q[2], h/2-f*q[1]/-q[2]
 def button(t, w, h): l, a, m = bed(t); return seen_from(l, a, m, BTN, w, h)
 # ------------------------------------------------------------------ shot 11: straight up
-_up11 = path(((-3, 151.), (0, 151.), (10, 168.), (26, 330.), (44, 640.), (60, 735.), (64, 740.)))
+NEAR = 27.                                                                                 # so near above Ma's telephone that her letters fill the picture
+_up11 = path(((-3, NEAR), (0, NEAR), (5, 28.5), (12, 62.), (22, 205.), (34, 480.), (46, 680.), (60, 738.), (64, 741.)))
 def rise(t):
     """Height above the counter, the middle of the picture on the plan, what is up in the picture, mm."""
-    D = float(_up11(t)); u = smooth(ramp(t, 4, 50)); a = np.radians(180-90*smooth(ramp(t, 6, 42))); return D, (MA[0]-6.+(0.-MA[0]+6.)*u, MA[1]+(6.-MA[1])*u), (np.cos(a), np.sin(a), 0.), 50.+(38.-50.)*smooth(ramp(t, 6, 50))
+    D = float(_up11(t)); u = smooth(ramp(t, 13, 52)); a = np.radians(180-90*smooth(ramp(t, 9, 44))); return D, (MA[0]+(0.-MA[0])*u, MA[1]+(6.-MA[1])*u), (np.cos(a), np.sin(a), 0.), 50.+(38.-50.)*smooth(ramp(t, 8, 50))
 def plan(t, P, w, h):
     """A point of the room in the picture of shot 11."""
     D, c, up, lens = rise(t); u = np.array(up); r = np.cross((0, 0, -1.), u); q = np.asarray(P, float)-np.array([c[0], c[1], ZC+D]); f = lens/36*h; return w/2+f*(q@r)/-q[2], h/2-f*(q@u)/-q[2]
+
+# ------------------------------------------------------------------ shots 09 and 10: down to Ma's telephone, and the wait over it. t: frames since 528
+_d9 = path(((-3, 150.5), (0, 150.), (8, 149.), (12, 138.), (24, 47.), (34, 34.), (48, 31.5), (120, NEAR), (124, NEAR)))
+def reading_(t):
+    """Height above the counter and the middle of the picture on the plan, from the end of shot 08 to the start of shot 11."""
+    u = smooth(ramp(t, 8, 27)); x0, y0 = aside(72); return float(_d9(t)), (x0+(MA[0]-x0)*u, y0+(MA[1]-y0)*u)
+# ------------------------------------------------------------------ shots 12 and 13: from the bed to the door, at eye height, one step a beat. t: frames since 708
+_w12 = path(((-3, (-4., -236., 118., 0.)), (0, (-6., -232., 122., 0.)), (12, (-34., -196., 149., .12)), (24, (-62., -158., 152., .34)), (36, (-82., -124., 152., .62)), (48, (-94., -96., 151., .85)), (60, (-99., -76., 150., 1.)), (72, (-100., -68., 149., 1.)), (132, (-100., -58., 148., 1.)), (136, (-100., -57.5, 148., 1.))))
+def walk(t):
+    """Eyes, what they look at. First down at the line of light, then up to the door."""
+    x, y, z, u = (float(v) for v in _w12(t)); step = np.pi*t/12; k = ramp(t, 4, 12)*(1-ramp(t, 58, 70)); return np.array([x+1.6*np.sin(step)*k, y, z-2.6*np.abs(np.sin(step))*k]), np.array([-100.+22.*(1-u), -6., 34.+(104.-34.)*u]), 24.
+def swing(t):
+    """How far the door is open, in degrees; t: frames since 708."""
+    return 104.*smooth(ramp(t, 63, 92))-3.5*np.sin(ramp(t, 92, 116)*np.pi*2)*(1-ramp(t, 92, 116))

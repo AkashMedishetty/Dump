@@ -46,9 +46,23 @@ def heard():
 def reply():
     """Ma's telephone when she has answered, in her letters."""
     im = hers(None, '12:01'); d = ImageDraw.Draw(im); f = F('ExpandedExtraBold', 170); L = ('I can', 'hear you', 'typing.'); d.rounded_rectangle((70, 980, 1040, 980+len(L)*190+130), 90, fill=BLUE); [d.text((130, 980+162+i*190), w, fill='#FFFFFF', font=f, anchor='lm') for i, w in enumerate(L)]; g = F('ExpandedExtraBold', 118); d.rounded_rectangle((40, 350, 960, 910), 80, fill='#FFFFFF', outline='#DCE3F5', width=4); [d.text((100, 480+i*150), w, fill=INK, font=g, anchor='lm') for i, w in enumerate(('Happy', 'new year,', 'Ma'))]; return im
+# ------------------------------------------------------------------ Ma's telephone in the shots 09 and 10: it lights up, she reads, she answers with one finger
+PING, SENT = 536, 636                                                                      # frames of the film
+HERS = ((588, 'I'), (590, ' '), (593, 'c'), (596, 'a'), (599, 'n'), (601, ' '), (604, 'h'), (606, 'e'), (608, 'a'), (610, 'r'), (612, ' '), (614, 'y'), (616, 'o'), (618, 'u'), (620, ' '), (625, 't'), (626, 'y'), (627, 'p'), (628, 'i'), (629, 'n'), (630, 'g'), (632, '.'))
+def hers_state(f): return 'dark' if f < PING else 'sent' if f >= SENT else 'read' if f < 582 else ''.join(c for g, c in HERS if g <= f)
+def hers_name(f): k = hers_state(f); return {'dark': 'hers-dark', 'sent': 'hers-reply', 'read': 'hers'}.get(k, 'hers-%02d' % len(k))
+def answering(text):
+    """Her answer in the making: the field has grown to three lines of her letters, a thick cursor."""
+    im = hers(None, '12:01'); d = ImageDraw.Draw(im); g = F('ExpandedExtraBold', 118); d.rounded_rectangle((40, 350, 960, 910), 80, fill='#FFFFFF', outline='#DCE3F5', width=4); [d.text((100, 480+i*150), w, fill=INK, font=g, anchor='lm') for i, w in enumerate(('Happy', 'new year,', 'Ma'))]
+    d.rectangle((0, 2030, W, H), fill='#F4F6FC'); d.rounded_rectangle((36, 1480, 1044, 2210), 90, fill='#FFFFFF', outline=BLUE, width=9); f = F('ExpandedExtraBold', 170); L = ('I can ', 'hear you ', 'typing.'); n = len(text); x, y = 96, 1480+150
+    for i, w in enumerate(L):
+        k = w[:max(0, n)]; n -= len(w); y = 1480+150+i*190; d.text((96, y), k, fill=INK, font=f, anchor='lm'); x = 96+d.textlength(k, font=f)
+        if n < 0 or i == 2: break
+    d.rounded_rectangle((x+10, y-84, x+24, y+76), 7, fill=BLUE); d.ellipse((880, 2060, 1012, 2192), fill=BLUE); d.polygon([(920, 2096), (984, 2126), (920, 2156), (932, 2126)], fill='#FFFFFF'); return im
 def main(force=False):
     os.makedirs(CACHE, exist_ok=True)
     S = {}; [S.setdefault(shot(t), t) for t in range(54)]
-    for n, fn in (*((n, lambda t=t: yours(t)) for n, t in S.items()), ('hers', lambda: hers()), ('heard', heard), ('hers-reply', reply), ('hers-dark', lambda: Image.new('RGB', (W, H), '#04060C'))):
+    A = {}; [A.setdefault(hers_name(f), hers_state(f)) for f in range(528, 648)]
+    for n, fn in (*((n, lambda t=t: yours(t)) for n, t in S.items()), *((n, lambda k=k: answering(k)) for n, k in A.items() if k not in ('dark', 'read', 'sent')), ('hers', lambda: hers()), ('heard', heard), ('hers-reply', reply), ('hers-dark', lambda: Image.new('RGB', (W, H), '#04060C'))):
         if force or not os.path.exists(CACHE+n+'.png'): fn().save(CACHE+n+'.png')
 if __name__ == '__main__': main(True)

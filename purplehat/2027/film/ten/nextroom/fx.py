@@ -57,7 +57,7 @@ def burst(t, w, h):
         Cf = np.where(inner[:, None], BLUE*2.9+(ICE-BLUE)*(b[:, None] < .05), GOLD*1.15+(HOT-GOLD)*(np.exp(-b*9)*.8)[:, None])+HOT*2.2*hot
         v_ = e.C-P1; vis = (P1*v_).sum(1)/np.linalg.norm(v_, axis=1); front = np.clip(vis/.30, 0, 1); hid = np.where(vis > 0, 1., 1-body); Ft = T['w']**2*(.30+1.9*T['r2']**4)*(front*body+(1-body)*.6); Ct = GOLD+(WHITE-GOLD)*(T['r']**3)[:, None]
         k = u[:, None]; C = (Cf*(F*(1-.25*body))[:, None]*(1-k)+Ct*Ft[:, None]*k)*(hid*E_*q*q)[:, None]*(1+.9*np.sin(np.pi*u))[:, None]; s = (.72*(1-u)+.60*u)*q*np.clip(2.9/np.maximum(z, .3), .7, 1.5); lines(A, x0, y0, x, y, s, C)
-        if tau < 7: X, Y = np.meshgrid(np.arange(w, dtype=np.float32)-w/2, np.arange(h, dtype=np.float32)-h/2); A += HOT*(np.exp(-np.sqrt(X*X+Y*Y)/(60*q*(1+tau*.4)))*2.0*np.exp(-tau/1.4))[..., None]
+        if tau < 7: X, Y = np.meshgrid(np.arange(w, dtype=np.float32)-w/2, np.arange(h, dtype=np.float32)-h/2); A += HOT*(np.exp(-np.sqrt(X*X+Y*Y)/(22*q*(1+tau*.6)))*1.6*np.exp(-tau/1.2))[..., None]
     A = glow(A*1.12, .10, ((2.5, .75), (9, .25)))
     if body > 0: G, hit, cs, p, N, d = ground(e, 1.); H_ = halo(p, hit, cs); m = up(hit.astype(np.float32), w, h).clip(0, 1)[..., None]; A = A+S*(1-m*body)+up(np.float32(G+H_*smooth(ramp(t, 58, 78))), w, h)*body
     else: A = A+S
@@ -124,10 +124,10 @@ def around(t, w, h):
         for i in np.where(ab < 2.5)[0]:                                                      # the flash lights the ground
             xx, yy, zz = (v[0] for v in e.see(top[o][i:i+1]))
             if zz > .05 and -200*q < xx < w+200*q and -200*q < yy < h+200*q: beam(A, xx, yy, 20*q*min(3, .5/zz)*(size[o][i]/.03), col[o][i]*.09*np.exp(-ab[i]/1.0)*k)
-    if k > .02:                                                                              # midnight itself: a fine line on the ground, and a veil of light that stands on it
+    if k > .02:                                                                              # midnight itself: a fine line on the ground, and a low curtain of light that stands on it
         T_, _, W_ = clock7(); lo = np.arctan2(way()[0][1], way()[0][0])-np.radians(np.interp(t, T_, W_)); la = np.radians(np.linspace(-78, 84, 3400)); M = np.stack([np.cos(la)*np.cos(lo), np.cos(la)*np.sin(lo), np.sin(la)], 1); V = (M*(e.C-M)).sum(1) > -.03; n1 = fbm(np.stack([la*26, np.full_like(la, t*.10), la*0], 1).astype(np.float32), 4); x1, y1, z1 = e.see(M*1.0006); ok = V & (z1 > .06); j = np.where(ok[:-1] & ok[1:])[0]; Z = np.clip(.6/z1[j], .3, 3)
         if len(j): Ln = np.hypot(x1[j+1]-x1[j], y1[j+1]-y1[j])/q; lines(A, x1[j], y1[j], x1[j+1], y1[j+1], .8*q*Z**.6, (BLUE*1.2+ICE*.5)[None]*(E_*q*q*2.2*Z*k*Ln*.5)[:, None])
-        j = np.where(ok)[0]; H1 = .045*np.clip(.6+n1[j]*.35, .2, 1.2); B1 = np.clip(.42+n1[j]*.8, .02, 1.6)*(.7+.5*fbm(np.stack([la[j]*300, 0*j+t*.3, 0*j], 1).astype(np.float32), 2)); pr = e.see(M[j]*1.001)[:2]
+        j = np.where(ok)[0]; H1 = .030*np.clip(.6+n1[j]*.35, .2, 1.2); B1 = np.clip(.42+n1[j]*.8, 0, 1.6)*np.clip(.7+.5*fbm(np.stack([la[j]*300, 0*j+t*.3, 0*j], 1).astype(np.float32), 2), 0, 2); pr = e.see(M[j]*1.001)[:2]
         for u in range(1, 8): nx = e.see(M[j]*(1+H1*(u/7.)**1.3)[:, None])[:2]; lines(A, *pr, *nx, 1.7*q*np.clip(.6/z1[j], .4, 3), (BLUE*1.25+ICE*.10)[None]*(E_*q*q*np.clip(.6/z1[j], .3, 3)*k*.42*B1*np.exp(-u/2.4))[:, None]); pr = nx
         S_ = np.minimum(s+np.linspace(-.060, .030*smooth(ramp(t, 0, 12)), 120), .99999); kk = smooth(ramp(t, 2, 10))*(1-ramp(t, 74, 82)); Q = np.array([on(v)[0] for v in S_]); Sd = np.array([np.cross(*on(v)) for v in S_]); Q = Q*(1+.020+.006*np.sin(S_*140)[:, None])+Sd*(.012*np.sin(S_*95))[:, None]; x1, y1, z1 = e.see(Q); vis = ((Q*(e.C-Q)).sum(1) > -.10) & (z1 > .04); j = np.where(vis[:-1] & vis[1:])[0]                # our message: a blue light, close over the ground
         if len(j): f = (np.linspace(0, 1, 120)**3.2)[j]; Z = np.clip(.5/z1[j], .3, 2.5); Ln = np.hypot(x1[j+1]-x1[j], y1[j+1]-y1[j])/q; lines(A, x1[j], y1[j], x1[j+1], y1[j+1], (.55+1.2*f)*q*Z**.6, (BLUE*2.4+ICE*1.1*f[:, None])*((f*5.5*Ln*Z+.01)*q*q*E_*kk)[:, None]); i = j[-1]+1; Zh = float(np.clip(.5/z1[i], .4, 2.5)); beam(A, x1[i], y1[i], 5.*q*Zh**.6, ICE*9*kk); beam(A, x1[i], y1[i], 14*q*Zh**.6, BLUE*.9*kk)
