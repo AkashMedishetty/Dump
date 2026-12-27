@@ -6,12 +6,21 @@
   "FILM": "nextroom"
  },
  "sound": "ten/nextroom/look/sound.m4a",
+ "prepared": 1,
  "prepare": [
   [
    "ten/nextroom/laptop.py",
    "prepare"
   ]
  ],
+ "finish": [
+  [
+   "ten/nextroom/laptop.py",
+   "film"
+  ]
+ ],
+ "result": "/opt/phe/work/nextroom/film.mp4",
+ "small": "/opt/phe/work/nextroom/film-540.mp4",
  "shots": [
   {
    "shot": "n01_send",

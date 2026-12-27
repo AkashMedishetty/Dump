@@ -27,9 +27,10 @@ def active(x):
     from kit import kweight
     y = (kweight(x.astype(np.float64))**2).sum(1)/2; n = int(.4*SR); c = np.cumsum(np.r_[0., y]); w = 10*np.log10((c[n::n//2][:len(c[:-n:n//2])]-c[:-n:n//2])/n+1e-12); return np.percentile(w[w > w.max()-25], 80)
 LAG = dict(pno=.045, str=.045, ost=.055, brs=.062, cho=.075, mag=.045, tut=.060)               # the model answers a note about a twentieth of a second late
-MODEL = dict(pno=(1., 1.2, -7), str=(-8., .9, -5), ost=(-10., .8, -8), brs=(-1., .8, -5), cho=(-3., .9, -3), mag=(-8., .9, -4), tut=(-7., 1., -6))         # dB, width between two takes, share of the hall
-REAL = dict(pno=(-7., -7), str=(0., -4), ost=(-5., -6), brs=(-7., -4), mag=(-9., -5))          # the recorded players: the strings mostly from here, brass, choir and piano mostly from the model
-RIDE = dict(pno=((0, 3), (30, 3), (54, 0), (290, 0), (300, 5), (364, 4), (372, 0), (456, 0), (474, 5), (640, 5), (694, 2), (708, 5), (776, 4), (780, 0), (840, 1), (END, 2)), str=((0, 0), (298, 0), (316, -4), (344, -2), (372, 0), (470, 0), (500, -5), (640, -5), (656, 0), (700, 0), (712, -5), (768, -3), (780, 0), (END, 0)), ost=((0, -3), (84, 0), (232, 0), (250, -2), (276, 0), (END, -2)))
+# dB, width between two takes, share of the hall. tut: the whole orchestra in one room, two takes, one on the left, one on the right: it carries the sound, the single groups give it their voices. Balance found with ears.py (/opt/phe/mrt), step by step
+MODEL = dict(tut=(15., 1., -6), pno=(1., 1.2, -7), str=(-14., .9, -5), brs=(-2., .8, -5), cho=(-1., .9, -3))
+REAL = dict(pno=(-7., -7), str=(2., -4), ost=(-5., -6), brs=(-8., -4), mag=(-9., -5))          # the recorded players
+RIDE = dict(tut=((0, -4), (50, -2), (84, 0), (462, 0), (492, -9), (640, -9), (672, -2), (700, -2), (716, -9), (764, -6), (780, 0), (END, 0)), pno=((0, 3), (30, 3), (54, 0), (290, 0), (300, 5), (364, 4), (372, 0), (456, 0), (474, 5), (640, 5), (694, 2), (708, 5), (776, 4), (780, 0), (840, 1), (END, 2)), str=((0, 0), (298, 0), (316, -4), (344, -2), (372, 0), (470, 0), (500, -5), (640, -5), (656, 0), (700, 0), (712, -5), (768, -3), (780, 0), (END, 0)), ost=((0, -3), (84, 0), (232, 0), (250, -2), (276, 0), (END, -2)))
 def takes(folder, part, seeds):
     o = []
     for s in seeds:
@@ -95,20 +96,18 @@ def drop(f, hz, g, pan=0.):
 def tap(f, g, st=0., low=0.): fx(K('ui/click%d' % (1+int(R.r.integers(5))), semis=st+rnd(.8), cut=.06), f, g, .05, -10); fx(K('chipLay%d' % (1+int(R.r.integers(3))), semis=st+3+rnd(.8), cut=.04, hp=400), f, g-5, .05, -11); low and fx(V('Cajon/Cajon_hit3_mp_rr1', semis=7, cut=.05), f, g-10, 0, -12)
 def press(f, g): fx(K('ui/switch7', cut=.08), f, g, 0, -10); fx(K('metalClick', semis=7, cut=.06), f, g-10, .1, -10); swoosh(f+7, 9, .22, g-8, .1, .12)
 def noises():
-    [tap(f, -4, -1, 1) for f, c in STROKES]; far(24, -14, -.5); far(28, -18, -.3); press(30, -4)
-    [flap(33.5+20*u**1.15, -19+9*u, -4+9*u, .7*(-1)**i*(1-u), .20-.09*u) for i, u in enumerate(np.linspace(0, 1, 15))]; swoosh(53.4, 0, .8, -9, 0, .3); bed(33, 58, 60, 500, -15, ((0, 0), (.8, 1), (1, 0)))
-    riffle([(56+28*x**.8, rnd(.9), 60+200*float(R.r.random())) for x in R.r.random(160)], -27, 7., 90., 'fx', -12); swoosh(73, -5, .35, -14, 0, .5); [by(100+2.55*i-1, -24, 3+i % 6, .75*(-1)**i) for i in range(25)]; bed(84, 168, 200, 2600, -27, ((0, .3), (.8, 1), (1, .4)))
-    for i in range(1, 5): whoosh(168+12*i-1, .18, -15, 3+i, .3*(-1)**i, tail=.08)
-    [fx(tone('glock', midi('D7'), .10, .5, .1), 182+4.5*j, -26, .3, -8) for j in range(2)]; [fx(P('Triangle6-HitFM_v2_rr1_Sum', semis=2+3*j, cut=.10), 194+1.7*j, -21, .3*(-1)**j, -9) for j in range(4)]; [fx(K('metalLatch', semis=-9, cut=.10), 218+q, -17, .3*(-1)**j, -9) for j, q in enumerate((0, 2.2, 6, 8.2))]
-    bed(227, 247, 300, 7000, -13, ((0, .3), (.08, 1), (.35, .35), (1, 0))); bed(228, 280, 40, 200, -15, ((0, 0), (.15, 1), (.7, .8), (1, 0))); [drop(228+40*float(u), 300+700*float(R.r.random()), -24+8*float(R.r.random()), rnd(.7)) for u in R.r.random(46)**1.6]
-    swoosh(289.6, 6, .55, -10, 0, .05); bed(270, 291, 900, 6000, -21, ((0, 0), (.95, 1), (1, 0))); fx(P('BDrumNewhit_v7_rr1_Sum', semis=-9, cut=2.4, fade=1.8), 290, 0, 0, -4); bed(290, 340, 60, 900, -14, ((0, 1), (.15, .4), (1, 0))); crackle(291, 60, 460, -20, 2.0, -3.)
-    [far(f, -13, rnd(.7)) for f in (384, 390, 396, 408, 414, 420, 432, 438, 442)]; [crackle(f, 16, 60, -24) for f in (384, 396, 408, 420, 432)]; [whoosh(f, .3, -15, 3, p, tail=.2) for f, p in ((378, -.4), (402, .4), (428, -.4))]
-    bed(462, 712, 700, 6500, -33, ((0, 0), (.10, .5), (.2, 1), (.9, 1), (1, .25)), .07); bed(700, 776, 300, 1500, -39, ((0, .6), (1, .8)), .07); bed(766, 912, 700, 6500, -33, ((0, .2), (.08, 1), (.85, 1), (1, 0)), .07); fx(K('cloth2', semis=-8, cut=.3, fade=.2, lp=1500), 475, -15)
-    for f0 in (PING, PING+10): [(fx(K('chipsStack2', semis=-12+(i % 2), cut=.03, fade=.02, lp=2600), f0+.45*i, -15, .1), fx(V('Guiro/Guiro_Fast_rr1_Mid', semis=-14, off=.05*(i % 4), cut=.03, fade=.02, lp=900), f0+.45*i, -13, .1)) for i in range(15)]
-    [tap(f, -9, -5, 1) for f, c in HERS]; press(SENT, -8); fx(K('metalPot3', semis=2, cut=.25, fade=.15), 562, -27, -.5, -6)
-    bed(652, 700, 250, 3000, -24, ((0, 0), (.7, 1), (1, 0))); [fx(K('ui/switch%d' % (4+i % 4), semis=6-.45*i, cut=.05), f, -15, 0, -9) for i, f in enumerate(np.arange(681, 694, 1.))]
-    for i, f in enumerate(range(708, 768, 12)): fx(K('footstep0%d' % (i % 5), semis=-2, cut=.2), f, -10, .12*(-1)**i, -9); fx(K('cloth%d' % (1+i % 4), semis=3, cut=.12, fade=.06), f+3, -21, .12*(-1)**i, -10)
-    far(720, -27, -.6); far(748, -27, -.6); fx(K('metalLatch', semis=-3, cut=.25), 770, -8, 0, -7); fx(K('doorOpen_1', semis=-2, cut=.9, fade=.4), 772, -9, 0, -7); fx(K('creak2', semis=2, cut=.7, fade=.3), 776, -18, .1, -7); [fx(K('ui/click3', semis=-6, cut=.05), f, -16, p, -10) for f, p in ((840, .2), (852, -.2))]; press(888, -7)
+    """Only what the pictures cannot do without, and softly: a keyboard, a breath that draws the room in, wind, the sea, the rocket, a telephone that hums on stone, steps, a door."""
+    [tap(f, -7, -1, 1) for f, c in STROKES]; far(24, -19, -.5); press(30, -7)
+    bed(32, 56, 90, 900, -16, ((0, 0), (.85, 1), (1, 0))); swoosh(53.4, 0, .8, -13, 0, .3); [flap(35+18*u**1.15, -22+7*u, -4+7*u, .6*(-1)**i*(1-u), .20-.09*u) for i, u in enumerate(np.linspace(0, 1, 6))]
+    swoosh(74, -5, .5, -17, 0, .5); bed(84, 170, 200, 2200, -32, ((0, .2), (.8, 1), (1, 0))); [by(f, -28, 3+i, .7*(-1)**i) for i, f in enumerate((108, 122, 135, 148, 159))]
+    for i in range(1, 5): whoosh(168+12*i-1, .20, -19, 3+i, .3*(-1)**i, tail=.10)
+    bed(227, 250, 300, 6000, -17, ((0, .2), (.08, 1), (.35, .35), (1, 0))); bed(228, 280, 40, 180, -19, ((0, 0), (.15, 1), (.7, .8), (1, 0))); [drop(228+40*float(u), 300+600*float(R.r.random()), -28+6*float(R.r.random()), rnd(.7)) for u in R.r.random(16)**1.5]
+    swoosh(289.6, 6, .55, -13, 0, .05); bed(262, 291, 900, 6000, -25, ((0, 0), (.95, 1), (1, 0))); crackle(292, 58, 260, -25, 1.7, -4.); [far(f, -18, rnd(.6)) for f in (390, 402, 414, 426, 438)]
+    bed(462, 712, 900, 6500, -38, ((0, 0), (.10, .5), (.2, 1), (.9, 1), (1, .2)), .07); bed(766, 912, 900, 6500, -38, ((0, .2), (.08, 1), (.85, 1), (1, 0)), .07)
+    for f0 in (PING, PING+10): [(fx(K('chipsStack2', semis=-12+(i % 2), cut=.03, fade=.02, lp=2600), f0+.45*i, -18, .1), fx(V('Guiro/Guiro_Fast_rr1_Mid', semis=-14, off=.05*(i % 4), cut=.03, fade=.02, lp=900), f0+.45*i, -15, .1)) for i in range(15)]
+    [tap(f, -11, -5, 1) for f, c in HERS]; press(SENT, -10); bed(652, 700, 250, 2600, -29, ((0, 0), (.7, 1), (1, 0)))
+    for i, f in enumerate(range(708, 768, 12)): fx(K('footstep0%d' % (i % 5), semis=-2, cut=.2), f, -11, .12*(-1)**i, -9)
+    fx(K('metalLatch', semis=-3, cut=.25), 770, -10, 0, -7); fx(K('doorOpen_1', semis=-2, cut=.9, fade=.4), 772, -12, 0, -7); fx(K('creak2', semis=2, cut=.7, fade=.3), 776, -21, .1, -7); [fx(K('ui/click3', semis=-6, cut=.05), f, -14, p, -10) for f, p in ((840, .25), (846, -.25))]; press(888, -8)
 # ---------------------------------------------------------------- the desk
 SEA = ((0, 16000), (225.5, 16000), (229, 900), (246, 1100), (264, 3200), (280, 16000), (END+99, 16000))
 def curve(P, n): t = np.arange(n)/SR*24; return db(np.interp(t, [q[0] for q in P], [q[1] for q in P])).astype(np.float32)[:, None]
@@ -124,12 +123,12 @@ def layers(folder, seeds=('1', '2')):
         y = ride(part, y)*db(g); L['n_'+part] = y+room(y*db(send))
     for part, (g, send) in REAL.items():
         p = WORK+'players/%s.wav' % part; os.path.exists(p) or play_one(part); y = np.zeros((n, 2), np.float32); q = sf.read(p, dtype='float32', always_2d=True)[0][:n]; y[:len(q)] = q; y = ride(part, y*db(-20-active(y))); y = y*db(g); L['p_'+part] = y+room(y*db(send))
-    G_ = dict(drum=-1, air=-4, fx=0)
+    G_ = dict(drum=-1, air=-4, fx=-9)
     for name, fn in (('metal', drums), ('film', noises)): R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); fn(); L[name] = sum([M.t[k]*db(G_.get(k, 0)) for k in M.t if k[:4] != 'hall'], np.zeros((n, 2), np.float32))+M.halls(rt=2.9, bright=.55, pre=.028)*db(-3.5)
     os.makedirs(WORK+'layers', exist_ok=True); [sf.write(WORK+'layers/%s.wav' % k, v[:N], SR, subtype='FLOAT') for k, v in L.items()]; print({k: round(float(20*np.log10(np.abs(v).max()+1e-9)), 1) for k, v in L.items()}, flush=True)
 def finish(out, G, loud=-14.):
     """All layers together, the peaks rounded instead of squeezed."""
-    import pyloudnorm as pl; y = sum(sf.read(p, dtype='float32')[0]*db(G.get(os.path.basename(p)[:-4], 0.)) for p in sorted(glob.glob(WORK+'layers/*.wav')) if G.get(os.path.basename(p)[:-4], 0.) > -60); y = shelf(y, 130, G.get('low', -1.5), False); y = shelf(y, 2600, G.get('high', 2.)); y = shelf(y, 7500, G.get('air', 3.)); f = int(1.1*SR); y[-f:] *= (np.linspace(1, 0, f)**1.4)[:, None]; m = pl.Meter(SR); y = filt(y, 'high', 28, 2); g = 0.
+    import pyloudnorm as pl; y = sum(sf.read(p, dtype='float32')[0]*db(G.get(os.path.basename(p)[:-4], 0.)) for p in sorted(glob.glob(WORK+'layers/*.wav')) if G.get(os.path.basename(p)[:-4], 0.) > -60); y = shelf(y, 130, G.get('low', -1.5), False); y = shelf(y, 2600, G.get('high', 1.)); y = shelf(y, 7500, G.get('air', 1.)); f = int(1.1*SR); y[-f:] *= (np.linspace(1, 0, f)**1.4)[:, None]; m = pl.Meter(SR); y = filt(y, 'high', 28, 2); g = 0.
     for _ in range(6): z = db(-1.6)*np.tanh(y*db(g)/db(-1.6)); g += float(np.clip(loud-m.integrated_loudness(z.astype(np.float64)), -9, 9))
     pk = 20*np.log10(np.abs(sg.resample_poly(z, 4, 1, axis=0)).max()+1e-9); print('finish %.1f LUFS, true peak %.2f dB, rounded %.2f %% of the time' % (m.integrated_loudness(z.astype(np.float64)), pk, 100*np.mean(np.abs(y*db(g)).max(1) > db(-1.6)*.8))); sf.write(out, z.astype(np.float32), SR, subtype='PCM_24'); return z
 if __name__ == '__main__':

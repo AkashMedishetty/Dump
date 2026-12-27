@@ -22,9 +22,10 @@ First you are amazed, then you laugh, then you have a lump in your throat. Nobod
 | `n10_reply` | 576-648 | "typing..." for far too long. | "I can hear you typing." |
 | `n11_rise` | 648-708 | The lens goes straight up, through where the ceiling would be, and turns by a quarter. A wall, cut open, bricks. Behind it your bed, thrown open, your phone in the light of the moon. A line runs from phone to phone, and a number rattles down on it: 40,075 km ... 58 km ... 314 m ... 5 m. | "She's in the next room." |
 | `n12_walk` | 708-768 | At eye height through the dark room to the door with the light under it. One step a beat. The only countdown that matters. | 5 m, 4 m, 3 m, 2 m, 1 m |
-| `n13_door` | 768-912 | The door opens, hard warm light falls into the room: the lamp, the flame, a plate that waits. | "Happy new year, Ma." (as if said). End: "Happy 2027. Say it in person.", mark, "PurpleHat Events", "Send this to someone in the next room." and under it the blue Send button of the first picture, pressed once |
+| `n13_door` | 768-816 | The door opens and we walk in: one lamp, blue cupboards, the red gas cylinder, 31 December on the wall, the flame, the roti, two glasses of tea. | "Happy new year, Ma." (as if said) |
+| `n14_two` | 816-912 | Straight down on the counter once more. Two telephones side by side; the counter says 0 km. Your screen goes dark, then hers. The lens glides on over the black stone, and the words glide with it. | "Happy 2027. Say it in person.", mark, "PurpleHat Events", "Send this to someone in the next room." and under it the blue Send button of the first picture, pressed once |
 
-**The counter** at the top left is a character of its own: 0 km while you type, then it runs: 3 (chips), 4,200 (tunnel), 9,000 (five places), 14,000 (sea), 18,000 (burst) and exactly **40,075 km**, once around the earth, at frame 456. It stands still until the lens rises, then it falls to **5 m**. Then 4, 3, 2, 1 and at the door 0 m.
+**The counter** at the top left is a character of its own: 0 km while you type, then it runs: 3 (chips), 4,200 (tunnel), 9,000 (five places), 14,000 (sea), 18,000 (burst) and exactly **40,075 km**, once around the earth, at frame 456. It stands still until the lens rises, then it falls to **5 m**. Then 4, 3, 2, 1. When the two telephones lie side by side it is back at **0 km**, where it began.
 
 ## How one place becomes the next
 
@@ -47,7 +48,9 @@ Real materials, nothing cute, nothing glossy for its own sake.
 
 ## Sound
 
-Bar 1: only keys, seven of them, loud, in a silent room. Send. Then everything rises without a pause: breath in, clock, relays, drums that get closer; voices are not used. Under water everything is dull. At the burst: nothing, for one bar. Then the drums come back as the wave of midnight. At the roti the music turns into the hiss of the flame; it was the flame all the time. From the ping to the door there is no music at all: flame, a spoon, slippers. At the door one warm chord.
+One piece for orchestra from the first to the last second, in D, one theme of five notes ("Hap-py new year, Ma": A D F# E A). It begins as a slow piano under the clicks of the keyboard, strings join, then horns, choir and large drums, in one long arc up to the burst (frame 290) and once more to the end of the journey (456). In Ma's kitchen the piano is alone again. The last note of the theme is kept back: it comes home to D only when the door opens (780). Nothing stops hard; a quiet place is played quietly. Under water the same music is dull. No synthesisers. The noises (keys, wind, the sea, rockets, the telephone humming on stone, steps, the door) stay under the music, and only those the picture needs.
+
+`score.py` holds the notes, an open music model (Magenta RealTime 2, CC BY 4.0) and recorded players (CC0) play them, `desk.py` mixes.
 
 ## True
 
@@ -58,4 +61,5 @@ The towns are all 170,055 places with more than 1,000 people (GeoNames, CC BY 4.
 - `towns.py` made `towns.npz` and `land.png` (once, they lie here). `lights.py` draws points of light with numba; `fx.py` uses it for the shots 06 to 08, so they are as sharp in 4K as in 1080, and draws what lies over the rendered pictures: the button, the flame, the line of five metres.
 - `flat.py` is the flat, one set for the shots 01 and 08 to 13. `moves.py` says where the lens is; Blender and `fx.py` both read it.
 - `swallow.py` is the room as one cloth. `ui.py` paints the telephones, `prepare.py` the roti, the tiles and the blankets (into `/opt/phe/cache/nextroom`, by `python ten/nextroom/prepare.py`).
-- Pictures: `FILM=nextroom THREADS=1 python ten/run.py <shot> <from> <to> <percent> <samples> <folder> 1 <k>/<n>`; then `fx.picture()` and the words are laid over them by `ten/caps.py`.
+- On a computer with a graphics card: `python ten/nextroom/laptop.py prepare`, `... shot <name> ...`, `... film` (list of all shots: `laptop.json`; everything with letters is painted already, `painted/`).
+- By hand: `FILM=nextroom THREADS=1 python ten/run.py <shot> <from> <to> <percent> <samples> <folder> 1 <k>/<n>`; then `fx.picture()` and the words are laid over them by `ten/caps.py`.
