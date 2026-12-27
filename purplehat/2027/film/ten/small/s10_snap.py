@@ -16,7 +16,9 @@ class Dust:
     """What a thing becomes: every grain knows when it lets go, where from, and what the wind will do with it."""
     def __init__(s): s.L = []
     def add(s, ob, front, n, seed, tint=None, size=1.):
-        X, N, c, _ = grains(ob, ob.matrix_world, n, seed); c = c if tint is None else np.broadcast_to(np.float32(lin(tint)), c.shape).copy(); g = np.random.default_rng(seed+50); s.L.append((X, N, c, front(X)+g.normal(0, .012, n), g.uniform(.5, 1.4, n), curl(X, .016, 21), curl(X+[40, 0, 25], .05, 22), g.normal(0, 1, (n, 3)), size*(.10+.42*g.random(n)**3), g.random(n)))
+        import hashlib; key = CACHE+'grains-%s.npz' % hashlib.md5(repr((ob.name, [round(x, 3) for r in ob.matrix_world for x in r], len(ob.data.vertices), n, seed, tint, size)).encode()).hexdigest()[:14]
+        if not os.path.exists(key): X, N, c, _ = grains(ob, ob.matrix_world, n, seed); c = c if tint is None else np.broadcast_to(np.float32(lin(tint)), c.shape).copy(); g = np.random.default_rng(seed+50); np.savez(key, *[np.float32(q) for q in (X, N, c, front(X)+g.normal(0, .012, n), g.uniform(.5, 1.4, n), curl(X, .016, 21), curl(X+[40, 0, 25], .05, 22), g.normal(0, 1, (n, 3)), size*(.10+.42*g.random(n)**3), g.random(n))])
+        z = np.load(key); s.L.append([z['arr_%d' % i] for i in range(10)])
     def pack(s): s.X, s.N, s.C, s.F, s.S, s.W, s.V, s.J, s.R, s.U = (np.concatenate([q[i] for q in s.L]) for i in range(10)); s.o = cloud('dust', s.X, s.R*0, s.C*.9+.04, np.zeros(len(s.X))); return s
     def lay(s, T, wind, span):
         a = np.maximum(T-s.F, 0)*span; on = (T > s.F-.004) & (s.U < 1.15-.10*a); P = s.X+s.N*(1.6*np.minimum(a, 1.))[:, None]+wind[None]*((a**1.7)*s.S)[:, None]+s.W*(95*a**1.35)[:, None]+s.V*(34*a**1.1)[:, None]+s.J*(.7+2.2*a)[:, None]*np.minimum(a*3, 1)[:, None]; s.o.data.attributes['position'].data.foreach_set('vector', np.float32(P).ravel()); s.o.data.attributes['radius'].data.foreach_set('value', np.float32(s.R*on*np.clip(1.1-.12*a, .3, 1))); s.o.data.attributes['own'].data.foreach_set('value', np.float32(3.2*np.exp(-a*7)*on)); s.o.data.update_tag()
@@ -29,22 +31,22 @@ def put(root, az, dist, z=0.): a = math.radians(az); root.location = (dist*math.
 def build(F):
     FR = list(F); g = np.random.default_rng(9); cam = begin(26); cam.data.clip_end = 9000; HD = 'goegap'; lv = level(HD); _, _, w0 = sun_in(HD, '4k', 0.); az = 128.; el = 25.; hdri(HD, '4k', w0[1]-az, .26/lv); bg = bpy.context.scene.world.node_tree.nodes['Background']; k0 = bg.inputs[1].default_value; sl = sun('key', -Vector((math.cos(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(el)))), 6., '#FFF1DE', .5)
     for f in FR: d = 1-.62*smooth(ramp(T_(f), 26, 60)); bg.inputs[1].default_value = k0*d; bg.inputs[1].keyframe_insert('default_value', frame=f); sl.data.energy = 6.*(1-.35*smooth(ramp(T_(f), 34, 60))); sl.data.keyframe_insert('energy', frame=f)
-    salt = salt(); np_mesh('plain', [[-4000, -4000, 0], [4000, -4000, 0], [4000, 4000, 0], [-4000, 4000, 0]], [[0, 1, 2, 3]], salt, uv=[[-4000, -4000], [4000, -4000], [4000, 4000], [-4000, 4000]]); group(); D = Dust(); J = []; E = lambda q: Matrix.Rotation(math.radians(q), 4, 'Z')
+    white = salt(); np_mesh('plain', [[-4000, -4000, 0], [4000, -4000, 0], [4000, 4000, 0], [-4000, 4000, 0]], [[0, 1, 2, 3]], white, uv=[[-4000, -4000], [4000, -4000], [4000, 4000], [-4000, 4000]]); group(); D = Dust(); J = []; E = lambda q: Matrix.Rotation(math.radians(q), 4, 'Z')
     def mon(objs, M, az, n, seed, tint=None, size=1., when=0.):
         """A monument: put it there, let it go from one side to the other between its own two moments."""
-        bpy.context.view_layer.update()
+        bake_all(); bpy.context.view_layer.update()
         for o in objs: o.matrix_world = M @ o.matrix_world
         bpy.context.view_layer.update(); W = np.concatenate([world_of(o) for o in objs]); d = np.array([-math.sin(math.radians(az)), math.cos(math.radians(az)), -.55]); d /= np.linalg.norm(d); lo, hi = (W@d).min(), (W@d).max(); fr = lambda P: when+.62*((np.asarray(P, float)@d-lo)/(hi-lo))+.16*(vnoise(np.asarray(P, float), .055, 3+seed)-.5)*2+.05*(vnoise(np.asarray(P, float), .22, 5+seed)-.5)*2; tot = sum(len(o.data.polygons) for o in objs)
         for i, o in enumerate(objs): D.add(o, fr, int(n*max(.12, len(o.data.polygons)/tot)), seed*10+i, tint if not isinstance(tint, dict) else tint.get(o.name.split('.')[0]), size); J.append(fading(o, fr))
     at = lambda az, dist, z, turn, s, tilt=(0, 0): Matrix.Translation((dist*math.cos(math.radians(az)), dist*math.sin(math.radians(az)), z)) @ E(turn) @ Matrix.Rotation(math.radians(tilt[0]), 4, 'X') @ Matrix.Rotation(math.radians(tilt[1]), 4, 'Y') @ Matrix.Scale(s, 4)
-    b = leather_ball(n=120); mon([b], at(36, 185, 27, 0, 260, (20, 30)), 36, 120000, 1, '#C9CDD2', 1., .02)
-    k = list(model('rubber_duck_toy').values())[0]; k.modifiers.clear(); wet(k.data.materials[0], .5, .2); mon([k], at(86, 250, -8, 86-90+8, 1000, (3, 0)), 86, 230000, 2, '#F0A010', 1.2, .10); S = [o for o in model('dutch_ship_large_01').values()]; V = world_of(k); top = V[V[:, 2].argmax()]; mon(S, Matrix.Translation(Vector(top)+Vector((0, 0, -7))) @ E(86+30) @ Matrix.Scale(3.4, 4), 86, 110000, 3, None, .8, .04)
-    w = [o for o in model('vintage_pocket_watch').values()]; mon(w, at(136, 190, 26, 136-90+22, 900, (-14, 9)), 136, 170000, 4, '#A98A52', 1., .16)
-    c = [list(model('Rockingchair_01').values())[0]]; mon(c, at(188, 175, -6, 188+90+28, 62, (0, 0)), 188, 130000, 5, '#5A3420', 1., .26); p, _ = __import__('ten.small.s09_panic', fromlist=['handy']).handy(); bpy.context.view_layer.update(); q = list(p.children)
+    b = leather_ball(n=120); mon([b], at(36, 185, 27, 0, 260, (20, 30)), 36, 70000, 1, '#C9CDD2', 1., .02)
+    k = list(model('rubber_duck_toy').values())[0]; k.modifiers.clear(); wet(k.data.materials[0], .5, .2); mon([k], at(86, 250, -8, 86-90+8, 1000, (3, 0)), 86, 170000, 2, '#F0A010', 1.2, .10); S = [o for o in model('dutch_ship_large_01').values()]; V = world_of(k); top = V[V[:, 2].argmax()]; mon(S, Matrix.Translation(Vector(top)+Vector((0, 0, -7))) @ E(86+30) @ Matrix.Scale(3.4, 4), 86, 70000, 3, None, .8, .04)
+    w = [o for o in model('vintage_pocket_watch').values()]; mon(w, at(136, 190, 26, 136-90+22, 900, (-14, 9)), 136, 100000, 4, '#A98A52', 1., .16)
+    c = [list(model('Rockingchair_01').values())[0]]; mon(c, at(188, 175, -6, 188+90+28, 62, (0, 0)), 188, 80000, 5, '#5A3420', 1., .26); p, _ = __import__('ten.small.s09_panic', fromlist=['handy']).handy(); bpy.context.view_layer.update(); q = list(p.children)
     for o in q: m_ = o.matrix_world.copy(); o.parent = None; o.matrix_world = m_
     for o in q:                                                                              # few big faces: the front needs points to travel along
         s_ = o.modifiers.new('t', 'TRIANGULATE'); r_ = o.modifiers.new('r', 'SUBSURF'); r_.subdivision_type = 'SIMPLE'; r_.levels = 5; dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data = me
-    mon(q, at(236, 170, 46, 236+90-12, 640, (82, 0)), 236, 120000, 6, '#1A1D24', 1., .34); D.pack(); print(len(D.X), 'grains', flush=True)
+    mon(q, at(236, 170, 46, 236+90-12, 640, (82, 0)), 236, 80000, 6, '#1A1D24', 1., .34); D.pack(); print(len(D.X), 'grains', flush=True)
     P = paper(26, ((-6, 6), (-6, 6), (.6, 5.2)), 5); V0 = [(Vector(q.location), g.normal(0, 1, 3), g.uniform(-.09, .09, 3)) for q in P]
     for q, (l, v, r_) in zip(P, V0):
         if math.hypot(l.x, l.y) < 1.9: l.x, l.y = l.x*3.2/max(.5, math.hypot(l.x, l.y)), l.y*3.2/max(.5, math.hypot(l.x, l.y))

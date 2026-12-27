@@ -23,7 +23,7 @@ def build(F):
     for i in range(n): p = link(bpy.data.objects.new('p%03d' % i, ST[int(kind[i]), 0])); u = link(bpy.data.objects.new('u%03d' % i, um[i % 3])); Ob.append((p, u))
     B = []
     for s in ('P', 'h', 'E'): q = next(x for x in LOGO['dots'] if x['id'] == s); x, y = (q['x']-CX)*U, -(q['y']-CY)*U+LIFT; p = link(bpy.data.objects.new('pb', ST[len(B), 0])); u = link(bpy.data.objects.new('ub'+s, blue)); p.location = (x-.12, y+.2, 0); u.location = (x, y, 1.30); B.append((u, x, y))
-    ink = principled('ink', '#0A1036', rough=.8); bl = principled('inkb', '#0A3BD6', rough=.8)
+    ink = principled('ink', '#02030C', rough=1., spec=0.); bl = principled('inkb', '#0528B4', rough=1., spec=0.)
     for tx, sz, y, face, mt in (('Get together.', 6.3, 19.6, 'AnekLatin-ExpandedExtraBold', ink), ('PurpleHat Events', 3.0, -5.4, 'AnekLatin-ExpandedSemiBold', ink), ('We compose experiences.', 2.35, -9.0, 'AnekLatin-ExpandedMedium', bl)): text(tx, sz, mt, (0, y, .008), (0, 0, 0), face)
     def at(i, t): k = min(max(t/t1[i], -.2), 1.); e = 1-(1-k)**1.9 if k >= 0 else k*1.9; q = P[i]+d[i]*far[i]*(1-e); return q, k
     def each(f):
@@ -33,4 +33,4 @@ def build(F):
         for (u, x, y), t0 in zip(B, NOTES): k = ramp(t, t0-1, t0+3.4); s = .10+.90*(1-math.exp(-5.2*k)*math.cos(7.5*k)) if k > 0 else .10; u.scale = (s, s, 1.6-.6*min(1, s)); u.location = (x, y, 1.30-.62*(1-min(1, s))); u.rotation_euler = (0, 0, .4+.5*k)
     def fn(f):
         t = T_(f); u = float(spline(t, [(-3, -.02), (6, .06), (30, .74), (46, .98), (60, 1.005), (86, 1.03)])); h = 15.*(88./15.)**u; return dict(loc=(mix(-8, .5, min(1, u*1.1)), mix(LIFT+1.5, 0, min(1, u*1.1)), h), at=(mix(-8, .5, min(1, u*1.1)), mix(LIFT+1.5, 0, min(1, u*1.1))+.001, 0), lens=mix(26, 35, u), roll=mix(-34, 0, smooth(min(1, u*1.02))), fstop=22., focus=(0, 0, 1))
-    Cam(cam, fn, FR); return each, lambda f: dict(HARD, ev=.02)
+    Cam(cam, fn, FR); return each, lambda f: dict(HARD, ev=-.10, lilac=1.)
