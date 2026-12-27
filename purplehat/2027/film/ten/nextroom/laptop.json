@@ -24,7 +24,7 @@
  "shots": [
   {
    "shot": "n01_send",
-   "take": 1,
+   "take": 2,
    "frames": [
     0,
     54
@@ -37,14 +37,14 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n01_send-1"
+    "/opt/phe/work/nextroom/n01_send-2"
    ],
-   "out": "/opt/phe/work/nextroom/n01_send-1",
+   "out": "/opt/phe/work/nextroom/n01_send-2",
    "mask": null
   },
   {
    "shot": "n02_pixels",
-   "take": 1,
+   "take": 2,
    "frames": [
     54,
     84
@@ -57,14 +57,14 @@
     "{b}",
     "100",
     "32",
-    "/opt/phe/work/nextroom/n02_pixels-1"
+    "/opt/phe/work/nextroom/n02_pixels-2"
    ],
-   "out": "/opt/phe/work/nextroom/n02_pixels-1",
+   "out": "/opt/phe/work/nextroom/n02_pixels-2",
    "mask": null
   },
   {
    "shot": "n03_line",
-   "take": 1,
+   "take": 2,
    "frames": [
     84,
     168
@@ -77,14 +77,14 @@
     "{b}",
     "100",
     "32",
-    "/opt/phe/work/nextroom/n03_line-1"
+    "/opt/phe/work/nextroom/n03_line-2"
    ],
-   "out": "/opt/phe/work/nextroom/n03_line-1",
+   "out": "/opt/phe/work/nextroom/n03_line-2",
    "mask": null
   },
   {
    "shot": "n04_midnights",
-   "take": 1,
+   "take": 2,
    "frames": [
     168,
     228
@@ -97,14 +97,14 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n04_midnights-1"
+    "/opt/phe/work/nextroom/n04_midnights-2"
    ],
-   "out": "/opt/phe/work/nextroom/n04_midnights-1",
+   "out": "/opt/phe/work/nextroom/n04_midnights-2",
    "mask": null
   },
   {
    "shot": "n05_deep",
-   "take": 1,
+   "take": 2,
    "frames": [
     228,
     276
@@ -117,14 +117,14 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n05_deep-1"
+    "/opt/phe/work/nextroom/n05_deep-2"
    ],
-   "out": "/opt/phe/work/nextroom/n05_deep-1",
+   "out": "/opt/phe/work/nextroom/n05_deep-2",
    "mask": null
   },
   {
    "shot": "n06_burst",
-   "take": 1,
+   "take": 2,
    "frames": [
     276,
     372
@@ -137,14 +137,14 @@
     "{b}",
     "100",
     "1",
-    "/opt/phe/work/nextroom/n06_burst-1"
+    "/opt/phe/work/nextroom/n06_burst-2"
    ],
-   "out": "/opt/phe/work/nextroom/n06_burst-1",
+   "out": "/opt/phe/work/nextroom/n06_burst-2",
    "mask": null
   },
   {
    "shot": "n07_around",
-   "take": 1,
+   "take": 2,
    "frames": [
     372,
     456
@@ -157,14 +157,14 @@
     "{b}",
     "100",
     "1",
-    "/opt/phe/work/nextroom/n07_around-1"
+    "/opt/phe/work/nextroom/n07_around-2"
    ],
-   "out": "/opt/phe/work/nextroom/n07_around-1",
+   "out": "/opt/phe/work/nextroom/n07_around-2",
    "mask": null
   },
   {
    "shot": "n08_roti",
-   "take": 1,
+   "take": 2,
    "frames": [
     456,
     528
@@ -177,14 +177,14 @@
     "{b}",
     "100",
     "32",
-    "/opt/phe/work/nextroom/n08_roti-1"
+    "/opt/phe/work/nextroom/n08_roti-2"
    ],
-   "out": "/opt/phe/work/nextroom/n08_roti-1",
+   "out": "/opt/phe/work/nextroom/n08_roti-2",
    "mask": null
   },
   {
    "shot": "n09_ping",
-   "take": 1,
+   "take": 2,
    "frames": [
     528,
     576
@@ -197,14 +197,14 @@
     "{b}",
     "100",
     "28",
-    "/opt/phe/work/nextroom/n09_ping-1"
+    "/opt/phe/work/nextroom/n09_ping-2"
    ],
-   "out": "/opt/phe/work/nextroom/n09_ping-1",
+   "out": "/opt/phe/work/nextroom/n09_ping-2",
    "mask": null
   },
   {
    "shot": "n10_reply",
-   "take": 1,
+   "take": 2,
    "frames": [
     576,
     648
@@ -217,14 +217,14 @@
     "{b}",
     "100",
     "24",
-    "/opt/phe/work/nextroom/n10_reply-1"
+    "/opt/phe/work/nextroom/n10_reply-2"
    ],
-   "out": "/opt/phe/work/nextroom/n10_reply-1",
+   "out": "/opt/phe/work/nextroom/n10_reply-2",
    "mask": null
   },
   {
    "shot": "n11_rise",
-   "take": 1,
+   "take": 2,
    "frames": [
     648,
     708
@@ -237,14 +237,14 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n11_rise-1"
+    "/opt/phe/work/nextroom/n11_rise-2"
    ],
-   "out": "/opt/phe/work/nextroom/n11_rise-1",
+   "out": "/opt/phe/work/nextroom/n11_rise-2",
    "mask": null
   },
   {
    "shot": "n12_walk",
-   "take": 1,
+   "take": 2,
    "frames": [
     708,
     768
@@ -257,14 +257,14 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n12_walk-1"
+    "/opt/phe/work/nextroom/n12_walk-2"
    ],
-   "out": "/opt/phe/work/nextroom/n12_walk-1",
+   "out": "/opt/phe/work/nextroom/n12_walk-2",
    "mask": null
   },
   {
    "shot": "n13_door",
-   "take": 1,
+   "take": 2,
    "frames": [
     768,
     816
@@ -277,14 +277,14 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n13_door-1"
+    "/opt/phe/work/nextroom/n13_door-2"
    ],
-   "out": "/opt/phe/work/nextroom/n13_door-1",
+   "out": "/opt/phe/work/nextroom/n13_door-2",
    "mask": null
   },
   {
    "shot": "n14_two",
-   "take": 1,
+   "take": 2,
    "frames": [
     816,
     912
@@ -297,9 +297,9 @@
     "{b}",
     "100",
     "32",
-    "/opt/phe/work/nextroom/n14_two-1"
+    "/opt/phe/work/nextroom/n14_two-2"
    ],
-   "out": "/opt/phe/work/nextroom/n14_two-1",
+   "out": "/opt/phe/work/nextroom/n14_two-2",
    "mask": null
   }
  ]
