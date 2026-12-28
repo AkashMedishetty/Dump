@@ -2,7 +2,7 @@
  "size": 100,
  "samples": 22,
  "stop": false,
- "film": 1,
+ "film": 2,
  "shots": {
   "s01_wing": 2,
   "s02_storm": 2,

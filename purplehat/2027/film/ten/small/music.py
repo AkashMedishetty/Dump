@@ -59,7 +59,7 @@ def drums():
 TIMN = dict(D='D3', F='F3', G='G3', A='A2', Bb='Bb2', C='C3')
 def timpa(f, n, g=-4.): put('drum', (pitched(VP+'Timpani/Timpani2_Hit_v4_rr1_Sum.wav', 180.5, TIMN[n], cut=1.0, fade=.6), f, -4+g, -.15, -6))
 # ---------------------------------------------------------------- the desk
-DYN = ((0, -9), (60, -8), (100, -5), (118, -3), (120, 0), (178, 0), (181, -8), (205, -8), (208, 1), (228, 0), (234, -5), (290, -4), (300, -3), (358, 0), (360, 0), (456, .5), (491, 1.5), (563, 1.5), (566, -6), (598, -7), (658, -8), (662, -11), (706, -12), (709, -9), (739, -5), (741, 1), (752, -3), (767, -2), (769, -9), (800, -4), (827, 1), (828, 2), (911, 2.5), (914, 0), (924, -7), (936, -9), (971, 0), (972, 2.5), (1079, 2), (1080, 3), (END, 0))
+DYN = ((0, -6.5), (60, -5.5), (100, -3.5), (118, -2), (120, 0), (178, 0), (181, -6), (205, -6), (208, 1), (228, 0), (234, -4), (290, -3), (300, -2.5), (358, 0), (360, 0), (456, .5), (491, 1.5), (563, 1.5), (566, -5), (598, -5), (658, -5.5), (662, -7.5), (706, -8.5), (709, -7), (739, -4), (741, 1), (752, -3), (767, -2), (769, -7), (800, -3), (827, 1), (828, 2), (911, 2.5), (914, 0), (924, -4.5), (936, -7), (971, 0), (972, 2.5), (1079, 2), (1080, 3), (END, 0))
 PART = dict(pno=(0., 1.5, -7), str=(-8., .9, -5), ost=(-9., .8, -8), brs=(-2., .8, -5), cho=(-2., .9, -3), mag=(-8., .9, -4), tut=(0., 1., -5), all=(-90., .5, -6), drm=(-90., .7, -7))   # the model's parts: dB, width of two takes, share of the hall
 REAL = dict(ost=(-3., -6), brs=(-8., -4), str=(1., -4), mag=(-9., -5))                         # the recorded players: strings mostly from here, brass mostly from the model
 DROP = dict(ost=((0, 0), (180, 0), (182, -4), (206, -4), (208, 0), (END, 0)), pno=((0, 0), (110, 0), (120, -4), (121, -30), (590, -30), (600, 0), (END, 0)))
@@ -120,7 +120,7 @@ def layers(folder, seeds=('1',), out=None):
     print({k: round(float(20*np.log10(np.abs(v).max()+1e-9)), 1) for k, v in L.items()}, flush=True); return L
 def finish(L, out, loud=-14., gains=None):
     """All layers together, a little light on top, the peaks rounded instead of squeezed."""
-    G = {**GAIN_, **(gains or {})}; y = sum(v[:N]*db(G.get(k, 0.)) for k, v in L.items()); y = shelf(y, 130, G.get('low', -1.5), False); y = shelf(y, 2600, G.get('high', 2.5)); y = shelf(y, 7500, G.get('air', 4.)); f = int(.9*SR); y[-f:] *= (np.linspace(1, 0, f)**1.4)[:, None]; import pyloudnorm as pl; m = pl.Meter(SR); y = filt(y, 'high', 28, 2); g = 0.
+    G = {**GAIN_, **(gains or {})}; y = sum(v[:N]*db(G.get(k, 0.)) for k, v in L.items()); y = shelf(y, 130, G.get('low', 0.), False); y = shelf(y, 2600, G.get('high', 2.5)); y = shelf(y, 7500, G.get('air', 4.)); f = int(.9*SR); y[-f:] *= (np.linspace(1, 0, f)**1.4)[:, None]; import pyloudnorm as pl; m = pl.Meter(SR); y = filt(y, 'high', 28, 2); g = 0.
     for _ in range(6): z = db(-1.6)*np.tanh(y*db(g)/db(-1.6)); g += float(np.clip(loud-m.integrated_loudness(z.astype(np.float64)), -9, 9))
     pk = 20*np.log10(np.abs(signal.resample_poly(z, 4, 1, axis=0)).max()+1e-9); print('finish %.1f LUFS, true peak %.2f dB, rounded %.2f %% of the time' % (m.integrated_loudness(z.astype(np.float64)), pk, 100*np.mean(np.abs(y*db(g)).max(1) > db(-1.6)*.8))); sf.write(out, z.astype(np.float32), SR, subtype='PCM_24'); return z
 if __name__ == '__main__':
