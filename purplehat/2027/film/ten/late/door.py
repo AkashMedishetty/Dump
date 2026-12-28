@@ -2,6 +2,7 @@
 from ten.small.people import *
 from ten.late.flock import *
 from ten.small.stuff import cyl
+from ten.small.hair import silver
 import subprocess
 NEED = ('tex:dark_brick_wall:2k', 'tex:snow_02:2k', 'tex:pavement_03:2k', 'model:industrial_wall_lamp:2k', 'model:Rockingchair_01:2k', 'tex:old_wood_floor:2k'); DW, DH, HALL = .98, 2.12, '#FFD9A8'
 def need():
@@ -53,7 +54,7 @@ class House:
         for x, a in ((-.62, 158), (.50, 204)): c = empty('chair', (x, 4.15, .004)); c.rotation_euler = (0, 0, math.radians(a)); [link(o, c) for o in model('Rockingchair_01').values()]          # the two chairs from the field
         ph = bpy.data.materials.new('photo'); ph.use_nodes = True; nt, b, N, K = nodes_of(ph); t = N('ShaderNodeTexImage'); t.image = img(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'look', 'photo.jpg')); uv = N('ShaderNodeUVMap'); K(uv.outputs[0], t.inputs[0]); K(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .3; quad('photo', [[-.40, 4.955, 1.38], [.30, 4.955, 1.38], [.30, 4.955, 2.10], [-.40, 4.955, 2.10]], ph, [[0, 0], [1, 0], [1, 1], [0, 1]]); [rbox('fr', a, .03, b, .006, wd, 2, (x, 4.96, z)) for a, b, x, z in ((.78, .04, -.05, 1.36), (.78, .04, -.05, 2.12), (.04, .80, -.42, 1.74), (.04, .80, .32, 1.74))]; rbox('kons', .34, .62, .035, .006, wd, 2, (1.22, 3.0, .80)); [rbox('leg', .03, .03, .78, .004, wd, 2, (1.08, y, .39)) for y in (2.73, 3.27)]; ball('lampe', .085, emission('lampe', '#FFE3B8', 14.), (1.22, 3.0, 1.02), 32); cyl('fuss', .02, .12, wd, (1.22, 3.0, .82))
         s.warm = area('hall', (.25, 2.2, 2.45), (-.05, .1, .6), .40, 80., HALL); s.back = area('hallback', (.3, 4.6, 1.5), (.0, .3, 1.1), 1.6, 120., '#FFB66B'); [setattr(q, k, False) for q in (s.warm, s.back) for k in ('visible_camera', 'visible_glossy')]
-        s.crowd = Alive(); s.host = s.crowd.add('Male_Adult_03', act[0], act[1], 44, 0., 2048, act[2]); s.host.location = (.30, .62, 0); s.host.rotation_euler = (0, 0, math.radians(6))
+        s.crowd = Alive(); s.host = s.crowd.add('Male_Adult_03', act[0], act[1], 44, 0., 2048, act[2]); s.host.location = (.30, .62, 0); s.host.rotation_euler = (0, 0, math.radians(6)); silver('Male_Adult_03')
     def swing(s, FR, fn): bake(s.h, FR, [Matrix.Translation((-DW/2, .10, 0)) @ Matrix.Rotation(math.radians(fn(f)), 4, 'Z') for f in FR])
     def knock(s, FR, H):
         def a(f): return sum(34.*math.sin(math.pi*clamp((f-h+5)/5.))*(1 if h-5 <= f <= h else 0) for h in H)
