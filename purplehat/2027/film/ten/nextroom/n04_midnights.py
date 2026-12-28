@@ -15,7 +15,7 @@ def build(F):
         for c in o.children: yield c; yield from every(c)
     def each(f):
         p = turnover(T_(f)); tx.image = im[int(clamp(round(p), 0, 4))]
-        for k, r in Rs.items(): off = abs(k-p) > .86; [setattr(c, 'hide_render', off or (abs(k-p) > .30 and c.name.split('.')[0] in ('clamp', 'jaw', 'hold', 'arm')) or (p-k > .17 and c.name.split('.')[0] in ('desk', 'top')) or (p-k > .30 and c.name.split('.')[0] in ('pages', 'cover'))) for c in every(r)]   # a table that leaves would pass between us and the telephone
+        for k, r in Rs.items(): off = abs(k-p) > .86; [setattr(c, 'hide_render', off or (abs(k-p) > .30 and c.name.split('.')[0] in ('clamp', 'jaw', 'hold', 'arm')) or (p-k > .17 and c.name.split('.')[0] in ('desk', 'top')) or (p-k > .12 and c.name.split('.')[0] in ('pages', 'cover'))) for c in every(r)]   # a table that leaves would pass between us and the telephone
     def fn(f):                                                                                # at the end the lens dives into the blue between two lines of the last message
         t = T_(f); u = ramp(t, 51, 59.6); d = mix(35.5, 32.5, t/60.)*math.exp(-4.35*u**1.7); v = smooth(ramp(t, 51, 58)); return dict(loc=(0., -d, mix(2.4, 1.08, v)), at=(0, 0, mix(1.2, 1.08, v)), lens=35, fstop=11., focus=(0, 0, 0), roll=0.)
     Cam(cam, fn, FR); return each, lambda f: dict(bloom=.02, vig=.12, contrast=1.10, sat=1.05, ink=.010)

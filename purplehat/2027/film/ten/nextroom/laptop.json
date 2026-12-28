@@ -84,7 +84,7 @@
   },
   {
    "shot": "n04_midnights",
-   "take": 2,
+   "take": 3,
    "frames": [
     168,
     228
@@ -97,9 +97,9 @@
     "{b}",
     "100",
     "40",
-    "/opt/phe/work/nextroom/n04_midnights-2"
+    "/opt/phe/work/nextroom/n04_midnights-3"
    ],
-   "out": "/opt/phe/work/nextroom/n04_midnights-2",
+   "out": "/opt/phe/work/nextroom/n04_midnights-3",
    "mask": null
   },
   {

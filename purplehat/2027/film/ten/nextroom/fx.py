@@ -201,11 +201,25 @@ def reading(t):
     """What the line measures at frame t: from once around the world down to the wall between you."""
     u = ramp(t, 33, FIVE); v = float(np.exp(mix(np.log(40075000.), np.log(5.), u**1.15))); return ('{:,.0f} km'.format(v/1000) if v >= 9950 else '%.1f km' % (v/1000) if v >= 995 else '%d m' % round(v)) if t < FIVE else '5 m'
 # ------------------------------------------------------------------ the two shots as pictures
+def brand(A, to=263., a=238., k=.22):
+    """The set's lamps and the film look push electric blue towards azure. Saturated azure goes back to the blue of the brand (#2563EB); moonlight, steel, pale and dark tints stay as they are. A is 0..255."""
+    from room.caps import M1, M2, I1, I2; f = lambda M: M.T.astype(np.float32); x = np.clip(np.asarray(A, np.float32)/255, 0, 1); x = np.where(x <= .04045, x/12.92, ((x+.055)/1.055)**2.4).astype(np.float32); L = np.cbrt(np.maximum(x @ f(M1), 0)) @ f(M2); C, h = np.hypot(L[..., 1], L[..., 2]), np.degrees(np.arctan2(L[..., 2], L[..., 1])) % 360; sm_ = lambda u: (lambda v: v*v*(3-2*v))(np.clip(u, 0, 1))
+    g = sm_((h-a)/9)*(1-sm_((h-257.)/5))*sm_((C-.10)/.07)
+    if g.max() < .01: return A
+    n = np.radians(h+(to-h)*(1-k)*g); C = C*(1+.06*g); L[..., 0] -= .035*g*np.clip((C-.12)/.08, 0, 1); L[..., 1], L[..., 2] = C*np.cos(n), C*np.sin(n); y = np.clip((L @ f(I2))**3 @ f(I1), 0, 1); return 255*np.where(y <= .0031308, y*12.92, 1.055*np.maximum(y, 1e-9)**(1/2.4)-.055)
+def still_burns(A, t, w, h):
+    """Shot 09: the same flame goes on until the lens has left it."""
+    from ten.nextroom import moves as M
+    D, (cx, cy) = M.reading_(t); k = M.LENS8/36*h/(D-M.ROTI_Z); X0, Y0, R = w/2+(M.FIRE[1]-cy)*k, h/2+(M.FIRE[0]-cx)*k, RO*k
+    if Y0 < -2*R: return A
+    F = film(fire(w, h, X0, Y0, R, 1., 72.+t, 1.9), 528+t, vig=0., grain_=0.); return 255-(255-A.astype(np.float32))*(255-F)/255
 def picture(A, s, t, P=None):
     h, w = A.shape[:2]
     if s == 'n06_burst': return film(burst(float(t), w, h), 276+t)
     if s == 'n07_around': return film(around(float(t), w, h), 372+t)
+    A = brand(A)
     if s == 'n08_roti': return from_earth(A, float(t), w, h)
+    if s == 'n09_ping' and t < 30: return still_burns(A, float(t), w, h)
     if s == 'n01_send': return swallow(A, float(t), w, h) if t >= 29 else A
     if s == 'n11_rise': return measure(A, float(t), w, h)
     return A
