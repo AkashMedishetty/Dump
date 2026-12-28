@@ -1,6 +1,6 @@
 """Another film as a guest of the helper that renders this one (farm.py): its shots appear in the list of cuts under names that begin with nr-, their pictures are numbered from 2000 on.
-run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together."""
-import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM = 2000, 3000, 4000; LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
+run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together; nr-fps is the flight through the telephone in 60 pictures a second, to compare (../smooth.py)."""
+import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM, FPS = 2000, 3000, 4000, 5000; LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
 def jobs(): return json.load(open(LIST, encoding='utf-8'))
 def cuts(which):
     """What the helper sees: which = 'try', 'shots' or 'film'."""
@@ -8,6 +8,7 @@ def cuts(which):
     if 'try' in which: o.append(('nr-try', TRY, TRY+len(J['shots'])))
     if 'shots' in which: o += [('nr-'+S['shot'], OFF+S['frames'][0], OFF+S['frames'][1]) for S in J['shots']]
     if 'film' in which: o.append(('nr-film', FILM, FILM+1))
+    if 'fps' in which: o.append(('nr-fps', FPS, FPS+210))
     return tuple(o)
 def call(c, log): return sp.run([sys.executable, '-W', 'ignore', *c], env={**os.environ, **jobs().get('env', {}), 'PYTHONUTF8': '1'}, stdin=sp.DEVNULL, stdout=open(log, 'w'), stderr=sp.STDOUT).returncode
 def tail(log): return open(log, encoding='utf-8', errors='ignore').read()[-1800:]
@@ -26,6 +27,11 @@ def main(name, f0, f1, pct, spp, out, *_):
         log = out+'/film.log'; k = call(['ten/nextroom/laptop.py', 'film'], log); r = J.get('result', '/opt/phe/work/nextroom/film.mp4'); s = J.get('small', '/opt/phe/work/nextroom/film-540.mp4')
         if k or not os.path.exists(r): print(tail(log)); sys.exit(1)
         done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % J.get('number', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
+    if name == 'fps':
+        d = J['shots'][2]['out']+'-60'; log = out+'/run.log'; k = call(['ten/smooth.py', 'n03_line', str(f0-FPS), str(f1-FPS), '100', '32', d, '60'], log); n = 0; print(tail(log))
+        for f in range(f0, f1): p = '%s/%04d.jpg' % (d, f-FPS); os.path.exists(p) and shutil.copyfile(p, '%s/%04d.jpg' % (out, f)); n += os.path.exists(p)
+        if n == f1-f0 and f1 == FPS+210: k = call(['ten/smooth.py', 'compare', 'n03_line', J['shots'][2]['out'], d, '60', 'ten/nextroom/look/sound.m4a', send+'/nr-compare.mp4'], log); print(tail(log))
+        sys.exit(0 if n == f1-f0 and not k else 1)
     S = next(S for S in J['shots'] if S['shot'] == name); log = '%s/run.log' % out; k = call(fill(S, f0-OFF, f1-OFF), log); n = 0
     for f in range(f0-OFF, f1-OFF):
         p = '%s/%04d.jpg' % (S['out'], f)
