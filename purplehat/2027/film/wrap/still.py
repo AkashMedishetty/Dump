@@ -41,7 +41,7 @@ def through(o, nxt, on, FR, B, which=0):
         L = []
         for f in FR:
             M, z = path[f]; hs, D = H.get(f, (.1, 5.)); q = M.inverted() @ m; k = z*F0/1280; dz = D+.34*min(1, h*1.4)+.02; c = Vector((q.x/D, q.y/D))*smooth(clamp((D-.25)/1.1)) if D > .05 else Vector((0, 0)); L.append(M @ Matrix.Translation((c.x*dz, c.y*dz, -dz)) @ Matrix.Diagonal((hs*dz/k, hs*dz/k, 1, 1)))
-        bake(s.o, FR, L)
+        bake(s.o, FR, L); seen(s.o, FR, on)                                                  # the bake makes a new list of keys, so the moment it appears has to be set again
     def each(f): s.live.image = img(LIVE % (nxt['name'], max(1000+f-nxt['stop'], FIRST[nxt['name']])) if 'stop' in nxt else nxt['pic'] % (f-B))
     return pose(m, (1, 0, 0), (0, 0, 1)), each, m, hang
 DOOR = 1.06
@@ -80,7 +80,7 @@ def wall(R, FR, X, cam, hit, do, word):
     """The last room: the words of the film in front of a wall of light; through the o it goes on to the sign."""
     S_, B = X['stop'], X['b']; T = lambda f: f-S_; c, k = plane(R, (30, 690, 540, 850)); P = [cast(R, u, v, c, k)+k*.05 for u, v in ((-330, 505), (601, 724), (601, 936), (-330, 835))]; s = screen('wall', P, 1.); s.live.extension = 'EXTEND'; s.live.image = img(WORK+'/blank.png'); seen(s.o, FR, hit(9.))
     w = word('You', 1.22, (.0, 4.3, 1.42)); word('were', 1.22, (.0, 4.3, .60)); word('there.', 1.22, (.0, 4.3, -.22)); end, e, m, hang = through(w, dict(pic=WORK+'/end/%04d.png'), hit(4.3), FR, B); do.append(e)
-    hang(fly(cam, FR, [(S_, HOME), (S_+10, look_pose((.02, .10, .02), (0, 10, .15), .5)), (S_+40, look_pose((.10, .45, .12), (.05, 9, .85), 2.)), (S_+54, look_pose((m.x+.05, 2.2, m.z-.25), (m.x, 5.4, m.z), 1.)), (B, end)], [(X['a'], DOOR), (S_, 1.), (B, 1.)])); spot('key', (0, 0, 0), (0, 0, 0), 620, .1, deg=40, FR=FR, move=lambda f: ((-3.5+.06*T(f), 1.5, 3.2), (.6, 9.5, -1.5))); area('blue', (0, 6.3, .8), (0, 3, -2.), 3., 90, BLUE, size_y=2.)
+    hang(fly(cam, FR, [(S_, HOME), (S_+10, look_pose((.02, .10, .02), (0, 10, .15), .5)), (S_+40, look_pose((.10, .45, .12), (.05, 9, .85), 2.)), (S_+54, look_pose((m.x+.05, 2.2, m.z-.25), (m.x, 5.4, m.z), 1.)), (B, end)], [(X['a'], DOOR), (S_, 1.), (B, 1.)])); spot('key', (0, 0, 0), (0, 0, 0), 260, .1, deg=40, FR=FR, move=lambda f: ((-3.5+.06*T(f), 1.5, 3.2), (.6, 9.5, -1.5))); area('blue', (0, 6.3, .8), (0, 3, -2.), 3., 90, BLUE, size_y=2.)
 def run(F, pct, spp, out):
     F = [f for f in F if not os.path.exists('%s/%04d.jpg' % (out, f))]
     for i, X in enumerate(ROOMS):
