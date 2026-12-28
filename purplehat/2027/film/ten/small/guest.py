@@ -34,7 +34,8 @@ def main(name, f0, f1, pct, spp, out, *_):
             r = call(['ten/big.py', 'film', k], log); print(tail(log))
             if not r: import numpy as np, cv2; cv2.imwrite('%s/%04d.jpg' % (out, f0), np.full((960, 540, 3), (30, 140, 30), np.uint8))
             sys.exit(r)
-        r = call(['ten/big.py', 'shots', k, str(f0-n), str(f1-n)], log); print(tail(log)); sys.path[:0] = [os.path.dirname(os.path.dirname(H))]; from ten import big; w = big.small(k, f0-n, f1-n, out, n); sys.exit(1 if r or w < f1-f0 else 0)
+        f1 = min(f1, f0+10); t = time.time(); r = call(['ten/big.py', 'shots', k, str(f0-n), str(f1-n)], log)      # ten at a time, so that a correction never has to wait long
+        json.dump(dict(frames=[f0-n, f1-n], seconds=round((time.time()-t)/(f1-f0), 1), error=tail(log) if r else ''), open(send+'/nr-4k.json', 'w'), indent=1); print(tail(log)); sys.path[:0] = [os.path.dirname(os.path.dirname(H))]; from ten import big; w = big.small(k, f0-n, f1-n, out, n); sys.exit(1 if r or w < f1-f0 else 0)
     if name == 'fps':
         d = J['shots'][2]['out']+'-60'; log = out+'/run.log'; k = call(['ten/smooth.py', 'n03_line', str(f0-FPS), str(f1-FPS), '100', '32', d, '60'], log); n = 0; print(tail(log))
         for f in range(f0, f1): p = '%s/%04d.jpg' % (d, f-FPS); os.path.exists(p) and shutil.copyfile(p, '%s/%04d.jpg' % (out, f)); n += os.path.exists(p)
