@@ -25,7 +25,7 @@ function over(f) {
   hit('We worked.', X0, 450, fit('We worked.', 170), f, [296, 300], 407, { big: 1.15 }); hit('A lot.', X0, 620, 170, f, [342, 345], 407, { big: 1.3 });
   // one short sentence to a picture
   hit('We won.', 0, 1418, fit('We won.', 230, 850), f, [410, 413], 444, { col: WHI, cx: 525, big: 1.3 }); hit('We learned.', 0, 1418, fit('We learned.', 230, 850), f, [446, 449], 480, { col: WHI, cx: 525, big: 1.3 });
-  hit('We got', X0, 390, fit('carried away.', 150, 850), f, [482, 484], 516, { col: WHI, big: 1.2 }); hit('carried away.', X0, 524, fit('carried away.', 150, 850), f, [488, 491], 516, { col: WHI, big: 1.2 });
+  hit('We got', X0, 338, fit('carried away.', 150, 850), f, [482, 484], 516, { col: WHI, big: 1.2 }); hit('carried away.', X0, 466, fit('carried away.', 150, 850), f, [488, 491], 516, { col: WHI, big: 1.2 });
   // the tree goes by, and one word is another one
   const lv = f < 576 ? 'We loved' : 'We lost'; if (f >= 528 && f < 622) { hit(lv, X0, 455, 138, f, [528, 534], 622, { big: 1.0 }); hit('someone.', X0, 600, 138, f, [540], 622, { big: 1.0 }) }
   // three in the morning
