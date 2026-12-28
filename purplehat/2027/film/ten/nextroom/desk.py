@@ -1,7 +1,8 @@
 """The mixing desk of "The next room.": one orchestra in one hall from the first to the last second. Every part twice: as the open music model plays it (breath, body, brass, choir) and as recorded players play it (bows, tongues, hammers); large drums on the hits of the score; the few noises the pictures need, clearly under the music. Nothing is cut off; what is quiet is played quietly.
     python ten/nextroom/desk.py players [parts]                        the recorded players (once, as long as the score stays the same)
     python ten/nextroom/desk.py layers <folder of the small model's parts> [<folder of the large one's>]      every group as one layer, with its share of the hall
-    python ten/nextroom/desk.py finish <out.wav> [layer=dB ...]           all layers together"""
+    python ten/nextroom/desk.py finish <out.wav> [layer=dB ...]           all layers together
+look/sound.m4a is: layers snd/small snd/large; finish mix.wav n_pno=-1.5 p_pno=-1.5"""
 import os, sys, math, glob, functools; sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))]
 from ten.band import *
 from ten.band import R
@@ -98,15 +99,15 @@ def tap(f, g, st=0., low=0.): fx(K('ui/click%d' % (1+int(R.r.integers(5))), semi
 def press(f, g): fx(K('ui/switch7', cut=.08), f, g, 0, -10); fx(K('metalClick', semis=7, cut=.06), f, g-10, .1, -10); swoosh(f+7, 9, .22, g-8, .1, .12)
 def noises():
     """Only what the pictures cannot do without, and softly: a keyboard, a breath that draws the room in, wind, the sea, the rocket, a telephone that hums on stone, steps, a door."""
-    [tap(f, 4, -1, 1) for f, c in STROKES]; far(24, -16, -.5); press(30, 3)
+    [tap(f, 4, -1) for f, c in STROKES]; far(24, -16, -.5); press(30, 3)
     bed(32, 56, 90, 900, -16, ((0, 0), (.85, 1), (1, 0))); swoosh(53.4, 0, .8, -13, 0, .3); [flap(35+18*u**1.15, -22+7*u, -4+7*u, .6*(-1)**i*(1-u), .20-.09*u) for i, u in enumerate(np.linspace(0, 1, 6))]
     swoosh(74, -5, .5, -17, 0, .5); bed(84, 170, 200, 2200, -18, ((0, .2), (.8, 1), (1, 0))); [by(f, -14, 3+i, .7*(-1)**i) for i, f in enumerate((108, 122, 135, 148, 159))]
     for i in range(1, 5): whoosh(168+12*i-1, .20, -9, 3+i, .3*(-1)**i, tail=.10)
     bed(227, 250, 300, 6000, -3, ((0, .2), (.08, 1), (.35, .35), (1, 0))); bed(228, 280, 40, 180, -10, ((0, 0), (.15, 1), (.7, .8), (1, 0))); [drop(228+40*float(u), 300+600*float(R.r.random()), -15+6*float(R.r.random()), rnd(.7)) for u in R.r.random(16)**1.5]
-    swoosh(289.6, 6, .55, -1, 0, .05); bed(262, 291, 900, 6000, -9, ((0, 0), (.95, 1), (1, 0))); crackle(292, 58, 260, -9, 1.7, -4.); [far(f, -6, rnd(.6)) for f in (390, 402, 414, 426, 438)]
+    swoosh(289.6, 6, .55, -1, 0, .05); bed(262, 291, 900, 6000, -9, ((0, 0), (.95, 1), (1, 0))); crackle(292, 58, 260, -9, 1.7, -4.)
     bed(462, 712, 900, 6500, -27, ((0, 0), (.10, .5), (.2, 1), (.9, 1), (1, .2)), .07); bed(766, 912, 900, 6500, -27, ((0, .2), (.08, 1), (.85, 1), (1, 0)), .07)
     for f0 in (PING, PING+10): [(fx(K('chipsStack2', semis=-12+(i % 2), cut=.03, fade=.02, lp=2600), f0+.45*i, -8, .1), fx(V('Guiro/Guiro_Fast_rr1_Mid', semis=-14, off=.05*(i % 4), cut=.03, fade=.02, lp=900), f0+.45*i, -1, .1)) for i in range(15)]
-    [tap(f, 4, -5, 1) for f, c in HERS]; press(SENT, 3); bed(652, 700, 250, 2600, -16, ((0, 0), (.7, 1), (1, 0)))
+    [tap(f, 2, -5) for f, c in HERS]; press(SENT, 3); bed(652, 700, 250, 2600, -16, ((0, 0), (.7, 1), (1, 0)))
     for i, f in enumerate(range(708, 768, 12)): fx(K('footstep0%d' % (i % 5), semis=-2, cut=.2), f, 0, .12*(-1)**i, -9)
     fx(K('metalLatch', semis=-3, cut=.25), 770, 1, 0, -7); fx(K('doorOpen_1', semis=-2, cut=.9, fade=.4), 772, -2, 0, -7); fx(K('creak2', semis=2, cut=.7, fade=.3), 776, -21, .1, -7); [fx(K('ui/click3', semis=-6, cut=.05), f, 2, p, -10) for f, p in ((840, .25), (846, -.25))]; press(888, 4)
 # ---------------------------------------------------------------- the desk
