@@ -4,7 +4,7 @@
     python ten/big.py state <room|late|small>                 how much is there
 Every shot has a folder with the number of its take, so a correction in the small version only costs that shot here. Settings: PCT (200), WORK, DONE."""
 import sys, os, json, glob, shutil, subprocess as sp; H = os.path.dirname(os.path.abspath(__file__)); R = os.path.dirname(H); sys.path[:0] = [R]
-PCT = int(os.environ.get('PCT', 200)); WORK = os.environ.get('WORK4', '/opt/phe/work/4k'); DONE = os.environ.get('DONE4', os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K')); PY = [sys.executable, '-W', 'ignore']; NAME = dict(room='The next room', small='It starts small', late="Sorry we're late"); FILM = dict(room='nextroom', small='small', late='late'); END = dict(room=912, small=1128, late=1164)
+PCT = int(os.environ.get('PCT', 200)); WORK = os.environ.get('WORK4', '/opt/phe/work/4k'); DONE = os.environ.get('DONE4', os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K')); PY = [sys.executable, '-W', 'ignore']; NAME = dict(room='The next room', small='It starts small', late="Sorry we're late"); FILM = dict(room='nextroom', small='small', late='late'); END = dict(room=912, small=1128, late=1200)
 def read(p): return json.load(open(H+'/'+p, encoding='utf-8'))
 def shots(film):
     """(shot, first, last+1, folder, command, how much further the pictures are numbered in the folder than in the film)"""

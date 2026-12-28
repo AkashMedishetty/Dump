@@ -2,7 +2,7 @@
 
 **In one sentence:** two minutes to midnight somebody knocks, a year late, and tells the whole year as an excuse; and at the end one sees who it was.
 
-## The story (48.5 seconds, 24 pictures a second, 120 beats a minute)
+## The story (50 seconds, 24 pictures a second, 120 beats a minute)
 
 | Frames | Where | What is said |
 | --- | --- | --- |
@@ -19,7 +19,7 @@
 | 888-960 | The door again. Behind the old man stand the two chairs, and the photo from the flowers. | "You're here now." / "Come in." |
 | 960-1020 | Midnight, everybody | Nobody does a year alone. |
 | 1020-1116 | From above the crowd becomes the sign | Get together. / We compose experiences. |
-| 1116-1164 | Over his shoulder: 27 rubber ducks on the mat and down the path | Sorry we're late. |
+| 1116-1200 | Over his shoulder: 26 rubber ducks on the mat and down the path. Then the 27th comes hopping over the snow. | Sorry we're late. |
 
 ## What one only sees the second time
 

@@ -25,7 +25,7 @@ function over(f) {
   hit('We worked.', X0, 450, fit('We worked.', 170), f, [296, 300], 407, { big: 1.15 }); hit('A lot.', X0, 620, 170, f, [342, 345], 407, { big: 1.3 });
   // one short sentence to a picture
   hit('We won.', 0, 1418, fit('We won.', 230, 850), f, [410, 413], 444, { col: WHI, cx: 525, big: 1.3 }); hit('We learned.', 0, 1418, fit('We learned.', 230, 850), f, [446, 449], 480, { col: WHI, cx: 525, big: 1.3 });
-  hit('We got', 0, 1290, fit('We got', 130, 850), f, [482, 484], 516, { col: WHI, cx: 525, big: 1.2 }); hit('carried away.', 0, 1424, fit('carried away.', 130, 850), f, [488, 491], 516, { col: WHI, cx: 525, big: 1.2 });
+  hit('We got', X0, 390, fit('carried away.', 150, 850), f, [482, 484], 516, { col: WHI, big: 1.2 }); hit('carried away.', X0, 524, fit('carried away.', 150, 850), f, [488, 491], 516, { col: WHI, big: 1.2 });
   // the tree goes by, and one word is another one
   const lv = f < 576 ? 'We loved' : 'We lost'; if (f >= 528 && f < 622) { hit(lv, X0, 455, 138, f, [528, 534], 622, { big: 1.0 }); hit('someone.', X0, 600, 138, f, [540], 622, { big: 1.0 }) }
   // three in the morning
@@ -38,9 +38,9 @@ function over(f) {
   hit('But your', X0, 470, 150, f, [840, 843], 884, { col: WHI, big: 1.0 }); hit('light was on.', X0, 624, fit('light was on.', 150), f, [848, 852, 855], 884, { col: WHI, big: 1.0 });
   // back at the door
   when('31 December, 11:59 pm', f, 889, 922);
-  hit('You’re here', X0, 470, fit('You’re here', 150), f, [893, 897], 923, { col: WHI, big: 1.0 }); hit('now.', X0, 630, 150, f, [901], 923, { col: WHI, big: 1.0 }); hit('Come in.', X0, 322, fit('Come in.', 150), f, [927, 931], 955, { col: WHI, big: 1.12 });
+  hit('You’re here', X0, 470, fit('You’re here', 150), f, [893, 897], 923, { col: WHI, big: 1.0 }); hit('now.', X0, 630, 150, f, [901], 923, { col: WHI, big: 1.0 }); { const k = 1 + 1.9 * in2(ramp(f, 934, 950)); if (f < 950) { g.save(); g.translate(540, 1000); g.scale(k, k); g.translate(-540, -1000); hit('Come in.', X0, 322, fit('Come in.', 150), f, [923, 927], 950, { col: WHI, big: 1.12 }); g.restore() } }          // we walk through under it
   // midnight
   hit('Nobody does', X0, 420, fit('Nobody does', 140), f, [968, 971], 1018, { col: WHI, big: 1.2 }); hit('a year alone.', X0, 566, fit('a year alone.', 140), f, [977, 980, 983], 1018, { col: WHI, big: 1.2 });
   // who it was
-  we([[['Sorry', 1136], ['we’re', 1139], ['late.', 1142]]], f, 1136, 1164, 300, 84);
+  we([[['Sorry', 1136], ['we’re', 1139], ['late.', 1142]]], f, 1136, 1230, 300, 84);
 }

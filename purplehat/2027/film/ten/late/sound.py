@@ -2,7 +2,7 @@
 python ten/late/sound.py <layers of ten/small/music.py> <out.wav>"""
 import os, sys, json; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H+'/../..']; os.environ['FILM'] = 'small'
 from ten.small.music import *
-H = os.path.dirname(os.path.abspath(__file__)); E_ = 1164; F_ = SR//24
+H = os.path.dirname(os.path.abspath(__file__)); E_ = 1200; F_ = SR//24
 SEG = ((0, 24, 96, 0), (96, 120, 180, 1), (276, 360, 588, 1), (864, 600, 60, 10), (924, 584, 12, 8), (936, 948, 24, 8), (960, 972, 156, 2))          # first frame here, first frame there, length, frames of crossfade before it
 FILM_ = ((96, 120, 180), (276, 360, 552), (960, 972, 156))                                     # where the noises of the old scenes come along
 def cut(y, seg):
@@ -23,18 +23,21 @@ def places():
     import re; s = open(H+'/l16_ducks.py', encoding='utf-8').read(); a = s.index('def places()'); b = s.index('def hop('); ns = {'np': np}; exec(s[a:b], ns); return ns['places']()
 def new():
     """Everything that is heard for the first time in this film."""
-    for a, b, g in ((0, 97, -25), (828, 960, -23), (1112, 1164, -26)): bed(a, b, 160, 900, g, a % 13, [(0, .5), (.3, 1.), (.6, .6), (1, .9)], 'air', -14); bed(a, b, 1800, 5200, g-14, a % 11, [(0, .6), (.4, .4), (.7, 1.), (1, .6)], 'air', -14)
+    for a, b, g in ((0, 97, -25), (828, 960, -23), (1112, 1200, -26)): bed(a, b, 160, 900, g, a % 13, [(0, .5), (.3, 1.), (.6, .6), (1, .9)], 'air', -14); bed(a, b, 1800, 5200, g-14, a % 11, [(0, .6), (.4, .4), (.7, 1.), (1, .6)], 'air', -14)
     [knock(f, -1.5+i*.8) for i, f in enumerate((6, 12, 18))]; [bed(h+8, h+27, 500, 4200, -11+i*1.5, 41+i, [(0, 0), (.35, .5), (.62, 1.), (1, 0)], 'fx', -16) for i, h in enumerate((6, 12, 18))]; [bed(h+15, h+20, 90, 420, -10+i*1.5, 51+i, [(0, 1.), (.3, .5), (1, 0)], 'fx', -14) for i, h in enumerate((6, 12, 18))]; fx(K('metalLatch', semis=-3, cut=.25), 25, -3, .1, -8); fx(K('doorOpen_1', semis=-2, cut=.9, fade=.4), 27, -5, .1, -8); fx(K('creak2', semis=1, cut=.7, fade=.3), 30, -23, .1, -8)
     fx(K('creak1', semis=-1, cut=.9, fade=.4), 926, -21, -.1, -8); fx(K('doorOpen_2', semis=-3, cut=.9, fade=.4), 928, -15, -.1, -8); swoosh(957, -2, .8, -13)
     for i, (x, y, k, a) in enumerate(places()):
+        if i == 2: continue                                                                    # this one is late
         d = 1116+(10 if i == 0 else 20+7.*(-.33-y)+.7*(i % 3)); squeak(d+1, 9. if i == 0 else -8.-1.2*abs(y+.4), 1. if i == 0 else float(np.interp(k, (.118, .150), (1.75, 1.25))), .15 if i == 0 else .085, float(np.clip(x*1.6, -.7, .7)), i < 4)
-    M_ = (74, 69, 74, 73, 74, 78, 76); [(harp_(1137+3*i, m, -3, 'tone'), play('glock', m+12, 1137+3*i, 8, -11, .6, .1, 'tone', .5)) for i, m in enumerate(M_)]; [harp_(1159, m, -1, 'tone') for m in (50, 62, 69, 74, 78)]
+    M_ = (74, 69, 74, 73, 74, 78, 76); [(harp_(1137+3*i, m, -3, 'tone'), play('glock', m+12, 1137+3*i, 8, -11, .6, .1, 'tone', .5)) for i, m in enumerate(M_)]; 
+    A, S = 1116+36, 5; [(squeak(A+S*j+.6, -9.+j*.8, 1.75, .05, .75-.13*j, False), bed(A+S*j, A+S*j+4, 300, 3600, -9 if j < 3 else -15, 61+j, [(0, 1.), (.25, .6), (1, 0)], 'fx', -14)) for j in range(1, 5)]; squeak(A+S*5+.8, 7.5, 1.38, .13, .25)          # over the snow, on to the mat, there
+    [harp_(1179, m, -1, 'tone') for m in (50, 62, 69, 74, 78)]; play('glock', 86, 1179, 14, -9, .6, .1, 'tone', .5)                                                       # the last chord has waited too
 def main(L2, out):
     G = json.load(open(H+'/../small/look/balance.json')); y = 0
     for p in glob.glob(L2+'/*.wav'):
         k = os.path.basename(p)[:-4]
         if k != 'film': y = y+sf.read(p, dtype='float32')[0]*db(G.get(k, 0.))
-    o = cut(y, SEG); fi = cut(sf.read(L2+'/film.wav', dtype='float32')[0]*db(G.get('film', 0.)), FILM_); R.M = M = Mix(E_/24.); R.r = np.random.default_rng(31); new(); n = len(o); q = sum([M.t[k][:n]*db(dict(air=-3, tone=-1).get(k, 0)) for k in M.t if k[:4] != 'hall'], np.zeros((n, 2), np.float32))+M.halls(rt=2.4, bright=.5, pre=.022)[:n]*db(-4); t = np.arange(n)/F_; dy = db(np.interp(t, *zip(*((0, 0), (90, 0), (96, 0), (826, 0), (830, 1.5), (864, 2.5), (930, 3.), (936, 0), (960, 0), (1112, 0), (1120, -9), (1132, -30), (1164, -40))))).astype(np.float32)[:, None]; o = o*dy
+    o = cut(y, SEG); fi = cut(sf.read(L2+'/film.wav', dtype='float32')[0]*db(G.get('film', 0.)), FILM_); R.M = M = Mix(E_/24.); R.r = np.random.default_rng(31); new(); n = len(o); q = sum([M.t[k][:n]*db(dict(air=-3, tone=-1).get(k, 0)) for k in M.t if k[:4] != 'hall'], np.zeros((n, 2), np.float32))+M.halls(rt=2.4, bright=.5, pre=.022)[:n]*db(-4); t = np.arange(n)/F_; dy = db(np.interp(t, *zip(*((0, 0), (90, 0), (96, 0), (826, 0), (830, 1.5), (864, 2.5), (930, 3.), (936, 0), (960, 0), (1112, 0), (1120, -9), (1132, -30), (1200, -40))))).astype(np.float32)[:, None]; o = o*dy
     q = q*db(3.); z = finish({'music': o, 'film': fi, 'new': q}, out, gains=dict(music=0., film=0., new=0., low=G.get('low', 0.))) if False else None
     x = o+fi+q; x = shelf(x, 130, G.get('low', 0.), False); x = shelf(x, 2600, 2.5); x = shelf(x, 7500, 4.); f = int(.12*SR); x[-f:] *= np.linspace(1, 0, f)[:, None]; m = pyln.Meter(SR) if 'pyln' in globals() else __import__('pyloudnorm').Meter(SR); g = 0.
     for _ in range(6): z = db(-1.6)*np.tanh(x*db(g)/db(-1.6)); g += float(np.clip(-14-m.integrated_loudness(z.astype(np.float64)), -9, 9))
