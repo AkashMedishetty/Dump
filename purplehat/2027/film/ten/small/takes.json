@@ -27,12 +27,11 @@
   "nr-late-l01_door": 1,
   "nr-late-l12_light": 1,
   "nr-late-l13_in": 1,
-  "nr-late-l16_ducks": 1,
+  "nr-late-l16_ducks": 2,
   "nr-late-film": 1
  },
  "keep": {},
  "first": [
-  "nr-late-l16_ducks",
   "nr-late-l01_door",
   "nr-late-l13_in",
   "nr-late-l12_light",
@@ -50,6 +49,7 @@
   "s11_hole",
   "s13_bang",
   "s14_end",
+  "nr-late-l16_ducks",
   "nr-late-film"
  ]
 }

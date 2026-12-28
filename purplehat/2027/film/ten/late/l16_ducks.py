@@ -25,4 +25,4 @@ def build(F):
         bake(o, FR, M)
     props(D); k = area('key', (.55, .95, 2.25), (0, -.9, 0.), .12, 25., '#FFE7CB'); k.visible_camera = False; sun('moon', Vector((.35, .55, -.75)), .9, '#A9C2FF', .8); sn = Snowfall(5200, (4.2, 6., 4.5), 9, (.0028, .0075)); Cam(cam, pose, FR)
     # their way through the snow
-    return (lambda f: sn.lay(f, cam.matrix_world.translation, .35)), lambda f: dict(haze=0., bloom=.03, halo=.0, vig=.14, contrast=1.12, ink=.012, ev=.45)
+    return (lambda f: sn.lay(f, cam.matrix_world.translation, .5, -1)), lambda f: dict(haze=0., bloom=.03, halo=.0, vig=.14, contrast=1.12, ink=.012, ev=.45)
