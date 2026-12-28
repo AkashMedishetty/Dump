@@ -51,6 +51,21 @@ def settle(ob, L, m, parent, levels, res=.0032, up=.80, seed=3):
     for k, (a, b, h, w) in enumerate(levels):
         g = (Z > a) & (Z < b); d = cv2.distanceTransform(np.uint8(g), cv2.DIST_L2, 5)*res+.0035*vnoise(P, 30., seed+2+k).reshape(X.shape)-.002; g &= d > 0; r = np.sqrt(np.clip(1-(1-np.clip(d/w, 0, 1))**2, 0, 1)); i = np.full(X.shape, -1); i[g] = np.arange(g.sum()); Q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); Q = Q[(Q >= 0).all(1)]
         if len(Q): z = cv2.GaussianBlur(np.float32(np.where(g, Z, 0)), (0, 0), 3)/np.maximum(cv2.GaussianBlur(np.float32(g), (0, 0), 3), 1e-3); o = np_mesh('settled%d' % k, np.stack([X, Y, np.where(g, z, 0)+h*r*np.clip(u, .4, 1.3)-.001], -1)[g], Q, m, smooth=True); o.parent = parent; print('snow', k, len(Q))
+def tufts(g, n):
+    """Dry grass that looks out of the snow: every tuft a few blades from one root, thin, bending over under their own weight, thinner towards the tip."""
+    V, Q, C = [], [], []; K, M = 11, 5
+    for _ in range(n):
+        x, y = g.uniform(-4, 4), g.uniform(-3, 9); h = math.hypot(x, y)
+        if h < 1.2 or abs(h-R_) < .75: continue
+        for _ in range(g.integers(3, 10)):
+            a, le, tilt, bend, r = g.uniform(0, 2*math.pi), g.uniform(.12, .36), abs(g.normal(0, .20)), g.uniform(.1, 1.5), g.uniform(.0007, .0013); P = [np.array((x+g.normal(0, .018), y+g.normal(0, .018), -.02))]; o = np.array((math.cos(a), math.sin(a), 0.)); s = np.array((-math.sin(a), math.cos(a), 0.)); w = g.normal(0, .25)
+            for k in range(K-1): t = (k+.5)/(K-1); q = tilt+bend*t*t; P.append(P[-1]+le/(K-1)*(math.sin(q)*(o+s*w*t)+np.array((0, 0, math.cos(q)))))
+            b = len(V)
+            for k, p in enumerate(P):
+                T = P[min(k+1, K-1)]-P[max(k-1, 0)]; T /= np.linalg.norm(T); N = np.cross(T, s); N /= np.linalg.norm(N); B = np.cross(T, N); f = r*(1-.82*(k/(K-1))**1.5)
+                for m in range(M): u = 2*math.pi*m/M; V.append(p+f*(math.cos(u)*N+math.sin(u)*B))
+            Q += [(b+k*M+m, b+k*M+(m+1) % M, b+(k+1)*M+(m+1) % M, b+(k+1)*M+m) for k in range(K-1) for m in range(M)]
+    np_mesh('dry grass', np.array(V), np.array(Q), principled('dry grass', '#7A5C38', rough=.75), smooth=True)
 def place(season, FR):
     g = np.random.default_rng(8); cam = begin(34); cam.data.clip_start = .02; cam.data.clip_end = 5000; W = season == 'loss'; HD = 'snowy_field' if W else 'goegap'; lv = level(HD); _, _, w0 = sun_in(HD, '4k', 0.); az = 158.; el = 15. if W else 34.; hdri(HD, '4k', w0[1]-az, (.30 if W else .26)/lv); print('sun there', w0); sun('key', -Vector((math.cos(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(el)))), 4.4 if W else 6.2, '#FFF3E2', .5); ground('snow' if W else 'mud'); a, b = chair(-GAP, FR, 1, 0), chair(GAP, FR, 1, 1)
     m = sit('Male_Adult_03', 'm_sit_chair_idle_relaxed_01', 20, -GAP, (-.655 if W else -.485, -.08, .735 if W else .665), -46 if W else -34, 0.); silver('Male_Adult_03'); S = [(a, m)]
@@ -65,7 +80,7 @@ def place(season, FR):
     if W:
         n = 5200; X = np.stack([g.uniform(-5, 5, n), g.uniform(-5, 8, n), g.uniform(0, 4.5, n)], 1); rr = np.abs(np.hypot(X[:, 0], X[:, 1])-R_); X = X[(rr > .9) | (X[:, 1] > .5)]; r = .0020+.0032*g.random(len(X))**2; q = np.random.default_rng(12).normal(size=(len(X), 6, 3)); q *= (.75*r/np.linalg.norm(q, axis=2).max(1))[:, None, None]; s = cloud('flakes', (X[:, None]+q).reshape(-1, 3), np.repeat(r, 6)*np.tile((.62, .50, .46, .42, .38, .34), len(X)), np.full((len(X)*6, 3), .94), None, .7)
         for f in FR: s.location = (.010*(f-A1), -.004*(f-A1), -.016*(f-A1)); s.keyframe_insert('location', frame=f)
-        n = 240; x, y = g.uniform(-4, 4, n), g.uniform(-3, 9, n); [tube('stalk', [(x[i], y[i], -.02), (x[i]+g.normal(0, .02), y[i]+g.normal(0, .02), .10+.10*g.random()), (x[i]+g.normal(0, .06), y[i]+g.normal(0, .06), .18+.16*g.random())], .0016, principled('stalk', '#4A3322', rough=.8), 5, 1) for i in range(n) if math.hypot(x[i], y[i]) > 1.2 and abs(math.hypot(x[i], y[i])-R_) > .4]
+        tufts(np.random.default_rng(31), 90)
         c = next(o for o in b.children if o.name.startswith('chair')); L = c.matrix_basis.copy(); settle(c, L, bpy.data.materials['snow'], b, ((.30, .46, .050, .060), (.50, .74, .017, .022), (.80, 1.4, .020, .013)))
     def fn(f): u = (f-A0)/(E1-A0); an = math.radians(-90-37+74*u); return dict(loc=(R_*math.cos(an), R_*math.sin(an), 1.34-.10*u), at=(.05, .15, .93), lens=37, fstop=8., focus=(0, 0, .9), roll=0.)
     Cam(cam, fn, FR); return None, lambda f: dict(HARD, ev=(.10 if W else .12), contrast=1.2)
