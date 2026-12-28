@@ -39,6 +39,18 @@ def flowers(g):
 def chair(x, FR, amp, ph, per=66., rot=0.):
     r = empty('rock', (x, 0, 0)); o = list(model('Rockingchair_01').values())[0]; o = o.copy() if o.parent else o; o.name = 'chair%+.1f' % x; (o.name in bpy.context.scene.collection.objects) or bpy.context.scene.collection.objects.link(o); o.parent = r; o.location = (0, 0, -.098); o.rotation_euler = (0, 0, math.pi+rot)
     return r
+def settle(ob, L, m, parent, levels, res=.0032, up=.80, seed=3):
+    """Snow that has settled on a thing: wherever it looks up; thick in the middle, round at the rim. L: the thing's place seen from its parent; levels: (from, to, how thick, how wide the rim)."""
+    from mathutils.bvhtree import BVHTree; import cv2
+    V = [L @ v.co for v in ob.data.vertices]; T = BVHTree.FromPolygons(V, [tuple(q.vertices) for q in ob.data.polygons]); A = np.array(V); lo, hi = A.min(0), A.max(0); xs, ys = np.arange(lo[0]-2*res, hi[0]+2*res, res), np.arange(lo[1]-2*res, hi[1]+2*res, res); Z = np.full((len(xs), len(ys)), -9.)
+    for i, x in enumerate(xs):
+        for j, y in enumerate(ys):
+            q, n, _, _ = T.ray_cast(Vector((x, y, hi[2]+.1)), Vector((0, 0, -1)))
+            if q is not None and abs(n.z) > up: Z[i, j] = q.z
+    X, Y = np.meshgrid(xs, ys, indexing='ij'); P = np.stack([X.ravel(), Y.ravel(), 0*X.ravel()], 1); u = (.80+.32*vnoise(P, 9., seed)+.10*vnoise(P, 38., seed+1)).reshape(X.shape)
+    for k, (a, b, h, w) in enumerate(levels):
+        g = (Z > a) & (Z < b); d = cv2.distanceTransform(np.uint8(g), cv2.DIST_L2, 5)*res+.0035*vnoise(P, 30., seed+2+k).reshape(X.shape)-.002; g &= d > 0; r = np.sqrt(np.clip(1-(1-np.clip(d/w, 0, 1))**2, 0, 1)); i = np.full(X.shape, -1); i[g] = np.arange(g.sum()); Q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); Q = Q[(Q >= 0).all(1)]
+        if len(Q): z = cv2.GaussianBlur(np.float32(np.where(g, Z, 0)), (0, 0), 3)/np.maximum(cv2.GaussianBlur(np.float32(g), (0, 0), 3), 1e-3); o = np_mesh('settled%d' % k, np.stack([X, Y, np.where(g, z, 0)+h*r*np.clip(u, .4, 1.3)-.001], -1)[g], Q, m, smooth=True); o.parent = parent; print('snow', k, len(Q))
 def place(season, FR):
     g = np.random.default_rng(8); cam = begin(34); cam.data.clip_start = .02; cam.data.clip_end = 5000; W = season == 'loss'; HD = 'snowy_field' if W else 'goegap'; lv = level(HD); _, _, w0 = sun_in(HD, '4k', 0.); az = 158.; el = 15. if W else 34.; hdri(HD, '4k', w0[1]-az, (.30 if W else .26)/lv); print('sun there', w0); sun('key', -Vector((math.cos(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(el)))), 4.4 if W else 6.2, '#FFF3E2', .5); ground('snow' if W else 'mud'); a, b = chair(-GAP, FR, 1, 0), chair(GAP, FR, 1, 1)
     m = sit('Male_Adult_03', 'm_sit_chair_idle_relaxed_01', 20, -GAP, (-.655 if W else -.485, -.08, .735 if W else .665), -46 if W else -34, 0.); silver('Male_Adult_03'); S = [(a, m)]
@@ -51,10 +63,10 @@ def place(season, FR):
     for m in q.data.materials:                                                               # so close to the lens the bleached wood would be a white wall: dark, dry bark
         nt, b_, N, K = nodes_of(m); sk = b_.inputs['Base Color']; v = N('ShaderNodeVectorMath', operation='SCALE'); (K(sk.links[0].from_socket, v.inputs[0]) if sk.links else setattr(v.inputs[0], 'default_value', tuple(sk.default_value)[:3])); v.inputs['Scale'].default_value = .16; h_ = N('ShaderNodeVectorMath', operation='MULTIPLY'); K(v.outputs[0], h_.inputs[0]); h_.inputs[1].default_value = (1.12, .90, .72); K(h_.outputs[0], sk); b_.inputs['Specular IOR Level'].default_value = .15
     if W:
-        n = 5200; X = np.stack([g.uniform(-5, 5, n), g.uniform(-5, 8, n), g.uniform(0, 4.5, n)], 1); rr = np.abs(np.hypot(X[:, 0], X[:, 1])-R_); X = X[(rr > .9) | (X[:, 1] > .5)]; s = drops(X, .0020+.0032*g.random(len(X))**2, principled('flake', '#F4F8FC', rough=.6), 'flakes', 2, .3)
+        n = 5200; X = np.stack([g.uniform(-5, 5, n), g.uniform(-5, 8, n), g.uniform(0, 4.5, n)], 1); rr = np.abs(np.hypot(X[:, 0], X[:, 1])-R_); X = X[(rr > .9) | (X[:, 1] > .5)]; r = .0020+.0032*g.random(len(X))**2; q = np.random.default_rng(12).normal(size=(len(X), 6, 3)); q *= (.75*r/np.linalg.norm(q, axis=2).max(1))[:, None, None]; s = cloud('flakes', (X[:, None]+q).reshape(-1, 3), np.repeat(r, 6)*np.tile((.62, .50, .46, .42, .38, .34), len(X)), np.full((len(X)*6, 3), .94), None, .7)
         for f in FR: s.location = (.010*(f-A1), -.004*(f-A1), -.016*(f-A1)); s.keyframe_insert('location', frame=f)
         n = 240; x, y = g.uniform(-4, 4, n), g.uniform(-3, 9, n); [tube('stalk', [(x[i], y[i], -.02), (x[i]+g.normal(0, .02), y[i]+g.normal(0, .02), .10+.10*g.random()), (x[i]+g.normal(0, .06), y[i]+g.normal(0, .06), .18+.16*g.random())], .0016, principled('stalk', '#4A3322', rough=.8), 5, 1) for i in range(n) if math.hypot(x[i], y[i]) > 1.2 and abs(math.hypot(x[i], y[i])-R_) > .4]
-        dr = np.meshgrid(np.linspace(-.25, .25, 40), np.linspace(-.24, .24, 40), indexing='ij'); h = .035*(1-np.abs(dr[0]/.25)**4)*(1-np.abs(dr[1]/.24)**4)+.006*vnoise(np.stack([dr[0].ravel(), dr[1].ravel(), 0*dr[0].ravel()], 1), 14., 3).reshape(40, 40); i = np.arange(1600).reshape(40, 40); s = np_mesh('seatsnow', np.stack([dr[0], dr[1]+.02, .455+h], -1).reshape(-1, 3), np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4), bpy.data.materials['snow'], smooth=True); s.parent = b
+        c = next(o for o in b.children if o.name.startswith('chair')); L = c.matrix_basis.copy(); settle(c, L, bpy.data.materials['snow'], b, ((.30, .46, .050, .060), (.50, .74, .017, .022), (.80, 1.4, .020, .013)))
     def fn(f): u = (f-A0)/(E1-A0); an = math.radians(-90-37+74*u); return dict(loc=(R_*math.cos(an), R_*math.sin(an), 1.34-.10*u), at=(.05, .15, .93), lens=37, fstop=8., focus=(0, 0, .9), roll=0.)
     Cam(cam, fn, FR); return None, lambda f: dict(HARD, ev=(.10 if W else .12), contrast=1.2)
 def build(F): return place('love', list(F))
