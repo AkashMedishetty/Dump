@@ -12,6 +12,7 @@ windows, once painted electric blue, once white, always in hard sun.
 | `fonts/` | Anek Latin, Telugu and Devanagari, SIL Open Font License |
 | `film/line/` | **Drop us a line.** The brand film for 2027, 32 s: one blue line runs through a whole event, from the first message to the finish line |
 | `film/room/` | **Give us an empty room.** The services film, 30 s: every line is made of what it talks about |
+| `film/ten/late/`, `film/ten/nextroom/` | **Sorry we're late.** (50 s) and **The next room.** (38 s): the two films for New Year's Eve 2026 |
 | `ready-to-post/` | The finished films and reels with their covers |
 | `REELS.md` | The reel series that follows the film, with the text for every post |
 

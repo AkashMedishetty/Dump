@@ -96,6 +96,26 @@ How to work on one of them: `HELPER.md`. From the 52-week calendar. Each has its
 
 Dates that follow the moon are never written into a picture.
 
+## The two films for New Year's Eve 2026
+
+Made after the year films, in a way of their own: full 3D like a feature film, orchestra, a story. Each folder has a `TREATMENT.md` and a `POST.md` (day, time, cover, caption, alt text).
+
+| Folder | Film | Length | When |
+|---|---|---|---|
+| `late` | Sorry we're late. | 50 s | 31 December, 16:30 |
+| `nextroom` | The next room. | 38 s | 31 December, 21:30 |
+
+`small` ("It starts small.") is not a film that goes out: it holds the sets of the year scenes that `late` uses, and `farm.py`, the helper on the computer with the graphics card. What it renders stands in `small/takes.json`: raise the number of a shot, push, and it is rendered again there; the previews come back on the branch `claude/laptop-previews`. `guest.py` lets the two films ride along, `big.py` makes them in 4K, `small/post.py` makes the file to post.
+
+```bash
+cd purplehat/2027/film; P="/opt/phe/b3d/bin/python -W ignore"
+$P ten/late/run.py l01_door 0 96 50 12 <folder/l01_door>       # the four new shots: shot, from, to, size in percent, samples, folder
+$P ten/small/run.py s03_duck 180 300 50 8 <folder/s03_duck>    # the scenes of the year, numbered as in small/edit.py
+$P ten/late/film.py '<old folder>/{s}' '<new folder>/{s}' <work> <out.mp4> 540 960
+```
+
+In `late/hide.py` 27 ducks hide in the scenes of the year. They have to stand in the same place in every piece of a shot, so they ask `cam_at()` where the lens is, never the keys of the camera.
+
 ## Sound
 
 `ten/band.py`: drums, double bass, piano, marimba, harp, strings, brass, hand chimes and hundreds of recorded noises, all real recordings, no synthesiser. `inn/sound.py` shows how a film is scored. Tempo from the beat (`band.tempo(BEAT/4)`), a key of its own, a groove from the second scene on, a noise for every visible action exactly on its frame, silence before the big hit, a loop at the end. Loudness −14 LUFS, peak below −1 dB (`write` does this). Nobody can listen here: check with numbers and place noises by the frame.
