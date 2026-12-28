@@ -2,7 +2,7 @@
 
 **When:** 31 December, 16:30 IST. ("The next room." follows at 21:30 IST.)
 
-**Cover:** the 27 ducks at the door with "Sorry we're late.", or the low blue door with "You're late."
+**Cover:** picture 58 of the film (`look/cover.jpg`): the old man in the half-open blue door, snow falling past him, "You're late." It makes curious and stays readable when the profile cuts it to 3:4. Never the ducks at the door: they are the end of the story, and nobody should know it before.
 
 ## Caption
 
