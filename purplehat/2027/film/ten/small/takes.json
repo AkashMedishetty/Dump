@@ -32,6 +32,7 @@
  },
  "keep": {},
  "first": [
+  "nr-post",
   "nr-late-l01_door",
   "nr-late-l13_in",
   "nr-late-l12_light",

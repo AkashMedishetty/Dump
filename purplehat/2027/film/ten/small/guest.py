@@ -1,6 +1,6 @@
 """Another film as a guest of the helper that renders this one (farm.py): its shots appear in the list of cuts under names that begin with nr-, their pictures are numbered from 2000 on.
-run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together; nr-fps is the flight through the telephone in 60 pictures a second, to compare (../smooth.py); nr-4k-room, nr-4k-late and nr-4k-small are the films in 4K (../big.py), nr-4k-room-film and so on put them together."""
-import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM, FPS = 2000, 3000, 4000, 5000; BIG = dict(room=(10000, 912), small=(20000, 1128), late=(40000, 1200)); LATE = (('l01_door', 0, 96), ('l12_light', 828, 888), ('l13_in', 888, 960), ('l16_ducks', 1116, 1200)); LN = 30000; LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
+run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together; nr-fps is the flight through the telephone in 60 pictures a second, to compare (../smooth.py); nr-post is the version to post (post.py); nr-4k-room, nr-4k-late and nr-4k-small are the films in 4K (../big.py), nr-4k-room-film and so on put them together."""
+import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM, FPS, POST = 2000, 3000, 4000, 5000, 6000; BIG = dict(room=(10000, 912), small=(20000, 1128), late=(40000, 1200)); LATE = (('l01_door', 0, 96), ('l12_light', 828, 888), ('l13_in', 888, 960), ('l16_ducks', 1116, 1200)); LN = 30000; LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
 def jobs(): return json.load(open(LIST, encoding='utf-8'))
 def cuts(which):
     """What the helper sees: which = 'try', 'shots' or 'film'."""
@@ -9,6 +9,7 @@ def cuts(which):
     if 'shots' in which: o += [('nr-'+S['shot'], OFF+S['frames'][0], OFF+S['frames'][1]) for S in J['shots']]
     if 'film' in which: o.append(('nr-film', FILM, FILM+1))
     if 'fps' in which: o.append(('nr-fps', FPS, FPS+210))
+    if 'post' in which: o.append(('nr-post', POST, POST+1))
     if 'late' in which: o += [('nr-late-'+s, LN+a, LN+b) for s, a, b in LATE]+[('nr-late-film', LN+5000, LN+5001)]
     for k, (n, m) in BIG.items(): o += [('nr-4k-'+k, n, n+m), ('nr-4k-%s-film' % k, n+5000, n+5001)] if '4k-'+k in which else []
     return tuple(o)
@@ -29,6 +30,9 @@ def main(name, f0, f1, pct, spp, out, *_):
         log = out+'/film.log'; k = call(['ten/nextroom/laptop.py', 'film'], log); r = J.get('result', '/opt/phe/work/nextroom/film.mp4'); s = J.get('small', '/opt/phe/work/nextroom/film-540.mp4')
         if k or not os.path.exists(r): print(tail(log)); sys.exit(1)
         done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % json.load(open(H+'/takes.json', encoding='utf-8'))['shots'].get('nr-film', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
+    if name == 'post':                                                                       # "The next room." in full size, under 40 MB, along with the previews
+        from ten.nextroom.laptop import ffmpeg, SOUND; from ten.nextroom.edit import END as E; from ten.small.post import post; F = '/opt/phe/work/nextroom/film/out'
+        post(ffmpeg(), F, E, SOUND, send+'/nr-film-full.mp4'); import numpy as np, cv2; cv2.imwrite('%s/%04d.jpg' % (out, f0), np.full((960, 540, 3), (30, 140, 30), np.uint8)); return
     if name[:5] == 'late-':                                                                  # "Sorry we're late." (../late): its four new shots, and the film
         log = out+'/run.log'
         if name == 'late-film':

@@ -31,4 +31,5 @@ def laptop():
     class Old(str):
         def replace(s, a, b): return '%s/%s-%d' % (W, b, T.get(b, 1))
     clip = make(Old('{s}'), F+'/{s}-%s' % '1', F+'/film', F+'/film.mp4', 1080, 1920, 4); clip(send+'/late-film.mp4', 960, 25, '160k'); d = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(d, exist_ok=True); shutil.copyfile(F+'/film.mp4', os.path.join(d, "PurpleHat 2027 - New Year - Sorry we're late - film %d - 1080x1920.mp4" % T.get('nr-late-film', 1)))
+    from ten.small.post import post; from ten.nextroom.laptop import ffmpeg; post(ffmpeg(), F+'/film/out', END, SOUND, send+'/late-film-full.mp4')                            # the one to post, under 40 MB
 if __name__ == '__main__': laptop() if sys.argv[1] == 'laptop' else make(*sys.argv[1:5], *(int(x) for x in sys.argv[5:7]), loose=True)
