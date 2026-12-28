@@ -64,3 +64,16 @@ class Snowfall:
         g = np.random.default_rng(seed); s.B = np.array(box); s.P = g.random((n, 3))*s.B; s.v = g.uniform(.55, 1.05, n); s.ph = g.uniform(0, 6.28, (n, 2)); s.r = (size[0]+(size[1]-size[0])*g.random(n)**2.5); m = principled('flake', hex_, rough=.7); b = nodes_of(m)[1]; b.inputs['Subsurface Weight'].default_value = .3; s.c = cloud('flakes', np.zeros((n, 3)), s.r, np.full((n, 3), .92), None, .7); s.c.visible_shadow = False
     def lay(s, f, c, near=.42, way=1):
         t = f/24.; P = s.P+np.array([.16, .05, 0])*t; P[:, 2] -= s.v*t; P[:, 0] += .05*np.sin(t*1.7+s.ph[:, 0]); P[:, 1] += .05*np.sin(t*1.3+s.ph[:, 1]); o = np.asarray(c, float); c = o+np.array([0, way*s.B[1]*.42, s.B[2]*.22]); P = c+((P-c+s.B/2) % s.B)-s.B/2; far = np.linalg.norm(P-o, axis=1); k = (far > near) & (P[:, 1] < -.02) & ~((np.abs(P[:, 0]) < .60) & (P[:, 1] > -.10)); s.c.data.attributes['position'].data.foreach_set('vector', np.float32(P).ravel()); s.c.data.attributes['radius'].data.foreach_set('value', np.float32(s.r*k)); s.c.data.update_tag()
+class Shaken:
+    """Every knock shakes snow off the ledge over the door: lumps that fall like stones, and a fine powder that takes its time. It comes down on whoever stands at the door."""
+    def __init__(s, hits, n=(260, 5200), seed=4, k=(1., .8, 1.25)):
+        g = np.random.default_rng(seed); s.h = hits; Q = []
+        for i, h in enumerate(hits):
+            for j, m in enumerate(n):
+                m = int(m*k[i % len(k)]); a = g.normal(g.uniform(-.25, .25), .42, m).clip(-.84, .84); b = -.080+g.uniform(0, .05, m); r = (np.minimum(.0092, .0038*np.exp(g.normal(0, .48, m))) if j == 0 else .0013*np.exp(g.normal(0, .42, m))); vt = 9.*np.sqrt(np.minimum(1., r/.006)) if j == 0 else .75+1.5*g.random(m)**1.6; lo = np.minimum(3.2, g.exponential(.9 if j == 0 else 2.2, m)); v = np.stack([g.normal(0, .16 if j == 0 else .26, m), -np.abs(g.normal(.34 if j == 0 else .42, .22, m)), g.normal(.05, .22, m)], 1); Q.append((np.stack([a, b, DH+.325+g.uniform(0, .035, m)], 1), v, r, vt, h+lo, g.uniform(0, 6.28, (m, 2))))
+        s.P, s.V, s.r, s.vt, s.t0, s.ph = (np.concatenate([q[i] for q in Q]) for i in range(6)); n = len(s.P); m = principled('flake', '#F3F7FF', rough=.7); b = nodes_of(m)[1]; b.inputs['Subsurface Weight'].default_value = .3; s.c = cloud('shaken', s.P*0, s.r*0, np.full((n, 3), .92), None, .8); s.c.data.attributes.new('velocity', 'FLOAT_VECTOR', 'POINT')
+    def at(s, f):
+        """Air slows them down: each has its own last speed. Powder also drifts."""
+        t = np.maximum(0, (f-s.t0)/24.)[:, None]; tau = (s.vt/9.81)[:, None]; e = 1-np.exp(-t/tau); d = tau*np.array([[2.2, 2.2, 1.]]); eh = 1-np.exp(-t/d); P = s.P+s.V*d*eh; P[:, 2] -= (s.vt[:, None]*(t-tau*e))[:, 0]; w = np.exp(-s.vt/2.)*np.minimum(1, t[:, 0]*2); P[:, 0] += .09*w*np.sin(t[:, 0]*3.1+s.ph[:, 0])*1.; P[:, 1] += .06*w*np.sin(t[:, 0]*2.3+s.ph[:, 1]); return P
+    def lay(s, f, c, near=.24):
+        P = s.at(f); v = (s.at(f+.5)-s.at(f-.5))*24.; far = np.linalg.norm(P-np.asarray(c, float), axis=1); k = (f > s.t0) & (P[:, 2] > -.03) & (far > near) & (P[:, 1] < -.03); a = s.c.data.attributes; a['position'].data.foreach_set('vector', np.float32(P).ravel()); a['radius'].data.foreach_set('value', np.float32(s.r*k)); a['velocity'].data.foreach_set('vector', np.float32(v).ravel()); s.c.data.update_tag()
