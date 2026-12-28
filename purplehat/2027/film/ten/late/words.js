@@ -28,8 +28,8 @@ function over(f) {
   hit('We got', X0, 338, fit('carried away.', 150, 850), f, [482, 484], 516, { col: WHI, big: 1.2 }); hit('carried away.', X0, 466, fit('carried away.', 150, 850), f, [488, 491], 516, { col: WHI, big: 1.2 });
   // the tree goes by, and one word is another one
   const lv = f < 576 ? 'We loved' : 'We lost'; if (f >= 528 && f < 622) { hit(lv, X0, 455, 138, f, [528, 534], 622, { big: 1.0 }); hit('someone.', X0, 600, 138, f, [540], 622, { big: 1.0 }) }
-  // three in the morning
-  hit('We didn’t', X0, 1290, fit('We didn’t', 160), f, [634, 638], 683, { col: WHI, shake: [658, 666, 669, 672, 675, 678], big: 1.1 }); hit('sleep.', X0, 1462, 190, f, [646], 683, { col: WHI, shake: [658, 666, 669, 672, 675, 678], big: 1.1 });
+  // three in the morning: when the telephone with Mom's message has gone
+  hit('We didn’t', X0, 1290, fit('We didn’t', 160), f, [642, 645], 683, { col: WHI, shake: [658, 666, 669, 672, 675, 678], big: 1.1 }); hit('sleep.', X0, 1462, 190, f, [651], 683, { col: WHI, shake: [658, 666, 669, 672, 675, 678], big: 1.1 });
   // dust
   const p1 = fit('Some days', 128), p2 = fit('we fell apart.', 128); if (f >= 690 && f < 743) { const go = (j, i, a) => { const u = ramp(f, 722 + i * 3 + j * .9, 742 + i * 3 + j * .5); return { a: 1 - u, dx: 90 * u * u, dy: -46 * u * u, r: 20 * u } }; hit('Some days', X0, 420, p1, f, [692, 695], 743, { big: 1.12, fn: go }); hit('we fell apart.', X0, 562, p2, f, [704, 707, 710], 743, { big: 1.12, fn: go }) }
   // the year goes into the hole, letter by letter

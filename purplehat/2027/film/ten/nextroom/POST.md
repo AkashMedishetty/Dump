@@ -1,6 +1,6 @@
 # "The next room.": posting
 
-**When:** 31 December, 21:30 IST. Late enough that everybody has the message half typed, early enough that it still changes what they do at midnight. Second push as a story at 23:45 IST. ("It starts small." is out at 16:30 IST; the two do not get in each other's way.)
+**When:** 31 December, 21:30 IST. Late enough that everybody has the message half typed, early enough that it still changes what they do at midnight. Second push as a story at 23:45 IST. ("Sorry we're late." is out at 16:30 IST; the two do not get in each other's way.)
 
 **Cover:** `look/cover.jpg`, 1080 x 1920: both rooms from above, "She’s in the next room.", 5 m (frame 704). The middle, 3:4, is what the grid shows; all words lie inside it.
 
