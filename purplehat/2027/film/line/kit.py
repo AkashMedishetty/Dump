@@ -129,4 +129,4 @@ def Cam(cam, fn, frames):
         s_ = d.cross(u0)
         if s_.length < 1e-3*d.length: s_ = Vector((1, 0, 0))
         s_.normalize(); u = s_.cross(d).normalized(); ro = math.radians(k.get('roll', 0)); c, n = math.cos(ro), math.sin(ro); rt, up_ = s_*c+u*n, u*c-s_*n; k.setdefault('focus', k['at']); k['at'] = tuple(A+(rt*math.tan(math.radians(x))+up_*math.tan(math.radians(y)))*d.length); k['roll'] = k.get('roll', 0)+r; return k
-    return _rig.Cam(cam, g, frames)
+    Cam.last = g; return _rig.Cam(cam, g, frames)                                            # last: the way of the lens as a function, also for frames that are not rendered (ten/late/hide.py)
