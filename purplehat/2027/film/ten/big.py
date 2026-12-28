@@ -37,7 +37,7 @@ def many(cmd, film, n, **k):
     if any(q.returncode for q in Q): raise SystemExit('stopped: '+'\n'.join(t[-900:] for t, q in zip(T, Q) if q.returncode))
 def finish(film, n=3):
     """All pictures of the film into one folder (as links, so they need no room), the words at this size, the film."""
-    import numpy as np, cv2; E = END[film]; W = 1080*PCT//100; F = '%s/%s/film' % (WORK, film); [shutil.rmtree(F+x, ignore_errors=True) for x in ('/jpg', '/out')]; os.makedirs(F+'/jpg/m'); os.makedirs(F+'/words', exist_ok=True)
+    import numpy as np, cv2; E = END[film]; W = 1080*PCT//100; F = '%s/%s/film' % (WORK, film); [shutil.rmtree(F+x, ignore_errors=True) for x in ('/jpg', '/out', '/words')]; os.makedirs(F+'/jpg/m'); os.makedirs(F+'/words')          # the words are always drawn again: they may have changed
     def give(p, q):
         try: os.link(p, q)
         except OSError: shutil.copyfile(p, q)
@@ -46,8 +46,7 @@ def finish(film, n=3):
         if len(k) < b-a: raise SystemExit('%s: %d pictures are missing' % (s, b-a-len(k)))
         for f in k: give('%s/%04d.jpg' % (d, f+off), '%s/jpg/%04d.jpg' % (F, f)); m = '%s/m/%04d.png' % (d, f+off); os.path.exists(m) and give(m, '%s/jpg/m/%04d.png' % (F, f))
     if film == 'room': r = sp.run(PY+['-c', "import sys; sys.path.insert(0, '.'); import numpy as np; from ten.nextroom import fx; [fx.picture(np.zeros((192, 108, 3), np.float32), s, t, None) for s, t in (('n06_burst', 30), ('n07_around', 30), ('n08_roti', 20))]"], env=env(film, NUMBA_NUM_THREADS='1'), cwd=R, stdin=sp.DEVNULL, capture_output=True, text=True); r.returncode and sys.exit(r.stderr[-900:])
-    have = lambda x: all(os.path.exists('%s/%s/%04d.png' % (F, x, f)) for f in range(E))
-    have('words') or many(lambda i: [shutil.which('node') or 'node', 'ten/type/type.js', F+'/words', str(W), str(i), str(E), str(n)], film, n); print('words', flush=True)
+    many(lambda i: [shutil.which('node') or 'node', 'ten/type/type.js', F+'/words', str(W), str(i), str(E), str(n)], film, n); print('words', flush=True)
     many(lambda i: PY+['ten/caps.py', F+'/jpg', F+'/words', F+'/out', '%d-%d' % (i, E), str(n)], film, n, **(dict(MATTE=F+'/jpg/m') if film in ('small', 'late') else {})); print('layer of the words', flush=True); miss = [f for f in range(E) if not os.path.exists('%s/out/%04d.jpg' % (F, f))]
     if miss: raise SystemExit('PICTURES WITH WORDS ARE MISSING: %d, the first is %04d' % (len(miss), miss[0]))
     from ten.nextroom.laptop import ffmpeg
