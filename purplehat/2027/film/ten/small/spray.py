@@ -1,0 +1,28 @@
+"""Water torn apart, as a storm does it: parcels that are thrown, each a thread of drops that pulls itself to pieces and draws lines while it flies; and the mist they leave behind. Metres and seconds."""
+from ten.small.world import *
+def veil(name='veil', hex_='#D3E2EB'):
+    """Mist: balls one can look through, nothing at the rim, uneven inside. 'own' says how much there is of each."""
+    m = bpy.data.materials.get(name)
+    if m: return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); K = nt.links.new
+    def N(t, **a): n = nt.nodes.new(t); [setattr(n, k, v) for k, v in a.items()]; return n
+    def M(op, a, b): n = N('ShaderNodeMath', operation=op); [K(x, n.inputs[i]) if not isinstance(x, (int, float)) else setattr(n.inputs[i], 'default_value', x) for i, x in enumerate((a, b))]; return n.outputs[0]
+    c = (*lin(hex_), 1); d, l, tr = N('ShaderNodeBsdfDiffuse'), N('ShaderNodeBsdfTranslucent'), N('ShaderNodeBsdfTransparent'); d.inputs[0].default_value = l.inputs[0].default_value = c; b, mx, o = N('ShaderNodeMixShader'), N('ShaderNodeMixShader'), N('ShaderNodeOutputMaterial'); b.inputs[0].default_value = .5; K(d.outputs[0], b.inputs[1]); K(l.outputs[0], b.inputs[2])
+    g, p, w = N('ShaderNodeNewGeometry'), N('ShaderNodePointInfo'), N('ShaderNodeAttribute', attribute_name='own'); dot = N('ShaderNodeVectorMath', operation='DOT_PRODUCT'); K(g.outputs['Normal'], dot.inputs[0]); K(g.outputs['Incoming'], dot.inputs[1]); s = N('ShaderNodeVectorMath', operation='SUBTRACT'); K(g.outputs['Position'], s.inputs[0]); K(p.outputs['Position'], s.inputs[1]); sc = N('ShaderNodeVectorMath', operation='SCALE'); K(s.outputs[0], sc.inputs[0]); K(M('DIVIDE', 1.25, p.outputs['Radius']), sc.inputs['Scale']); z = N('ShaderNodeTexNoise', noise_dimensions='4D'); K(sc.outputs[0], z.inputs['Vector']); K(M('MULTIPLY', p.outputs['Random'], 91.), z.inputs['W']); z.inputs['Scale'].default_value = 1.; z.inputs['Detail'].default_value = 5.; z.inputs['Roughness'].default_value = .66
+    r = N('ShaderNodeMapRange'); K(z.outputs[0], r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value = .40, .72; K(M('MULTIPLY', M('MULTIPLY', M('POWER', M('ABSOLUTE', dot.outputs['Value'], 0.), 2.4), r.outputs[0]), w.outputs['Fac']), mx.inputs[0]); K(tr.outputs[0], mx.inputs[1]); K(b.outputs[0], mx.inputs[2]); K(mx.outputs[0], o.inputs[0]); return m
+class Spray:
+    """n parcels of m drops. throw(q, launched, age) -> where each parcel left the water (as if now) and how fast; q: eight random numbers of its own, new for every throw."""
+    def __init__(s, name, n, m, life, seed, size=(.015, .75, .08), puffs=0, puff=(.5, 2.4), fog=.3, tear=(.10, .55), g=9.81, beats=0):
+        r = np.random.default_rng(seed); s.n, s.m, s.life, s.g, s.tear, s.k, s.puff, s.fog, s.T = n, m, life, g, tear, puffs, puff, fog, None; s.q = r.random((n, 8)); s.e = r.normal(size=(n, m, 3)); s.dt = r.normal(0, .030, (n, m)); s.r = np.minimum(size[0]*np.exp(r.normal(0, size[1], (n, m))), size[2]); s.c = cloud(name, np.zeros((n*m, 3)), np.zeros(n*m), np.full((n*m, 3), .86), None, .35); s.c.data.attributes.new('velocity', 'FLOAT_VECTOR', 'POINT'); s.f = None
+        if beats: s.T = np.full(n, life); s.q[:, 6] = (np.floor(s.q[:, 6]*beats)+.42*s.q[:, 7]**2)/beats                    # not without end but in blows, as a hull hits the water
+        if puffs: s.f = cloud(name+'fog', np.zeros((puffs, 3)), np.zeros(puffs), np.full((puffs, 3), .9)); s.f.data.materials.clear(); s.f.data.materials.append(veil()); s.f.data.attributes.new('velocity', 'FLOAT_VECTOR', 'POINT')
+        for o in (s.c, s.f): o and [setattr(o, k, False) for k in ('visible_shadow', 'visible_diffuse', 'visible_glossy')]
+    def lay(s, f, throw, eye, wind=(0, 0, 0), tau=1.1, carry=(0, 0, 0), floor=None, fine=.0042):
+        """wind: what the air wants; tau: how long it takes to get its way (s); carry: the speed of the place itself; fine: no drop looks bigger than this from the lens."""
+        t = f/24.; T = s.life*(.65+.7*s.q[:, 7]) if s.T is None else s.T; c = s.q[:, 6]+t/T; age = (c % 1)*T; q = (s.q+np.floor(c)[:, None]*np.array([.618, .414, .732, .236, .302, .645, 0, 0])) % 1; P, V = throw(q, t-age, age); W, C, E = (np.asarray(x, float) for x in (wind, carry, eye))
+        def way(a, v): h = 1-np.exp(-a/tau); return v*tau*h+W*(a-tau*h)-np.array([0, 0, .5*s.g])*a*a*(1-.35*h), v*(1-h)+W*h-np.array([0, 0, s.g])*a*(1-.35*h)
+        a = np.maximum(age[:, None]+s.dt, 0.)[..., None]; sp = np.linalg.norm(V, axis=1)[:, None, None]; v = V[:, None]*(1+s.tear[0]*s.e[..., :1])+s.e*(s.tear[0]*.7*sp+s.tear[1]); D, U = way(a, v); X = (P[:, None]+D).reshape(-1, 3); r = (s.r*(1-.5*(age/T)[:, None])*np.minimum(1, (T-age)[:, None]*6)*(a[..., 0] > 0)).ravel(); r = np.minimum(r, fine*np.linalg.norm(X-E, axis=1)); r = np.where(floor(X) > X[:, 2]+.05, 0, r) if floor else r; A = s.c.data.attributes
+        A['position'].data.foreach_set('vector', np.float32(X).ravel()); A['radius'].data.foreach_set('value', np.float32(r)); A['velocity'].data.foreach_set('vector', np.float32(U.reshape(-1, 3)+C).ravel()); s.c.data.update_tag()
+        if s.f:
+            k = s.k; a = age[:k, None]; D, U = way(a, V[:k]*.62); X = P[:k]+D; u = age[:k]/T[:k]; r = s.puff[0]+(s.puff[1]-s.puff[0])*u**.7*(.5+q[:k, 5]); d = np.linalg.norm(X-E, axis=1); w = s.fog*np.minimum(1, u*7)*(1-u)**1.3*np.clip((d-r)/4., 0, 1); A = s.f.data.attributes
+            A['position'].data.foreach_set('vector', np.float32(X).ravel()); A['radius'].data.foreach_set('value', np.float32(np.where(w > .004, r, 0))); A['velocity'].data.foreach_set('vector', np.float32(U+C).ravel()); A['own'].data.foreach_set('value', np.float32(w)); s.f.data.update_tag()

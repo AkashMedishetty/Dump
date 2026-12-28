@@ -1,7 +1,7 @@
 """600-708, two scenes in one move. Two rocking chairs in the desert, and everything flowers; two people, hand in hand, seen from behind. The lens glides past a tree. On its other side it is winter, and one of the chairs is empty; the hand lies where the other hand was."""
 from ten.small.people import *
 from ten.small.stuff import *
-from ten.small.hair import silver
+from ten.small.hair import silver, silver_long
 A0, A1, E1 = START['s07_love'], START['s08_loss'], START['s09_panic']; BOUNCES = (5, 3, 3, 3, 10); SPP = 1.1; STILL = True; GAP = .50; HERO = lambda n: n.startswith('dead_quiver_trunk'); R_ = 3.75
 def through(m, k=.38):
     """Petals and leaves let the light through."""
@@ -42,7 +42,7 @@ def chair(x, FR, amp, ph, per=66., rot=0.):
 def place(season, FR):
     g = np.random.default_rng(8); cam = begin(34); cam.data.clip_start = .02; cam.data.clip_end = 5000; W = season == 'loss'; HD = 'snowy_field' if W else 'goegap'; lv = level(HD); _, _, w0 = sun_in(HD, '4k', 0.); az = 158.; el = 15. if W else 34.; hdri(HD, '4k', w0[1]-az, (.30 if W else .26)/lv); print('sun there', w0); sun('key', -Vector((math.cos(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(az))*math.cos(math.radians(el)), math.sin(math.radians(el)))), 4.4 if W else 6.2, '#FFF3E2', .5); ground('snow' if W else 'mud'); a, b = chair(-GAP, FR, 1, 0), chair(GAP, FR, 1, 1)
     m = sit('Male_Adult_03', 'm_sit_chair_idle_relaxed_01', 20, -GAP, (-.655 if W else -.485, -.08, .735 if W else .665), -46 if W else -34, 0.); silver('Male_Adult_03'); S = [(a, m)]
-    if not W: f = sit('Female_Adult_09', 'f_sit_chair_idle_neutral_01', 20, GAP, (.485, -.10, .650), 30, -8., side='L'); grey('Female_Adult_09'); S.append((b, f)); flowers(g)
+    if not W: f = sit('Female_Adult_09', 'f_sit_chair_idle_neutral_01', 20, GAP, (.485, -.10, .650), 30, -8., side='L'); silver_long('Female_Adult_09'); S.append((b, f)); flowers(g)
     else: S.append((b, None))
     for (c, p), (amp, ph) in zip(S, ((1.3, 0.), (3.4 if W else 1.3, .8))):
         for f in FR: q = math.radians(amp*math.sin((f-A0)*2*math.pi/62.+ph)); [(setattr(o, 'rotation_euler', (q, 0, 0) if o is c else (-q, 0, math.pi)), setattr(o, 'location', (o.location.x, -q*.9 if 0 else 0, 0)), o.keyframe_insert('rotation_euler', frame=f)) for o in (c, p) if o]
