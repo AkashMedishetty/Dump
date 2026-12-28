@@ -26,7 +26,7 @@ def main(name, f0, f1, pct, spp, out, *_):
     if name == 'film':
         log = out+'/film.log'; k = call(['ten/nextroom/laptop.py', 'film'], log); r = J.get('result', '/opt/phe/work/nextroom/film.mp4'); s = J.get('small', '/opt/phe/work/nextroom/film-540.mp4')
         if k or not os.path.exists(r): print(tail(log)); sys.exit(1)
-        done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % J.get('number', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
+        done = os.path.join(os.path.expanduser('~'), 'PurpleHat 2027 films in 4K'); os.makedirs(done, exist_ok=True); shutil.copyfile(r, os.path.join(done, 'PurpleHat 2027 - New Year - The next room - film %s - 1080x1920.mp4' % json.load(open(H+'/takes.json', encoding='utf-8'))['shots'].get('nr-film', 1))); os.path.exists(s) and shutil.copyfile(s, send+'/nr-film.mp4'); shutil.copyfile(sorted(glob.glob(J['shots'][-1]['out']+'/[0-9]*.jpg'))[-1], '%s/%04d.jpg' % (out, FILM)); return
     if name == 'fps':
         d = J['shots'][2]['out']+'-60'; log = out+'/run.log'; k = call(['ten/smooth.py', 'n03_line', str(f0-FPS), str(f1-FPS), '100', '32', d, '60'], log); n = 0; print(tail(log))
         for f in range(f0, f1): p = '%s/%04d.jpg' % (d, f-FPS); os.path.exists(p) and shutil.copyfile(p, '%s/%04d.jpg' % (out, f)); n += os.path.exists(p)
