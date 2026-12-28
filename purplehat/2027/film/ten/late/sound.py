@@ -24,7 +24,7 @@ def places():
 def new():
     """Everything that is heard for the first time in this film."""
     for a, b, g in ((0, 97, -25), (828, 960, -23), (1112, 1164, -26)): bed(a, b, 160, 900, g, a % 13, [(0, .5), (.3, 1.), (.6, .6), (1, .9)], 'air', -14); bed(a, b, 1800, 5200, g-14, a % 11, [(0, .6), (.4, .4), (.7, 1.), (1, .6)], 'air', -14)
-    [knock(f, -1.5+i*.8) for i, f in enumerate((6, 12, 18))]; fx(K('metalLatch', semis=-3, cut=.25), 25, -3, .1, -8); fx(K('doorOpen_1', semis=-2, cut=.9, fade=.4), 27, -5, .1, -8); fx(K('creak2', semis=1, cut=.7, fade=.3), 30, -23, .1, -8)
+    [knock(f, -1.5+i*.8) for i, f in enumerate((6, 12, 18))]; [bed(h+8, h+27, 500, 4200, -11+i*1.5, 41+i, [(0, 0), (.35, .5), (.62, 1.), (1, 0)], 'fx', -16) for i, h in enumerate((6, 12, 18))]; [bed(h+15, h+20, 90, 420, -10+i*1.5, 51+i, [(0, 1.), (.3, .5), (1, 0)], 'fx', -14) for i, h in enumerate((6, 12, 18))]; fx(K('metalLatch', semis=-3, cut=.25), 25, -3, .1, -8); fx(K('doorOpen_1', semis=-2, cut=.9, fade=.4), 27, -5, .1, -8); fx(K('creak2', semis=1, cut=.7, fade=.3), 30, -23, .1, -8)
     fx(K('creak1', semis=-1, cut=.9, fade=.4), 926, -21, -.1, -8); fx(K('doorOpen_2', semis=-3, cut=.9, fade=.4), 928, -15, -.1, -8); swoosh(957, -2, .8, -13)
     for i, (x, y, k, a) in enumerate(places()):
         d = 1116+(10 if i == 0 else 20+7.*(-.33-y)+.7*(i % 3)); squeak(d+1, 9. if i == 0 else -8.-1.2*abs(y+.4), 1. if i == 0 else float(np.interp(k, (.118, .150), (1.75, 1.25))), .15 if i == 0 else .085, float(np.clip(x*1.6, -.7, .7)), i < 4)
