@@ -1,5 +1,6 @@
 """The storm, for two scenes: the ship on its wave, and what comes up behind it."""
 from ten.small.ocean import *
+from ten.small.spray import veil
 from ten.small.edit import FREEZE, POP
 A2, A3 = START['s02_storm'], START['s03_duck']; SHIP = np.array([-15., 128.]); DUCK = np.array([20., 300.]); AIR, D = '#1C2E38', 330.; SZ = 840.; TURN = 36.                # the duck is seen half from the side when it comes up: beak, eye and body at once
 SEA = Sea(); T_ = lambda f: f-A2
@@ -14,10 +15,11 @@ def H1(x, y, f): return float(height(np.array([x*1.]), np.array([y*1.]), f)[0][0
 class Water:
     fn = None
     """The skin, laid out anew in front of the lens for every frame."""
-    def __init__(s, wide=62.): s.R, s.A, Q = fan(wide=wide); s.o = np_mesh('sea', np.zeros((s.R.size, 3)), Q, haze(water('storm', '#010709', '#06303A', '#1F8088', .035, scale=2.6, foam_hex=(.46, .52, .56)), AIR, D, 25., .95), smooth=True); s.a = {k: s.o.data.attributes.new(k, 'FLOAT', 'POINT') for k in ('foam', 'crest')}
+    def __init__(s, wide=62., rough=.09): s.R, s.A, Q = fan(wide=wide); s.o = np_mesh('sea', np.zeros((s.R.size, 3)), Q, haze(water('storm', '#010709', '#06303A', '#1F8088', .035, scale=2.6, foam_hex=(.46, .52, .56)), AIR, D, 25., .95), smooth=True); s.a = {k: s.o.data.attributes.new(k, 'FLOAT', 'POINT') for k in ('foam', 'crest')}; next(n for n in s.o.data.materials[0].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Roughness'].default_value = rough        # the ripples nobody can see from here
     def lay(s, f, loc, head):
         X, Y = loc[0]+s.R*np.cos(head+s.A), loc[1]+s.R*np.sin(head+s.A); H, hz, r = (s.fn or height)(X, Y, f); S = SEA; k = np.clip(1.6-s.R/900., 0, 1); P = np.stack([X+S.look(S.DX, X, Y)*k, Y+S.look(S.DY, X, Y)*k, H], -1); put_at(s.o, P.reshape(-1, 3)); q = np.hypot((X-SHIP[0])/15., (Y-SHIP[1])/22.) if s.fn is None else np.full_like(X, 9.); foam = np.clip((.66-S.look(S.J, X, Y))*1.7, 0, 1)+np.exp(-((r-1.02-.25*(1-up(f)))/.14)**2)*1.2*min(1., up(f)*3)+1.0*np.exp(-(q/.9)**2)*(1-ss(np.full_like(X, f), POP-22, POP-6))
-        foam = foam+(s.more(X, Y, f) if s.fn else 0.); s.a['foam'].data.foreach_set('value', np.float32(np.clip(foam, 0, 1.25)).ravel()); s.a['crest'].data.foreach_set('value', np.float32(np.clip(hz*.33+.45, 0, 1)).ravel())
+        foam = foam+s.more(X, Y, f) if s.fn else foam*(.10+.90*ss(s.R, 30., 110.))                               # so close to the lens foam would be one blurred white patch
+        s.a['foam'].data.foreach_set('value', np.float32(np.clip(foam, 0, 1.25)).ravel()); s.a['crest'].data.foreach_set('value', np.float32(np.clip(hz*.33+.45, 0, 1)).ravel())
 def sky():
     HD = 'overcast_soil_puresky'; lv = level(HD); hdri(HD, '4k', 40., .055/lv); nt = bpy.context.scene.world.node_tree; bg = nt.nodes['Background']; e = bg.inputs[0].links[0].from_socket; mx, mn = nt.nodes.new('ShaderNodeMix'), nt.nodes.new('ShaderNodeMix')
     for m, k in ((mx, 'MULTIPLY'), (mn, 'DARKEN')): m.data_type = 'RGBA'; m.blend_type = k; m.inputs['Factor'].default_value = 1.
@@ -46,15 +48,24 @@ def duck(FR):
         r.matrix_world = M @ Matrix.Diagonal((SZ, SZ, SZ, 1)); H = M @ Matrix.Translation(Vector(top)*SZ+Vector((0, -10., -15.))) @ Matrix.Rotation(math.radians(128), 4, 'Z') @ Matrix.Rotation(math.radians(12), 4, 'X') @ Matrix.Rotation(math.radians(-12), 4, 'Y'); h.matrix_world = H @ Matrix.Diagonal((5.6, 5.6, 5.6, 1)); [q.keyframe_insert(k, frame=f) for q in (r, h) for k in ('location', 'rotation_euler', 'scale')]
     return r
 class Splash:
-    """The water it throws up: a crown of drops and rags that hangs in the air when time stops."""
-    def __init__(s, n=64000):
-        g = np.random.default_rng(21); s.g = g; s.a = g.uniform(0, 2*math.pi, n); s.t0 = POP-1.5+g.random(n)**1.5*13.; k = .5+.5*np.cos(s.a*11+2*np.sin(s.a*3)); s.v = (26.+44.*g.random(n)**.8*(.45+.55*k)); s.o = 7.+24.*g.random(n)*(.5+.5*k); s.r0 = g.uniform(.86, 1.05, n); s.s = .16+1.15*g.random(n)**5; s.w = g.normal(0, 1.6, (n, 3)); s.c = cloud('splash', np.zeros((n, 3)), np.full(n, .01), np.full((n, 3), .80), None, .25); m = s.c.data.materials[0]; haze(m, AIR, D*1.2, 25., .9); b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); b.inputs['Coat Weight'].default_value = .8; b.inputs['Coat Roughness'].default_value = .05
-    def lay(s, f):
-        t = np.maximum(min(f, FREEZE)-s.t0, 0)/24.*2.4; R = np.stack([DUCK[0]+(92*s.r0+s.o*t)*np.cos(s.a), DUCK[1]+(118*s.r0+s.o*t)*np.sin(s.a), -4.+s.v*t-9.81*1.15*t*t], 1)+s.w*t[:, None]*2.; k = (t > 0) & (R[:, 2] > -12); s.c.data.attributes['position'].data.foreach_set('vector', np.float32(R).ravel()); s.c.data.attributes['radius'].data.foreach_set('value', np.float32(s.s*k*np.clip(1.25-.10*t, .4, 1.2))); s.c.data.update_tag()
+    """The water it throws up: a crown. Jets like fingers, torn sheets between them, every thread a string of drops; mist at its foot. When time stops it all hangs in the air."""
+    def __init__(s, n=3000, m=60, jets=58, puffs=520):
+        g = np.random.default_rng(21); J = g.random(n) < .50; ja = (np.arange(jets)+g.uniform(-.34, .34, jets))*2*math.pi/jets; jk = g.random(jets); j = g.integers(0, jets, n); s.a = np.where(J, ja[j]+g.normal(0, .013, n), g.uniform(0, 2*math.pi, n)); lob = .5+.5*np.cos(s.a*11+2*np.sin(s.a*3)); s.t0 = POP-1.5+g.random(n)**1.5*13.
+        s.v = np.where(J, (34.+36.*jk[j])*(.50+.55*g.random(n)**.7), 17.+36.*g.random(n)**.9*(.45+.55*lob)); s.o = np.where(J, (11.+20.*jk[j])*(.8+.3*g.random(n)), 7.+20.*g.random(n)*(.5+.5*lob)); s.r0 = g.uniform(.90, 1.04, n); s.dt = g.normal(0, .080, (n, m)); s.e = g.normal(size=(n, m, 4)); s.s = np.minimum(.17*np.exp(g.normal(0, .82, (n, m))), 1.3); s.k = puffs; s.p = g.random((puffs, 3))
+        s.c = cloud('splash', np.zeros((n*m, 3)), np.full(n*m, .01), np.full((n*m, 3), .84), None, .25); q = s.c.data.materials[0]; haze(q, AIR, D*1.2, 25., .9); b = next(q_ for q_ in q.node_tree.nodes if q_.type == 'BSDF_PRINCIPLED'); b.inputs['Coat Weight'].default_value = .8; b.inputs['Coat Roughness'].default_value = .05; s.c.data.attributes.new('velocity', 'FLOAT_VECTOR', 'POINT')
+        s.f = cloud('mist', np.zeros((puffs, 3)), np.zeros(puffs), np.full((puffs, 3), .9)); s.f.data.materials.clear(); s.f.data.materials.append(veil())
+        for o in (s.c, s.f): o.visible_shadow = o.visible_diffuse = False
+        s.f.visible_glossy = False
+    def lay(s, f, eye):
+        F = min(f, FREEZE); t = np.maximum(F-s.t0, 0)/24.*2.4; a = np.maximum(t[:, None]+s.dt*np.minimum(1, t*4)[:, None], 0)*(t > 0)[:, None]; vz = s.v[:, None]*(1+.050*s.e[..., 0])+1.0*s.e[..., 1]; out = s.o[:, None]*(1+.07*s.e[..., 2])+.9*s.e[..., 1]; c, d = np.cos(s.a)[:, None], np.sin(s.a)[:, None]; w = 1.5*s.e[..., 3]*a; G = 9.81*1.15
+        R = np.stack([DUCK[0]+(92*s.r0[:, None]+out*a)*c-w*d, DUCK[1]+(118*s.r0[:, None]+out*a)*d+w*c, -4.+vz*a-G*a*a], -1).reshape(-1, 3); far = np.linalg.norm(R-np.asarray(eye), axis=1); k = (a.ravel() > 0) & (R[:, 2] > -12); V = np.stack([out*c, out*d, vz-2*G*a], -1).reshape(-1, 3)*(2.4 if f < FREEZE else 0.); A = s.c.data.attributes
+        A['position'].data.foreach_set('vector', np.float32(R).ravel()); A['radius'].data.foreach_set('value', np.float32(np.minimum((s.s*np.clip(1.25-.10*t, .4, 1.2)[:, None]).ravel(), .0034*far)*k)); A['velocity'].data.foreach_set('vector', np.float32(V).ravel()); s.c.data.update_tag()
+        n = s.k; u = np.clip(t[:n]/1.9, 0, 1); a = t[:n]*(.35+.5*s.p[:, 0]); z = np.stack([DUCK[0]+(92*s.r0[:n]+s.o[:n]*a*1.2)*np.cos(s.a[:n]), DUCK[1]+(118*s.r0[:n]+s.o[:n]*a*1.2)*np.sin(s.a[:n]), -3.+s.v[:n]*.62*a-G*a*a*.75], 1); r = (4.+15.*u)*(.6+.8*s.p[:, 1]); far = np.linalg.norm(z-np.asarray(eye), axis=1); o = .30*np.minimum(1, u*5)*(1-.55*u)*(.4+.6*s.p[:, 2])*np.clip((far-r)/40., 0, 1); A = s.f.data.attributes
+        A['position'].data.foreach_set('vector', np.float32(z).ravel()); A['radius'].data.foreach_set('value', np.float32(np.where(o > .004, r, 0))); A['own'].data.foreach_set('value', np.float32(o)); s.f.data.update_tag()
 def bolt(at_, to, g, w=.42, d=1, k=60.):
     P = [np.array(at_, float), np.array(to, float)]; O = []
     for _ in range(6): P = [x for i in range(len(P)-1) for x in (P[i], (P[i]+P[i+1])/2+g.normal(0, .10, 3)*np.linalg.norm(P[i+1]-P[i])*np.array([1, .5, .5]))]+[P[-1]]
-    m = bpy.data.materials.get('bolt') or emission('bolt', '#DDF0FF', k); O.append(tube('bolt', [tuple(x) for x in P], w, m, 6))
+    m = bpy.data.materials.get('bolt') or emission('bolt', '#DDF0FF', k); O.append(tube('bolt', [tuple(x) for x in P], w, m, 6)); O[-1].visible_glossy = False                    # mirrored in the waves it was nothing but white patches
     if d: O += [q for i in g.choice(np.arange(8, len(P)-8), 4) for q in bolt(P[i], P[i]+np.array([g.choice([-1, 1])*g.uniform(18, 56), g.uniform(-20, 20), -g.uniform(26, 72)]), g, w*.5, d-1, k)]
     return O
 class Rain:
@@ -75,6 +86,11 @@ def lights(FR):
     bg, k = sky(); fl, rm = sun('flash', Vector((.70, .52, -.46)), 1., '#E2F0FF', 3.), sun('rim', Vector((-.80, -.30, -.42)), 1., '#A9D4FF', 5.)
     for q in (fl, rm): q.data.specular_factor = .18
     for f in FR: v = flash(f); fl.data.energy = 4.6*v; rm.data.energy = .55+3.9*v; bg.inputs[1].default_value = k*(.55+.75*v); fl.data.keyframe_insert('energy', frame=f); rm.data.keyframe_insert('energy', frame=f); bg.inputs[1].keyframe_insert('default_value', frame=f)
+def matt(sea):
+    """The two suns light the sea and its foam, but do not stand in it as white patches: for the sea they have twins without a mirror image."""
+    for n in ('flash', 'rim'):
+        for o in [q for q in bpy.data.objects if q.type == 'LIGHT' and q.name == n]:
+            w = o.copy(); w.data = o.data; w.name = n+'-sea'; bpy.context.scene.collection.objects.link(w); w.visible_glossy = False; a = bpy.data.collections.new(n+'-all'); a.objects.link(sea); a.collection_objects[0].light_linking.link_state = 'EXCLUDE'; o.light_linking.receiver_collection = a; b = bpy.data.collections.new(n+'-only'); b.objects.link(sea); w.light_linking.receiver_collection = b
 def eye():
     """Where the duck's two black eyes are, on the toy itself."""
     o = list(model('rubber_duck_toy').values())[0]; X, N, c, _ = grains(o, Matrix.Identity(4), 200000, 1); k = (c.max(1) < .02) & (X[:, 2] > X[:, 2].min()+.55*np.ptp(X[:, 2])); X, N = X[k], N[k]; m = X[:, 0].mean(); return [(X[s].mean(0), N[s].mean(0)/np.linalg.norm(N[s].mean(0))) for s in (X[:, 0] < m, X[:, 0] >= m)]
