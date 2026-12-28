@@ -17,3 +17,15 @@ def little(name='duck', at=(0, 0, 0), turn=0., h=.10, lean=(0., 0.), hex_='#FFC2
     if hex_: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = dye(hex_)
     o.location = at; o.rotation_mode = 'XYZ'; o.rotation_euler = (math.radians(lean[0]), math.radians(lean[1]), math.radians(turn)); o.scale = (h,)*3; return o
 def hat(o): return Vector((KIT['top'].x, KIT['top'].y, KIT['top'].z))                       # where a hat sits, in the duck's own measure (1 = its height)
+def visor(thin=False):
+    """A glass helmet one can see: a thin bright rim, a soft patch of light. thin: only its outside reflects, so that it stays clear against something bright behind it."""
+    m = principled('visor', '#FFFFFF', rough=.01); nt = m.node_tree; nt.nodes.clear(); N, K = nt.nodes.new, nt.links.new; o, a, b, x, f, w, e, p, s, z, g, k, r = (N('ShaderNode'+q) for q in ('OutputMaterial', 'BsdfTransparent', 'BsdfGlossy', 'MixShader', 'Fresnel', 'LayerWeight', 'Emission', 'Math', 'Math', 'AddShader', 'NewGeometry', 'Math', 'Math')); a.inputs[0].default_value = (.95, .98, 1., 1); b.inputs['Roughness'].default_value = .16; f.inputs[0].default_value = 1.5; w.inputs[0].default_value = .5; p.operation = 'POWER'; s.operation = k.operation = 'MULTIPLY'; r.operation = 'SUBTRACT'; r.inputs[0].default_value = 1.; K(g.outputs['Backfacing'], r.inputs[1])
+    K(w.outputs['Facing'], p.inputs[0]); p.inputs[1].default_value = 3.6 if thin else 5.; K(p.outputs[0], s.inputs[0]); s.inputs[1].default_value = .42 if thin else .55; e.inputs[0].default_value = (*lin('#DCE9FF' if thin else '#A9CCFF'), 1); K(s.outputs[0], e.inputs[1]); K(f.outputs[0], k.inputs[0]); k.inputs[1].default_value = 1.; thin and K(r.outputs[0], k.inputs[1]); K(k.outputs[0], x.inputs[0]); K(a.outputs[0], x.inputs[1]); K(b.outputs[0], x.inputs[2]); K(x.outputs[0], z.inputs[0]); K(e.outputs[0], z.inputs[1]); K(z.outputs[0], o.inputs[0]); return m
+def rig(o, light=2.4, fat=.11):
+    """Masts and yards of a small ship: a little thicker and of lighter wood, or its sails seem to hang in the air."""
+    d = o.modifiers.new('fat', 'DISPLACE'); d.direction = 'NORMAL'; d.mid_level = 0.; d.strength = fat
+    for s in o.material_slots:
+        if not s.material: continue
+        m = s.material.copy(); s.link = 'OBJECT'; s.material = m; nt = m.node_tree
+        for b in [n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED']:
+            c = b.inputs['Base Color']; v = nt.nodes.new('ShaderNodeVectorMath'); v.operation = 'SCALE'; v.inputs['Scale'].default_value = light; (nt.links.new(c.links[0].from_socket, v.inputs[0]) if c.links else setattr(v.inputs[0], 'default_value', tuple(c.default_value)[:3])); w = nt.nodes.new('ShaderNodeVectorMath'); w.operation = 'ADD'; nt.links.new(v.outputs[0], w.inputs[0]); w.inputs[1].default_value = (.035, .026, .016); nt.links.new(w.outputs[0], c)

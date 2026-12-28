@@ -6,7 +6,7 @@
  "shots": {
   "s01_wing": 2,
   "s02_storm": 5,
-  "s03_duck": 6,
+  "s03_duck": 7,
   "s04_fall": 3,
   "s05_ride": 2,
   "s05_work": 2,
@@ -27,7 +27,7 @@
   "nr-late-l01_door": 3,
   "nr-late-l12_light": 3,
   "nr-late-l13_in": 3,
-  "nr-late-l16_ducks": 4,
+  "nr-late-l16_ducks": 5,
   "nr-late-film": 1
  },
  "keep": {},
