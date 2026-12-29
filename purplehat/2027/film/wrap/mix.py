@@ -4,7 +4,7 @@ import os, sys, json; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:
 from wrap.score import *
 import ten.small.music as MU; from wrap import notes as NO
 END = NO.END; N = int(END/24*SR); MU.SC, MU.END, MU.N, MU.PLAYERS = NO, END, N, '/opt/phe/work/wrap/players'
-DYN = ((0, -7), (11, -3), (12, 0), (56, -2), (60, -3.5), (252, -2.5), (444, -1.5), (560, 0), (588, 1.5), (680, 1.5), (686, -8), (756, -7), (779, -2), (780, 2), (874, 3), (879, -6), (900, -5), (923, 0), (924, 3), (970, 1), (END, -1))
+DYN = ((0, -5), (11, -2), (12, 1), (56, -1), (60, -2.5), (252, -2), (444, -1.), (560, 0), (588, 1.5), (680, 1.5), (686, -8), (756, -7), (779, -2), (780, 2), (874, 3), (879, -6), (900, -5), (923, 0), (924, 3), (970, 1), (END, -1))
 PART = dict(pno=(-3., 1.4, -7), str=(-6., .9, -5), ost=(-9., .8, -8), brs=(-2.5, .8, -5), cho=(-4., .9, -3), mag=(-10., .9, -4), tut=(0., 1., -5)); REAL = dict(ost=(-4., -6), brs=(-7., -4), str=(0., -4), mag=(-11., -5)); PNO_ = -4.
 def drums_(S_, G_, B_, crew):
     """Big drums where time stops, a kit that drives from the third beat on, rolls into the large places."""
@@ -29,19 +29,20 @@ def main(rooms, folder, out_, real_=None):
         gt = db(np.interp(t, *zip(*gate(part)))).astype(np.float32)[:, None]; y = np.zeros((n, 2), np.float32)
         for i, x in enumerate(T): x = x[:n]*gt[:len(x[:n])]; x = np.pad(x, ((0, n-len(x)), (0, 0))); x = x*db(-20-active(x, part)); m = x.mean(1, keepdims=True); s = x-m; q = 0. if len(T) == 1 else width*(-1 if i == 0 else 1); a = (q+1)*np.pi/4; y += (m*np.array([[np.cos(a), np.sin(a)]], np.float32)*1.4142+s*1.6)/math.sqrt(len(T))
         y = filt(y, 'high', dict(ost=180, mag=250, cho=110, pno=45, str=60).get(part, 32), 2)*db(g)*dyn; L['n_'+part] = y+room(y*db(send))
-    for part, (g, send) in REAL.items(): R.M = Mix(END/24.); R.r = np.random.default_rng(3); real(part); y = R.M.t.get('real_'+part, np.zeros((n, 2), np.float32)); y = y*db(-20-active(y, part)+g)*dyn; L['p_'+part] = y+room(y*db(send))
+    for part, (g, send) in REAL.items(): R.M = Mix(END/24.); R.r = np.random.default_rng(3); real(part); y = R.M.t.get('real_'+part, np.zeros((n, 2), np.float32)); y = y*db(-20-active(y, part)+g)*dyn; L['p_'+part] = (y+room(y*db(send)))*db(-2)
     if 'n_pno' not in L: R.M = Mix(END/24.); [mput('tone', piano(m, round(min(d, 40)/24+.5, 2), .6), f, -8, -.1, None) for q, m, f, d in NO.NOTES if q == 'pno']; y = R.M.t['tone']; y = y*db(-20-active(y, 'pno')+PNO_); L['p_pno'] = y+room(y*db(-6))
     mus = sum(L.values()); P_ = [(0, 15000)]
     for x in X_[1:crew]: P_ += [(x['stop']+2, 15000), (x['stop']+6, 1300), (x['go']-3, 1500), (x['b'], 15000)]
-    w = lp_sweep(mus, P_+[(9999, 15000)]); mus = .35*mus+.65*w; add = np.zeros_like(mus); dr = {}
-    R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); drums_(S_, None, None, crew); G_ = dict(drum=-2, hat=-5, air=-4, sub=-4, tone=-2, fx=-2, click=-4); dr = sum([M.t[k]*db(G_.get(k, -2)) for k in M.t if k[:4] != 'hall'])+M.halls(rt=2.5, bright=.55, pre=.024)*db(-4); R.M = M = Mix(END/24.); noises_(R_); fi = sum([M.t[k]*db(dict(air=-4, sub=-4, tone=-2, fx=-1, click=-2).get(k, -2)) for k in M.t if k[:4] != 'hall'])+M.halls(rt=2.3, bright=.55, pre=.024)*db(-4)
-    for x in X_[:crew]: z = frozen(mus+dr, x['stop'], max(14, x['go']-x['stop']+2), -11.); a = int((x['stop']+1.5)*F_); add[a:a+len(z)] += z[:len(add)-a]
+    w = lp_sweep(mus, P_+[(9999, 15000)]); q = float(os.environ.get('DRY', .85)); mus = q*mus+(1-q)*w; add = np.zeros_like(mus); dr = {}
+    R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); drums_(S_, None, None, crew); G_ = dict(drum=-2, hat=-5, air=-4, sub=-4, tone=-2, fx=-2, click=-4); dr = sum([M.t[k]*db(G_.get(k, -2)) for k in M.t if k[:4] != 'hall'])+M.halls(rt=2.5, bright=.55, pre=.024)*db(-4); R.M = M = Mix(END/24.); noises_(R_); fi = sum([M.t[k]*db(dict(air=-4, sub=-4, tone=-2, fx=-1, click=-2).get(k, -2)) for k in M.t if k[:4] != 'hall'])+M.halls(rt=2.3, bright=.55, pre=.024)*db(-4); fi *= db(float(os.environ.get('NOISE', -5)))
+    for x in X_[:crew]: z = frozen(mus+dr, x['stop'], max(14, x['go']-x['stop']+2), float(os.environ.get('HELD', -15))); a = int((x['stop']+1.5)*F_); add[a:a+len(z)] += z[:len(add)-a]
     if real_:
         for x in X_:
             p = '%s/%s.wav' % (real_, x['name'])
             if not os.path.exists(p): continue
             y, sr = sf.read(p, dtype='float32', always_2d=True); y = y if y.shape[1] == 2 else np.repeat(y[:, :1], 2, 1); d = x['stop']-x['a']; k = int((d+4)*F_); y = y[-k:]; r_ = np.sqrt((y**2).mean())+1e-9; e = np.ones(len(y)); q = min(len(y), int(4*F_)); e[:q] = np.linspace(0, 1, q)**1.5; q = int(.012*SR); e[-q:] = np.linspace(1, 0, q); y = y/r_*db(-19.+x.get('loud', 0.))*e[:, None]; a = x['stop']*F_-len(y); o = max(0, -a); fi[a+o:a+len(y)] += y[o:].astype(np.float32)
-    x = (mus+add+dr+fi)[:N]; print({k: round(float(20*np.log10(np.abs(v).max()+1e-9)), 1) for k, v in {**L, 'music': mus, 'drums': dr, 'noises': fi}.items()}, flush=True); x = filt(x, 'high', 30, 2); x = shelf(x, 130, -1., False); x = shelf(x, 2600, 2.5); x = shelf(x, 7500, 3.); f = int(.3*SR); x[-f:] *= np.linspace(1, 0, f)[:, None]; m = __import__('pyloudnorm').Meter(SR); g = 0.
+    if os.environ.get('STEMS'): np.savez(os.environ['STEMS'], add=add, dr=dr, fi=fi, w=np.float32([0]), **L)
+    x = (mus+add+dr+fi)[:N]; print({k: round(float(20*np.log10(np.abs(v).max()+1e-9)), 1) for k, v in {**L, 'music': mus, 'drums': dr, 'noises': fi}.items()}, flush=True); x = filt(x, 'high', 30, 2); e_ = [float(q) for q in os.environ.get('TONE', '-1,2.5,3').split(',')]; x = shelf(x, 130, e_[0], False); x = shelf(x, 2600, e_[1]); x = shelf(x, 7500, e_[2]); f = int(.3*SR); x[-f:] *= np.linspace(1, 0, f)[:, None]; m = __import__('pyloudnorm').Meter(SR); g = 0.
     for _ in range(6): z = db(-1.6)*np.tanh(x*db(g)/db(-1.6)); g += float(np.clip(-14-m.integrated_loudness(z.astype(np.float64)), -9, 9))
     sf.write(out_, z, SR, subtype='PCM_24'); print('%.1f LUFS, %.2f s, peak %.1f dB' % (m.integrated_loudness(z.astype(np.float64)), len(z)/SR, 20*np.log10(np.abs(z).max()))); print(' '.join('%.0f' % (20*np.log10(np.sqrt((z[i*F_:(i+12)*F_]**2).mean())+1e-9)) for i in range(0, END, 12)))
 if __name__ == '__main__': main(*sys.argv[1:])
