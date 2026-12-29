@@ -27,12 +27,12 @@ class Swarm:
             if t < HIT+11:
                 u = np.array([inout((t-a)/d) for a, d in zip(s.t0, s.du)]); v = 1-u; S = s.S-np.float32([0, .055*t+.9*(1-math.exp(-t/5.)), 0]); an = s.spin*v*(1-v)*1.9; d = (S-s.T)*v[:, None]; ca, sa = np.cos(an), np.sin(an); P = s.T+np.stack([d[:, 0]*ca-d[:, 2]*sa, d[:, 1], d[:, 0]*sa+d[:, 2]*ca], 1); pop = 1+.16*math.exp(-max(0, t-HIT)/3.)*(t >= HIT); h = (s.s0*v+s.s1*u*pop)/2*2; ti = s.tilt*v[:, None]*(1+.02*t); a, b, c = ti.T; ca, sa, cb, sb, cc, sc = np.cos(a*.5), np.sin(a*.5), np.cos(b), np.sin(b), np.cos(c*.35), np.sin(c*.35)
                 X = np.stack([cb*cc, sb*cc, sc], 1)*h[:, None]*.5; Y = np.stack([-sc*cb+sa*sb*.3, sa, cc*ca], 1); Y /= np.linalg.norm(Y, axis=1, keepdims=True); Y = Y*h[:, None]*.5*16/9; m = np.array([smooth((t-HIT-1-6*x)/4.) for x in s.fx_]); order = np.argsort(-P[:, 1]); far = order[P[order, 1] >= 6.]; close = order[P[order, 1] < 6.]; o = np.zeros(3, np.float32); a_ = [np.float32(q) for q in (P, X, Y)]
-                pic.tiles(*a_, s.pic, np.float32(m), s.col, far, R, o, fx, cx+jx, cy+jy, G, *s.A, 26.)
+                pic.tiles(*a_, s.pic, np.float32(m), s.col, far, R, o, fx, cx+jx, cy+jy, G, *s.A, 60.)
                 for w, L, at in s.words:
                     k = out3((t-at)/4.); q = 1-smooth((t-35)/7.)
                     if t < at or q <= 0: continue
                     V = w.V*(1+.5*(1-k))*(.6+.4*q)+L+np.float32([0, 9*(1-q), 0]); Q = np.zeros_like(V); pic.project(V, R, o, fx, cx+jx, cy+jy, Q); pic.solid(Q, np.concatenate([w.N, np.float32(V)], 1), w.F, B, W, H); pic.letters(B, G, o, WHITE, 1., .35, np.float32([[-3, 2, 5, 1.]]), .1, min(1., q*1.4))
-                pic.tiles(*a_, s.pic, np.float32(m), s.col, close, R, o, fx, cx+jx, cy+jy, G, *s.A, 26.)
+                pic.tiles(*a_, s.pic, np.float32(m), s.col, close, R, o, fx, cx+jx, cy+jy, G, *s.A, 60.)
             k = smooth((t-HIT-6)/4.)
             if k > 0: E = s.bg*(1-s.m_st[..., None])+WHITE*s.m_st[..., None]; E = E*(1-s.m_dt[..., None])+DOT*s.m_dt[..., None]; G = G*(1-k)+E*k
             F += G/K1

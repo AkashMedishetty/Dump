@@ -65,7 +65,7 @@ class Scene:
         elif s.exit == 'wall': s.panel([q for q in X['wall']])
         else: s.m, s.dh = Vector((0, y, 0)), .3*y
         q0, q1 = near*.42, far*1.35; s.back = (lambda f: q1*(q0/q1)**clamp((f-s.go)/(s.B-.6-s.go)) if f >= s.go else 1e9) if s.exit == 'wave' else (lambda f: 1e9); s.path(); s.exit == 'letter' and s.hang()
-        g = np.random.default_rng(1); n = X.get('dust', 1500); ya = .7*near+(max(3., far*.8)-.7*near)*g.random(n)**1.4; s.P = np.float32(R.P(g.uniform(-60, R.w+60, n), g.uniform(-60, R.h+60, n), ya)); hue = g.random(n) < .35; s.D = np.float32(np.concatenate([np.where(hue[:, None], BLUE*1.5, .8), ((.0004+.0016*g.random(n)**5)*(.6+ya/3))[:, None]], 1)); s.Df = np.float32(np.linalg.norm(s.P, axis=1))
+        g = np.random.default_rng(1); n = X.get('dust', 750); ya = .7*near+(max(3., far*.8)-.7*near)*g.random(n)**1.4; s.P = np.float32(R.P(g.uniform(-60, R.w+60, n), g.uniform(-60, R.h+60, n), ya)); hue = g.random(n) < .35; s.D = np.float32(np.concatenate([np.where(hue[:, None], BLUE*1.5, .55), ((.0004+.0016*g.random(n)**5)*(.6+ya/3))[:, None]], 1)); s.Df = np.float32(np.linalg.norm(s.P, axis=1))
     def drift(s, t):
         X, n = s.X, s.near; dx, dz, dy = [q*n for q in X.get('swing', (.16, .05, .16))]; A = s.R.at(*X.get('aim', (.5, .45)), X.get('focus', (n+s.y)/2)); k = (1-math.exp(-t/7.))*.55+t*.0135; return look_pose((dx*k, dy*k, dz*k), Vector((0, 10, 0)).lerp(A*(10/A.y), min(1, k*.5)), X.get('roll', 2.5)*k)
     def panel(s, C):
@@ -110,7 +110,7 @@ class Scene:
             s.exit == 'letter' and tf > s.hit(s.y)-1 and draw.append((s.y*1.04, 'door', None)); s.exit == 'wall' and tf > s.hit(s.m.length) and draw.append((9e8, 'wall', None)); s.exit in ('left', 'right', 'up', 'down') and f >= s.go and draw.append((9e8, 'plate', None))
             draw += [(s.y*1.05, 'dust', (s.y, 1e9)), (.0, 'dust', (0., s.y))]
             for _, what, q in sorted(draw, key=lambda d: -d[0]):
-                if what == 'layer': Q = np.zeros_like(q['P']); pic.project(q['P'], R3, o, fx, cx+jx, cy+jy, Q); pic.grid(Q, q['uv'], q['n'], q['k'], q['keep'], B, W, H); pic.place(B, None, R3, o, fx, cx+jx, cy+jy); pic.layer(B, q['T'], G, o, wv, X.get('own', .42), X.get('relit', 1.), X.get('rim', .2) if q['far'] < 1e8 else 0., X.get('lines', 1.), .10, BLUE, lamps, 1., s.back(tf), I if s.exit == 'wave' else ONE)
+                if what == 'layer': Q = np.zeros_like(q['P']); pic.project(q['P'], R3, o, fx, cx+jx, cy+jy, Q); pic.grid(Q, q['uv'], q['n'], q['k'], q['keep'], B, W, H); pic.place(B, None, R3, o, fx, cx+jx, cy+jy); pic.layer(B, q['T'], G, o, wv, X.get('own', .42), X.get('relit', 1.), X.get('rim', .13) if q['far'] < 1e8 else 0., X.get('lines', 1.), .10, BLUE, lamps, 1., s.back(tf), I if s.exit == 'wave' else ONE)
                 elif what in ('wall', 'plate'):
                     if what == 'wall': C = np.float32([list(q_) for q_ in s.Wall]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, np.ones((4, 4, 3), np.float32)*BLUE*.55, 1., min(1., (tf-s.hit(s.m.length))/3.), 0.)
                     C = np.float32([list(q_) for q_ in s.Panel]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1. if what == 'plate' else min(1., (tf-s.hit(s.m.length))/3.), 0.)

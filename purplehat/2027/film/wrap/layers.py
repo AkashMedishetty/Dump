@@ -27,7 +27,7 @@ def edge(I, m, who=None, r=None):
         n, L, S, _ = cv2.connectedComponentsWithStats(np.uint8(who > .5), connectivity=4); keep = [i for i in range(1, n) if S[i][4] > 2000 and m[L == i].mean() > .6]                    # the people who belong to this layer
         if keep: k = np.isin(L, keep); near = cv2.distanceTransform(np.uint8(~k), cv2.DIST_L2, 3) < 2.5*r; other = tidy(m & ~nd.binary_dilation(k, iterations=int(2*r)), 1500); far = cv2.distanceTransform(np.uint8(~other), cv2.DIST_L2, 3); q = np.where(near, np.maximum(who, np.where(far < r, q, 0)), q)
     return np.float32(q)
-def split(I, z, cuts, who=None):
+def split(I, z, cuts, who=None, boxes=()):
     """[(colour, edge, distance)] from the nearest to the farthest; one laid over the other they are the picture again, exactly."""
     h, w = z.shape; X = np.float32(I); s = w/1080.; out = []; gone = np.zeros((h, w), bool); st = lambda q, a, b: (lambda t: t*t*(3-2*t))(np.clip((q-a)/(b-a), 0, 1))
     for k, c in enumerate(list(cuts)+[None]):
@@ -39,6 +39,8 @@ def split(I, z, cuts, who=None):
                 n, L, S, _ = cv2.connectedComponentsWithStats(np.uint8(who > .6), connectivity=4)
                 for i in range(1, n):
                     if S[i][4] > 1200*s*s: q = (L == i) & ~gone; e = np.quantile(ze[q], (.12, .5, .88)) if q.any() else (0, 9e9, 9e9); m = m | q if e[1] < c*1.02 and e[2] < 1.55*e[0] else m      # several people one behind the other are told apart by distance only
+            for u0, v0, u1, v1, l in boxes:                                                  # said by hand: the people in this box belong to layer l
+                b = np.zeros((h, w), bool); b[int(v0*h):int(v1*h), int(u0*w):int(u1*w)] = True; b &= who > .5; m = m | b if k >= l else m & ~b
             m = tidy(m, int(900*s*s)); a = edge(X, m, who if k == 0 and who is not None else None); soft = cv2.GaussianBlur(np.float32(m), (0, 0), 3*s); a = np.where(gone, soft, a)
         full = (a > .985) & ~gone; full = full if full.any() else (a > .5); col = np.where((a > .985)[..., None] & ~gone[..., None], X, fill(X, nd.binary_erosion(full, iterations=2) if k < len(cuts) else full)); zz = np.where(full, np.log(z), fill(np.log(z), full)); zz = np.exp(cv2.GaussianBlur(np.float32(nd.median_filter(np.float32(zz), 5)), (0, 0), 3.2*s)); out.append((np.clip(col, 0, 255), np.float32(a), np.float32(zz)))
         if c is None: break
@@ -66,10 +68,10 @@ def store(out, f, z, L, cuts):
     np.savez_compressed(out+'/room.npz', z=z, n=len(W), cuts=np.float32(cuts), pads=np.int32([q[3] for q in W]), size=np.int32([z.shape[1], z.shape[0]]), **{'z%d' % i: q[2] for i, q in enumerate(W)}, **{'a%d' % i: np.float32(q[1]) for i, q in enumerate(W)})
 def sheet(p, f, z, L, who):
     v = lambda q: cv2.cvtColor(np.uint8(np.clip(q, 0, 255)), cv2.COLOR_GRAY2BGR) if q.ndim == 2 else np.uint8(np.clip(q, 0, 255)); h, w = z.shape; T = [f, cv2.applyColorMap(np.uint8(255*np.clip(1/z/np.percentile(1/z, 99.5), 0, 1)), cv2.COLORMAP_INFERNO), who*255]+[c*a[..., None]+np.float32([200, 60, 200])*(1-a[..., None]) for c, a, _ in L]+[np.abs(over(L)-np.float32(f)).mean(-1)*8]; cv2.imwrite(p, np.hstack([cv2.resize(v(q), (300, 300*h//w), interpolation=cv2.INTER_AREA) for q in T]), [1, 90])
-def main(src, n, out, cuts, back=6):
+def main(src, n, out, cuts, back=6, who=()):
     """The heavy part once (distance, people), kept in base.pkl; then the layers. Called again with other cuts it takes a few seconds."""
-    import pickle; os.makedirs(out, exist_ok=True); t = time.time(); b = out+'/base.pkl'
+    import pickle; boxes = who; os.makedirs(out, exist_ok=True); t = time.time(); b = out+'/base.pkl'
     if not os.path.exists(b):
         F = [cv2.imread(os.path.join(src, '%04d.jpg' % q)) for q in range(n-back, n+1) if os.path.exists(os.path.join(src, '%04d.jpg' % q))]; f = F[-1]; z, info = fuse(f); who = people(F, 'rvm_mobilenetv3_fp32.onnx')[-1]; pickle.dump((f, z, who), open(b, 'wb')); print('fit', [round(float(q), 3) for q in info])
-    f, z, who = pickle.load(open(b, 'rb')); L = split(f, z, cuts, who); store(out, f, z, L, cuts); sheet(out+'/see.jpg', f, z, L, who); print(out, '%d x %d' % z.shape[::-1], 'distance %.1f to %.1f m' % (np.quantile(z, .01), np.quantile(z, .99)), 'layers cover', [round(float((q[1] > .5).mean()), 2) for q in L], 'error %.2f' % np.abs(over(L)-np.float32(f)).mean(), '%.0f s' % (time.time()-t))
+    f, z, who = pickle.load(open(b, 'rb')); L = split(f, z, cuts, who, boxes); store(out, f, z, L, cuts); sheet(out+'/see.jpg', f, z, L, who); print(out, '%d x %d' % z.shape[::-1], 'distance %.1f to %.1f m' % (np.quantile(z, .01), np.quantile(z, .99)), 'layers cover', [round(float((q[1] > .5).mean()), 2) for q in L], 'error %.2f' % np.abs(over(L)-np.float32(f)).mean(), '%.0f s' % (time.time()-t))
 if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]), sys.argv[3], [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 and sys.argv[4] else [])
