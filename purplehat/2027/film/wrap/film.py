@@ -6,7 +6,7 @@ A room: "name" (folder of layers.py), "a" (first picture), "stop" (time stands s
 import sys, os, time, json, math, numpy as np, cv2, bpy; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H_)]; os.environ.setdefault('NUMBA_CACHE_DIR', '/opt/phe/cache/numba')
 from mathutils import Matrix, Vector, Quaternion
 from phe3d.core import text, font, reset
-from wrap import pic
+from wrap import pic, more
 V2 = os.environ.get('WRAP', '/opt/phe/work/wrap')+'/v2/'; WIDE = 1.389; ASP = 9/16.; DOOR = 1.06; SHUT = .46
 S2L = np.float32([(q/255/12.92 if q/255 <= .04045 else ((q/255+.055)/1.055)**2.4) for q in range(256)]); lin = lambda h: np.float32([S2L[int(h[i:i+2], 16)] for i in (1, 3, 5)]); BLUE = lin('#1450F0'); FACE = lin('#1247E6')
 clamp = lambda x: min(1., max(0., x)); smooth = lambda x: (lambda t: t*t*(3-2*t))(clamp(x)); ramp = lambda f, a, b: clamp((f-a)/(b-a))
@@ -44,10 +44,10 @@ def ramp_(x, a, b): t = np.clip((np.asarray(x, float)-a)/(b-a), 0, 1); return t*
 class Word:
     """A word as triangles: right, away, up; its middle is 0, 0, 0."""
     def __init__(s, t, size, face='AnekLatin-CondensedSemiBold', depth=.045, bevel=.006, align='CENTER'):
-        o = text(t, 1., None, (0, 0, 0), (0, 0, 0), face, depth, align, bevel=bevel) if False else s.make(t, face, depth, align, bevel); bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); me.calc_loop_triangles(); n = len(me.vertices); V = np.zeros(n*3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); t3 = np.zeros(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', t3); lv = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv); N = np.zeros(len(me.loops)*3, np.float32); me.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3); s.holes = s.find(V, me); e.to_mesh_clear(); bpy.data.objects.remove(o)
-        turn = lambda q: np.stack([q[:, 0], -q[:, 2], q[:, 1]], 1); s.V = turn(V[lv[t3]])*size; s.N = np.float32(turn(N[t3])); s.F = np.arange(len(t3), dtype=np.int32).reshape(-1, 3); s.size = size; s.holes = [(Vector((x*size, 0, y*size)), w*size, h*size) for x, y, w, h in s.holes]; s.box = (s.V.min(0), s.V.max(0))
+        o = text(t, 1., None, (0, 0, 0), (0, 0, 0), face, depth, align, bevel=bevel) if False else s.make(t, face, depth, align, bevel); bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); me.calc_loop_triangles(); n = len(me.vertices); V = np.zeros(n*3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3); t3 = np.zeros(len(me.loop_triangles)*3, np.int32); me.loop_triangles.foreach_get('loops', t3); lv = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', lv); N = np.zeros(len(me.loops)*3, np.float32); me.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3); mk = np.zeros(len(me.loop_triangles), np.int32); me.loop_triangles.foreach_get('material_index', mk); s.holes = s.find(V, me); e.to_mesh_clear(); bpy.data.objects.remove(o)
+        turn = lambda q: np.stack([q[:, 0], -q[:, 2], q[:, 1]], 1); s.V = turn(V[lv[t3]])*size; s.N = np.float32(turn(N[t3])); s.F = np.arange(len(t3), dtype=np.int32).reshape(-1, 3); s.size = size; s.holes = [(Vector((x*size, 0, y*size)), w*size, h*size) for x, y, w, h in s.holes]; s.box = (s.V.min(0), s.V.max(0)); s.n = len(t); s.K = mk; s.Ki = [np.repeat(mk == k, 3) for k in range(s.n)]; s.has = [bool(q.any()) for q in s.Ki]; s.lo, s.hi = [np.float32([f(s.V[q], 0) if q.any() else np.zeros(3) for q in s.Ki]) for f in (np.min, np.max)]; s.c = (s.lo+s.hi)/2
     def make(s, t, face, depth, align, bevel):
-        c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.size = 1.; c.font = font(face); c.align_x = align; c.align_y = 'CENTER'; c.extrude = depth; c.bevel_depth = bevel; c.bevel_resolution = 2; c.resolution_u = 8; o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); return o
+        c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.size = 1.; c.font = font(face); c.align_x = align; c.align_y = 'CENTER'; c.extrude = depth; c.bevel_depth = bevel; c.bevel_resolution = 2; c.resolution_u = 8; [c.materials.append(None) for _ in t]; [setattr(q, 'material_index', i) for i, q in enumerate(c.body_format)]; o = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(o); return o
     def find(s, V, me, px=300):
         """The holes in the letters from left to right: middle, width, height."""
         lo = V[:, :2].min(0)-.05; W, H = np.int32((V[:, :2].max(0)-lo+.05)*px)+1; A = np.zeros((H, W), np.uint8)
@@ -56,12 +56,18 @@ class Word:
         n, L, S, C = cv2.connectedComponentsWithStats(1-A, connectivity=4); return [(lo[0]+(S[k][0]+S[k][2]/2)/px, lo[1]+(S[k][1]+S[k][3]/2)/px, S[k][2]/px, S[k][3]/px) for k in sorted(range(1, n), key=lambda k: S[k][0]) if S[k][0] > 0 and S[k][1] > 0 and S[k][0]+S[k][2] < W and S[k][1]+S[k][3] < H and S[k][4] > 60]
 FIRST = lambda n, C={}: C.setdefault(n, min(int(f[:4]) for f in os.listdir(V2+n+'/live')))
 def live(n, f): """The clip n, f pictures before (minus) or at the moment when it stops."""; return V2+'%s/live/%04d.jpg' % (n, max(1000+min(0, int(f)), FIRST(n)))
+def moment(X, d, H): """The clip of a room as the shutter sees it, d pictures before (minus) time stops: it runs, hurries, and slows down."""; I = [area(picture(live(X['name'], -q)), H) for q in more.when(X.get('pace', 'ramp'), min(0, d))]; return I[0] if len(I) == 1 else np.mean(I, 0, dtype=np.float32)
+SIDE, FLAT = ('left', 'right', 'up', 'down'), ('shatter', 'badge', 'gallery')
+def small(sizes=(360, 120, 40), C={}):
+    """All small pictures of the year, linear, in three sizes."""
+    if sizes not in C: d = V2+'thumbs/'; I = [cv2.imread(d+q)[..., ::-1] for q in sorted(os.listdir(d)) if q.endswith('.jpg')]; C[sizes] = [np.stack([S2L[cv2.resize(q, (w, w*16//9), interpolation=cv2.INTER_AREA if w < q.shape[1] else cv2.INTER_LINEAR)] for q in I]) for w in sizes]
+    return C[sizes]
 class Scene:
     def __init__(s, X, nxt):
         s.X, s.nxt = X, nxt; s.S, s.B, s.go, s.a, s.exit = X['stop'], X['b'], X['go'], X['a'], X.get('exit', 'letter'); s.R = R = Room(X['name']); near, far = [float(np.quantile(R.z, q)) for q in (.03, .97)]; s.y = y = X['y']; s.near = near; r0, r1, T_ = near*.5, far*1.35, X.get('run', 12.); s.wave = lambda f: r0*(r1/r0)**((f-s.S)/T_) if f >= s.S else -5.; s.hit = lambda d, late=0.: s.S+late+T_*math.log(max(d, r0*1.01)/r0)/math.log(r1/r0); k = y/WIDE; s.W = []
-        for i, (t, size, u, v) in enumerate(X['words']): L = R.at(u, v, y); s.W.append((Word(t, size*k), L, 1.2*i))
+        for i, (t, size, u, v) in enumerate(X['words']): L = R.at(u, v, y); how = X.get('enter', 'ride'); s.W.append((Word(t, size*k, **(dict(depth=.085, bevel=.013) if X.get('windows') else {})), L, X.get('late', 1.2)*i, how if isinstance(how, str) else how[i % len(how)]))
         s.C = [(Word(q[0], q[1]*k, 'AnekLatin-CondensedSemiBold' if len(q) > 4 else 'AnekLatin-ExpandedSemiBold', .002, 0., 'LEFT'), R.at(q[2], q[3], y*.99), s.hit(y, 3+2*i)) for i, q in enumerate(X.get('caption', ()))]; 
-        if s.exit == 'letter': w, L, _ = s.W[X.get('door', (0, 0))[0]]; c, dw, dh = w.holes[X.get('door', (0, 0))[1]]; s.m = L+c; s.dw, s.dh = dw, dh
+        if s.exit == 'letter': w, L, *_ = s.W[X.get('door', (0, 0))[0]]; c, dw, dh = w.holes[X.get('door', (0, 0))[1]]; s.m = L+c; s.dw, s.dh = dw, dh
         elif s.exit == 'wall': s.panel([q for q in X['wall']])
         else: s.m, s.dh = Vector((0, y, 0)), .3*y
         q0, q1 = near*.42, far*1.35; s.back = (lambda f: q1*(q0/q1)**clamp((f-s.go)/(s.B-.6-s.go)) if f >= s.go else 1e9) if s.exit == 'wave' else (lambda f: 1e9); s.path(); s.exit == 'letter' and s.hang()
@@ -76,7 +82,7 @@ class Scene:
     def path(s):
         """While there is something to read, the lens drifts a little beside the place of the phone; from picture go on it turns to the hole of the letter and dives into it, square to the letter."""
         from scipy.ndimage import maximum_filter1d, gaussian_filter1d; m, F, X = s.m, np.arange(s.S-1, s.B+3), s.X; P, Z = [], []; bez = lambda q, k: q[0]*(1-k)**3+q[1]*3*k*(1-k)**2+q[2]*3*k*k*(1-k)+q[3]*k**3; end = look_pose(m, m+Vector((0, 1, 0))); face = Vector((0, -1, 0))
-        if s.exit in ('left', 'right', 'up', 'down', 'wave'): return s.turn(F)
+        if s.exit in SIDE+FLAT+('wave',): return s.turn(F)
         if s.exit == 'wall': D = s.dh*WIDE*ASP; face = s.wn; end = Matrix.LocRotScale(m+face*D, Matrix((s.wr, s.wu, s.wn)).transposed().to_quaternion(), Vector((1, 1, 1))); wall = m; m = m+face*D
         for f in F:
             t = max(0., f-s.S); D = s.drift(t); p0 = D.to_translation(); L = (m-p0).length; u = clamp((f-s.go)/(s.B-.7-s.go)); k = u**X.get('power', 2.5); w = smooth(u/.62); p = bez((p0, p0.lerp(m, .33), m+face*.42*L, m), k); T = m-face*(.30*L+.02); q0 = D.to_quaternion(); q1 = look_pose(p, T, X.get('twist', 0.)*math.sin(math.pi*u)).to_quaternion() if (T-p).length > 1e-4 else end.to_quaternion(); q1 = -q1 if q0.dot(q1) < 0 else q1; M = Matrix.LocRotScale(p, q0.slerp(q1, w), Vector((1, 1, 1))); z = (1+.05*(1-math.exp(-t/6.)))*(1-w)+w; P.append(M); Z.append(max(z, s.R.need(M, z)*z) if (m-p).length > .25*m.length and not (s.exit == 'wall' and w > .7) else z)
@@ -84,10 +90,10 @@ class Scene:
         Z = np.array(Z); hold = gaussian_filter1d(maximum_filter1d(Z, 5), 2.); q = ramp_(F, s.S, s.S+7); hold = hold*q+1-q; u = ramp_(F, s.B-6, s.B-1); s.F, s.M, s.Zm = F, P, hold*(1-u)+Z*u
     def turn(s, F):
         """The lens stays; at the end it turns fast to the side, where the next clip already stands (or the wave comes back to it)."""
-        from scipy.ndimage import maximum_filter1d, gaussian_filter1d; X, P, Z = s.X, [], []; an = dict(right=(-54.4, 0), left=(54.4, 0), up=(0, 76.6), down=(0, -76.6), wave=(0, 0))[s.exit]; e = lambda u: 4*u**3 if u < .5 else 1-4*(1-u)**3; p1 = s.drift(s.B-s.S).to_translation(); d = Vector((-math.sin(math.radians(an[0]))*math.cos(math.radians(an[1])), math.cos(math.radians(an[0]))*math.cos(math.radians(an[1])), math.sin(math.radians(an[1])))); E = Matrix.LocRotScale(p1, d.to_track_quat('-Z', 'Y'), Vector((1, 1, 1))); s.End = E; y = s.near*.8; h = y/(WIDE*ASP)/2; s.Panel = [E @ Vector((x*h*ASP, z*h, -y)) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
+        from scipy.ndimage import maximum_filter1d, gaussian_filter1d; X, P, Z = s.X, [], []; an = dict(right=(-54.4, 0), left=(54.4, 0), up=(0, 76.6), down=(0, -76.6)).get(s.exit, (0, 0)); e = lambda u: 4*u**3 if u < .5 else 1-4*(1-u)**3; p1 = s.drift(s.B-s.S).to_translation(); d = Vector((-math.sin(math.radians(an[0]))*math.cos(math.radians(an[1])), math.cos(math.radians(an[0]))*math.cos(math.radians(an[1])), math.sin(math.radians(an[1])))); E = Matrix.LocRotScale(p1, d.to_track_quat('-Z', 'Y'), Vector((1, 1, 1))); s.End = E; y = s.near*.8; h = y/(WIDE*ASP)/2; s.Panel = [E @ Vector((x*h*ASP, z*h, -y)) for x, z in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
         for f in F:
-            t = max(0., f-s.S); D = s.drift(t); u = clamp((f-s.go)/(s.B-.7-s.go)); k = e(u) if s.exit != 'wave' else 0.; q0, q1 = D.to_quaternion(), E.to_quaternion(); q1 = -q1 if q0.dot(q1) < 0 else q1; M = Matrix.LocRotScale(D.to_translation().lerp(p1, k), q0.slerp(q1, k), Vector((1, 1, 1))); z = 1+.05*(1-math.exp(-t/6.)); P.append(M); Z.append(max(z, s.R.need(M, z)*z) if k < .02 else z)
-        Z = np.array(Z); hold = gaussian_filter1d(maximum_filter1d(Z, 5), 2.); q = ramp_(F, s.S, s.S+7); hold = hold*q+1-q; u = ramp_(F, s.go, s.B-1) if s.exit != 'wave' else 0.; s.F, s.M, s.Zm = F, P, hold*(1-u)+u
+            t = max(0., f-s.S); D = s.drift(t); u = clamp((f-s.go)/(s.B-.7-s.go)); k = e(u) if s.exit in SIDE else 0.; q0, q1 = D.to_quaternion(), E.to_quaternion(); q1 = -q1 if q0.dot(q1) < 0 else q1; M = Matrix.LocRotScale(D.to_translation().lerp(p1, k), q0.slerp(q1, k), Vector((1, 1, 1))); z = 1+.05*(1-math.exp(-t/6.)); P.append(M); Z.append(max(z, s.R.need(M, z)*z) if k < .02 else z)
+        Z = np.array(Z); hold = gaussian_filter1d(maximum_filter1d(Z, 5), 2.); q = ramp_(F, s.S, s.S+7); hold = hold*q+1-q; u = ramp_(F, s.go, s.B-1) if s.exit in SIDE else 0.; s.F, s.M, s.Zm = F, P, hold*(1-u)+u
     def lens(s, f):
         """Pose and length of the lens at any moment."""
         x = min(max(f-s.F[0], 0.), len(s.F)-1.001); i = int(x); k = x-i; a, b = s.M[i], s.M[i+1]; q0, q1 = a.to_quaternion(), b.to_quaternion(); q1 = -q1 if q0.dot(q1) < 0 else q1; return Matrix.LocRotScale(a.to_translation().lerp(b.to_translation(), k), q0.slerp(q1, k), Vector((1, 1, 1))), float(s.Zm[i]*(1-k)+s.Zm[i+1]*k)
@@ -99,29 +105,57 @@ class Scene:
     def picture(s, f, H, K=12, only=None):
         W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); X, R = s.X, s.R; J = lambda i, b: sum(((i//b**q) % b)/b**(q+1) for q in range(8)); fx0 = W*WIDE; cx, cy = W/2-.5, H/2-.5
         if f < s.S:                                                                          # the clip itself, a little too large at first and calm when time stops
-            z = 1. if X.get('in') == 'flat' else 1+(DOOR-1)*(1-smooth((f-s.a)/(s.S-s.a-2.))) if s.a else 1.+.03*smooth((f-s.a)/(s.S-s.a)); I = picture(live(s.X['name'], f-s.S)); hz = H*z/2; wz = hz*ASP; Q = np.float32([[cx-wz, cy-hz, 1], [cx+wz, cy-hz, 1], [cx+wz, cy+hz, 1], [cx-wz, cy+hz, 1]]); pic.quad(Q, F, area(I, H), 1., 1., 0.); return F
-        B = np.zeros((H, W, 7), np.float32); nx = s.nxt; I = area(picture(live(nx['name'], f-nx['stop'])), H) if 'stop' in nx else s.night(H); A = F; d = [s.lens(f+q) for q in (-SHUT/2, SHUT/2)]; v = max((np.array(a)-np.array(b)).__abs__().max() for a, b in [[s.spot(M, z) for M, z in d]])*H; K1 = int(np.clip(v/4., K, 7*K))
+            z = 1. if X.get('in') == 'flat' else 1+(DOOR-1)*(1-smooth((f-s.a)/(s.S-s.a-2.))) if s.a else 1.+.03*smooth((f-s.a)/(s.S-s.a)); I = moment(X, f-s.S, H); hz = H*z/2; wz = hz*ASP; Q = np.float32([[cx-wz, cy-hz, 1], [cx+wz, cy-hz, 1], [cx+wz, cy+hz, 1], [cx-wz, cy+hz, 1]]); pic.quad(Q, F, I, 1., 1., 0.); return F
+        if s.exit in FLAT and f >= s.go: return s.flat(f, H, K)
+        B = np.zeros((H, W, 7), np.float32); nx = s.nxt; I = moment(nx, f-nx['stop'], H) if 'stop' in nx else s.night(H); A = F; T_ = s.panes(f) if X.get('windows') else None; d = [s.lens(f+q) for q in (-SHUT/2, SHUT/2)]; v = max((np.array(a)-np.array(b)).__abs__().max() for a, b in [[s.spot(M, z) for M, z in d]])*H; K1 = int(np.clip(v/4., K, 7*K))
         for i in range(K1):
             tf = f+((i+.5)/K1-.5)*SHUT; tf = max(tf, s.S); M, z = s.lens(tf); R3 = np.float32(M.to_3x3()); o = np.float32(M.to_translation()); fx = fx0*z; jx, jy = J(i+1, 2)-.5, J(i+1, 3)-.5; G = np.zeros_like(F); wv = s.wave(tf); t = tf-s.S; n = s.near; Kq = X.get('key', (-1.1, 1.0, 1.)); lamps = np.float32([[Kq[0]*n*(1.15-.024*t), -.1*n, Kq[1]*n, Kq[2]*1.15*n*n], [.9*n, .2*n, .5*n, .22*n*n]]); draw = []
             for q in R.L: draw.append((q['far'], 'layer', q))
-            for w, L, late in s.W: k, on = s.ride(tf, L, late); on and draw.append((L.y*k, 'word', (w, L*k, FACE)))
+            glow = []
+            for j, (w, L, late, how) in enumerate(s.W):
+                k, on = s.ride(tf, L, late); ti = tf-s.S-late; bx = w.box[1]-w.box[0]; pw = X.get('glow', .42)*bx[0]*bx[2]/2
+                if how == 'ride' or ti > more.LAND+.42*w.n+7:
+                    if on: draw.append((L.y*k, 'word', (w, L*k, FACE, None, None, None, j))); glow += [[L.x*k+q*bx[0], L.y*k, L.z*k, pw*(1 if k > .97 else k*k)] for q in (-.25, .25)]
+                    continue
+                if ti <= 0: continue
+                V, N, on = more.enter(how, w, s.y, ti, j); V = V+np.float32(L); lay = sorted(q['far'] for q in R.L); gr = {}
+                for c_ in range(w.n):
+                    if on[c_] and w.has[c_]: d_ = float(V[w.Ki[c_], 1].mean()); gr.setdefault(sum(q < d_ for q in lay), []).append((c_, d_)); q = V[w.Ki[c_]].mean(0); glow.append([q[0], q[1], q[2], 2*pw/max(1, sum(w.has))])
+                for q in gr.values(): draw.append((max(d_ for _, d_ in q), 'word', (w, L, FACE, V, N, w.F[np.isin(w.K, [c_ for c_, _ in q])], j)))
+            glow = np.float32(glow).reshape(-1, 4)
             for w, L, on in s.C:
-                if tf >= on: draw.append((s.y*.98, 'word', (w, L+Vector((0, 0, -.25*w.size*(1-smooth((tf-on)/4.)))), None)))
-            s.exit == 'letter' and tf > s.hit(s.y)-1 and draw.append((s.y*1.04, 'door', None)); s.exit == 'wall' and tf > s.hit(s.m.length) and draw.append((9e8, 'wall', None)); s.exit in ('left', 'right', 'up', 'down') and f >= s.go and draw.append((9e8, 'plate', None))
+                if tf >= on: draw.append((s.y*.98, 'word', (w, L+Vector((0, 0, -.25*w.size*(1-smooth((tf-on)/4.)))), None, None, None, None, -1)))
+            s.exit == 'letter' and tf > (s.hit(s.y)-1 if s.W[X.get('door', (0, 0))[0]][3] == 'ride' else s.S+more.LAND+.9) and draw.append((s.y*1.04, 'door', None)); s.exit == 'wall' and tf > s.hit(s.m.length) and draw.append((9e8, 'wall', None)); s.exit in SIDE and f >= s.go and draw.append((9e8, 'plate', None))
             draw += [(s.y*1.05, 'dust', (s.y, 1e9)), (.0, 'dust', (0., s.y))]
             for _, what, q in sorted(draw, key=lambda d: -d[0]):
-                if what == 'layer': Q = np.zeros_like(q['P']); pic.project(q['P'], R3, o, fx, cx+jx, cy+jy, Q); pic.grid(Q, q['uv'], q['n'], q['k'], q['keep'], B, W, H); pic.place(B, None, R3, o, fx, cx+jx, cy+jy); pic.layer(B, q['T'], G, o, wv, X.get('own', .42), X.get('relit', 1.), X.get('rim', .13) if q['far'] < 1e8 else 0., X.get('lines', 1.), .10, BLUE, lamps, 1., s.back(tf), I if s.exit == 'wave' else ONE)
+                if what == 'layer': Q = np.zeros_like(q['P']); pic.project(q['P'], R3, o, fx, cx+jx, cy+jy, Q); pic.grid(Q, q['uv'], q['n'], q['k'], q['keep'], B, W, H); pic.place(B, None, R3, o, fx, cx+jx, cy+jy); pic.layer(B, q['T'], G, o, wv, X.get('own', .42)*(1-.55*smooth((t-X['windows'])/18.) if X.get('windows') else 1.), X.get('relit', 1.), X.get('rim', .13) if q['far'] < 1e8 else 0., X.get('lines', 1.), .10, BLUE, lamps, 1., s.back(tf), I if s.exit == 'wave' else ONE, glow)
                 elif what in ('wall', 'plate'):
                     if what == 'wall': C = np.float32([list(q_) for q_ in s.Wall]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, np.ones((4, 4, 3), np.float32)*BLUE*.55, 1., min(1., (tf-s.hit(s.m.length))/3.), 0.)
                     C = np.float32([list(q_) for q_ in s.Panel]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1. if what == 'plate' else min(1., (tf-s.hit(s.m.length))/3.), 0.)
                 elif what == 'word':
-                    w, L, c = q; V = w.V+np.float32(L); Q = np.zeros_like(V); pic.project(V, R3, o, fx, cx+jx, cy+jy, Q); pic.solid(Q, np.concatenate([w.N, V], 1), w.F, B, W, H)
+                    w, L, c, V, N, F3, wj = q; V, N, F3 = (w.V+np.float32(L), w.N, w.F) if V is None else (V, N, F3); Q = np.zeros_like(V); pic.project(V, R3, o, fx, cx+jx, cy+jy, Q); pic.solid(Q, np.concatenate([N, V], 1), F3, B, W, H)
+                    if T_ is not None and c is not None: b0 = sum(s.W[q_][0].n for q_ in range(wj)); more.windows(B, G, o, T_[b0:b0+w.n], w.lo[:, [0, 2]], w.hi[:, [0, 2]], w.n, L.x, L.z, np.float32([smooth((t-X['windows']-X.get('step', 2.4)*(b0+q_))/3.5) for q_ in range(w.n)]), FACE, lamps, 1.); continue
                     pic.letters(B, G, o, c if c is not None else np.float32([1., 1., 1.]), 1.0 if c is not None else .92, .10 if c is not None else .92, lamps, .5 if c is not None else 0., 1.)
                 elif what == 'door':
                     x = min(max(tf-s.F[0], 0), len(s.F)-1.001); j = int(x); a, b, dz, h = s.Hang[j]*(1-x+j)+s.Hang[j+1]*(x-j); h = h*dz/2; w_ = h*ASP; C = np.float32([[a*dz-w_, b*dz+h, -dz], [a*dz+w_, b*dz+h, -dz], [a*dz+w_, b*dz-h, -dz], [a*dz-w_, b*dz-h, -dz]])@R3.T+o; Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1., 0.)
                 else: M2, z2 = s.lens(max(s.S, tf+SHUT/K1)); pic.specks(s.P, s.D, s.Df, R3, o, fx, np.float32(M2.to_3x3()), np.float32(M2.to_translation()), fx0*z2, cx+jx, cy+jy, wv, G, *q)
             A = A+G/K1
         return A
+    def still(s, H, K):
+        """The frozen picture as it is when the way out begins."""
+        if getattr(s, 'last', (0,))[0] != H: s.last = (H, s.picture(s.go-.01, H, K))
+        return s.last[1]
+    def flat(s, f, H, K):
+        """Three ways out in which the frozen picture becomes a thing: glass, a badge, one of many on a wall."""
+        X, nx, t, L = s.X, s.nxt, f-s.go, s.B-s.go; A = s.still(H, K); I = moment(nx, f-nx['stop'], H) if 'stop' in nx else s.night(H)
+        if s.exit == 'shatter': s.pane = getattr(s, 'pane', None) or more.Shards(X.get('hit', (.5, .42))); return more.shatter(t, L, H, K, A, I, s.pane, BLUE)
+        if s.exit == 'badge': s.pair = getattr(s, 'pair', None) or more.Badge([q.get('label', q['caption'][0][0] if q.get('caption') else '2026') for q in (X, nx)], H, S2L); return more.badge(t, L, H, K, A, I, s.pair, BLUE)
+        return more.gallery(t, L, H, K, A, I, small(), X.get('to', (2, 1)))
+    def panes(s, f, w=360):
+        """For every letter of the room another clip of the year, alive: forward and back again, so that it never jumps."""
+        n = sum(q[0].n for q in s.W); C = s.X.get('clips') or s.X['all']; T = np.zeros((n, w*16//9, w, 3), np.float32)
+        for k in range(n): c = C[k % len(C)]; m = 1000-FIRST(c); q = (f-s.S+11*k) % (2*m); T[k] = S2L[cv2.resize(cv2.imread(live(c, -(q if q < m else 2*m-q))), (w, w*16//9), interpolation=cv2.INTER_AREA)[..., ::-1]]
+        return T
     def night(s, H):
         """What is behind the last letter: the dark with the small pictures in it, as it is at the first moment of the end."""
         if not hasattr(s, 'dark'): from wrap.end import Swarm; s.dark = Swarm(s.nxt).picture(s.nxt['a'], H, 4)
@@ -147,7 +181,7 @@ def finish(A, f, frozen=1.):
     """Linear light to the picture one sees: a little glow round what shines, soft whites, fine grain."""
     H, W = A.shape[:2]; s = H/1920.; g = np.maximum(A-.92, 0); b = sum(k*cv2.GaussianBlur(cv2.resize(g, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), max(.6, r*s/4)) for r, k in ((8, .22), (30, .16), (90, .10))); A = A+cv2.resize(b, (W, H), interpolation=cv2.INTER_LINEAR)*frozen; A = np.where(A > .8, .8+.2*np.tanh((A-.8)/.2), A); I = np.where(A <= .0031308, A*12.92, 1.055*np.power(np.maximum(A, 1e-6), 1/2.4)-.055); r = np.random.default_rng(1000+int(f)); n = cv2.GaussianBlur(np.float32(r.normal(size=(H, W))), (0, 0), .6)*.011; L = I.mean(-1); I = I+(n*(1-.6*np.abs(2*L-1)))[..., None]; return np.uint8(np.clip(I, 0, 1)*255+.5)
 def main(rooms, F, H, out, K=12):
-    from wrap.end import Swarm; ROOMS = json.load(open(rooms))+[{}]; os.makedirs(out, exist_ok=True); F = [f for f in F if not os.path.exists('%s/%04d.jpg' % (out, f))]
+    from wrap.end import Swarm; ROOMS = json.load(open(rooms))+[{}]; names = list(dict.fromkeys(x['name'] for x in ROOMS if 'stop' in x)); [x.update(all=names) for x in ROOMS if 'stop' in x]; os.makedirs(out, exist_ok=True); F = [f for f in F if not os.path.exists('%s/%04d.jpg' % (out, f))]
     for i, X in enumerate(ROOMS[:-1]):
         q = [f for f in F if X['a'] <= f < X['b']]
         if not q: continue

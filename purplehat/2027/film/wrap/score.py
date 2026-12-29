@@ -45,10 +45,27 @@ def shut(f, g=0.):
     """The shutter of a camera, close: that is when time stops. And the wave that runs out from it."""
     fx(K('ui/switch4', semis=5, cut=.05), f-.2, -5+g, .05, -14); fx(K('metalLatch', semis=9, cut=.05, hp=900), f+.9, -9+g, -.05, -14); n = int(1.0*SR); arrow(swept(n, [(0, 700), (.18, 3200), (1, 8500)], [(0, 0), (.015, 1), (.22, .4), (1, 0)]), f, -15+g); t = np.arange(int(.9*SR))/SR; s = np.sin(2*np.pi*np.cumsum(32+58*np.exp(-t/.10))/SR)*np.exp(-t/.34)*np.minimum(1, t/.003); arrow(np.stack([s, s], 1), f, -6+g, 0, None)
 def lock(f, g=-15.): fx(K('metalLatch', semis=-9, cut=.09), f, g, 0, -8); fx(V('Slapstick/slapstick_rr2', semis=-6, cut=.06), f, g-3, 0, -10)
+def glass(f, g=-6., n=190, long=.95):
+    """A pane breaks: the crack, a thump, then small pieces, each with a few high tones of its own; fewer and fewer."""
+    L = int((long+.4)*SR); o = np.zeros((L, 2)); t = np.arange(int(.09*SR))/SR; x = g_.normal(size=(len(t), 2)); x = np.diff(np.concatenate([x[:1], x]), axis=0); o[:len(t)] += x*np.exp(-t/.011)[:, None]*.5
+    for i in range(n):
+        at = min(long, g_.exponential(.15)) if i > 9 else g_.uniform(0, .018); d = 10**g_.uniform(-2.0, -.95); m = int(min(.38, d*6)*SR); t = np.arange(m)/SR; q = 10**g_.uniform(3.28, 3.93); w = sum(np.sin(2*np.pi*min(q*r, 15000)*t+g_.uniform(0, 6.3))*np.exp(-t*r**.8/d)*v for r, v in ((1, 1.), (g_.uniform(1.4, 1.7), .6), (g_.uniform(2.1, 2.6), .35))); a = int(at*SR); w = w[:L-a]*g_.uniform(.15, 1.)**2*math.exp(-at/.33)*np.minimum(1, t[:L-a]/.0006); c = g_.uniform(0, 1); o[a:a+len(w)] += np.stack([w*math.cos(c*1.57), w*math.sin(c*1.57)], 1)*.55
+    o = np.tanh(o/np.abs(o).max()*2.2); arrow(o/np.abs(o).max(), f, g, 0., -10); fx(K('metalLatch', semis=-12, cut=.10), f, g-6, 0, -10)
+def came(kind, f, n=2, q=0.):
+    """The letters are there; every way in has its own sound."""
+    if kind == 'ride': lock(f+6.5, -15+q); n > 1 and lock(f+8, -17+q)
+    elif kind == 'drop': [(fx(K('bookPlace%d' % (1+i), semis=-7-i, cut=.16), f+7+1.4*i, -8-2*i+q, -.15+.3*i, -9), fx(V('Slapstick/slapstick_rr2', semis=-9, cut=.08), f+7+1.4*i, -15+q, 0, -10)) for i in range(n)]
+    elif kind == 'rise': m = int(.36*SR); arrow(swept(m, [(0, 350), (.8, 2600), (1, 1800)], [(0, 0), (.75, 1), (1, 0)], .7), f+.5, -17+q); [lock(f+7.5+1.4*i, -16-2*i+q) for i in range(n)]
+    elif kind == 'spin': fx(K('cardFan1', semis=3, cut=.42, fade=.1), f+.6, -9+q, -.1, -12); lock(f+8.2, -18+q)
+    elif kind == 'fly': fx(S('perc_swoosh', semis=5), f+.5, -13+q, 0, -14); [fx(K('cardPlace%d' % (1+i % 4), semis=-3+i, cut=.09), f+5+.8*i, -13+q, -.4+.16*i, -10) for i in range(6)]
+    elif kind == 'swing': fx(K('beltHandle1', semis=2, cut=.22, hp=500), f+1.2, -13+q, .1, -12); [lock(f+4+1.6*i, -17-i+q) for i in range(n)]
 def out(kind, go, b, g=0.):
     """The way to the next event, by its kind."""
     if kind in ('left', 'right', 'up', 'down'): n = int(.50*SR); arrow(swept(n, [(0, 500), (.6, 3600), (1, 900)], [(0, 0), (.35, .3), (.62, 1), (.78, .45), (1, 0)], .6), b-4-.62*12, -11+g); fx(S('perc_swoosh', semis=2), b-7, -10+g, 0, -16)
     elif kind == 'wave': n = int((b-go+3)/24*SR); arrow(swept(n, [(0, 8000), (.8, 1500), (1, 500)], [(0, 0), (.5, .22), (.90, 1), (1, 0)], .8), go, -11+g); fx(swell(PI+'ambi_dark_woosh.flac', .5, .2, 3), b-1, -12+g, 0, -14)
+    elif kind == 'shatter': glass(go+.2, -12+g, 40, .25); glass(go+2.4, -7+g); n = int(.55*SR); arrow(swept(n, [(0, 900), (.45, 2600), (1, 600)], [(0, 0), (.3, 1), (.6, .4), (1, 0)], .8), go+2, -12+g)
+    elif kind == 'badge': m = (go+b)/2; n = int(.42*SR); [arrow(swept(n, [(0, 600), (.5, 2600), (1, 700)], [(0, 0), (.5, 1), (1, 0)], .6), c-.21*24, v+g, p) for c, v, p in ((go+2.5, -14, -.2), (m, -10, .1), (b-3, -14, .2))]; fx(K('cardPlace3', semis=-5, cut=.14), go+.8, -9+g, 0, -10); fx(K('bookFlip2', semis=-3, cut=.30, fade=.08), m-3, -7+g, .1, -10); fx(K('metalLatch', semis=6, cut=.08, hp=900), m+1.5, -15+g, .2, -8)
+    elif kind == 'gallery': n = int((b-go)/24*SR); arrow(swept(n, [(0, 500), (.5, 2400), (1, 500)], [(0, 0), (.22, .8), (.5, .55), (.8, 1), (1, 0)], .8), go, -11+g); [fx(K('ui/switch4', semis=float(g_.uniform(1, 9)), cut=.05), go+2+(b-go-5)*i/15, -17+g+3*math.sin(math.pi*i/15), -.8+1.6*((i*7) % 15)/14, -10) for i in range(16)]
     else: n = int(.95*SR); arrow(swept(n, [(0, 240), (.62, 1900), (1, 420)], [(0, 0), (.45, .25), (.64, 1), (.72, .5), (1, 0)], .8), b-.62*.95*24, -10+g); fx(S('perc_swoosh', semis=-5), b-6, -11+g, 0, -14)
 def frozen(y, f, d, g=-9.):
     """The sound of the moment, held still: the colours of 170 thousandths of a second, without their time."""

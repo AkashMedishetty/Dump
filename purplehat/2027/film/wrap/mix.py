@@ -18,7 +18,7 @@ def drums_(S_, G_, B_, crew):
 def noises_(R_):
     n = len([x for x in R_ if 'stop' in x]); e = R_[-1]['a']
     for i, x in enumerate(R_):
-        if 'stop' in x: q = -7. if i == n-2 else 0.; shut(x['stop'], q); lock(x['stop']+6.5, -15+q); len(x['words']) > 1 and lock(x['stop']+8, -17+q); out(x.get('exit', 'letter'), x['go'], x['b'], q*.5)
+        if 'stop' in x: q = -7. if i == n-2 else 0.; shut(x['stop'], q); came(x.get('enter', 'ride') if isinstance(x.get('enter', 'ride'), str) else x['enter'][0], x['stop'], len(x['words']), q); x.get('windows') and [(fx(K('ui/switch%d' % (3+k % 5), semis=2+k*.6, cut=.06), x['stop']+x['windows']+x.get('step', 2.4)*k, -15, -.6+1.2*(k % 5)/4, -8), three([(('Bb4', 'D5', 'F5', 'G5', 'Bb5', 'D6')[k % 6], x['stop']+x['windows']+x.get('step', 2.4)*k)], -19, ('glock',))) for k in range(sum(len(w[0].strip('.')) for w in x['words'])+1)]; out(x.get('exit', 'letter'), x['go'], x['b'], q*.5)
     for i in range(130): u = g_.random()**.6; fx(K('cardPlace%d' % (1+int(g_.integers(4))) if i % 3 else 'bookFlip%d' % (1+int(g_.integers(3))), semis=float(g_.uniform(2, 9)), cut=.05, fade=.03, hp=700), e+2+45*u, -29+13*u, float(g_.uniform(-.9, .9)), -10)
     three([('F5', e+74), ('Bb5', e+80)], -9, ('glock',)); pop(e+91, 3, -6); key(e+114, -4); three([('D5', e+115), ('F5', e+118)], -9, ('glock',))
 def main(rooms, folder, out_, real_=None):

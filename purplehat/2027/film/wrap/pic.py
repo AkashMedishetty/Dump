@@ -40,7 +40,7 @@ def solid(Q, A, F3, B, W, H):
     B[:] = 0.
     for i in range(F3.shape[0]): tri(Q, A, F3[i, 0], F3[i, 1], F3[i, 2], B, W, H, 6)
 @njit(fastmath=True, cache=True)
-def layer(B, T, F, o, wave, own, relit, rim, lines, tint, blue, lamps, fade, back, N):
+def layer(B, T, F, o, wave, own, relit, rim, lines, tint, blue, lamps, fade, back, N, glow):
     """T: colour (linear) 3, edge, print, normal 3, distance. F: the picture so far (linear). back: how near the returning wave is; behind it one sees N, the next clip, as it will fill the picture."""
     H, W = F.shape[:2]; th, tw = T.shape[:2]; q = np.zeros(9, np.float32)
     for y in range(H):
@@ -62,13 +62,14 @@ def layer(B, T, F, o, wave, own, relit, rim, lines, tint, blue, lamps, fade, bac
                 e = -d/(.05*far+.02); g += 2.6*math.exp(-e*e)
             r0, r1, r2 = q[0], q[1], q[2]
             if done > 0:
-                p = q[4]; nx, ny, nz = q[5], q[6], q[7]; z = 1./w; L = own
-                if relit > 0 or rim > 0:
+                p = q[4]; nx, ny, nz = q[5], q[6], q[7]; z = 1./w; L = own; gb = 0.
+                if relit > 0 or rim > 0 or glow.shape[0] > 0:
                     # the point in the room, from the lens
                     px, py, pz = B[y, x, 3], B[y, x, 4], B[y, x, 5]; lit = 0.
                     for j in range(lamps.shape[0]): lx, ly, lz = lamps[j, 0]-px, lamps[j, 1]-py, lamps[j, 2]-pz; s2 = lx*lx+ly*ly+lz*lz; c = (lx*nx+ly*ny+lz*nz)/math.sqrt(s2); lit += lamps[j, 3]*max(0., c)/s2
                     vx, vy, vz = o[0]-px, o[1]-py, o[2]-pz; c = abs((vx*nx+vy*ny+vz*nz)/math.sqrt(vx*vx+vy*vy+vz*vz)); g += rim*done*(1-min(1., c))**4; L += relit*lit
-                m0, m1, m2 = p*L*(1-.5*tint), p*L*(1-.2*tint), p*L*(1+.6*tint); r0 += (m0-r0)*done; r1 += (m1-r1)*done; r2 += (m2-r2)*done
+                    for j in range(glow.shape[0]): lx, ly, lz = glow[j, 0]-px, glow[j, 1]-py, glow[j, 2]-pz; s2 = lx*lx+ly*ly+lz*lz+.02; gb += glow[j, 3]*max(0., .82*(lx*nx+ly*ny+lz*nz)/math.sqrt(s2)+.18)/s2
+                m0, m1, m2 = p*L*(1-.5*tint), p*L*(1-.2*tint), p*L*(1+.6*tint); r0 += (m0-r0)*done; r1 += (m1-r1)*done; r2 += (m2-r2)*done; gb = min(gb, 2.5)*(.05+p)*done; r0 += gb*blue[0]; r1 += gb*blue[1]; r2 += gb*blue[2]
             F[y, x, 0] += (r0+g*blue[0]-F[y, x, 0])*al; F[y, x, 1] += (r1+g*blue[1]-F[y, x, 1])*al; F[y, x, 2] += (r2+g*blue[2]-F[y, x, 2])*al
 @njit(fastmath=True, cache=True)
 def place(B, P, R, o, fx, cx, cy):
