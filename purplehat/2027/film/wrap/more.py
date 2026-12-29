@@ -2,8 +2,8 @@
 "shatter" (the frozen picture breaks like glass, the next event is behind it), "badge" (it is the picture on a badge, the badge swings round as badges do, and on its back is the next event), "gallery" (it hangs in a wall with all pictures of the year, the lens goes back and dives into another one)."""
 import os, math, numpy as np, cv2
 from numba import njit
-from wrap import pic
-WIDE, ASP, SHUT = 1.389, 9/16., .46; EYE = np.eye(3, dtype=np.float32); TALL = 1/(WIDE*ASP)                 # height of what one sees at a distance of 1
+from wrap import pic, hdr
+WIDE, ASP = 1.389, 9/16.; FPS = float(os.environ.get('FPS', 24)); SHUT = .46 if FPS < 30 else .30; RATE = 60/24.; EYE = np.eye(3, dtype=np.float32); TALL = 1/(WIDE*ASP)                 # height of what one sees at a distance of 1
 clamp = lambda x: min(1., max(0., x)); smooth = lambda x: (lambda t: t*t*(3-2*t))(clamp(x)); inout = lambda x: (lambda u: u*u*u*(u*(6*u-15)+10))(clamp(x)); J = lambda i, b: sum(((i//b**q) % b)/b**(q+1) for q in range(8))
 # ---------------------------------------------------------------- the clip before it stops
 def pace(kind, n=140):
@@ -15,9 +15,9 @@ def pace(kind, n=140):
     return np.concatenate([[0.], np.cumsum(v)])
 PACE = {}
 def when(kind, d):
-    """Which pictures of the clip are seen while the shutter is open, d pictures before time stops (d <= 0): their numbers before the end."""
+    """Which pictures of the clip (60 a second) are seen while the shutter is open, d film pictures before time stops (d <= 0): their numbers before the end."""
     if kind not in PACE: PACE[kind] = pace(kind)
-    P = PACE[kind]; f = lambda x: float(np.interp(max(0., x), np.arange(len(P)), P)); a, b = f(-d-.25), f(-d+.25); n = max(1, int(round(abs(a-b)*1.6))); return sorted({max(0, int(round(a+(b-a)*(i+.5)/n))) for i in range(n)})
+    P = PACE[kind]; f = lambda x: float(np.interp(max(0., x), np.arange(len(P)), P)); h = SHUT/2; a, b = RATE*f(-d-h), RATE*f(-d+h); n = max(1, int(round(abs(a-b)*1.1))); return sorted({max(0, int(round(a+(b-a)*(i+.5)/n))) for i in range(n)})
 # ---------------------------------------------------------------- letters one by one
 def rot(a, b, c):
     """Turns about right, away, up."""
@@ -128,7 +128,7 @@ class Badge:
         for t in names:
             im = Image.new('RGB', (w, h), (255, 255, 255)); d = ImageDraw.Draw(im); z = int(.165*k); f = ImageFont.truetype(ttf % 'CondensedSemiBold', z)
             while d.textlength(t, font=f) > .86*w: z -= 1; f = ImageFont.truetype(ttf % 'CondensedSemiBold', z)
-            d.text((w/2, .252*k), t, font=f, fill='#1247E6', anchor='ms'); s.I.append(lin[np.asarray(im)]*np.float32([.93, .94, .97]))
+            d.text((w/2, .252*k), t, font=f, fill='#1247E6', anchor='ms'); s.I.append(np.float32(lin[np.asarray(im)]@hdr.TO2020.T)*np.float32([.93, .94, .97]))
 def badge(t, L, H, K, A, B_, X, blue):
     """t pictures after the way out began, L long. A: the frozen picture, B_: the next clip, X: a Badge."""
     W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); cx, cy = W/2-.5, H/2-.5; fx = W*WIDE; K1 = 3*K; y, x = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((x/W-.5)*.9, y/H-.42); bg = np.float32(blue)*(1.05-.75*np.clip(r/.75, 0, 1)**1.6)[..., None]; IND = np.float32([.0232, .0040, .1559]); ONE = np.ones((4, 4, 3), np.float32)

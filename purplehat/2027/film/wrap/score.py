@@ -58,6 +58,10 @@ def came(kind, f, n=2, q=0.):
     elif kind == 'rise': m = int(.36*SR); arrow(swept(m, [(0, 350), (.8, 2600), (1, 1800)], [(0, 0), (.75, 1), (1, 0)], .7), f+.5, -17+q); [lock(f+7.5+1.4*i, -16-2*i+q) for i in range(n)]
     elif kind == 'spin': fx(K('cardFan1', semis=3, cut=.42, fade=.1), f+.6, -9+q, -.1, -12); lock(f+8.2, -18+q)
     elif kind == 'fly': fx(S('perc_swoosh', semis=5), f+.5, -13+q, 0, -14); [fx(K('cardPlace%d' % (1+i % 4), semis=-3+i, cut=.09), f+5+.8*i, -13+q, -.4+.16*i, -10) for i in range(6)]
+    elif kind == 'beam': m = int(.30*SR); arrow(swept(m, [(0, 180), (.8, 5200), (1, 2400)], [(0, 0), (.80, 1), (1, 0)], .5), f, -14+q); fx(K('bookPlace1', semis=-10, cut=.18), f+6, -8+q, 0, -9); m = int(.34*SR); arrow(swept(m, [(0, 3800), (1, 300)], [(0, 0), (.2, 1), (1, 0)], .6), f+6.4, -19+q); lock(f+15, -20+q)
+    elif kind == 'slice': [fx(K('cardPlace%d' % (1+i % 4), semis=-4+1.5*i, cut=.07), f+1.2+.95*i, -11+q, (-.6, .6)[i % 2], -12) for i in range(7)]; lock(f+8.4, -14+q)
+    elif kind == 'echo': [lock(f+6.5+2.1*i, -14-5*i+q) for i in range(4)]; m = int(.5*SR); arrow(swept(m, [(0, 2600), (1, 420)], [(0, 0), (.1, 1), (1, 0)], .7), f+6, -19+q)
+    elif kind == 'ring': m = int(1.25*SR); x = swept(m, [(0, 500), (.3, 2600), (1, 900)], [(0, 0), (.18, 1), (1, 0)], .5); t = np.arange(m)/SR; c = .5+.45*np.sin(2*np.pi*2.1*t); x = x.mean(1); arrow(np.stack([x*np.cos(c*1.57), x*np.sin(c*1.57)], 1), f+.5, -12+q); lock(f+9, -19+q)
     elif kind == 'swing': fx(K('beltHandle1', semis=2, cut=.22, hp=500), f+1.2, -13+q, .1, -12); [lock(f+4+1.6*i, -17-i+q) for i in range(n)]
 def out(kind, go, b, g=0.):
     """The way to the next event, by its kind."""
@@ -65,8 +69,23 @@ def out(kind, go, b, g=0.):
     elif kind == 'wave': n = int((b-go+3)/24*SR); arrow(swept(n, [(0, 8000), (.8, 1500), (1, 500)], [(0, 0), (.5, .22), (.90, 1), (1, 0)], .8), go, -11+g); fx(swell(PI+'ambi_dark_woosh.flac', .5, .2, 3), b-1, -12+g, 0, -14)
     elif kind == 'shatter': glass(go+.2, -12+g, 40, .25); glass(go+2.4, -7+g); n = int(.55*SR); arrow(swept(n, [(0, 900), (.45, 2600), (1, 600)], [(0, 0), (.3, 1), (.6, .4), (1, 0)], .8), go+2, -12+g)
     elif kind == 'badge': m = (go+b)/2; n = int(.42*SR); [arrow(swept(n, [(0, 600), (.5, 2600), (1, 700)], [(0, 0), (.5, 1), (1, 0)], .6), c-.21*24, v+g, p) for c, v, p in ((go+2.5, -14, -.2), (m, -10, .1), (b-3, -14, .2))]; fx(K('cardPlace3', semis=-5, cut=.14), go+.8, -9+g, 0, -10); fx(K('bookFlip2', semis=-3, cut=.30, fade=.08), m-3, -7+g, .1, -10); fx(K('metalLatch', semis=6, cut=.08, hp=900), m+1.5, -15+g, .2, -8)
+    elif kind == 'tiles': n = int((b-go)/24*SR); arrow(swept(n, [(0, 500), (.55, 3000), (1, 900)], [(0, 0), (.45, 1), (1, 0)], .7), go, -15+g); [fx(K('cardPlace%d' % (1+i % 4), semis=float(g_.uniform(1, 7)), cut=.045, hp=500), go+1.2+(b-go-4)*(i/30)**.85, -20+g+5*math.sin(math.pi*i/30), float(g_.uniform(-.8, .8)), -10) for i in range(30)]
+    elif kind in ('prism', 'beams'): m = 9 if kind == 'prism' else 13; [(fx(K('metalLatch', semis=-5+.4*i, cut=.075, hp=260), go+2.6+(b-go-7.5)*i/(m-1), -14+g, (-.7+1.4*i/(m-1)) if m == 9 else 0, -10), fx(K('bookPlace%d' % (1+i % 2), semis=-3, cut=.07), go+3.1+(b-go-7.5)*i/(m-1), -17+g, (-.7+1.4*i/(m-1)) if m == 9 else 0, -12)) for i in range(m)]; n = int((b-go)/24*SR); arrow(swept(n, [(0, 260), (.5, 900), (1, 320)], [(0, 0), (.5, 1), (1, 0)], .6), go, -14+g)
+    elif kind == 'twist': [fx(K('metalLatch', semis=4-.9*i, cut=.05, hp=500), go+2+(b-go-6)*i/13, -18+g, .4*math.sin(i), -10) for i in range(14)]; n = int((b-go)/24*SR); x = swept(n, [(0, 320), (.5, 1900), (1, 420)], [(0, 0), (.5, 1), (1, 0)], .6); t = np.arange(n)/n; c = .5+.4*np.sin(2*np.pi*1.5*t); x = x.mean(1); arrow(np.stack([x*np.cos(c*1.57), x*np.sin(c*1.57)], 1), go, -11+g)
+    elif kind == 'drum': u = np.linspace(0, 1, 400); e = (u*u*u*(u*(6*u-15)+10))*.72+u*u*(3-2*u)*.28; [fx(K('bookFlip%d' % (1+i % 3), semis=2, cut=.07, fade=.03), go+float(np.interp((i+.5)/5, e, u))*(b-go-.6), -10+g, 0, -12) for i in range(5)]; n = int((b-go)/24*SR); arrow(swept(n, [(0, 420), (.5, 3400), (1, 600)], [(0, 0), (.5, 1), (1, 0)], .6), go, -12+g)
+    elif kind == 'liquid':
+        for i in range(12): d = float(g_.uniform(.05, .13)); m = int((d+.05)*SR); t = np.arange(m)/SR; f0 = float(g_.uniform(260, 620)); w = np.sin(2*np.pi*np.cumsum(f0*(1+2.2*(t/d)**1.6))/SR)*np.minimum(1, t/.006)*np.exp(-(t/d)**2*2.4); c = float(g_.uniform(.2, .8)); arrow(np.stack([w*math.cos(c*1.57), w*math.sin(c*1.57)], 1), go+.8+(b-go-5)*(i/12)**1.1, -22+g+.4*i, 0., -9)
+        n = int((b-go)/24*SR); arrow(swept(n, [(0, 240), (.75, 1200), (1, 500)], [(0, 0), (.7, 1), (1, 0)], .5), go, -12+g)
+    elif kind == 'kaleido':
+        n = int((b-go+4)/24*SR); t = np.arange(n)/SR; e = np.sin(np.pi*np.clip(t/t[-1], 0, 1))**1.6
+        for i, m in enumerate((79, 82, 86, 87, 91, 94, 98, 99)): c = .5+.45*np.sin(2*np.pi*(1.1+.13*i)*t+i); w = np.sin(2*np.pi*440*2**((m-69)/12)*t+i)*e*(.6+.4*np.sin(2*np.pi*(5+.7*i)*t+i)); arrow(np.stack([w*np.cos(c*1.57), w*np.sin(c*1.57)], 1), go, -33+g, 0., -6)
+        arrow(swept(n, [(0, 700), (.5, 5200), (1, 900)], [(0, 0), (.5, 1), (1, 0)], .7), go, -15+g)
     elif kind == 'gallery': n = int((b-go)/24*SR); arrow(swept(n, [(0, 500), (.5, 2400), (1, 500)], [(0, 0), (.22, .8), (.5, .55), (.8, 1), (1, 0)], .8), go, -11+g); [fx(K('ui/switch4', semis=float(g_.uniform(1, 9)), cut=.05), go+2+(b-go-5)*i/15, -17+g+3*math.sin(math.pi*i/15), -.8+1.6*((i*7) % 15)/14, -10) for i in range(16)]
     else: n = int(.95*SR); arrow(swept(n, [(0, 240), (.62, 1900), (1, 420)], [(0, 0), (.45, .25), (.64, 1), (.72, .5), (1, 0)], .8), b-.62*.95*24, -10+g); fx(S('perc_swoosh', semis=-5), b-6, -11+g, 0, -14)
+def flight(a, b, n, at, g=0.):
+    """The tunnel: air that grows and falls with the speed, and every month that rushes past on one side."""
+    L = int((b-a)/24*SR); arrow(swept(L, [(0, 220), (.5, 1500), (1, 260)], [(0, .15), (.5, 1), (.95, .2), (1, 0)], .9), a, -14+g)
+    for k in range(n): m = int(.46*SR); x = swept(m, [(0, 420), (.5, 2900), (.6, 1900), (1, 380)], [(0, 0), (.5, 1), (1, 0)], .55).mean(1); p = np.linspace(.5, (.08, .92)[k % 2], m); arrow(np.stack([x*np.cos(p*1.57), x*np.sin(p*1.57)], 1), a+at+10*k-.25*24, -9+g)
 def frozen(y, f, d, g=-9.):
     """The sound of the moment, held still: the colours of 170 thousandths of a second, without their time."""
     N_ = 8192; a = int((f+.35)*F_); s = y[a:a+N_]*np.hanning(N_)[:, None]; X = np.abs(np.fft.rfft(s, axis=0)); fr = np.fft.rfftfreq(N_, 1/SR); n = int(d*F_); o = np.zeros((n+N_, 2)); h = N_//4; w = np.hanning(N_)[:, None]

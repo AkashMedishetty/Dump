@@ -1,20 +1,21 @@
-"""The wrap-up: one flight through the frozen moments of a year. Rooms from layers.py, letters from Blender's own type, drawn by pic.py.
+"""The wrap-up: one flight through the frozen moments of a year. Rooms from take.py, letters from Blender's own type, drawn by pic.py, type3.py, more.py and new.py. All light is HDR (hdr.py).
 python wrap/film.py <rooms.json> <from-to or a,b,c> <height in points> <folder> [looks per picture]        rooms.json stays private: it names the events
+Times in rooms.json count 24 to the second (12 are a beat). FPS=60 draws 60 pictures a second: then from, to and the names of the files count those. Files: 10-bit AVIF (HLG, BT.2020), or JPEG for ordinary screens with JPG=1.
 A room: "name" (folder of layers.py), "a" (first picture), "stop" (time stands still), "go" (the dive begins), "b" (first picture of the next room); "y" (distance of the words in metres); "words": [[text, size, u, v]] with u, v = where in the picture (0..1); "door": [which word, which hole];
 "caption": [[text, size, u, v]]; "swing": [right, up, forward] in shares of the nearest distance; "aim": [u, v].
 "exit", the way to the next event: "letter" (through the hole of a letter), "wave" (the wave comes back and brings the next event with it), "right", "left", "up", "down" (the lens turns fast, and the next event is there), "wall" (into the wall of light; "wall": its four corners in the picture)."""
 import sys, os, time, json, math, numpy as np, cv2, bpy; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(H_)]; os.environ.setdefault('NUMBA_CACHE_DIR', '/opt/phe/cache/numba')
 from mathutils import Matrix, Vector, Quaternion
 from phe3d.core import text, font, reset
-from wrap import pic, more
-V2 = os.environ.get('WRAP', '/opt/phe/work/wrap')+'/v2/'; WIDE = 1.389; ASP = 9/16.; DOOR = 1.06; SHUT = .46
-S2L = np.float32([(q/255/12.92 if q/255 <= .04045 else ((q/255+.055)/1.055)**2.4) for q in range(256)]); lin = lambda h: np.float32([S2L[int(h[i:i+2], 16)] for i in (1, 3, 5)]); BLUE = lin('#1450F0'); FACE = lin('#1247E6')
+from wrap import pic, more, new, hdr, type3
+V2 = os.environ.get('WRAP', '/opt/phe/work/wrap')+'/v2/'; WIDE = 1.389; ASP = 9/16.; DOOR = 1.06; FPS = float(os.environ.get('FPS', 24)); STEP = 24/FPS; SHUT = .46 if FPS < 30 else .30; RATE = 60/24.
+lin = hdr.lin; BLUE = lin('#1450F0')*1.35; FACE = lin('#1247E6')*1.45                                          # brighter than paper blue can be: it shines
 clamp = lambda x: min(1., max(0., x)); smooth = lambda x: (lambda t: t*t*(3-2*t))(clamp(x)); ramp = lambda f, a, b: clamp((f-a)/(b-a))
 def picture(p, C={}):
     """A picture file, linear, RGB."""
     if p not in C:
-        if len(C) > 6: C.pop(next(iter(C)))
-        I = cv2.imread(p); assert I is not None, p; C[p] = S2L[I[..., ::-1]]
+        if len(C) > 9: C.pop(next(iter(C)))
+        C[p] = hdr.read(p)
     return C[p]
 class Room:
     def __init__(s, name):
@@ -22,7 +23,7 @@ class Room:
     def P(s, u, v, z): return np.stack([(u-s.w/2)/s.f*z, z, -(v-s.h/2)/s.f*z], -1)
     def at(s, u, v, y): return Vector([float(q) for q in s.P(np.float64(u*s.w), np.float64(v*s.h), np.float64(y))])
     def load(s, i, Z, pad):
-        I = cv2.imread('%s%s/L%d.png' % (V2, s.name, i), -1); bw = cv2.imread('%s%s/L%d-bw.png' % (V2, s.name, i), 0); H, W = Z.shape; v, u = np.mgrid[0:H, 0:W].astype(np.float32); T = np.zeros((H, W, 9), np.float32); T[..., :3] = S2L[I[..., 2::-1]]; T[..., 3] = I[..., 3]/255.; T[..., 4] = S2L[bw]; q = cv2.GaussianBlur(Z, (0, 0), 3.*s.w/1080); P = s.P(u-pad, v-pad, q); a, b = np.gradient(P, axis=1), np.gradient(P, axis=0); n = np.cross(a, b); n /= np.linalg.norm(n, axis=-1, keepdims=True)+1e-9; n *= np.sign(-(n*P).sum(-1, keepdims=True)); T[..., 5:8] = n; T[..., 8] = np.linalg.norm(s.P(u-pad, v-pad, Z), axis=-1)
+        I = cv2.imread('%s%s/L%d.png' % (V2, s.name, i), -1); bw = cv2.imread('%s%s/L%d-bw.png' % (V2, s.name, i), -1); H, W = Z.shape; v, u = np.mgrid[0:H, 0:W].astype(np.float32); T = np.zeros((H, W, 9), np.float32); T[..., :3] = hdr.T16[I[..., 2::-1]]; T[..., 3] = I[..., 3]/65535.; T[..., 4] = hdr.T16[bw]; q = cv2.GaussianBlur(Z, (0, 0), 3.*s.w/1080); P = s.P(u-pad, v-pad, q); a, b = np.gradient(P, axis=1), np.gradient(P, axis=0); n = np.cross(a, b); n /= np.linalg.norm(n, axis=-1, keepdims=True)+1e-9; n *= np.sign(-(n*P).sum(-1, keepdims=True)); T[..., 5:8] = n; T[..., 8] = np.linalg.norm(s.P(u-pad, v-pad, Z), axis=-1)
         st = max(2, int(round(s.w/(170. if i < s.n-1 else 130.)))); G = np.float32(s.P(u[::st, ::st]-pad, v[::st, ::st]-pad, Z[::st, ::st])); k = T[::st, ::st, 3].shape; big = cv2.dilate(T[..., 3], np.ones((2*st+1, 2*st+1), np.uint8))[::st, ::st]; keep = np.maximum.reduce([big[:-1, :-1], big[1:, 1:], big[1:, :-1], big[:-1, 1:]]) > .006
         return dict(T=T, P=G.reshape(-1, 3), uv=np.float32(np.stack([u[::st, ::st], v[::st, ::st]], -1)).reshape(-1, 2), n=k[0], k=k[1], keep=keep, Z=Z, pad=pad, far=1e9 if i == s.n-1 else s.cuts[i]*.9)
     def need(s, M, z, m=3.):
@@ -55,18 +56,21 @@ class Word:
             if abs(p.normal.z) > .9: cv2.fillPoly(A, [np.int32((V[list(p.vertices), :2]-lo)*px)], 1)
         n, L, S, C = cv2.connectedComponentsWithStats(1-A, connectivity=4); return [(lo[0]+(S[k][0]+S[k][2]/2)/px, lo[1]+(S[k][1]+S[k][3]/2)/px, S[k][2]/px, S[k][3]/px) for k in sorted(range(1, n), key=lambda k: S[k][0]) if S[k][0] > 0 and S[k][1] > 0 and S[k][0]+S[k][2] < W and S[k][1]+S[k][3] < H and S[k][4] > 60]
 FIRST = lambda n, C={}: C.setdefault(n, min(int(f[:4]) for f in os.listdir(V2+n+'/live')))
-def live(n, f): """The clip n, f pictures before (minus) or at the moment when it stops."""; return V2+'%s/live/%04d.jpg' % (n, max(1000+min(0, int(f)), FIRST(n)))
+def live(n, f): """The clip n, f of its pictures (60 a second) before (minus) or at the moment when it stops."""; return V2+'%s/live/%04d.avif' % (n, max(1000+min(0, int(f)), FIRST(n)))
 def moment(X, d, H): """The clip of a room as the shutter sees it, d pictures before (minus) time stops: it runs, hurries, and slows down."""; I = [area(picture(live(X['name'], -q)), H) for q in more.when(X.get('pace', 'ramp'), min(0, d))]; return I[0] if len(I) == 1 else np.mean(I, 0, dtype=np.float32)
-SIDE, FLAT = ('left', 'right', 'up', 'down'), ('shatter', 'badge', 'gallery')
+SIDE, FLAT = ('left', 'right', 'up', 'down'), ('shatter', 'badge', 'gallery')+new.NEW
 def small(sizes=(360, 120, 40), C={}):
     """All small pictures of the year, linear, in three sizes."""
-    if sizes not in C: d = V2+'thumbs/'; I = [cv2.imread(d+q)[..., ::-1] for q in sorted(os.listdir(d)) if q.endswith('.jpg')]; C[sizes] = [np.stack([S2L[cv2.resize(q, (w, w*16//9), interpolation=cv2.INTER_AREA if w < q.shape[1] else cv2.INTER_LINEAR)] for q in I]) for w in sizes]
+    if sizes not in C: d = V2+'thumbs/'; I = [hdr.read(d+q) for q in sorted(os.listdir(d)) if q.endswith(('.avif', '.jpg'))]; C[sizes] = [np.stack([cv2.resize(q, (w, w*16//9), interpolation=cv2.INTER_AREA if w < q.shape[1] else cv2.INTER_LINEAR) for q in I]) for w in sizes]
     return C[sizes]
 class Scene:
     def __init__(s, X, nxt):
         s.X, s.nxt = X, nxt; s.S, s.B, s.go, s.a, s.exit = X['stop'], X['b'], X['go'], X['a'], X.get('exit', 'letter'); s.R = R = Room(X['name']); near, far = [float(np.quantile(R.z, q)) for q in (.03, .97)]; s.y = y = X['y']; s.near = near; r0, r1, T_ = near*.5, far*1.35, X.get('run', 12.); s.wave = lambda f: r0*(r1/r0)**((f-s.S)/T_) if f >= s.S else -5.; s.hit = lambda d, late=0.: s.S+late+T_*math.log(max(d, r0*1.01)/r0)/math.log(r1/r0); k = y/WIDE; s.W = []
         for i, (t, size, u, v) in enumerate(X['words']): L = R.at(u, v, y); how = X.get('enter', 'ride'); s.W.append((Word(t, size*k, **(dict(depth=.085, bevel=.013) if X.get('windows') else {})), L, X.get('late', 1.2)*i, how if isinstance(how, str) else how[i % len(how)]))
-        s.C = [(Word(q[0], q[1]*k, 'AnekLatin-CondensedSemiBold' if len(q) > 4 else 'AnekLatin-ExpandedSemiBold', .002, 0., 'LEFT'), R.at(q[2], q[3], y*.99), s.hit(y, 3+2*i)) for i, q in enumerate(X.get('caption', ()))]; 
+        s.C = [(Word(q[0], q[1]*k, 'AnekLatin-CondensedSemiBold' if len(q) > 4 else 'AnekLatin-ExpandedSemiBold', .002, 0., 'LEFT'), R.at(q[2], q[3], X.get('near', y*.99)), X.get('say', 5.)+s.S+2*i) for i, q in enumerate(X.get('caption', ()))]; s.C = [(Word(q[0], q[1]*X.get('near', y*.99)/WIDE, 'AnekLatin-CondensedSemiBold', .002, 0., 'LEFT'), L, on) for q, (_, L, on) in zip(X.get('caption', ()), s.C)]; I = R.L[-1]['T'][..., 4]; pad = R.L[-1]['pad']; s.E = type3.sky(np.repeat(np.float32(I[pad:-pad, pad:-pad, None]), 3, 2)*np.float32([.92, .97, 1.12])); s.mat = X.get('mat', 'lacquer'); s.far = far
+        if X.get('on'):                                                                                          # the word in the plane of a wall: its corners in the picture, upper left first; how far it stands off
+            s.panel(X['on']); s.plane = (s.m+s.wn*X.get('off', .05), s.wr, s.wu, s.wn)
+        if X.get('ring'): q = X['ring']; s.Ring = type3.Ring(q['text'], q['r'], q['size'], lambda c: Word(c, q['size'], 'AnekLatin-CondensedSemiBold', .022, .004)); s.ringat = R.at(q['u'], q['v'], q['y'])
         if s.exit == 'letter': w, L, *_ = s.W[X.get('door', (0, 0))[0]]; c, dw, dh = w.holes[X.get('door', (0, 0))[1]]; s.m = L+c; s.dw, s.dh = dw, dh
         elif s.exit == 'wall': s.panel([q for q in X['wall']])
         else: s.m, s.dh = Vector((0, y, 0)), .3*y
@@ -107,55 +111,79 @@ class Scene:
         if f < s.S:                                                                          # the clip itself, a little too large at first and calm when time stops
             z = 1. if X.get('in') == 'flat' else 1+(DOOR-1)*(1-smooth((f-s.a)/(s.S-s.a-2.))) if s.a else 1.+.03*smooth((f-s.a)/(s.S-s.a)); I = moment(X, f-s.S, H); hz = H*z/2; wz = hz*ASP; Q = np.float32([[cx-wz, cy-hz, 1], [cx+wz, cy-hz, 1], [cx+wz, cy+hz, 1], [cx-wz, cy+hz, 1]]); pic.quad(Q, F, I, 1., 1., 0.); return F
         if s.exit in FLAT and f >= s.go: return s.flat(f, H, K)
-        B = np.zeros((H, W, 7), np.float32); nx = s.nxt; I = moment(nx, f-nx['stop'], H) if 'stop' in nx else s.night(H); A = F; T_ = s.panes(f) if X.get('windows') else None; d = [s.lens(f+q) for q in (-SHUT/2, SHUT/2)]; v = max((np.array(a)-np.array(b)).__abs__().max() for a, b in [[s.spot(M, z) for M, z in d]])*H; K1 = int(np.clip(v/4., K, 7*K))
+        B = np.zeros((H, W, 7), np.float32); nx = s.nxt; I = moment(nx, f-nx['stop'], H) if 'stop' in nx else s.ahead(H); A = F; T_ = s.panes(f) if X.get('windows') else None; d = [s.lens(f+q) for q in (-SHUT/2, SHUT/2)]; v = max((np.array(a)-np.array(b)).__abs__().max() for a, b in [[s.spot(M, z) for M, z in d]])*H; K1 = int(np.clip(v/4., K, 7*K))
         for i in range(K1):
             tf = f+((i+.5)/K1-.5)*SHUT; tf = max(tf, s.S); M, z = s.lens(tf); R3 = np.float32(M.to_3x3()); o = np.float32(M.to_translation()); fx = fx0*z; jx, jy = J(i+1, 2)-.5, J(i+1, 3)-.5; G = np.zeros_like(F); wv = s.wave(tf); t = tf-s.S; n = s.near; Kq = X.get('key', (-1.1, 1.0, 1.)); lamps = np.float32([[Kq[0]*n*(1.15-.024*t), -.1*n, Kq[1]*n, Kq[2]*1.15*n*n], [.9*n, .2*n, .5*n, .22*n*n]]); draw = []
             for q in R.L: draw.append((q['far'], 'layer', q))
-            glow = []
+            glow = []; lay = sorted(q['far'] for q in R.L); ti = tf-s.S
+            def add(parts, mat, base, size, wj=None, L=None):
+                """Pieces of letters, cut where a layer of the room lies between them."""
+                for q in parts:
+                    V, N, F3, fade, zz = q[:5]; yy = q[5] if len(q) > 5 else (-1e9, 1e9)
+                    if not len(F3) or fade <= .003: continue
+                    a_, b_ = max(float(V[:, 1].min()), yy[0]), min(float(V[:, 1].max()), yy[1]); lo = -1e9
+                    for hi in lay:
+                        if a_ < hi and b_ >= lo and b_ > a_-1e-6: draw.append((min(max((max(a_, lo)+min(b_, hi))/2, lo+1e-4), hi-1e-4), 'word', (V, N, F3, max(lo, yy[0]), min(hi, yy[1]), zz, mat, base, size, fade, wj, L)))
+                        lo = hi
             for j, (w, L, late, how) in enumerate(s.W):
-                k, on = s.ride(tf, L, late); ti = tf-s.S-late; bx = w.box[1]-w.box[0]; pw = X.get('glow', .42)*bx[0]*bx[2]/2
-                if how == 'ride' or ti > more.LAND+.42*w.n+7:
-                    if on: draw.append((L.y*k, 'word', (w, L*k, FACE, None, None, None, j))); glow += [[L.x*k+q*bx[0], L.y*k, L.z*k, pw*(1 if k > .97 else k*k)] for q in (-.25, .25)]
-                    continue
-                if ti <= 0: continue
-                V, N, on = more.enter(how, w, s.y, ti, j); V = V+np.float32(L); lay = sorted(q['far'] for q in R.L); gr = {}
-                for c_ in range(w.n):
-                    if on[c_] and w.has[c_]: d_ = float(V[w.Ki[c_], 1].mean()); gr.setdefault(sum(q < d_ for q in lay), []).append((c_, d_)); q = V[w.Ki[c_]].mean(0); glow.append([q[0], q[1], q[2], 2*pw/max(1, sum(w.has))])
-                for q in gr.values(): draw.append((max(d_ for _, d_ in q), 'word', (w, L, FACE, V, N, w.F[np.isin(w.K, [c_ for c_, _ in q])], j)))
+                bx = w.box[1]-w.box[0]; pw = X.get('glow', .42)*bx[0]*bx[2]/2; t_ = ti-late; L_ = np.float32(L); k, on = s.ride(tf, L, late); P = []; gone = s.back(tf) < L.length                       # the wave that comes back takes the word with it
+                if gone: P = [(w.V+np.float32(L*k), type3.ready(w), w.F, 1., type3.NOZ)] if on else []
+                elif how == 'beam': P = type3.beam(w, L_, t_, s.far*1.05)
+                elif how == 'slice': P = type3.slices(w, L_, t_)
+                elif how == 'echo': P = type3.echo(w, L_, t_, k) if on else []
+                elif how == 'steps': P = type3.steps(w, *[R.at(*q) for q in X['steps']], t_)
+                elif how == 'on': P = type3.on(w, *s.plane, t_, way=X.get('way', 1))
+                elif how == 'floor': P = type3.floor(w, L_[0], L_[1], L_[2], t_, X.get('long', 2.2))
+                elif how == 'ride' or t_ > more.LAND+.42*w.n+7: P = [(w.V+np.float32(L*k), type3.ready(w), w.F, 1., type3.NOZ)] if on else []
+                elif t_ > 0: V, N, o_ = more.enter(how, w, s.y, t_, j); P = [(V+L_, N*np.float32(1+np.clip((-w.N[:, 1:2]-.80)/.17, 0, 1)), w.F[np.isin(w.K, np.flatnonzero(o_ & np.array(w.has)))], 1., type3.NOZ)]
+                if X.get('turn') and X['turn']['word'] == j and ti > X['turn']['at'] and P:        # one letter turns round and is another one
+                    q = X['turn']; s.new = getattr(s, 'new', None) or Word(q['to'], w.size, depth=.085, bevel=.013); an = math.pi*new.inout((ti-q['at'])/9.); w = s.new if an > math.pi/2 else w; k_ = q['letter']; V, N = w.V.copy(), type3.ready(w).copy(); m = w.Ki[k_]; c_ = w.c[k_]; an = an-math.pi if an > math.pi/2 else an; co, si = math.cos(an), math.sin(an); R_ = np.float32([[co, -si, 0], [si, co, 0], [0, 0, 1]]); V[m] = (V[m]-c_)@R_.T+c_; N[m] = N[m]@R_.T; P = [(V+L_, N, w.F, 1., type3.NOZ)]
+                add(P, s.mat, FACE, w.size, j, L)
+                if P: q = P[-1][0]; c_ = (q.min(0)+q.max(0))/2 if how != 'beam' else L_; e_ = smooth(t_/6.) if how != 'ride' else (1. if k > .97 else k*k); glow += [[c_[0]+q*bx[0], c_[1]-.05, c_[2], pw*e_] for q in (-.25, .25)]
+            if X.get('ring'): q = X['ring']; add(s.Ring.at(s.ringat, ti-q.get('late', 0.), q.get('turn', .052), q.get('tilt', .16)), q.get('mat', s.mat), FACE, q['size']); glow += [[s.ringat.x+a_*q['r'], s.ringat.y-.5*q['r'], s.ringat.z, X.get('glow', .42)*q['r']*q['size']*smooth(ti/8.)] for a_ in (-.6, .6)]
             glow = np.float32(glow).reshape(-1, 4)
-            for w, L, on in s.C:
-                if tf >= on: draw.append((s.y*.98, 'word', (w, L+Vector((0, 0, -.25*w.size*(1-smooth((tf-on)/4.)))), None, None, None, None, -1)))
-            s.exit == 'letter' and tf > (s.hit(s.y)-1 if s.W[X.get('door', (0, 0))[0]][3] == 'ride' else s.S+more.LAND+.9) and draw.append((s.y*1.04, 'door', None)); s.exit == 'wall' and tf > s.hit(s.m.length) and draw.append((9e8, 'wall', None)); s.exit in SIDE and f >= s.go and draw.append((9e8, 'plate', None))
+            for w, L, on in s.C:                                                             # the small line: white on a blue plate that opens from the left
+                if tf >= on and s.back(tf) > L.length:
+                    q = type3.out5((tf-on)/7.); a_, b_ = w.box; p_ = .30*w.size; x0, x1, z0, z1 = a_[0]-p_, a_[0]-p_+(b_[0]-a_[0]+2*p_)*q, -.36*w.size-p_*.45, .36*w.size+p_*.45; V = np.float32([[x0, .004, z0], [x1, .004, z0], [x1, .004, z1], [x0, .004, z1]])+np.float32(L); add([(V, np.float32([[0, -2, 0]]*4), np.int32([[0, 1, 2], [0, 2, 3]]), 1., type3.NOZ)], 'plain', FACE, w.size)
+                    add([(w.V+np.float32(L)+np.float32([-.5*w.size*(1-q), -.004, 0]), type3.ready(w), w.F, smooth((tf-on-1.5)/4.), type3.NOZ)], 'plain', np.float32([1., 1., 1.])*1.1, w.size)
+            s.exit == 'letter' and tf > (s.hit(s.y)-1 if s.W[X.get('door', (0, 0))[0]][3] == 'ride' else s.S+more.LAND+.9) and draw.append((s.y*1.04, 'door', None)); s.exit == 'wall' and tf > s.on() and draw.append((9e8, 'wall', None)); s.exit in SIDE and f >= s.go and draw.append((9e8, 'plate', None))
             draw += [(s.y*1.05, 'dust', (s.y, 1e9)), (.0, 'dust', (0., s.y))]
             for _, what, q in sorted(draw, key=lambda d: -d[0]):
-                if what == 'layer': Q = np.zeros_like(q['P']); pic.project(q['P'], R3, o, fx, cx+jx, cy+jy, Q); pic.grid(Q, q['uv'], q['n'], q['k'], q['keep'], B, W, H); pic.place(B, None, R3, o, fx, cx+jx, cy+jy); pic.layer(B, q['T'], G, o, wv, X.get('own', .42)*(1-.55*smooth((t-X['windows'])/18.) if X.get('windows') else 1.), X.get('relit', 1.), X.get('rim', .13) if q['far'] < 1e8 else 0., X.get('lines', 1.), .10, BLUE, lamps, 1., s.back(tf), I if s.exit == 'wave' else ONE, glow)
+                if what == 'layer': Q = np.zeros_like(q['P']); pic.project(q['P'], R3, o, fx, cx+jx, cy+jy, Q); pic.grid(Q, q['uv'], q['n'], q['k'], q['keep'], B, W, H); pic.place(B, None, R3, o, fx, cx+jx, cy+jy); pic.layer(B, q['T'], G, o, wv, X.get('own', .42)*(1-.55*smooth((t-X['windows'])/18.) if X.get('windows') else 1.), X.get('relit', 1.), X.get('rim', .13) if q['far'] < 1e8 else 0., X.get('lines', 1.), .10, BLUE, lamps, 1., s.back(tf), I if s.exit == 'wave' else ONE, glow, KEEP(X, q, R))
                 elif what in ('wall', 'plate'):
-                    if what == 'wall': C = np.float32([list(q_) for q_ in s.Wall]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, np.ones((4, 4, 3), np.float32)*BLUE*.55, 1., min(1., (tf-s.hit(s.m.length))/3.), 0.)
-                    C = np.float32([list(q_) for q_ in s.Panel]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1. if what == 'plate' else min(1., (tf-s.hit(s.m.length))/3.), 0.)
+                    if what == 'wall': C = np.float32([list(q_) for q_ in s.Wall]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, np.ones((4, 4, 3), np.float32)*BLUE*.55, 1., min(1., (tf-s.on())/3.), 0.)
+                    C = np.float32([list(q_) for q_ in s.Panel]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1. if what == 'plate' else min(1., (tf-s.on())/3.), 0.)
                 elif what == 'word':
-                    w, L, c, V, N, F3, wj = q; V, N, F3 = (w.V+np.float32(L), w.N, w.F) if V is None else (V, N, F3); Q = np.zeros_like(V); pic.project(V, R3, o, fx, cx+jx, cy+jy, Q); pic.solid(Q, np.concatenate([N, V], 1), F3, B, W, H)
-                    if T_ is not None and c is not None: b0 = sum(s.W[q_][0].n for q_ in range(wj)); more.windows(B, G, o, T_[b0:b0+w.n], w.lo[:, [0, 2]], w.hi[:, [0, 2]], w.n, L.x, L.z, np.float32([smooth((t-X['windows']-X.get('step', 2.4)*(b0+q_))/3.5) for q_ in range(w.n)]), FACE, lamps, 1.); continue
-                    pic.letters(B, G, o, c if c is not None else np.float32([1., 1., 1.]), 1.0 if c is not None else .92, .10 if c is not None else .92, lamps, .5 if c is not None else 0., 1.)
+                    V, N, F3, ylo, yhi, zz, mat, base, size, fade, wj, L = q; Q = np.zeros_like(V); pic.project(V, R3, o, fx, cx+jx, cy+jy, Q); type3.solid(Q, np.concatenate([N, V], 1), F3, B, W, H, ylo, yhi, zz[0], zz[1])
+                    if T_ is not None and wj is not None: w = s.W[wj][0]; b0 = sum(s.W[q_][0].n for q_ in range(wj)); more.windows(B, G, o, T_[b0:b0+w.n], w.lo[:, [0, 2]], w.hi[:, [0, 2]], w.n, L.x, L.z, np.float32([smooth((t-X['windows']-X.get('step', 2.4)*(b0+q_))/3.5) for q_ in range(w.n)]), FACE, lamps, 1.); continue
+                    type3.paint(B, G, G.copy() if mat == 'clear' else ONE, s.E, R3, o, base, type3.KIND[mat], size, fx, lamps, fade)
                 elif what == 'door':
                     x = min(max(tf-s.F[0], 0), len(s.F)-1.001); j = int(x); a, b, dz, h = s.Hang[j]*(1-x+j)+s.Hang[j+1]*(x-j); h = h*dz/2; w_ = h*ASP; C = np.float32([[a*dz-w_, b*dz+h, -dz], [a*dz+w_, b*dz+h, -dz], [a*dz+w_, b*dz-h, -dz], [a*dz-w_, b*dz-h, -dz]])@R3.T+o; Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1., 0.)
                 else: M2, z2 = s.lens(max(s.S, tf+SHUT/K1)); pic.specks(s.P, s.D, s.Df, R3, o, fx, np.float32(M2.to_3x3()), np.float32(M2.to_translation()), fx0*z2, cx+jx, cy+jy, wv, G, *q)
             A = A+G/K1
         return A
+    def on(s): return max(s.hit(s.m.length), s.go-s.X.get('early', 5.))
     def still(s, H, K):
         """The frozen picture as it is when the way out begins."""
         if getattr(s, 'last', (0,))[0] != H: s.last = (H, s.picture(s.go-.01, H, K))
         return s.last[1]
     def flat(s, f, H, K):
         """Three ways out in which the frozen picture becomes a thing: glass, a badge, one of many on a wall."""
-        X, nx, t, L = s.X, s.nxt, f-s.go, s.B-s.go; A = s.still(H, K); I = moment(nx, f-nx['stop'], H) if 'stop' in nx else s.night(H)
+        X, nx, t, L = s.X, s.nxt, f-s.go, s.B-s.go; A = s.still(H, K); I = moment(nx, f-nx['stop'], H) if 'stop' in nx else s.ahead(H)
         if s.exit == 'shatter': s.pane = getattr(s, 'pane', None) or more.Shards(X.get('hit', (.5, .42))); return more.shatter(t, L, H, K, A, I, s.pane, BLUE)
-        if s.exit == 'badge': s.pair = getattr(s, 'pair', None) or more.Badge([q.get('label', q['caption'][0][0] if q.get('caption') else '2026') for q in (X, nx)], H, S2L); return more.badge(t, L, H, K, A, I, s.pair, BLUE)
+        if s.exit == 'badge': s.pair = getattr(s, 'pair', None) or more.Badge([q.get('label', '2026') for q in (X, nx)], H, hdr.S8); return more.badge(t, L, H, K, A, I, s.pair, BLUE)
+        if s.exit in new.NEW: return new.draw(s.exit, t, L, H, K, A, I, X, BLUE, small((720, 240, 80))[0] if s.exit == 'drum' else None, SHUT)
         return more.gallery(t, L, H, K, A, I, small(), X.get('to', (2, 1)))
     def panes(s, f, w=360):
         """For every letter of the room another clip of the year, alive: forward and back again, so that it never jumps."""
         n = sum(q[0].n for q in s.W); C = s.X.get('clips') or s.X['all']; T = np.zeros((n, w*16//9, w, 3), np.float32)
-        for k in range(n): c = C[k % len(C)]; m = 1000-FIRST(c); q = (f-s.S+11*k) % (2*m); T[k] = S2L[cv2.resize(cv2.imread(live(c, -(q if q < m else 2*m-q))), (w, w*16//9), interpolation=cv2.INTER_AREA)[..., ::-1]]
+        for k in range(n): c = C[k % len(C)]; m = 1000-FIRST(c); q = ((f-s.S)*RATE*.8+27*k) % (2*m); T[k] = cv2.resize(picture(live(c, -(q if q < m else 2*m-q))), (w, w*16//9), interpolation=cv2.INTER_AREA)
         return T
+    def ahead(s, H):
+        """The first picture of what comes next, if it is not a clip: the tunnel, or the dark of the end."""
+        if s.nxt.get('kind') != 'tunnel': return s.night(H)
+        if not hasattr(s, 'way_'): from wrap.tunnel import Tunnel; s.way_ = Tunnel(s.nxt, {}).picture(s.nxt['a'], H, 4)
+        return s.way_
     def night(s, H):
         """What is behind the last letter: the dark with the small pictures in it, as it is at the first moment of the end."""
         if not hasattr(s, 'dark'): from wrap.end import Swarm; s.dark = Swarm(s.nxt).picture(s.nxt['a'], H, 4)
@@ -172,20 +200,23 @@ class Scene:
         if b < 1.: return max(b, .05), b > .10
         k = min(1., max(.12, s.wave(f-late)/y1)); t = f-hit; return (1.+.035*math.exp(-t/2.6)*math.sin(t*1.05) if t > 0 else k), True
 ONE = np.zeros((1, 1, 3), np.float32)
+KEEP = lambda X, q, R: (lambda k: k[min(next(i for i, r in enumerate(R.L) if r is q), len(k)-1)])(X.get('keep', [.92, .06]))        # the people stay in colour, the room behind them does not
 def area(I, H, C={}):
     """Not much larger than needed, so that a small picture of it stays calm."""
     k = (id(I), H)
     if k not in C: C.clear() if len(C) > 4 else None; h = I.shape[0]; C[k] = (I, cv2.resize(I, (int(round(H*ASP)), H), interpolation=cv2.INTER_AREA) if h > H*1.05 else I)
     return C[k][1]
 def finish(A, f, frozen=1.):
-    """Linear light to the picture one sees: a little glow round what shines, soft whites, fine grain."""
-    H, W = A.shape[:2]; s = H/1920.; g = np.maximum(A-.92, 0); b = sum(k*cv2.GaussianBlur(cv2.resize(g, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), max(.6, r*s/4)) for r, k in ((8, .22), (30, .16), (90, .10))); A = A+cv2.resize(b, (W, H), interpolation=cv2.INTER_LINEAR)*frozen; A = np.where(A > .8, .8+.2*np.tanh((A-.8)/.2), A); I = np.where(A <= .0031308, A*12.92, 1.055*np.power(np.maximum(A, 1e-6), 1/2.4)-.055); r = np.random.default_rng(1000+int(f)); n = cv2.GaussianBlur(np.float32(r.normal(size=(H, W))), (0, 0), .6)*.011; L = I.mean(-1); I = I+(n*(1-.6*np.abs(2*L-1)))[..., None]; return np.uint8(np.clip(I, 0, 1)*255+.5)
+    """The last touch, still in light: a little glow round what shines, fine grain."""
+    H, W = A.shape[:2]; s = H/1920.; g = np.minimum(np.maximum(A-1.02, 0), 2.6); b = sum(k*cv2.GaussianBlur(cv2.resize(g, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), max(.6, r*s/4)) for r, k in ((8, .16), (30, .11), (90, .07))); A = A+cv2.resize(b, (W, H), interpolation=cv2.INTER_LINEAR)*(.35+.65*frozen)
+    r = np.random.default_rng(1000+int(f*10)); n = cv2.GaussianBlur(np.float32(r.normal(size=(H, W))), (0, 0), .6)*.020; Y = np.maximum(A@hdr.LUMA, 0); return np.float32(np.maximum(A*(1+n*(1-.55*np.clip(Y, 0, 1)))[..., None]+n[..., None]*.0025, 0))
+EXT = 'jpg' if os.environ.get('JPG') else 'avif'
 def main(rooms, F, H, out, K=12):
-    from wrap.end import Swarm; ROOMS = json.load(open(rooms))+[{}]; names = list(dict.fromkeys(x['name'] for x in ROOMS if 'stop' in x)); [x.update(all=names) for x in ROOMS if 'stop' in x]; os.makedirs(out, exist_ok=True); F = [f for f in F if not os.path.exists('%s/%04d.jpg' % (out, f))]
+    from wrap.end import Swarm; from wrap.tunnel import Tunnel; ROOMS = json.load(open(rooms))+[{}]; names = list(dict.fromkeys(x['name'] for x in ROOMS if 'stop' in x)); [x.update(all=names) for x in ROOMS if 'stop' in x]; os.makedirs(out, exist_ok=True); F = [f for f in F if not os.path.exists('%s/%04d.%s' % (out, f, EXT))]
     for i, X in enumerate(ROOMS[:-1]):
-        q = [f for f in F if X['a'] <= f < X['b']]
+        q = [f for f in F if X['a'] <= f*STEP+1e-6 < X['b']]
         if not q: continue
-        reset(); t = time.time(); X['in'] = 'door' if i == 0 or ROOMS[i-1].get('exit', 'letter') == 'letter' else 'flat'; S = Swarm(X) if X.get('kind') == 'end' else Scene(X, ROOMS[i+1]); t1 = time.time()
-        for f in q: I = finish(S.picture(f, H, K), f, 1. if f >= X.get('stop', 0) else 0.); p = '%s/.%04d-%d.jpg' % (out, f, os.getpid()); cv2.imwrite(p, I[..., ::-1], [1, 96]); os.rename(p, '%s/%04d.jpg' % (out, f))
+        reset(); t = time.time(); X['in'] = 'door' if i == 0 or ROOMS[i-1].get('exit', 'letter') == 'letter' else 'flat'; S = Swarm(X) if X.get('kind') == 'end' else Tunnel(X, ROOMS[i+1]) if X.get('kind') == 'tunnel' else Scene(X, ROOMS[i+1]); t1 = time.time()
+        for n in q: f = n*STEP; I = finish(S.picture(f, H, K), f, 1. if f >= X.get('stop', 0) else 0.); p = '%s/.%04d-%d.%s' % (out, n, os.getpid(), EXT); cv2.imwrite(p, hdr.see(I), [1, 94]) if EXT == 'jpg' else hdr.write(p, I, int(os.environ.get('Q', 90)), 8); os.rename(p, '%s/%04d.%s' % (out, n, EXT))
         print(X.get('name', 'the end'), 'ready in %.1f s, a picture %.2f s' % (t1-t, (time.time()-t1)/len(q)), flush=True)
 if __name__ == '__main__': a = sys.argv; main(a[1], list(range(*map(int, a[2].split('-')))) if '-' in a[2] else [int(x) for x in a[2].split(',')], int(a[3]), a[4], int(a[5]) if len(a) > 5 else 12)

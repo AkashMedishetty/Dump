@@ -1,8 +1,8 @@
 """A frozen picture as a few layers one can fly past: every layer has its own soft edge, its colour goes on behind what stands in front of it, and its relief is calm. No torn edges any more.
-python wrap/layers.py <clip or folder of pictures> <number of the frozen picture> <out folder> <cuts in metres, e.g. 1.6,4>        /opt/phe/cut/venv
-Writes L0 (nearest) … Ln (the whole background) as colour + edge (png with alpha), the same as a hard black and white print, and room.npz with the distances."""
-import sys, os; sys.path[:0] = ['/opt/phe/cut', os.path.dirname(os.path.abspath(__file__))]
+Called by take.py. Writes L0 (nearest) … Ln (the whole background) as colour + edge (16-bit png with alpha, HLG signal), the same as a hard black and white print, and room.npz with the distances."""
+import sys, os; H_ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = ['/opt/phe/cut', H_, os.path.dirname(H_)]
 from see import *
+from wrap import hdr
 from prep import fuse, fill, grey
 from scipy import ndimage as nd
 box = lambda a, r: cv2.boxFilter(a, -1, (2*r+1, 2*r+1), borderType=cv2.BORDER_REFLECT)
@@ -26,9 +26,10 @@ def edge(I, m, who=None, r=None):
     if who is not None:
         n, L, S, _ = cv2.connectedComponentsWithStats(np.uint8(who > .5), connectivity=4); keep = [i for i in range(1, n) if S[i][4] > 2000 and m[L == i].mean() > .6]                    # the people who belong to this layer
         if keep: k = np.isin(L, keep); near = cv2.distanceTransform(np.uint8(~k), cv2.DIST_L2, 3) < 2.5*r; other = tidy(m & ~nd.binary_dilation(k, iterations=int(2*r)), 1500); far = cv2.distanceTransform(np.uint8(~other), cv2.DIST_L2, 3); q = np.where(near, np.maximum(who, np.where(far < r, q, 0)), q)
-    return np.float32(q)
+    return np.float32(np.where(cv2.distanceTransform(np.uint8(m), cv2.DIST_L2, 3) > 2.2*r, 1., q))              # well inside the shape there are no holes, whatever the model for people thinks
 def split(I, z, cuts, who=None, boxes=()):
     """[(colour, edge, distance)] from the nearest to the farthest; one laid over the other they are the picture again, exactly."""
+    who = np.zeros_like(who) if who is not None and any(q[4] == -9 for q in boxes) else who; boxes = [q for q in boxes if q[4] != -9]                    # layer -9: here only the distance decides (people on a screen are not people)
     h, w = z.shape; X = np.float32(I); s = w/1080.; out = []; gone = np.zeros((h, w), bool); st = lambda q, a, b: (lambda t: t*t*(3-2*t))(np.clip((q-a)/(b-a), 0, 1))
     for k, c in enumerate(list(cuts)+[None]):
         ze = z if not gone.any() else z[tuple(nd.distance_transform_edt(gone, return_distances=False, return_indices=True))]
@@ -39,8 +40,10 @@ def split(I, z, cuts, who=None, boxes=()):
                 n, L, S, _ = cv2.connectedComponentsWithStats(np.uint8(who > .6), connectivity=4)
                 for i in range(1, n):
                     if S[i][4] > 1200*s*s: q = (L == i) & ~gone; e = np.quantile(ze[q], (.12, .5, .88)) if q.any() else (0, 9e9, 9e9); m = m | q if e[1] < c*1.02 and e[2] < 1.55*e[0] else m      # several people one behind the other are told apart by distance only
-            for u0, v0, u1, v1, l in boxes:                                                  # said by hand: the people in this box belong to layer l
-                b = np.zeros((h, w), bool); b[int(v0*h):int(v1*h), int(u0*w):int(u1*w)] = True; b &= who > .5; m = m | b if k >= l else m & ~b
+            for u0, v0, u1, v1, l in boxes:                                                  # said by hand: the people in this box belong to layer l; l = -1 - k: nothing in this box belongs to layer k
+                b = np.zeros((h, w), bool); b[int(v0*h):int(v1*h), int(u0*w):int(u1*w)] = True
+                if l < 0: m = m & ~b if k == int(-1-l) else m; continue
+                b &= who > .5; m = m | b if k >= l else m & ~b
             m = tidy(m, int(900*s*s)); a = edge(X, m, who if k == 0 and who is not None else None); soft = cv2.GaussianBlur(np.float32(m), (0, 0), 3*s); a = np.where(gone, soft, a)
         full = (a > .985) & ~gone; full = full if full.any() else (a > .5); col = np.where((a > .985)[..., None] & ~gone[..., None], X, fill(X, nd.binary_erosion(full, iterations=2) if k < len(cuts) else full)); zz = np.where(full, np.log(z), fill(np.log(z), full)); zz = np.exp(cv2.GaussianBlur(np.float32(nd.median_filter(np.float32(zz), 5)), (0, 0), 3.2*s)); out.append((np.clip(col, 0, 255), np.float32(a), np.float32(zz)))
         if c is None: break
@@ -56,22 +59,25 @@ def over(L):
     o = np.float32(L[-1][0])
     for c, a, _ in L[-2::-1]: o = c*a[..., None]+o*(1-a[..., None])
     return o
-def white(I):
-    """Calm white balance and exposure for one clip: what is meant to be white becomes white. Returns a function for all its pictures."""
-    x = (np.float32(I).reshape(-1, 3)/255)**2.2; L = x@np.float32([.07, .72, .21]); q = x[(L > np.quantile(L, .80)) & (L < np.quantile(L, .985))]; g = np.median(q, 0); g = g.mean()/g; g = np.clip(g, .80, 1.25); g = 1+(g-1)*.75; e = np.clip(.80/np.quantile(L, .97), .85, 1.7)**.8
-    def f(J): y = (np.float32(J)/255)**2.2*g*e; y = np.where(y > .7, .7+.3*np.tanh((y-.7)/.3), y); y = y**(1/2.2); y = y+.06*np.sin(2*np.pi*(y-.5))*-1*-.5 if False else y; m = y.mean(-1, keepdims=True); return np.uint8(np.clip((m+(y-m)*1.06)*255+.5, 0, 255))
-    return f
+def print_(x, ref=None):
+    """The hard black and white print of a picture (light): sheet white is 1; lamps stay brighter than paper."""
+    g = np.float32(np.clip(hdr.sdr(x), 0, 1)*255)[..., ::-1]; a, b = ref or grey(g, both=True); q = grey(g, ref=(a, b)); q = np.where(q <= .04045, q/12.92, ((q+.055)/1.055)**2.4); y = np.maximum(x, 0)@hdr.LUMA; return np.float32(q*.93+.55*np.maximum(y-1.05, 0)), (a, b)
 def store(out, f, z, L, cuts):
-    """Everything fly.py needs: Ln.png (colour and edge), Ln-bw.png (the hard print), room.npz (distances), still.png."""
-    os.makedirs(out, exist_ok=True); ref = grey(f, both=True); W = wider(L); cv2.imwrite(out+'/still.png', f)
-    for i, (c, a, _, _) in enumerate(W): cv2.imwrite('%s/L%d.png' % (out, i), np.dstack([np.uint8(c+.5), np.uint8(255*a+.5)])); cv2.imwrite('%s/L%d-bw.png' % (out, i), np.uint8(255*grey(c, ref=ref)+.5))
+    """Everything film.py needs: Ln.png (colour and edge), Ln-bw.png (the print), room.npz (distances), still.png. f and the layers hold the HLG signal x 255."""
+    os.makedirs(out, exist_ok=True); X = hdr.light(f/255.); _, ref = print_(X); W = wider(L); cv2.imwrite(out+'/still.png', hdr.see(X)); u16 = lambda q: np.uint16(np.clip(q, 0, 1)*65535+.5); fast = [cv2.IMWRITE_PNG_COMPRESSION, 1]
+    for i, (c, a, _, _) in enumerate(W): c = np.clip(c/255., 0, 1); cv2.imwrite('%s/L%d.png' % (out, i), np.dstack([u16(c[..., ::-1]), u16(a)]), fast); cv2.imwrite('%s/L%d-bw.png' % (out, i), u16(hdr.signal(print_(hdr.light(c), ref)[0])), fast)
     np.savez_compressed(out+'/room.npz', z=z, n=len(W), cuts=np.float32(cuts), pads=np.int32([q[3] for q in W]), size=np.int32([z.shape[1], z.shape[0]]), **{'z%d' % i: q[2] for i, q in enumerate(W)}, **{'a%d' % i: np.float32(q[1]) for i, q in enumerate(W)})
 def sheet(p, f, z, L, who):
-    v = lambda q: cv2.cvtColor(np.uint8(np.clip(q, 0, 255)), cv2.COLOR_GRAY2BGR) if q.ndim == 2 else np.uint8(np.clip(q, 0, 255)); h, w = z.shape; T = [f, cv2.applyColorMap(np.uint8(255*np.clip(1/z/np.percentile(1/z, 99.5), 0, 1)), cv2.COLORMAP_INFERNO), who*255]+[c*a[..., None]+np.float32([200, 60, 200])*(1-a[..., None]) for c, a, _ in L]+[np.abs(over(L)-np.float32(f)).mean(-1)*8]; cv2.imwrite(p, np.hstack([cv2.resize(v(q), (300, 300*h//w), interpolation=cv2.INTER_AREA) for q in T]), [1, 90])
-def main(src, n, out, cuts, back=6, who=()):
-    """The heavy part once (distance, people), kept in base.pkl; then the layers. Called again with other cuts it takes a few seconds."""
-    import pickle; boxes = who; os.makedirs(out, exist_ok=True); t = time.time(); b = out+'/base.pkl'
-    if not os.path.exists(b):
-        F = [cv2.imread(os.path.join(src, '%04d.jpg' % q)) for q in range(n-back, n+1) if os.path.exists(os.path.join(src, '%04d.jpg' % q))]; f = F[-1]; z, info = fuse(f); who = people(F, 'rvm_mobilenetv3_fp32.onnx')[-1]; pickle.dump((f, z, who), open(b, 'wb')); print('fit', [round(float(q), 3) for q in info])
-    f, z, who = pickle.load(open(b, 'rb')); L = split(f, z, cuts, who, boxes); store(out, f, z, L, cuts); sheet(out+'/see.jpg', f, z, L, who); print(out, '%d x %d' % z.shape[::-1], 'distance %.1f to %.1f m' % (np.quantile(z, .01), np.quantile(z, .99)), 'layers cover', [round(float((q[1] > .5).mean()), 2) for q in L], 'error %.2f' % np.abs(over(L)-np.float32(f)).mean(), '%.0f s' % (time.time()-t))
-if __name__ == '__main__': main(sys.argv[1], int(sys.argv[2]), sys.argv[3], [float(x) for x in sys.argv[4].split(',')] if len(sys.argv) > 4 and sys.argv[4] else [])
+    v = lambda q: cv2.cvtColor(np.uint8(np.clip(q, 0, 255)), cv2.COLOR_GRAY2BGR) if q.ndim == 2 else np.uint8(np.clip(q, 0, 255)); h, w = z.shape; see = lambda q: hdr.see(hdr.light(np.clip(q, 0, 255)/255.)); T = [see(f), cv2.applyColorMap(np.uint8(255*np.clip(1/z/np.percentile(1/z, 99.5), 0, 1)), cv2.COLORMAP_INFERNO), who*255]+[see(c)*a[..., None]+np.float32([200, 60, 200])*(1-a[..., None]) for c, a, _ in L]+[np.abs(over(L)-np.float32(f)).mean(-1)*8]; cv2.imwrite(p, np.hstack([cv2.resize(v(q), (300, 300*h//w), interpolation=cv2.INTER_AREA) for q in T]), [1, 90])
+def base(F, out):
+    """The heavy part, once: distance and people, from ordinary pictures; the picture itself as HLG signal x 255. F: the last pictures (light)."""
+    import pickle; os.makedirs(out, exist_ok=True); S = [hdr.see(q) for q in F]; by = os.environ.get('FIT'); z, info = fuse(S[-1], [float(q) for q in by.split(',')] if by else None); who = people(S, 'rvm_mobilenetv3_fp32.onnx')[-1]; pickle.dump((np.float32(hdr.signal(F[-1])*255), z, who), open(out+'/base.pkl', 'wb')); print('fit', [round(float(q), 3) for q in info])
+def chart(out):
+    """The frozen picture and its distances in metres, with numbers, to choose the cuts from."""
+    import pickle; f, z, who = pickle.load(open(out+'/base.pkl', 'rb')); I = cv2.resize(hdr.see(hdr.light(f/255.)), (540, 960), interpolation=cv2.INTER_AREA); D = cv2.resize(cv2.applyColorMap(np.uint8(255*np.clip(1/z/np.percentile(1/z, 99.5), 0, 1)), cv2.COLORMAP_INFERNO), (540, 960)); m = cv2.resize(who, (540, 960)); D[(m > .45) & (m < .55)] = (0, 255, 0); q = cv2.resize(z, (540, 960))
+    for y in range(20, 960, 48):
+        for x in range(4, 540, 60): t = '%.1f' % np.median(q[max(0, y-6):y+6, x:x+24]); cv2.putText(D, t, (x, y), 0, .42, (0, 0, 0), 3); cv2.putText(D, t, (x, y), 0, .42, (255, 255, 255), 1)
+    cv2.imwrite(out+'/map.jpg', np.hstack([I, D]), [1, 88])
+def main(out, cuts, who=()):
+    """The layers; called again with other cuts it takes a few seconds."""
+    import pickle; t = time.time(); f, z, m = pickle.load(open(out+'/base.pkl', 'rb')); L = split(f, z, cuts, m, who); store(out, f, z, L, cuts); sheet(out+'/see.jpg', f, z, L, m); print(out, '%d x %d' % z.shape[::-1], 'distance %.1f to %.1f m' % (np.quantile(z, .01), np.quantile(z, .99)), 'layers cover', [round(float((q[1] > .5).mean()), 2) for q in L], 'error %.2f' % np.abs(over(L)-np.float32(f)).mean(), '%.0f s' % (time.time()-t))

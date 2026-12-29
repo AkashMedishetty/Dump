@@ -40,8 +40,8 @@ def solid(Q, A, F3, B, W, H):
     B[:] = 0.
     for i in range(F3.shape[0]): tri(Q, A, F3[i, 0], F3[i, 1], F3[i, 2], B, W, H, 6)
 @njit(fastmath=True, cache=True)
-def layer(B, T, F, o, wave, own, relit, rim, lines, tint, blue, lamps, fade, back, N, glow):
-    """T: colour (linear) 3, edge, print, normal 3, distance. F: the picture so far (linear). back: how near the returning wave is; behind it one sees N, the next clip, as it will fill the picture."""
+def layer(B, T, F, o, wave, own, relit, rim, lines, tint, blue, lamps, fade, back, N, glow, keep):
+    """T: colour (linear) 3, edge, print, normal 3, distance. F: the picture so far (linear). back: how near the returning wave is; behind it one sees N, the next clip, as it will fill the picture. keep: how much of its own colours the layer keeps when time stands still."""
     H, W = F.shape[:2]; th, tw = T.shape[:2]; q = np.zeros(9, np.float32)
     for y in range(H):
         for x in range(W):
@@ -69,7 +69,7 @@ def layer(B, T, F, o, wave, own, relit, rim, lines, tint, blue, lamps, fade, bac
                     for j in range(lamps.shape[0]): lx, ly, lz = lamps[j, 0]-px, lamps[j, 1]-py, lamps[j, 2]-pz; s2 = lx*lx+ly*ly+lz*lz; c = (lx*nx+ly*ny+lz*nz)/math.sqrt(s2); lit += lamps[j, 3]*max(0., c)/s2
                     vx, vy, vz = o[0]-px, o[1]-py, o[2]-pz; c = abs((vx*nx+vy*ny+vz*nz)/math.sqrt(vx*vx+vy*vy+vz*vz)); g += rim*done*(1-min(1., c))**4; L += relit*lit
                     for j in range(glow.shape[0]): lx, ly, lz = glow[j, 0]-px, glow[j, 1]-py, glow[j, 2]-pz; s2 = lx*lx+ly*ly+lz*lz+.02; gb += glow[j, 3]*max(0., .82*(lx*nx+ly*ny+lz*nz)/math.sqrt(s2)+.18)/s2
-                m0, m1, m2 = p*L*(1-.5*tint), p*L*(1-.2*tint), p*L*(1+.6*tint); r0 += (m0-r0)*done; r1 += (m1-r1)*done; r2 += (m2-r2)*done; gb = min(gb, 2.5)*(.05+p)*done; r0 += gb*blue[0]; r1 += gb*blue[1]; r2 += gb*blue[2]
+                m0, m1, m2 = p*L*(1-.5*tint), p*L*(1-.2*tint), p*L*(1+.6*tint); kc = keep*(.66+.45*min(L-own, .9)); m0 = m0*(1-keep)+r0*kc; m1 = m1*(1-keep)+r1*kc; m2 = m2*(1-keep)+r2*kc; r0 += (m0-r0)*done; r1 += (m1-r1)*done; r2 += (m2-r2)*done; gb = min(gb, 2.5)*(.05+p)*done; r0 += gb*blue[0]; r1 += gb*blue[1]; r2 += gb*blue[2]
             F[y, x, 0] += (r0+g*blue[0]-F[y, x, 0])*al; F[y, x, 1] += (r1+g*blue[1]-F[y, x, 1])*al; F[y, x, 2] += (r2+g*blue[2]-F[y, x, 2])*al
 @njit(fastmath=True, cache=True)
 def place(B, P, R, o, fx, cx, cy):

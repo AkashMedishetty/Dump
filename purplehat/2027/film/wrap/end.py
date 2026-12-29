@@ -1,18 +1,18 @@
-"""The end of the wrap-up: hundreds of small pictures of the year hang in the dark, "So were we." stands among them, then they fly together and are the PhE mark. A question, a button. t counts from the first picture of this scene; a beat is 12 pictures."""
+"""The end of the wrap-up: hundreds of small pictures of the year hang in the dark (words may stand among them: "says": [[text, height in the picture, when]]), then they fly together and are the PhE mark. A question, a button. t counts from the first picture of this scene; a beat is 12 pictures."""
 import os, math, numpy as np, cv2; from PIL import Image, ImageDraw, ImageFont
-from wrap import pic
-from wrap.film import Word, S2L, lin, smooth, ramp, clamp, WIDE, ASP, V2, SHUT, DOOR
+from wrap import pic, hdr
+from wrap.film import Word, lin, smooth, ramp, clamp, WIDE, ASP, V2, SHUT, DOOR
 TTF = '/opt/phe/ttf/AnekLatin-%s.ttf'; HIT, NAME, ASKS, BTN, PRESS, LONG = 48, 58, 74, 90, 114, 150; MX, MY, MW = 540, 800, 780                    # middle and width of the mark in a picture of 1080 x 1920
 DARK, WHITE, DOT = lin('#06080F'), np.float32([1, 1, 1])*.97, lin('#2F6BFF')
 out3 = lambda x: 1-(1-clamp(x))**3; inout = lambda x: (lambda u: u*u*u*(u*(6*u-15)+10))(clamp(x))
 class Swarm:
     def __init__(s, X, thumbs=None, n=1500):
-        s.X, s.a = X, X['a']; g = np.random.default_rng(7); d = thumbs or V2+'thumbs/'; I = [cv2.imread(d+q)[..., ::-1] for q in sorted(os.listdir(d)) if q.endswith('.jpg')]; size = lambda w: np.stack([S2L[cv2.resize(q, (w, w*16//9), interpolation=cv2.INTER_AREA)] for q in I]); s.A = [size(w) for w in (180, 54, 18)]
+        s.X, s.a = X, X['a']; g = np.random.default_rng(7); d = thumbs or V2+'thumbs/'; I = [hdr.read(d+q) for q in sorted(os.listdir(d)) if q.endswith(('.avif', '.jpg'))]; size = lambda w: np.stack([cv2.resize(q, (w, w*16//9), interpolation=cv2.INTER_AREA) for q in I]); s.A = [size(w) for w in (180, 54, 18)]
         M = cv2.imread(V2+'mark.png'); st, dt = M[..., 2] > 127, (M[..., 0] > 127) & (M[..., 2] < 127); ys, xs = np.nonzero(st | dt); s.k = MW/(xs.max()-xs.min()); c = ((xs.min()+xs.max())/2, (ys.min()+ys.max())/2); s.M, s.c = M, c; D = 10.; px = D/WIDE/1080; s.D = D
         def inside(m, count, e): m = cv2.erode(np.uint8(m), np.ones((3, 3), np.uint8), iterations=e); v, u = np.nonzero(m); j = g.permutation(len(u)); P = np.stack([u[j], v[j]], 1).astype(float); r = math.sqrt(len(u)/count)*.78; T = []; cell = {}; [(cell.setdefault((int(p[0]//r), int(p[1]//r)), []).append(p), T.append(p)) for p in P if len(T) < count and all((p[0]-q[0])**2+(p[1]-q[1])**2 > r*r for a in (-1, 0, 1) for b in (-1, 0, 1) for q in cell.get((int(p[0]//r)+a, int(p[1]//r)+b), ()))]; return np.array(T)
         T1, T2 = inside(st, int(n*.94), 6), inside(dt, int(n*.06), 6); T = np.concatenate([T1, T2]); n = len(T); s.n = n; s.col = np.float32(np.concatenate([np.tile(WHITE, (len(T1), 1)), np.tile(DOT, (len(T2), 1))])); X_ = MX+(T[:, 0]-c[0])*s.k; Y_ = MY+(T[:, 1]-c[1])*s.k; s.fx_ = X_/1080; s.T = np.stack([(X_-540)*px, np.full(n, D)+g.normal(0, .03, n), (960-Y_)*px], 1)
         y = 1.6+24*g.random(n)**.8; s.S = np.stack([g.uniform(-.62, .62, n)*y*1.0+g.normal(0, .3, n), y, g.uniform(-1.05, 1.05, n)*y*.72], 1); near = np.abs(s.S[:, 0]) < .16*y; s.S[near & (y < 5), 0] += np.sign(s.S[near & (y < 5), 0]+1e-9)*.9; s.t0 = 23+10*g.random(n)+5*(y/26); s.du = g.uniform(13, 16, n); s.t0 = np.minimum(s.t0, HIT-1-s.du); s.s0 = g.uniform(.17, .30, n)*(1+.02*y); s.s1 = 5.6*px*g.uniform(.95, 1.2, n); s.tilt = g.uniform(-1.1, 1.1, (n, 3)); s.pic = g.integers(0, len(I), n); s.spin = g.choice([-1, 1], n, p=[.2, .8])*g.uniform(1.2, 2.6, n)
-        q = 6.; k = q/WIDE; s.words = [(Word(t, .36*k, depth=.03), np.float32([0, q, (.5-v)*16/9*k]), at) for t, v, at in (('So', .305, 6), ('were', .425, 12), ('we.', .545, 18))]
+        q = 6.; k = q/WIDE; s.words = [(Word(t, .36*k, depth=.03), np.float32([0, q, (.5-v)*16/9*k]), at) for t, v, at in X.get('says', [])]
     def text(s, H):
         """The flat things of the last picture, as masks in the size of the film."""
         if getattr(s, 'H', 0) == H: return
