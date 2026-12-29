@@ -76,10 +76,8 @@ def out(kind, go, b, g=0.):
     elif kind == 'liquid':
         for i in range(12): d = float(g_.uniform(.05, .13)); m = int((d+.05)*SR); t = np.arange(m)/SR; f0 = float(g_.uniform(260, 620)); w = np.sin(2*np.pi*np.cumsum(f0*(1+2.2*(t/d)**1.6))/SR)*np.minimum(1, t/.006)*np.exp(-(t/d)**2*2.4); c = float(g_.uniform(.2, .8)); arrow(np.stack([w*math.cos(c*1.57), w*math.sin(c*1.57)], 1), go+.8+(b-go-5)*(i/12)**1.1, -22+g+.4*i, 0., -9)
         n = int((b-go)/24*SR); arrow(swept(n, [(0, 240), (.75, 1200), (1, 500)], [(0, 0), (.7, 1), (1, 0)], .5), go, -12+g)
-    elif kind == 'kaleido':
-        n = int((b-go+4)/24*SR); t = np.arange(n)/SR; e = np.sin(np.pi*np.clip(t/t[-1], 0, 1))**1.6
-        for i, m in enumerate((79, 82, 86, 87, 91, 94, 98, 99)): c = .5+.45*np.sin(2*np.pi*(1.1+.13*i)*t+i); w = np.sin(2*np.pi*440*2**((m-69)/12)*t+i)*e*(.6+.4*np.sin(2*np.pi*(5+.7*i)*t+i)); arrow(np.stack([w*np.cos(c*1.57), w*np.sin(c*1.57)], 1), go, -33+g, 0., -6)
-        arrow(swept(n, [(0, 700), (.5, 5200), (1, 900)], [(0, 0), (.5, 1), (1, 0)], .7), go, -15+g)
+    elif kind == 'kaleido':                                                                    # a harp up and a harp down, and air
+        n = int((b-go+4)/24*SR); [mput('tone', tone('harp', m, .7, .55, .35), go+.9*i, -20+g+.4*i, -.6+.12*i, -5) for i, m in enumerate((67, 70, 72, 74, 77, 79, 82, 84, 86, 89, 91))]; arrow(swept(n, [(0, 700), (.5, 5200), (1, 900)], [(0, 0), (.5, 1), (1, 0)], .7), go, -16+g)
     elif kind == 'gallery': n = int((b-go)/24*SR); arrow(swept(n, [(0, 500), (.5, 2400), (1, 500)], [(0, 0), (.22, .8), (.5, .55), (.8, 1), (1, 0)], .8), go, -11+g); [fx(K('ui/switch4', semis=float(g_.uniform(1, 9)), cut=.05), go+2+(b-go-5)*i/15, -17+g+3*math.sin(math.pi*i/15), -.8+1.6*((i*7) % 15)/14, -10) for i in range(16)]
     else: n = int(.95*SR); arrow(swept(n, [(0, 240), (.62, 1900), (1, 420)], [(0, 0), (.45, .25), (.64, 1), (.72, .5), (1, 0)], .8), b-.62*.95*24, -10+g); fx(S('perc_swoosh', semis=-5), b-6, -11+g, 0, -14)
 def flight(a, b, n, at, g=0.):

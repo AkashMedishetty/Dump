@@ -80,9 +80,10 @@ def twist(t, L, H, K, A, B_, blue, n=14, way=1, down=True, shut=.46):
             Q = np.zeros((4, 3), np.float32); pic.project(P, EYE, o, fx, cx+jx, cy+jy, Q); mv = 0 < u < 1; face(Q, U, G, A if f == 0 else B_, .40+.60*c if mv else 1., .30*math.exp(-((c-.86)/.06)**2) if mv else 0., .05 if mv else 0., False, True, np.float32(blue)*1.2*math.sin(math.pi*u))
         F += G/K1
     return F
-def drum(t, L, H, K, A, B_, T, blue, n=4, seed=4, shut=.46):
+def drum(t, L, H, K, A, B_, T, blue, n=3, seed=4, shut=.46):
     """A wheel with pictures of the year on it, one below the other; it starts softly, runs, and stops at the next event. T: small pictures (linear), the largest size."""
-    W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); cx, cy = W/2-.5, H/2-.5; fx = W*WIDE; K1 = 5*K; w, h = TALL*ASP, TALL; g = np.random.default_rng(seed); pi = g.permutation(len(T))[:n]; step = 1.035*h; R = 2.6*h; T1 = L-.6; bg = back(H, W, blue, .5); m = 10
+    W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); cx, cy = W/2-.5, H/2-.5; fx = W*WIDE; K1 = 5*K; w, h = TALL*ASP, TALL; g = np.random.default_rng(seed); lum = T.mean((1, 2, 3)); ok = np.argsort(np.abs(np.log(lum/np.median(lum))))[:max(n, len(T)//2)]; pi = g.permutation(ok)[:n]; me = float(np.median(lum))*.62; T = {k: np.float32((T[k]*float(np.clip(me/lum[k], .3, 1.5))-me)*.42+me*np.float32([.80, .90, 1.25])) for k in pi}; step = 1.02*h;                       # pictures of about the same brightness, and paler than they are: they rush past without flashing
+    R = 2.6*h; T1 = L-.6; bg = back(H, W, blue, .5); m = 10
     for q in range(K1):
         x = t+((q+.5)/K1-.5)*shut; u = clamp(x/T1); e = inout(u)*.72+smooth(u)*.28; pos = e*(n+1); G = bg.copy(); jx, jy = J(q+1, 2)-.5, J(q+1, 3)-.5; v = math.sin(math.pi*u); o = np.float32([.03*v, 0, .30*v]); D = []
         for k in range(n+2):

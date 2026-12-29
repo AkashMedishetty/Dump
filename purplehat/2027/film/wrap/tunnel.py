@@ -32,11 +32,12 @@ class Tunnel:
         for i, m in enumerate(s.M): n = len(m); x = int((f-s.a)*30/24.+13*i) % max(1, 2*n-2) if n > 1 else 0; x = x if x < n else 2*n-2-x; I = s.T8[m[x]]; A[0][i] = I; A[1][i] = cv2.resize(I, (117, 208), interpolation=cv2.INTER_AREA); A[2][i] = cv2.resize(I, (45, 80), interpolation=cv2.INTER_AREA)
         return A
     def picture(s, f, H, K=12, only=None):
-        W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); fx = W*WIDE; cx, cy = W/2-.5, H/2-.5; J = lambda i, b: sum(((i//b**q) % b)/b**(q+1) for q in range(8)); K1 = int(3*K); A = s.pictures(f); nx = s.nxt; I = moment(nx, f-nx['stop'], H) if 'stop' in nx else None; B = np.zeros((H, W, 7), np.float32); y, x = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((x/W-.5)*.9, y/H-.5); bg = np.float32(BLUE)*(.05+.30*np.exp(-(r/.16)**2))[..., None]; t_ = f-s.a; pi, zero, col = np.array(s.pi), np.zeros(s.N, np.float32), np.zeros((s.N, 3), np.float32)
+        W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); fx = W*WIDE; cx, cy = W/2-.5, H/2-.5; J = lambda i, b: sum(((i//b**q) % b)/b**(q+1) for q in range(8)); K1 = int(3*K); A = s.pictures(f); nx = s.nxt; I = moment(nx, f-nx['stop'], H) if 'stop' in nx else None; B = np.zeros((H, W, 7), np.float32); y, x = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((x/W-.5)*.9, y/H-.5); bg = np.float32(BLUE)*(.12+.30*np.exp(-(r/.16)**2))[..., None]; t_ = f-s.a; pi, zero = np.array(s.pi), np.zeros(s.N, np.float32); night = np.tile(np.float32(BLUE)*.10, (s.N, 1)).astype(np.float32)
         for i in range(K1):
             t = max(0., t_+((i+.5)/K1-.5)*SHUT); p, M = s.lens(t); R3, o = np.float32(M.to_3x3()), np.float32(p); G = bg.copy(); jx, jy = J(i+1, 2)-.5, J(i+1, 3)-.5; d = (s.C-o)@R3[:, 2]*-1; order = np.argsort(-d); order = order[(d[order] > -.4) & (d[order] < 30)]
+            dim = np.clip((d-.6)/3.4, 0, 1); dim = 1-(.10+.52*dim*dim*(3-2*dim))
             def flat(q):
-                if len(q): pic.tiles(s.C, s.U*1.035, s.V*1.02, pi, zero+1., np.tile(np.float32(BLUE)*.9, (s.N, 1)).astype(np.float32), q, R3, o, fx, cx+jx, cy+jy, G, *A, 1e9); pic.tiles(s.C, s.U, s.V, pi, zero, col, q, R3, o, fx, cx+jx, cy+jy, G, *A, 13.)
+                if len(q): pic.tiles(s.C, s.U*1.035, s.V*1.02, pi, zero+1., np.tile(np.float32(BLUE)*.55, (s.N, 1)).astype(np.float32), q, R3, o, fx, cx+jx, cy+jy, G, *A, 1e9); pic.tiles(s.C, s.U, s.V, pi, np.float32(dim), night, q, R3, o, fx, cx+jx, cy+jy, G, *A, 13.)
             if I is not None: C = np.float32([list(q) for q in s.P]); Q = np.zeros_like(C); pic.project(C, R3, o, fx, cx+jx, cy+jy, Q); pic.quad(Q, G, I, 1., 1., 0.)
             cuts = sorted([(float((np.float32(L)-o)@R3[:, 2]*-1), w, L, ax) for w, L, ax in s.words], key=lambda q: -q[0]); rest = list(order); 
             for dw, w, L, ax in cuts:

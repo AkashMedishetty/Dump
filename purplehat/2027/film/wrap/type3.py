@@ -37,15 +37,15 @@ def sky(I, w=256):
     """What letters mirror: in front the room itself, behind the lens the same room, dimmer, and three long soft lamps. I: the picture (linear). Directions: across = angle from straight back, down = angle up."""
     h = w//2; P = cv2.GaussianBlur(cv2.resize(np.float32(I), (108, 192), interpolation=cv2.INTER_AREA), (0, 0), 2.2); az = (np.arange(w)+.5)/w*2*math.pi-math.pi; el = math.pi/2-(np.arange(h)+.5)/h*math.pi; az, el = np.meshgrid(az, el); dx, dy, dz = np.sin(az)*np.cos(el), -np.cos(az)*np.cos(el), np.sin(el)          # az 0: straight back to the lens (-y)
     q = np.maximum(np.abs(dy), .30); u = np.clip(.5+dx/q*WIDE*.9, 0, 1); v = np.clip(.5-dz/q*WIDE*ASP*.9, 0, 1); u = np.where(dy < 0, 1-u, u); E = cv2.remap(P, np.float32(u*107), np.float32(v*191), cv2.INTER_LINEAR); E = E*np.where(dy < 0, .55, 1.)[..., None]; E = cv2.GaussianBlur(E, (0, 0), 2.)
-    for a, b, wa, wb, k in ((-.75, .55, .16, .75, 3.6), (.95, .35, .10, .9, 2.4), (0., 1.15, 1.1, .12, 2.2)): E += (k*np.exp(-np.abs((az-a)/wa)**6-np.abs((el-b)/wb)**6))[..., None]
+    for a, b, wa, wb, k in ((-.62, .10, .085, 1.0, 4.6), (-.86, .10, .03, 1.0, 3.2), (.95, .35, .10, .9, 2.4), (0., 1.15, 1.1, .12, 2.2)): E += (k*np.exp(-np.abs((az-a)/wa)**6-np.abs((el-b)/wb)**6))[..., None]
     return np.float32(E)
 @njit(fastmath=True, inline='always')
 def look(E, x, y, z):
     h, w = E.shape[:2]; u = (math.atan2(x, -y)/(2*math.pi)+.5)*w-.5; v = (.5-math.asin(max(-1., min(1., z)))/math.pi)*h-.5; v = min(max(v, 0.), h-1.001); iu, iv = int(math.floor(u)), int(v); a, b = u-iu, v-iv; i0, i1 = iu % w, (iu+1) % w; k0, k1, k2, k3 = (1-a)*(1-b), a*(1-b), (1-a)*b, a*b
     return E[iv, i0, 0]*k0+E[iv, i1, 0]*k1+E[iv+1, i0, 0]*k2+E[iv+1, i1, 0]*k3, E[iv, i0, 1]*k0+E[iv, i1, 1]*k1+E[iv+1, i0, 1]*k2+E[iv+1, i1, 1]*k3, E[iv, i0, 2]*k0+E[iv, i1, 2]*k1+E[iv+1, i0, 2]*k2+E[iv+1, i1, 2]*k3
 @njit(fastmath=True, cache=True)
-def paint(B, F, S, E, R, o, base, kind, size, fx, lamps, fade):
-    """kind 0 lacquer, 1 clear, 2 chrome, 3 plain. S: the picture behind the letters (a copy of F), E: what they mirror, size: height of a letter in metres."""
+def paint(B, F, S, E, R, o, base, kind, size, fx, lamps, fade, turn=0.):
+    """kind 0 lacquer, 1 clear, 2 chrome, 3 plain. S: the picture behind the letters (a copy of F), E: what they mirror, turn: how far the lamps in it have wandered, size: height of a letter in metres."""
     H, W = F.shape[:2]
     for y in range(H):
         for x in range(W):
@@ -59,11 +59,11 @@ def paint(B, F, S, E, R, o, base, kind, size, fx, lamps, fade):
             vx, vy, vz = o[0]-px, o[1]-py, o[2]-pz; n = 1./max(1e-6, math.sqrt(vx*vx+vy*vy+vz*vz)); vx *= n; vy *= n; vz *= n
             c = nx*vx+ny*vy+nz*vz
             if c < 0: nx, ny, nz, c = -nx, -ny, -nz, -c
-            rx, ry, rz = 2*c*nx-vx, 2*c*ny-vy, 2*c*nz-vz; e0, e1, e2 = look(E, rx, ry, rz); q = (1-min(1., c))**5
+            rx, ry, rz = 2*c*nx-vx, 2*c*ny-vy, 2*c*nz-vz; ct, st = math.cos(turn), math.sin(turn); e0, e1, e2 = look(E, rx*ct-ry*st, rx*st+ry*ct, rz); q = (1-min(1., c))**5
             if kind == 0:
-                f = .05+.95*q; k = .12+.88*face
+                f = .085+.915*q; k = .12+.86*face
                 for j in range(lamps.shape[0]): lx, ly, lz = lamps[j, 0]-px, lamps[j, 1]-py, lamps[j, 2]-pz; n = 1./math.sqrt(lx*lx+ly*ly+lz*lz); k += .55*(1-face)*max(0., (nx*lx+ny*ly+nz*lz)*n)
-                r0, r1, r2 = base[0]*k+f*e0, base[1]*k+f*e1, base[2]*k+f*e2
+                r0, r1, r2 = base[0]*k+f*e0*.48, base[1]*k+f*e1*.68, base[2]*k+f*e2*1.05                   # light on blue lacquer stays blue, never lilac
             elif kind == 2:
                 f = .80+.20*q; r0, r1, r2 = e0*f*.62+base[0]*.10, e1*f*.80+base[1]*.10, e2*f*1.10+base[2]*.16
             else:
@@ -122,6 +122,7 @@ class Ring:
     """Words on an upright ring, to be read from outside. make(text) gives a Word of one letter; r: radius, size: height of the letters, gap: share of the size between two letters."""
     def __init__(s, t, r, size, make, gap=.06):
         G = {c: make(c) for c in set(t) if c != ' '}; wid = [float(G[c].box[1][0]-G[c].box[0][0])+gap*size if c != ' ' else .26*size for c in t]; n = max(1, int(round(2*math.pi*r/sum(wid)))); full = sum(wid)*n; r = full/(2*math.pi); s.r = r; V, N, F = [], [], []; a = 0.; k = 0
+        s.mid = sum(wid[:len(t.split(' ')[0])])/2/r                                        # the middle of the first word, as an angle
         for _ in range(n):
             for c, b in zip(t, wid):
                 m = a+b/2; a += b
@@ -129,8 +130,8 @@ class Ring:
                 g = G[c]; an = m/r; co, si = math.cos(an), math.sin(an); q = g.V-np.float32([(g.box[0][0]+g.box[1][0])/2, 0, 0]); M = np.float32([[co, si, 0], [-si, co, 0], [0, 0, 1]])                 # an = 0 stands between the lens and the middle, facing the lens; it grows to the right
                 V.append(np.float32((q-np.float32([0, r, 0]))@np.float32([[co, si, 0], [-si, co, 0], [0, 0, 1]]))); N.append(np.float32(ready(g)@np.float32([[co, si, 0], [-si, co, 0], [0, 0, 1]]))); F.append(g.F+k); k += len(g.V)
         s.V, s.N, s.F = np.concatenate(V), np.concatenate(N), np.int32(np.concatenate(F)); s.size = size
-    def at(s, c, t, turn=.052, tilt=.16, go=10.):
-        """Parts at t: the ring opens from a point, turns on, leans a little."""
+    def at(s, c, t, turn=.052, tilt=.16, front=13., go=10.):
+        """Parts at t: the ring opens from a point, turns on, leans a little. At t = front the first word faces the lens."""
         u = clamp(t/go)
         if u <= 0: return []
-        k = 1+1.9*(u-1)**3+.9*(u-1)**2; a = turn*t+1.7*(1-out3(u)); co, si = math.cos(a), math.sin(a); R = np.float32([[co, -si, 0], [si, co, 0], [0, 0, 1]]); T = np.float32([[1, 0, 0], [0, math.cos(tilt), -math.sin(tilt)], [0, math.sin(tilt), math.cos(tilt)]]); b = .05*math.sin(t*.09); Q = np.float32([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]]); M = Q@T@R; return [(np.float32(s.V@M.T*max(k, .02)+np.float32(c)), np.float32(s.N@M.T), s.F, 1., NOZ)]
+        k = 1+1.9*(u-1)**3+.9*(u-1)**2; a = -s.mid-turn*(t-front)-1.7*(1-out3(u)); co, si = math.cos(a), math.sin(a); R = np.float32([[co, -si, 0], [si, co, 0], [0, 0, 1]]); T = np.float32([[1, 0, 0], [0, math.cos(tilt), -math.sin(tilt)], [0, math.sin(tilt), math.cos(tilt)]]); b = .05*math.sin(t*.09); Q = np.float32([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]]); M = Q@T@R; return [(np.float32(s.V@M.T*max(k, .02)+np.float32(c)), np.float32(s.N@M.T), s.F, 1., NOZ)]
