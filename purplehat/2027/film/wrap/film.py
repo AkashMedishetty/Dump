@@ -100,7 +100,7 @@ class Scene:
         W = int(round(H*ASP)); F = np.zeros((H, W, 3), np.float32); X, R = s.X, s.R; J = lambda i, b: sum(((i//b**q) % b)/b**(q+1) for q in range(8)); fx0 = W*WIDE; cx, cy = W/2-.5, H/2-.5
         if f < s.S:                                                                          # the clip itself, a little too large at first and calm when time stops
             z = 1. if X.get('in') == 'flat' else 1+(DOOR-1)*(1-smooth((f-s.a)/(s.S-s.a-2.))) if s.a else 1.+.03*smooth((f-s.a)/(s.S-s.a)); I = picture(live(s.X['name'], f-s.S)); hz = H*z/2; wz = hz*ASP; Q = np.float32([[cx-wz, cy-hz, 1], [cx+wz, cy-hz, 1], [cx+wz, cy+hz, 1], [cx-wz, cy+hz, 1]]); pic.quad(Q, F, area(I, H), 1., 1., 0.); return F
-        B = np.zeros((H, W, 7), np.float32); nx = s.nxt; I = picture(live(nx['name'], f-nx['stop']) if 'stop' in nx else nx['pic'] % max(0, f-s.B)); I = area(I, H); A = F; d = [s.lens(f+q) for q in (-SHUT/2, SHUT/2)]; v = max((np.array(a)-np.array(b)).__abs__().max() for a, b in [[s.spot(M, z) for M, z in d]])*H; K1 = int(np.clip(v/4., K, 7*K))
+        B = np.zeros((H, W, 7), np.float32); nx = s.nxt; I = area(picture(live(nx['name'], f-nx['stop'])), H) if 'stop' in nx else s.night(H); A = F; d = [s.lens(f+q) for q in (-SHUT/2, SHUT/2)]; v = max((np.array(a)-np.array(b)).__abs__().max() for a, b in [[s.spot(M, z) for M, z in d]])*H; K1 = int(np.clip(v/4., K, 7*K))
         for i in range(K1):
             tf = f+((i+.5)/K1-.5)*SHUT; tf = max(tf, s.S); M, z = s.lens(tf); R3 = np.float32(M.to_3x3()); o = np.float32(M.to_translation()); fx = fx0*z; jx, jy = J(i+1, 2)-.5, J(i+1, 3)-.5; G = np.zeros_like(F); wv = s.wave(tf); t = tf-s.S; n = s.near; Kq = X.get('key', (-1.1, 1.0, 1.)); lamps = np.float32([[Kq[0]*n*(1.15-.024*t), -.1*n, Kq[1]*n, Kq[2]*1.15*n*n], [.9*n, .2*n, .5*n, .22*n*n]]); draw = []
             for q in R.L: draw.append((q['far'], 'layer', q))
@@ -122,6 +122,10 @@ class Scene:
                 else: M2, z2 = s.lens(max(s.S, tf+SHUT/K1)); pic.specks(s.P, s.D, s.Df, R3, o, fx, np.float32(M2.to_3x3()), np.float32(M2.to_translation()), fx0*z2, cx+jx, cy+jy, wv, G, *q)
             A = A+G/K1
         return A
+    def night(s, H):
+        """What is behind the last letter: the dark with the small pictures in it, as it is at the first moment of the end."""
+        if not hasattr(s, 'dark'): from wrap.end import Swarm; s.dark = Swarm(s.nxt).picture(s.nxt['a'], H, 4)
+        return s.dark
     def spot(s, M, z):
         """Where the hole and a point in the middle of the room are in the picture, in heights: how fast everything moves."""
         o = []
@@ -143,11 +147,11 @@ def finish(A, f, frozen=1.):
     """Linear light to the picture one sees: a little glow round what shines, soft whites, fine grain."""
     H, W = A.shape[:2]; s = H/1920.; g = np.maximum(A-.92, 0); b = sum(k*cv2.GaussianBlur(cv2.resize(g, (W//4, H//4), interpolation=cv2.INTER_AREA), (0, 0), max(.6, r*s/4)) for r, k in ((8, .22), (30, .16), (90, .10))); A = A+cv2.resize(b, (W, H), interpolation=cv2.INTER_LINEAR)*frozen; A = np.where(A > .8, .8+.2*np.tanh((A-.8)/.2), A); I = np.where(A <= .0031308, A*12.92, 1.055*np.power(np.maximum(A, 1e-6), 1/2.4)-.055); r = np.random.default_rng(1000+int(f)); n = cv2.GaussianBlur(np.float32(r.normal(size=(H, W))), (0, 0), .6)*.011; L = I.mean(-1); I = I+(n*(1-.6*np.abs(2*L-1)))[..., None]; return np.uint8(np.clip(I, 0, 1)*255+.5)
 def main(rooms, F, H, out, K=12):
-    ROOMS = json.load(open(rooms)); os.makedirs(out, exist_ok=True); F = [f for f in F if not os.path.exists('%s/%04d.jpg' % (out, f))]
+    from wrap.end import Swarm; ROOMS = json.load(open(rooms))+[{}]; os.makedirs(out, exist_ok=True); F = [f for f in F if not os.path.exists('%s/%04d.jpg' % (out, f))]
     for i, X in enumerate(ROOMS[:-1]):
         q = [f for f in F if X['a'] <= f < X['b']]
         if not q: continue
-        reset(); t = time.time(); X['in'] = 'door' if i == 0 or ROOMS[i-1].get('exit', 'letter') == 'letter' else 'flat'; S = Scene(X, ROOMS[i+1]); t1 = time.time()
-        for f in q: I = finish(S.picture(f, H, K), f, 1. if f >= X['stop'] else 0.); p = '%s/.%04d-%d.jpg' % (out, f, os.getpid()); cv2.imwrite(p, I[..., ::-1], [1, 96]); os.rename(p, '%s/%04d.jpg' % (out, f))
-        print(X['name'], 'ready in %.1f s, a picture %.2f s' % (t1-t, (time.time()-t1)/len(q)), flush=True)
+        reset(); t = time.time(); X['in'] = 'door' if i == 0 or ROOMS[i-1].get('exit', 'letter') == 'letter' else 'flat'; S = Swarm(X) if X.get('kind') == 'end' else Scene(X, ROOMS[i+1]); t1 = time.time()
+        for f in q: I = finish(S.picture(f, H, K), f, 1. if f >= X.get('stop', 0) else 0.); p = '%s/.%04d-%d.jpg' % (out, f, os.getpid()); cv2.imwrite(p, I[..., ::-1], [1, 96]); os.rename(p, '%s/%04d.jpg' % (out, f))
+        print(X.get('name', 'the end'), 'ready in %.1f s, a picture %.2f s' % (t1-t, (time.time()-t1)/len(q)), flush=True)
 if __name__ == '__main__': a = sys.argv; main(a[1], list(range(*map(int, a[2].split('-')))) if '-' in a[2] else [int(x) for x in a[2].split(',')], int(a[3]), a[4], int(a[5]) if len(a) > 5 else 12)

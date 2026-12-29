@@ -24,10 +24,10 @@ At the end: "You were there.", and through the o to the sign.
 | Step | File | What it does |
 | --- | --- | --- |
 | 1 | `see.py` | Depth Anything V2 small (Apache 2.0): how far away every point of a picture is, once with fine edges and once in metres. Robust Video Matting: people (GPL 3.0, only a tool here). |
-| 2 | `prep.py` | Both distances become one, soft steps become sharp, and what is hidden behind the edges is filled in. A hard black and white print. |
-| 3 | `room.py` | Blender: the picture as a mesh with real light, the wave, points in the air where a thing ends, letters, screens, the walls beyond the picture. |
-| 4 | `still.py` | The order of the rooms, the words, the flights; renders the pictures. |
-| 5 | `sound.py` | The orchestra cut on the beat, "time stops", "through the letter". |
+| 2 | `prep.py`, `layers.py` | Both distances become one; the picture is cut into a few layers with soft edges, and what is hidden behind them is filled in. A hard black and white print. |
+| 3 | `film.py`, `pic.py` | The rooms, letters and the lens; a small renderer of its own, forty times faster than Blender for this. (`room.py`, `still.py`: the first test.) |
+| 4 | `end.py` | The end: hundreds of small pictures fly together and become the mark. |
+| 5 | `score.py` | The music: the band stops every time the picture stops. (`sound.py`: the first test.) |
 
 What makes a good clip: one clear thing in front, depth behind it, the phone moves little, faces that look good. Best is a clip that has a natural "now" (a laugh, a handshake, a badge being handed over, light coming on).
 

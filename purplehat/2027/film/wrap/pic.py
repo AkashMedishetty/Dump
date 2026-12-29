@@ -122,3 +122,27 @@ def specks(P, C, far, R, o, fx, R2, o2, fx2, cx, cy, wave, F, lo, hi):
                 for xx in range(max(0, int(Xk-r)), min(W, int(Xk+r)+2)):
                     q = 1.-((xx-Xk)**2+(yy-Yk)**2)/(r*r)
                     if q > 0: q = min(1., q*1.6)*a; F[yy, xx, 0] += (C[i, 0]-F[yy, xx, 0])*q; F[yy, xx, 1] += (C[i, 1]-F[yy, xx, 1])*q; F[yy, xx, 2] += (C[i, 2]-F[yy, xx, 2])*q
+@njit(fastmath=True, cache=True)
+def tiles(C, X, Y, pic, k, col, order, R, o, fx, cx, cy, F, A0, A1, A2, dim):
+    """Small upright pictures in the air, far to near. C: middle, X, Y: half its width and height as arrows, pic: number of the picture, k: how much it has turned into its colour col. A0..A2: the pictures in three sizes."""
+    H, W = F.shape[:2]; Q = np.zeros((4, 3), np.float32); sx = (-1., 1., 1., -1.); sy = (1., 1., -1., -1.)
+    for i in order:
+        ok = True; dist = 0.
+        for j in range(4):
+            x, y, z = C[i, 0]+sx[j]*X[i, 0]+sy[j]*Y[i, 0]-o[0], C[i, 1]+sx[j]*X[i, 1]+sy[j]*Y[i, 1]-o[1], C[i, 2]+sx[j]*X[i, 2]+sy[j]*Y[i, 2]-o[2]; d = -(R[0, 2]*x+R[1, 2]*y+R[2, 2]*z)
+            if d < .10: ok = False; break
+            Q[j, 2] = 1./d; Q[j, 0] = cx+fx*(R[0, 0]*x+R[1, 0]*y+R[2, 0]*z)/d; Q[j, 1] = cy-fx*(R[0, 1]*x+R[1, 1]*y+R[2, 1]*z)/d; dist += d*.25
+        if not ok: continue
+        x0, x1, y0, y1 = min(Q[0, 0], Q[1, 0], Q[2, 0], Q[3, 0]), max(Q[0, 0], Q[1, 0], Q[2, 0], Q[3, 0]), min(Q[0, 1], Q[1, 1], Q[2, 1], Q[3, 1]), max(Q[0, 1], Q[1, 1], Q[2, 1], Q[3, 1])
+        if x1 < 0 or y1 < 0 or x0 > W-1 or y0 > H-1: continue
+        w_ = math.sqrt((Q[1, 0]-Q[0, 0])**2+(Q[1, 1]-Q[0, 1])**2); I = A0[pic[i]] if w_ > A0.shape[2]*.45 else (A1[pic[i]] if w_ > A1.shape[2]*.45 else A2[pic[i]]); th, tw = I.shape[:2]; m = k[i]; g = math.exp(-dist/dim)
+        for h in range(2):
+            a, b, c = (0, 1, 2) if h == 0 else (0, 2, 3); ua, va, ub, vb, uc, vc = (0., 0., 1., 0., 1., 1.) if h == 0 else (0., 0., 1., 1., 0., 1.); xa, ya, xb, yb, xc, yc = Q[a, 0], Q[a, 1], Q[b, 0], Q[b, 1], Q[c, 0], Q[c, 1]; wa, wb, wc = Q[a, 2], Q[b, 2], Q[c, 2]; D = (xb-xa)*(yc-ya)-(xc-xa)*(yb-ya)
+            if abs(D) < 1e-6: continue
+            q = 1./D
+            for y in range(max(0, int(math.ceil(min(ya, yb, yc)))), min(H-1, int(max(ya, yb, yc)))+1):
+                for x in range(max(0, int(math.ceil(min(xa, xb, xc)))), min(W-1, int(max(xa, xb, xc)))+1):
+                    s = ((x-xa)*(yc-ya)-(xc-xa)*(y-ya))*q; t = ((xb-xa)*(y-ya)-(x-xa)*(yb-ya))*q; r = 1.-s-t
+                    if s >= 0. and t >= 0. and r >= 0.:
+                        w = r*wa+s*wb+t*wc; u = (r*wa*ua+s*wb*ub+t*wc*uc)/w*tw; v = (r*wa*va+s*wb*vb+t*wc*vc)/w*th; iu, iv = min(tw-1, max(0, int(u))), min(th-1, max(0, int(v)))
+                        for j in range(3): F[y, x, j] = (I[iv, iu, j]*(1-m))*g+col[i, j]*m
