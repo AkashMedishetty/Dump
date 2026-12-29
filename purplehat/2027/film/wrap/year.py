@@ -16,8 +16,18 @@ class Year(end.Swarm):
         i = int(np.argmin(np.hypot(B[:, 0]-q.get('from', (560, 700))[0], B[:, 1]-q.get('from', (560, 700))[1]))); s.i = i; dp[i] = q.get('depth', 9.); size[i] = q.get('card', 34)/w.F0*1.25; s.P = np.stack([a*dp, dp, b*dp], 1); s.w = size*dp; s.size = size
         s.T = s.T; s.S = s.P.copy(); s.s0 = s.w; s.tl = g.uniform(-1, 1, (n, 3))*np.float32([.35, .5, .16]); s.t0 = np.minimum(GO+11*g.random(n)+4*np.clip(np.hypot(B[:, 0]-540, B[:, 1]-960)/900, 0, 1), end.HIT-14.); s.du = np.minimum(g.uniform(13, 16, n), end.HIT-1-s.t0); s._c = {}
         # the colourful ones more often, and a little more colour and light
-        sat = np.array([float((I.max(-1)-I.min(-1)).mean()/max(.05, I.mean())) for I in s.A[1]]); pr = (sat-sat.min()+.12)**1.3; s.pic = g.choice(len(sat), n, p=pr/pr.sum()); s.A = [np.float32(np.maximum((lambda Y: Y+(I-Y)*1.22)((I@hdr.LUMA)[..., None]), 0)*1.12) for I in s.A]
-        s.D0 = q.get('D', 3.); s.kr = s.w[i]/(.72*s.D0); s.Dr = s.w[i]/.72                                                  # scale of the room, distance from which it fills the picture
+        sat = np.array([float((I.max(-1)-I.min(-1)).mean()/max(.05, I.mean())) for I in s.A[1]]); best = np.argsort(-sat)[:max(40, len(sat)*7//10)]; s.pic = np.concatenate([g.permutation(best) for _ in range(n//len(best)+1)])[:n]; s.A = [np.float32(np.maximum((lambda Y: Y+(I-Y)*1.22)((I@hdr.LUMA)[..., None]), 0)*1.12) for I in s.A]
+        s.D0 = q.get('D', 3.); s.kr = s.w[i]/(.72*s.D0); s.Dr = s.w[i]/.72; s.clear(g)                                                  # scale of the room, distance from which it fills the picture
+    def clear(s, g):
+        """In the first moments nothing may hang before the room: what would be in the picture then gets another distance."""
+        for _ in range(60):
+            bad = np.zeros(s.n, bool)
+            for t in (0., 1.5, 3.):
+                M, o = s.lens(t); Q = (s.P-o)@M; d = np.maximum(Q[:, 1], 1e-3); r = s.w*1.1/d; bad |= (Q[:, 1] > .02) & (s.P[:, 1] < s.P[s.i, 1]+.05) & (np.abs(Q[:, 0]/d) < .36+r) & (np.abs(Q[:, 2]/d) < .64+r*1.78)
+            bad[s.i] = False
+            if not bad.any(): break
+            k = np.flatnonzero(bad); d = np.exp(g.uniform(math.log(3.2), math.log(46.), len(k))); a = s.P[k, 0]/s.P[k, 1]; b = s.P[k, 2]/s.P[k, 1]; s.P[k] = np.stack([a*d, d, b*d], 1); s.w[k] = s.size[k]*d
+        s.S = s.P.copy(); s.s0 = s.w
     def lens(s, t):
         """The lens t units after the start: directions and place (the number is read from 0, 0, 0)."""
         x = clamp(t/s.fly); P = s.P[s.i]; far = float(np.linalg.norm(P)); e = x**1.25 if x < .8 else None; y = .5*(x+q5(x)); d = math.exp(mixf(math.log(s.Dr), math.log(far), y)); u = st((x-.08)/.92); n = P/far; dr = np.array([0., 1., 0.])*(1-u)+n*u; dr /= np.linalg.norm(dr); arc = math.sin(math.pi*clamp((x-.05)/.95))**2; yaw = .34*arc; dr = np.array([dr[0]*math.cos(yaw)-dr[1]*math.sin(yaw), dr[0]*math.sin(yaw)+dr[1]*math.cos(yaw), dr[2]+.16*arc]); dr /= np.linalg.norm(dr); o = P-dr*d; M, _ = w.rig((0, 1, 0), math.degrees(yaw*.72), -5*arc, 1., 16*math.sin(math.pi*x)**2*(1-x)); return np.float32(M), np.float32(o)

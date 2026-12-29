@@ -4,7 +4,7 @@ import os, sys, json; H = os.path.dirname(os.path.abspath(__file__)); sys.path[:
 from wrap.score import *
 import ten.small.music as MU; from wrap import notes3 as NO
 END = NO.END; N = int(END/24*SR); MU.SC, MU.END, MU.N, MU.PLAYERS = NO, END, N, '/opt/phe/work/wrap/players'
-DYN = ((0, 1), (30, -1.5), (47, -3), (96, -2), (138, -.5), (144, -2.5), (232, -1), (240, -1.5), (384, -1.5), (480, -1), (610, -.5), (624, -.5), (1000, .3), (1008, -1.), (1152, -.8), (1272, -1.2), (1336, .2), (1344, .3), (1536, 1.), (1620, 1.6), (1632, 2.2), (1676, 2.), (1684, -5), (1740, -5.5), (1776, -6), (1824, -4), (1872, -2), (1912, 1), (1920, 3), (1966, 2), (1968, 3.4), (2020, 1), (END, -1))
+DYN = ((0, 1), (30, -1.), (47, -3), (96, -2), (138, -.5), (144, 1.), (232, 1.), (240, -2), (432, -1.5), (572, -1), (624, -1.2), (816, -.6), (956, 0), (960, 1.), (1003, 1.), (1008, -.5), (1152, -.6), (1290, .2), (1296, -.6), (1440, 0), (1536, 1.2), (1626, 1.6), (1632, 2.4), (1672, 1.6), (1682, -3.5), (1740, -2.5), (1775, -.5), (1776, 2.2), (1868, 2.6), (1875, -5), (1896, -4), (1919, .5), (1920, 3), (1964, 1.6), (1968, 3.4), (2014, 1), (END, -1))
 PART = dict(pno=(-3., 1.4, -7), str=(-6., .9, -5), ost=(-9., .8, -8), brs=(-2.5, .8, -5), cho=(-4., .9, -3), mag=(-10., .9, -4), tut=(0., 1., -5)); REAL = dict(ost=(-4., -6), brs=(-7., -4), str=(0., -4), mag=(-11., -5)); PNO_ = -4.
 air = lambda sec, f, g, at, v, q=.6, pan=None: (lambda x: arrow(x if pan is None else (lambda m, c: np.stack([m*np.cos(c*1.57), m*np.sin(c*1.57)], 1))(x.mean(1), pan(np.linspace(0, 1, len(x)))), at, v))(swept(int(sec*SR), f, g, q))
 def low_(f, g=-8., hz=60, d=.9): boom(f, g, hz, d, -16)
@@ -34,8 +34,9 @@ def noises3(F):
     for i, x in enumerate(S_):
         a = x['a']; b = S_[i+1]['a'] if i+1 < len(S_) else E_; t1 = a+x.get('live', 0); q = 0.
         if x.get('in'): k, l, *o = x['in']; o = o[0] if o else {}; t0 = a-l*o.get('cut', .5); go(k, t0, t0+l, o)
+        if x.get('birth'): L = x['birth'][1]*(1-x['birth'][3]); grains(0, L, 170, 1500, 8000, -15, .2, 2); air(L/24*1.1, [(0, 6000), (.9, 500), (1, 300)], [(0, .3), (.8, 1), (1, 0)], 0, -10, .8); low_(L-1, -7, 60, .9)
         if x.get('live') and x['name'] != 'cloth': shut(t1, -3.)
-        if x.get('go'): f = a+x['go']; air(.5, [(0, 300), (.8, 3000), (1, 1600)], [(0, 0), (.85, 1), (1, 0)], f-11, -13); fx(K('ui/switch4', semis=-3, cut=.06), f, -11, 0, -12)
+        if x.get('go') and not x.get('map'): f = a+x['go']; air(.5, [(0, 300), (.8, 3000), (1, 1600)], [(0, 0), (.85, 1), (1, 0)], f-11, -13); fx(K('ui/switch4', semis=-3, cut=.06), f, -11, 0, -12)
         n = len(x.get('words', [])); L = t1+x.get('say', 4.)-4
         if n: came(x.get('enter', 'beam') if isinstance(x.get('enter', 'beam'), str) else x['enter'][0], L+4, n, -2.); x.get('cap') and fx(K('cardPlace2', semis=2, cut=.08), t1+x.get('say', 4.)+5, -17, .2, -12)
         for c0, c1, st_ in x.get('cut', []): [(fx(K('ui/switch%d' % (3+j % 5), semis=3+(j % 3), cut=.045), c0+j*st_, -13+1.5*math.sin(j), (-.5, .5, 0)[j % 3], -12)) for j in range(int((c1-c0)/st_))]
@@ -54,13 +55,13 @@ def drums3():
     for i in range(8): s = 240+48*i; beat(s, 16, -6+.25*i, (0, 6, 10) if i % 2 == 0 else (0, 3, 6, 10), (4, 12)); (toms(s+39, -13+.4*i, 1.5) if i % 2 else fill(s+42, 4, -13+.3*i, 1.2, 1.5))
     for i in range(8): s = 624+48*i; beat(s, 16, -4.5+.2*i, (0, 3, 6, 10, 14) if i % 2 == 0 else (0, 3, 8, 11), (4, 12)); (toms(s+39, -11+.3*i, 1.5) if i % 2 else fill(s+42, 4, -12+.3*i, 1.2, 1.5))
     for i in range(3):                                                                   # the club
-        s = 1008+48*i; [kick(s+12*q, -1) for q in range(4)]; [hat(s+12*q+6, -9, True) for q in range(4)]; [hat(s+3*q, -16, False) for q in range(16)]; [snare(s+12+24*q, -5, q) for q in range(2)]
+        s = 1008+48*i; [kick(s+12*q, 1.5) for q in range(4)]; [hat(s+12*q+6, -9, True) for q in range(4)]; [hat(s+3*q, -16, False) for q in range(16)]; [snare(s+12+24*q, -2.5, q) for q in range(2)]
     fill(1140, 8, -9, .8, 1.5); cym(1152, -7, .8, 2.)
-    for i, (s, n) in enumerate(((1152, 16), (1200, 16), (1248, 8), (1272, 16), (1320, 8))): beat(s, n, -3.2+.2*i, (0, 3, 6, 8, 11, 14), (4, 12)); (fill(s+3*n-12, 8, -11, .8, 1.5) if n == 8 else toms(s+39, -11, 1.5))
-    roll(1326, 1344, -7); cym(1344, -5, .8, 2.2)
-    for i in range(6): s = 1344+48*i; beat(s, 16, -2.6+.25*i, (0, 3, 6, 8, 11, 14), (4, 12)); (toms(s+39, -9+.3*i, 1.5) if i % 2 else fill(s+36, 8, -12+.3*i, .8, 1.5))
-    roll(1602, 1632, -5); cym(1632, -4, 1.0, 2.4); beat(1632, 14, -1.5, (0, 3, 6, 8, 11), (4, 12)); boom(1632, -2, 40, 1.8, -10); boom(1680, -2, 34, 3.2, -8); [heart(1704+24*q, -9) for q in range(3)]
-    [tick(1776+12*q, -24+.6*q, q % 2) for q in range(12)]; [boom(1776+48*q, -9+2*q, 40, 1.6, -12) for q in range(3)]; [toms(1824+24*q+k, -15+1.2*q, 1.5) for q in range(4) for k in (0, 9, 18)]; [snare(1896+1.5*q, -20+.8*q, q) for q in range(16)]; roll(1860, 1920, -4); cym(1920, -2, 1.6, 2.6); boom(1920, 0, 36, 2.6, -8); beat(1920, 14, -2, (0, 4, 8, 12), (4, 12)); roll(1950, 1968, -6); cym(1968, -2, .7, 3.); boom(1968, 0, 34, 3., -8)
+    for i in range(4): s = 1152+36*i; beat(s, 12, -3.4+.3*i, (0, 4, 6, 10), (8,)); toms(s+30, -12+.5*i, 1.5)                # bars of three beats
+    roll(1278, 1296, -7); cym(1296, -5, .8, 2.2)
+    for i in range(7): s = 1296+48*i; beat(s, 16, -3.2+.25*i, (0, 3, 6, 8, 11, 14), (4, 12)); (toms(s+39, -9+.3*i, 1.5) if i % 2 else fill(s+36, 8, -12+.3*i, .8, 1.5))
+    roll(1602, 1632, -5); cym(1632, -4, 1.0, 2.4); beat(1632, 15, -1.5, (0, 3, 6, 8, 11, 14), (4, 12)); fill(1668, 8, -8, .8, 1.5); boom(1632, -2, 40, 1.8, -10); boom(1680, -2, 34, 3.2, -8); [heart(1704+24*q, -10) for q in range(2)]
+    roll(1750, 1776, -6); cym(1776, -4, 1.0, 2.4); boom(1776, -1, 38, 2.4, -10); [beat(1776+48*q, 16 if q == 0 else 15, -3, (0, 4, 8, 12), (4, 12)) for q in range(2)]; fill(1860, 8, -9, .8, 1.5); boom(1872, -3, 36, 2.2, -10); [snare(1896+1.5*q, -20+.8*q, q) for q in range(16)]; roll(1890, 1920, -5); cym(1920, -2, 1.0, 2.6); boom(1920, 0, 36, 2.6, -8); beat(1920, 14, -2, (0, 4, 8, 12), (4, 12)); roll(1950, 1968, -6); cym(1968, -2, .7, 3.); boom(1968, 0, 34, 3., -8)
 def main(film, folder, out_, real_=None):
     F = json.load(open(film)); X_ = [x for x in F['shots']]; h = hall(rt=2.7, bright=.55, pre=.026); L = {}; R.r = np.random.default_rng(31); R.M = M = Mix(END/24.); n = M.n; t = np.arange(n)/SR*24; dyn = db(np.interp(t, *zip(*DYN))).astype(np.float32)[:, None]; room = lambda x: signal.fftconvolve(x, h, axes=0)[:n].astype(np.float32)*db(-3.5)
     for part, (g, width, send) in PART.items():
@@ -72,10 +73,10 @@ def main(film, folder, out_, real_=None):
     for part, (g, send) in REAL.items(): R.M = Mix(END/24.); R.r = np.random.default_rng(3); real(part); y = R.M.t.get('real_'+part, np.zeros((n, 2), np.float32)); y = y*db(-20-active(y, part)+g)*dyn; L['p_'+part] = (y+room(y*db(send)))*db(-2)
     if 'n_pno' not in L: R.M = Mix(END/24.); [mput('tone', piano(m, round(min(d, 40)/24+.5, 2), .6), f, -8, -.1, None) for q, m, f, d in NO.NOTES if q == 'pno']; y = R.M.t['tone']; y = y*db(-20-active(y, 'pno')+PNO_); L['p_pno'] = y+room(y*db(-6))
     # three bars of club: an electronic bass and short chords under the orchestra
-    R.M = Mix(END/24.); [key_(1008+48*i+6*q, NO.V[c][0][1], 4.4, -9, 700+500*(q % 2), 2.2, -30, 0., 5, .5) for i, c in enumerate(('Cm', 'Eb', 'F')) for q in range(8)]; [key_(1008+48*i+12*q+6, m, 2.6, -17, 3600, 3., -8, (-.4, .4)[q % 2], 5) for i, c in enumerate(('Cm', 'Eb', 'F')) for q in range(4) for m in NO.V[c][1]]; L['club'] = sum(R.M.t[k] for k in R.M.t if k[:4] != 'hall')[:n]*db(-2)
+    R.M = Mix(END/24.); [key_(1008+48*i+6*q, NO.V[c][0][1], 4.4, -9, 700+500*(q % 2), 2.2, -30, 0., 5, .5) for i, c in enumerate(('Eb', 'Bb', 'F')) for q in range(8)]; [key_(1008+48*i+12*q+6, m, 2.6, -17, 3600, 3., -8, (-.4, .4)[q % 2], 5) for i, c in enumerate(('Eb', 'Bb', 'F')) for q in range(4) for m in NO.V[c][1]]; L['club'] = sum(R.M.t[k] for k in R.M.t if k[:4] != 'hall')[:n]*db(7)
     mus = sum(L.values()); add = np.zeros_like(mus); P_ = [(0, 15000)]
     # the club comes from behind a door and opens; in slow motion the world is dull; before the finale it opens again
-    P_ += [(1000, 15000), (1007, 2200), (1012, 3200), (1032, 15000), (1676, 15000), (1684, 2600), (1740, 3400), (1776, 4200), (1872, 9000), (1912, 15000), (9999, 15000)]; mus = lp_sweep(mus, P_)
+    P_ += [(1002, 15000), (1007, 1400), (1012, 2200), (1034, 15000), (1676, 15000), (1684, 5200), (1760, 8000), (1775, 15000), (1870, 15000), (1876, 4200), (1912, 15000), (9999, 15000)]; mus = lp_sweep(mus, P_)
     R.M = M = Mix(END/24.); R.r = np.random.default_rng(31); drums3(); G_ = dict(drum=-2, hat=-5, air=-4, sub=-4, tone=-2, fx=-2, click=-4); dr = sum([M.t[k]*db(G_.get(k, -2)) for k in M.t if k[:4] != 'hall'])+M.halls(rt=2.5, bright=.55, pre=.024)*db(-4); R.M = M = Mix(END/24.); noises3(F); fi = sum([M.t[k]*db(dict(air=-4, sub=-4, tone=-2, fx=-1, click=-2).get(k, -2)) for k in M.t if k[:4] != 'hall'])+M.halls(rt=2.3, bright=.55, pre=.024)*db(-4); fi *= db(float(os.environ.get('NOISE', -9)))
     held = float(os.environ.get('HELD', -15))
     for x in X_:                                                                         # where time stops the sound of that moment stays in the air
@@ -88,6 +89,10 @@ def main(film, folder, out_, real_=None):
             if not os.path.exists(p): continue
             y, sr = sf.read(p, dtype='float32', always_2d=True); y = y if y.shape[1] == 2 else np.repeat(y[:, :1], 2, 1); lv = x.get('live', 0); v = float(os.environ.get('LIVE', -12))+x.get('loud', 0.)
             if x['name'] == 'cloth': continue
+            if x.get('map'):                                                             # the drummer's own strokes, on our beat
+                y2, sr = sf.read('%s/%s-go.wav' % (real_, x['name']), dtype='float32', always_2d=True); K_ = [(u, k) for u, k in x['map'] if u in x['strikes']]
+                for u, k in K_: i0 = int(((k-1000)/60-.012)*SR); z = y2[i0:i0+int((.085 if k < 1018 else .26)*SR)].copy(); z = z/(np.abs(z).max()+1e-6); q = min(len(z)-1, int((.02 if k < 1018 else .15)*SR)); z[-q:] *= np.linspace(1, 0, q)[:, None]**1.5; z[:int(.002*SR)] *= np.linspace(0, 1, int(.002*SR))[:, None]; a = int((u/24-.012)*SR); fi[a:a+len(z)] += z*db(float(os.environ.get('LIVE', -12))+4)
+                continue
             if lv: d = lv+8; k = int(d*F_); z = y[-k:]; r_ = np.sqrt((z**2).mean())+1e-9; e = np.ones(len(z)); q = min(len(z), int(6*F_)); e[:q] = np.linspace(0, 1, q)**1.5; q = int(.012*SR); e[-q:] = np.linspace(1, 0, q); z = z/r_*db(-19.+v)*e[:, None]; a = int((x['a']+lv)*F_)-len(z); o = max(0, -a); fi[a+o:a+len(z)] += z[o:].astype(np.float32)
             p2 = '%s/%s-go.wav' % (real_, x['name'])
             if x.get('go') and os.path.exists(p2): y, sr = sf.read(p2, dtype='float32', always_2d=True); y = y if y.shape[1] == 2 else np.repeat(y[:, :1], 2, 1); k = int(26*F_); z = y[:k]; r_ = np.sqrt((z**2).mean())+1e-9; e = np.ones(len(z)); q = int(.05*SR); e[:q] = np.linspace(0, 1, q); q = min(len(z)-1, int(10*F_)); e[-q:] = np.linspace(1, 0, q); z = z/r_*db(-19.+v)*e[:, None]; a = int((x['a']+x['go'])*F_); fi[a:a+len(z)] += z[:max(0, len(fi)-a)].astype(np.float32)

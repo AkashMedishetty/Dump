@@ -1,5 +1,5 @@
 """Transformations of splat clouds, as the lens sees them (X right, Y ahead, Z up). Every one leads from the room (k = 0) to a shape (k = 1) that all rooms have in common, so one room can turn into the next.
-1 marble: everything runs together into a small ball with the room inside, as in a crystal ball      2 globe: the picture becomes a sheet, curls up and is a planet that turns      3 roll: it rolls up like a carpet
+1 marble: the room draws itself together into a crystal ball      2 globe: the picture becomes a sheet, curls up and is a planet that turns      3 roll: it rolls up like a carpet
 4 tube: it closes round the lens, which flies through      5 galaxy: a disc of stars that turns      6 warp: every point flies past the lens      7 burst: everything flies apart, slowly      8 letters or any other set of places
 Called for a splat's middle and for both its edges, so that the splats follow the bending."""
 import math, numpy as np
@@ -38,7 +38,8 @@ def bend(kind, P, idx, k, A, T, out):
     for j in range(P.shape[0]):
         i = idx[j]; X, Y, Z = float(P[j, 0]), max(.03, float(P[j, 1])), float(P[j, 2]); a, b = X/Y, Z/Y; ro = math.sqrt((a/HW)**2+(b/HH)**2)/1.414
         if kind == 1:                                                                  # A: distance, radius, turn
-            e = own(1, a, b, i, k, A); cy, R = A[0], A[1]; x, y, z = X, Y-cy, Z; r = math.sqrt(x*x+y*y+z*z)+1e-6; m = math.exp((1-e)*math.log(r)+e*math.log(R))/r; w = A[2]*e; c, s = math.cos(w), math.sin(w); x, y = x*c-y*s, x*s+y*c; X, Y, Z = x*m, cy+y*m, z*m
+            e = own(1, a, b, i, k, A); cy, R = A[0], A[1]; u, v = a/HW, b/HH; m = max(abs(u), abs(v), 1.); u /= m; v /= m; x1 = u*math.sqrt(1-v*v/2); z1 = v*math.sqrt(1-u*u/2); l = math.sqrt(x1*x1+z1*z1)+1e-6; t = min(2.95, l*m*1.5708); rr = R*(1+.09*max(-1., min(1.2, math.log(cy/Y)))); st_ = math.sin(t)*rr
+            x, y, z = st_*x1/l, -math.cos(t)*rr, st_*z1/l; w = A[2]*e; c, s = math.cos(w), math.sin(w); x, y = x*c-y*s, x*s+y*c; w = (1-e)*math.exp(-3.2*e); X, Y, Z = x*(1-w)+X*w, (cy+y)*(1-w)+Y*w, z*(1-w)+Z*w
         elif kind == 2:                                                                # A: radius, turn, distance of the front at the end, lean
             R = A[0]; D = .96*math.pi*R/HW; e1 = q5(k/.45); e2 = q5((k-.12)/.88); y = math.exp((1-e1)*math.log(Y)+e1*math.log(D)); x, z = a*y, b*y; h = max(-1.2, min(1.4, math.log(D/Y)))*.13*R*e2
             if e2 > 1e-4: r = R/e2; lon = x/r+A[1]*e2; lat = z*(1-.715*e2)/r; q = r+h; f = D*(1-e2)+A[2]*e2; cl = math.cos(lat); x = q*math.sin(lon)*cl; yy = f+r-q*math.cos(lon)*cl; z = q*math.sin(lat); w = A[3]*e2; c, s = math.cos(w), math.sin(w); x, z = x*c-z*s, x*s+z*c; y = yy if e1 >= 1 else y*(1-e2)+yy*e2 if e2 < 1 else yy
@@ -87,9 +88,9 @@ def tint(C, L, W, sel, still, dark, own, out):
 @njit(fastmath=True, cache=True)
 def window(C, W, u, v, sel, box, T, k, out):
     """Inside the people another picture T (light): k how much. box: left, top, right, bottom of the people in the picture."""
-    h, w = T.shape[:2]; bw, bh = max(1., box[2]-box[0]), max(1., box[3]-box[1]); s = max(bw/w, bh/h); cx, cy = (box[0]+box[2])/2, (box[1]+box[3])/2
+    h, w = T.shape[:2]; bw, bh = max(1., box[2]-box[0]), max(1., box[3]-box[1]); s = max(bw/w, bh/h)*1.45; cx, cy = (box[0]+box[2])/2, (box[1]+box[3])/2
     for q in range(sel.shape[0]):
         i = sel[q]
         if W[i] < 8: continue
-        m = k*min(1., W[i]/200.); a = min(max((u[i]-cx)/s+w/2, 0.), w-1.001); b = min(max((v[i]-cy)/s+h/2, 0.), h-1.001); iu, iv = int(a), int(b); a -= iu; b -= iv
+        m = k*min(1., W[i]/200.); a = min(max((u[i]-cx)/s+w/2, 0.), w-1.001); b = min(max((v[i]-cy)/s+h*.55, 0.), h-1.001); iu, iv = int(a), int(b); a -= iu; b -= iv
         for c in range(3): t = (T[iv, iu, c]*(1-a)+T[iv, iu+1, c]*a)*(1-b)+(T[iv+1, iu, c]*(1-a)+T[iv+1, iu+1, c]*a)*b; out[q, c] = out[q, c]*(1-m)+t*m

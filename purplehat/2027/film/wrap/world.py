@@ -85,7 +85,7 @@ def plate(t, C={}):
     return C[t]
 def pictures(names=None, C={}):
     """Small running clips (V3/mini/<name>.npy), HLG in 8 bit: for tunnels, cutouts and islands."""
-    if 'L' not in C: C['L'] = {os.path.basename(p)[:-4]: np.load(p, mmap_mode='r') for p in sorted(glob.glob(V3+'mini/*.npy'))}; C['T'] = np.float32(hdr.light(np.arange(256)/255.)); col = {n: float((lambda I: (I.max(-1)-I.min(-1)).mean()/max(20., I.mean()))(np.float32(m[1][::8, ::8]))) for n, m in C['L'].items()}; best = sorted(col, key=lambda n: -col[n])[:64]; C['L'] = {n: C['L'][n] for n in sorted(best, key=lambda n: hashlib.md5(n.encode()).hexdigest())}
+    if 'L' not in C: C['L'] = {os.path.basename(p)[:-4]: np.load(p, mmap_mode='r') for p in sorted(glob.glob(V3+'mini/*.npy'))}; C['T'] = np.float32(hdr.light(np.arange(256)/255.)); col = {n: float((lambda I: (I.max(-1)-I.min(-1)).mean()/max(20., I.mean())+.4*I.std()/60.)(np.float32(m[1][300:760:6, 110:430:6]))) for n, m in C['L'].items()}; best = sorted(col, key=lambda n: -col[n])[:52]; C['L'] = {n: C['L'][n] for n in sorted(best, key=lambda n: hashlib.md5(n.encode()).hexdigest())}
     return C['L'], C['T']
 class Shot:
     """live: so long the clip runs before time stops; go: so many units after the beginning time runs on; kind "clip": only a running clip, "rate": [[unit, speed], ...], 1 is its own speed, "from": first picture."""
@@ -99,6 +99,7 @@ class Shot:
     def s_(s, f):
         """How many pictures of the clip are left until time stops (less than 0: so many have passed since time runs on)."""
         if s.kind == 'clip': return -(s.q.get('from', 0)+float(np.interp(f-s.a, *s._k)))
+        if f > s.t2 and s.q.get('map'): return 1000-float(np.interp(f, *zip(*s.q['map'])))                          # time goes to and fro: [[unit of the film, picture], ...]
         if f > s.t2: t = f-s.t2; return -2.5*(t-3*(1-math.exp(-t/3.)))*s.q.get('fast', 1.)
         if s.live: r = s.q.get('speed', 1.); return r*((s.t1-f)*2.5+8) if f < s.t1 else r*8*math.exp(-(f-s.t1)/3.2)
         e = s.t2 if s.go else s.t9; x = clamp((f-s.t0)/max(1., e-s.t0)); return s.q.get('slow', 10.)*(1-x)**1.3
@@ -106,10 +107,10 @@ class Shot:
         """0..1: how far the lens is on its way."""
         e = s.t2 if s.go else s.t9
         if s.live: x = (f-s.t1+2)/max(1., e-s.t1+2); return 0. if x <= 0 else q5(x*(1. if s.go else .86))/q5(1. if s.go else .86)
-        x = clamp((f-s.t0)/max(1., e-s.t0)); e = s.q.get('ease', .35); return 1-(1-x)**2 if s.go else mixf(x, st(x), e)
+        x = clamp((f-s.t0)/max(1., e-s.t0)); e = s.q.get('ramp', .70); return 1-(1-x)**2 if s.go else x+e/(2*math.pi)*math.sin(2*math.pi*x)          # fast, slow while one reads the name, fast again
     def eye(s, f):
         if s.kind == 'clip' or f > s.t2: return np.eye(3, dtype=np.float32), np.zeros(3, np.float32), 1.
-        q, x = s.q, s.way(f); g = lambda n, d: (lambda v: v if not isinstance(v, (list, tuple)) else mixf(v[0], v[1], x) if len(v) == 2 else mixf(v[0], v[1], st(2*x)) if x < .5 else mixf(v[1], v[2], st(2*x-1)))(q.get(n, d)); M, o = rig(s.piv, g('th', 0.), g('ph', 0.), g('k', 1.), g('roll', 0.)); z = g('z', 1.); t = f-s.t1 if s.live else 1e9; z *= 1+.05*math.exp(-t/2.6)*min(1., max(0., t/.8)) if 0 < t < 30 else 1.; return M, o, z
+        q, x = s.q, s.way(f); g = lambda n, d: (lambda v: v if not isinstance(v, (list, tuple)) else mixf(v[0], v[1], x) if len(v) == 2 else mixf(v[0], v[1], st(2*x)) if x < .5 else mixf(v[1], v[2], st(2*x-1)))(q.get(n, d)); M, o = rig(s.piv, g('th', 0.), g('ph', 0.), g('k', 1. if s.go else [1., .92]), g('roll', 0.)); z = g('z', 1.); t = f-s.t1 if s.live else 1e9; z *= 1+.05*math.exp(-t/2.6)*min(1., max(0., t/.8)) if 0 < t < 30 else 1.; return M, o, z
     def still(s, f):
         if s.kind == 'clip': return 0.
         for a, b, *_ in s.q.get('cut', []):
@@ -135,14 +136,17 @@ class Shot:
 def colours(sh, f, sel, H, fade=1.):
     c = sh.c; C = np.empty((len(sel), 3), np.float32); B.tint(c.C, c.L, c.W, sel, np.float32(sh.still(f)*fade), np.float32(sh.q.get('dark', .60)), np.float32(sh.q.get('own', 1.08)), C)
     for i, (a, b, step) in enumerate(sh.q.get('cut', [])):                                      # inside the people: another picture of the year on every step, all equally bright
-        if a <= f < b: L, T8 = pictures(); names = sh.q.get('with') or list(L); j = int((f-a)/step); m = L[names[(j*7+i*3+sh.q.get('seed', 0)) % len(names)]]; T = T8[m[int((f-a)*1.25) % len(m)]]; T = T*np.float32(.42/max(.05, float((T@hdr.LUMA).mean()))); x = (f-a)/step-j; k = np.float32(min(1., x*step/.8+.25, (b-f)/2.5)); B.window(C, c.W, c.u, c.v, sel, c.box, T, k, C)
+        if a <= f < b: L, T8 = pictures(); names = sh.q.get('with') or list(L); j = int((f-a)/step); m = L[names[(j*7+i*3+sh.q.get('seed', 0)) % len(names)]]; T = T8[m[int((f-a)*1.25) % len(m)]]; T = even(T); x = (f-a)/step-j; k = np.float32(min(1., x*step/.8+.25, (b-f)/2.5)); B.window(C, c.W, c.u, c.v, sel, c.box, T, k, C)
     return C
+def even(T, to=.34):
+    """The same light everywhere in a picture, large areas only: when pictures change ten times a second, colours and shapes change, not the brightness (no flashes)."""
+    Y = cv2.resize(T@hdr.LUMA, (54, 96), interpolation=cv2.INTER_AREA); b = cv2.GaussianBlur(Y, (0, 0), 5.5, borderType=cv2.BORDER_REPLICATE); return np.minimum(T*cv2.resize((to/(b+.035))[..., None].astype(np.float32), (T.shape[1], T.shape[0]), interpolation=cv2.INTER_LINEAR)[..., None], 2.2)
 def where(sh, f, sel, edges=False, src=None):
     c = src or sh.c; M, o, z = sh.eye(f); sv = max(0., sh.s_(f)) if src is None else 0.; i = min(int(sv), c.T-1); j = min(i+1, c.T-1); n = len(sel); P = np.empty((n, 3), np.float32); U, W = (np.empty((n, 3), np.float32), np.empty((n, 3), np.float32)) if edges else (np.zeros((1, 3), np.float32),)*2; B.place(c.P, c.U, c.V, c.L, c.u, c.v, c.F[i], c.F[j], np.float32(sv-int(sv)), c.still[i], c.still[j], np.float32(F0), M, o, sel, P, U, W, edges); return (P, U, W, z) if edges else (P, z)
 def looks(n): J = lambda i, b: sum(((i//b**q) % b)/b**(q+1) for q in range(8)); return [((i+.5)/n, J(i+1, 2)-.5, J(i+1, 3)-.5) for i in range(n)]
 def letters(p, sh, f, K, part=0):
     """Words of a shot into the picture: drawn K times while the shutter is open, laid over what is there."""
-    W_, cap = sh.signs(); t = f-(sh.t1 if sh.live else sh.a); T_ = min(sh.t2-3, sh.t9-sh.lout+1 if sh.kout in KIND else 1e9); back = lambda x: (T_-x)*2.1
+    W_, cap = sh.signs(); t = f-(sh.t1 if sh.live else sh.a); T_ = min(sh.t2-3, sh.t9-sh.lout+dict(burst=6, galaxy=4, letters=4, warp=4).get(sh.kout, 1) if sh.kout in KIND else 1e9); back = lambda x: (T_-x)*2.1
     if back(f) <= 0: return
     parts = []; far = sh.D*3; L_ = [q for q in W_ if t > q[2]-2]
     if not L_ and not sh.ring and not (cap and t > sh.q.get('say', 4.)+3): return
@@ -182,8 +186,8 @@ def shown(sh, f, H, K):
     from wrap import extra; return extra.scene(None, sh, f, H, K)
 def rest(sh, f, H, K):
     """A shot by itself."""
-    if sh.flat(f): t = f-(sh.t2 if f >= sh.t2 else sh.a); zz = sh.q.get('zoom', [1., 1.05]) if sh.kind == 'clip' else [1., 1.] if f < sh.t2 else [1., 1.045]; return fit(sh.light(f, H), H, mixf(zz[0], zz[1], clamp(t/max(1., sh.t9-(sh.t2 if f >= sh.t2 else sh.t0)))) if sh.kind == 'clip' or f >= sh.t2 else 1.+.012*(t/max(1., sh.live)), *sh.q.get('aim', (.5, .5)))
-    c = sh.c; lens = sh.q.get('dof', .010)*st((f-(sh.t1 if sh.live else sh.a-6))/8.); M, o, z = sh.eye(f); rk = sh.q.get('rack'); x_ = sh.way(f); p = S.Picture(H, ground(H), focus=float(np.linalg.norm(sh.piv-o)) if not rk else math.exp(mixf(math.log(rk[0]), math.log(rk[1]), q5(x_*1.25-.12))), lens=lens*z); p.fx0 = p.fx; at_ = sh.q.get('front', 1); W_ = [q for q in range(c.n-1, -1, -1)]
+    if sh.flat(f): punch = 1+sum(.055*math.exp(-(f-h_)/2.6)*min(1., (f-h_)/.5) for h_ in sh.q.get('strikes', []) if 0 < f-h_ < 16); t = f-(sh.t2 if f >= sh.t2 else sh.a); zz = sh.q.get('zoom', [1., 1.05]) if sh.kind == 'clip' else [1., 1.] if f < sh.t2 else [1., 1.045]; return fit(sh.light(f, H), H, mixf(zz[0], zz[1], clamp(t/max(1., sh.t9-(sh.t2 if f >= sh.t2 else sh.t0)))) *punch if sh.kind == 'clip' or f >= sh.t2 else 1.+.012*(t/max(1., sh.live)), *sh.q.get('aim', (.5, .5)))
+    c = sh.c; lens = sh.q.get('dof', .010)*st((f-(sh.t1 if sh.live else sh.a-6))/8.); M, o, z = sh.eye(f); rk = sh.q.get('rack'); x_ = sh.way(f); p = S.Picture(H, ground(H), focus=float(np.linalg.norm(sh.piv-o)) if not rk else math.exp(mixf(math.log(rk[0]), math.log(rk[1]), q5((x_-.16)/.40))), lens=lens*z); p.fx0 = p.fx; at_ = sh.q.get('front', 1); W_ = [q for q in range(c.n-1, -1, -1)]
     sel = np.concatenate(c.sel); n0 = [0]+list(np.cumsum([len(q) for q in c.sel])); P0, z0 = where(sh, f-SHUT/2, sel); P1, U, W, z1 = where(sh, f+SHUT/2, sel, True); C = colours(sh, f, sel, H); A = c.A[sel]; fx = p.fx; p.fx = fx*z; P0[:, [0, 2]] *= z0/z; P1[:, [0, 2]] *= z1/z; Q, Zz = p.eye(P0, P1, U, W); p.fx = fx
     for k in W_:
         if k == min(at_, c.n)-1: letters(p, sh, f, K)
@@ -212,7 +216,7 @@ def turn(X, Y, kind, u, L, f, H, A, dec, K):
         I = shown(Y, f, H, K); G = I
         if kind == 'tube':
             R_, go, lg = A.get('R', .95), A.get('go', 8.0), A.get('long', 8.); end = lambda x: WIDE*ASP*H*R_/max(.05, .8+lg-go*q5(x)); r1, r0 = end(1.), end(u)*st(u/.22); h_, w_ = I.shape[:2]; z = max(1e-3, min(1., r0*1.06/(w_/2))); M = np.float32([[1/z, 0, (w_-1)/2*(1-1/z)], [0, 1/z, (h_-1)/2*(1-1/z)]]); a = cv2.warpAffine(I, M, (w_, h_), flags=cv2.INTER_AREA | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE); y_, x_ = np.mgrid[0:h_, 0:w_].astype(np.float32); on = np.clip((r0*1.04-np.hypot(x_-(w_-1)/2, y_-(h_-1)/2))/2+.5, 0, 1)[..., None]; G = ground(H)*(1-on)+a*on
-    if one == 2: G = shown(X, f, H, K)
+    if one == 2: G = shown(X, f, H, K) if X else ground(H)
     p = S.Picture(H, G, focus=2.6, lens=0.)
     for side, sh in ((0, X), (1, Y)):
         if one and side == one % 2: continue
@@ -239,6 +243,7 @@ def turn(X, Y, kind, u, L, f, H, A, dec, K):
             else: o = np.empty_like(P); B.bend(num, P, sel, k_, a_, T, o); oU, oW = np.empty_like(P), np.empty_like(P); B.bend(num, P+U, sel, k_, a_, T, oU); B.bend(num, P+W, sel, k_, a_, T, oW); U, W = oU-o, oW-o; del oU, oW
             if num == 8 and free: q = np.float32(np.clip((E-.5)/.4, 0, 1)*A.get('ink', .5))[:, None]; C = C*(1-q)+np.float32(A.get('colour', FACE*1.25))*q*(.6+.8*np.float32(c.r[sel]))[:, None]
             al = c.A[sel].copy()
+            if free and one == 1: al *= 1-np.clip((E-A.get('gone', .50))/(1-A.get('gone', .50)), 0, 1)**1.5                                     # what flew away first has gone first
             if kind == 'roll' and side == 1: t = a_[2]*(B.HH if a_[4] < .5 else B.HW)*a_[0]*1.12; al *= (o[:, 2 if a_[4] < .5 else 0] < t)
             sets.append((pos[0], pos[1], np.float32(U), np.float32(W), C, al, np.minimum(c.lay[sel], 1) if src is None and c.n > 1 else np.zeros(len(sel), np.uint8), free, side))
     for free in (False, True):
@@ -248,6 +253,8 @@ def turn(X, Y, kind, u, L, f, H, A, dec, K):
         if free: p.free(Q, Z, C, al, np.arange(len(al)), A.get('hard', .55))
         elif kind == 'roll' and not one: [p.solid(Q, Z, C, al, np.flatnonzero((sd == e) & (far == g))) for e in (1, 0) for g in (1, 0)]
         else: [p.solid(Q, Z, C, al, np.flatnonzero(far == g)) for g in (1, 0)]
+    if kind == 'marble' and .30 < u < .70:                                              # glass: a light in it and a bright rim
+        g = st((.5-abs(u-.5))/.5*3.2-2.05); D_, R_ = A.get('D', 2.3), A.get('R', .30)*1.03; r_ = p.fx*R_/math.sqrt(D_*D_-R_*R_); y_, x_ = np.mgrid[0:H, 0:p.W].astype(np.float32); dx, dy = (x_-(p.W-1)/2)/r_, (y_-(H-1)/2)/r_; d = np.hypot(dx, dy); in_ = np.clip((1.02-d)*r_/2, 0, 1); a_, b_ = (dx+.40)*.8+(dy+.46)*.6, -(dx+.40)*.6+(dy+.46)*.8; hl = np.exp(-((a_/.10)**2+(b_/.26)**2)**1.6)*1.5+.35*np.exp(-(((dx-.45)/.16)**2+((dy-.52)/.10)**2)); rim = np.exp(-((d-.985)/.055)**2)*.9; p.F = p.F+(in_*g)[..., None]*(hl[..., None]*np.float32([1, 1, 1.05])+rim[..., None]*BLUE)
     return p.F
 def B_hash(i): x = np.sin(i*12.9898+7*78.233)*43758.5453; return np.float32(x-np.floor(x))
 def target(A, N, sel, C={}):
@@ -269,6 +276,8 @@ class Film:
             if i and x.get('in'): k, l, *o = x['in']; t0 = x['a']-l*(o[0].get('cut', .5) if o else .5); s.T.append((t0, l, k, o[0] if o else {}, i)); s.S[i].lin = l; s.S[i-1].lout = l; s.S[i-1].kout = k; s.S[i].t0 = t0; s.S[i-1].t9 = t0+l
     def picture(s, f):
         H = s.H; K = 6 if H < 1300 else 9
+        b = s.q['shots'][0].get('birth')
+        if b and f < b[1]*(1-b[3]): return turn(None, s.S[0], b[0], b[3]+f/b[1], b[1], f, H, dict(b[2], one=2), s.dec, K)                      # [kind, length, numbers, where it begins]
         for t0, l, k, A, i in s.T:
             if t0 <= f < t0+l:
                 u = (f-t0)/l; X, Y = s.S[i-1], s.S[i]; big = H > 2200 and .10 < u < .90
