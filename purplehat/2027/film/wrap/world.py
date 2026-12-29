@@ -29,7 +29,8 @@ class Cloud:
             if True:                                                                   # where something near stands before something far of the same layer (feet on a floor), the far one goes on a little behind it
                 r_ = int((26 if i < n-1 else 70)/dec); lz = np.log(Z); in_ = a > .5; hi = np.where(in_, lz, -9.).astype(np.float32); e3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
                 for _ in range(max(2, r_//2)): hi = np.where(in_, cv2.dilate(hi, e3), -9.).astype(np.float32)                 # only over the layer itself, not across a gap
-                far = np.float32((a > .5) & (lz > hi-.07)); hole = cv2.dilate(np.uint8((a > .3) & (hi-lz > .10)), np.ones((3, 3), np.uint8)) > 0
+                far = np.float32((a > .5) & (lz > hi-.07)); far = cv2.erode(far, np.ones((11//dec+1,)*2, np.uint8));                 # not the last points before the edge: they carry the colour of the near thing
+                hole = cv2.dilate(np.uint8((a > .3) & (hi-lz > .10)), np.ones((3, 3), np.uint8)) > 0
                 if hole.any():
                     J = np.zeros_like(c); w0 = np.zeros_like(a)
                     for sg_ in (r_*.16, r_*.4, r_): g_ = cv2.GaussianBlur(far, (0, 0), sg_); k_ = np.clip(g_*6, 0, 1)*(1-w0); J += cv2.GaussianBlur(c*far[..., None], (0, 0), sg_)/np.maximum(g_, 1e-4)[..., None]*k_[..., None]; w0 += k_
@@ -245,14 +246,14 @@ def turn(X, Y, kind, u, L, f, H, A, dec, K):
             al = c.A[sel].copy()
             if free and one == 1: al *= 1-np.clip((E-A.get('gone', .50))/(1-A.get('gone', .50)), 0, 1)**1.5                                     # what flew away first has gone first
             if kind == 'roll' and side == 1: t = a_[2]*(B.HH if a_[4] < .5 else B.HW)*a_[0]*1.12; al *= (o[:, 2 if a_[4] < .5 else 0] < t)
-            sets.append((pos[0], pos[1], np.float32(U), np.float32(W), C, al, np.minimum(c.lay[sel], 1) if src is None and c.n > 1 else np.zeros(len(sel), np.uint8), free, side))
+            sets.append((pos[0], pos[1], np.float32(U), np.float32(W), C, al, c.lay[sel] if src is None and c.n > 1 else np.zeros(len(sel), np.uint8), free, side))
     for free in (False, True):
         S_ = [q for q in sets if q[7] == free]
         if not S_: continue
         P0, P1, U, W, C, al = [np.concatenate([q[i] for q in S_]) for i in range(6)]; far = np.concatenate([q[6] for q in S_]); sd = np.concatenate([np.full(len(q[4]), q[8]) for q in S_]); Q, Z = p.eye(P0, P1, U, W)
         if free: p.free(Q, Z, C, al, np.arange(len(al)), A.get('hard', .55))
-        elif kind == 'roll' and not one: [p.solid(Q, Z, C, al, np.flatnonzero((sd == e) & (far == g))) for e in (1, 0) for g in (1, 0)]
-        else: [p.solid(Q, Z, C, al, np.flatnonzero(far == g)) for g in (1, 0)]
+        elif kind == 'roll' and not one: [p.solid(Q, Z, C, al, np.flatnonzero((sd == e) & (far == g))) for e in (1, 0) for g in range(int(far.max()), -1, -1)]
+        else: [p.solid(Q, Z, C, al, np.flatnonzero(far == g)) for g in range(int(far.max()), -1, -1)]
     if kind == 'marble' and .30 < u < .70:                                              # glass: a light in it and a bright rim
         g = st((.5-abs(u-.5))/.5*3.2-2.05); D_, R_ = A.get('D', 2.3), A.get('R', .30)*1.03; r_ = p.fx*R_/math.sqrt(D_*D_-R_*R_); y_, x_ = np.mgrid[0:H, 0:p.W].astype(np.float32); dx, dy = (x_-(p.W-1)/2)/r_, (y_-(H-1)/2)/r_; d = np.hypot(dx, dy); in_ = np.clip((1.02-d)*r_/2, 0, 1); a_, b_ = (dx+.40)*.8+(dy+.46)*.6, -(dx+.40)*.6+(dy+.46)*.8; hl = np.exp(-((a_/.10)**2+(b_/.26)**2)**1.6)*1.5+.35*np.exp(-(((dx-.45)/.16)**2+((dy-.52)/.10)**2)); rim = np.exp(-((d-.985)/.055)**2)*.9; p.F = p.F+(in_*g)[..., None]*(hl[..., None]*np.float32([1, 1, 1.05])+rim[..., None]*BLUE)
     return p.F

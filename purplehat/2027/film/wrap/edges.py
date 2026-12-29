@@ -38,7 +38,7 @@ def mode(lz, C, A, zone, r, st, s2, out):
             for q in range(max(0, n-1), min(T, n+2)): a_ += S[q]; b_ += B[q]
             if b_ > 0: out[y, x] = a_/b_
 def room(n):
-    t = time.time(); O = V3+n+'/'; L = len([f for f in os.listdir(O) if f.startswith('c') and f.endswith('.avif')])
+    t = time.time(); O = V3+n+'/'; L = len([f for f in os.listdir(O) if f[0] == 'c' and f[1:-5].isdigit()])
     for i in range(L):
         p, raw = O+'z%d.png' % i, O+'z%dr.png' % i
         if not os.path.exists(raw): shutil.copy(p, raw)
@@ -49,6 +49,12 @@ def room(n):
         if i < L-1:                                                                        # near the outline of the layer the distance of the inside
             ins = np.uint8(cv2.erode(np.uint8(a > .6), np.ones((25, 25), np.uint8))); big = cv2.dilate(ins, np.ones((41, 41), np.uint8)); d, lab = cv2.distanceTransformWithLabels(1-ins, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
             if ins.any(): ys, xs = np.nonzero(ins); T = np.zeros(lab.max()+1, np.float32); T[lab[ys, xs]] = lz[ys, xs]; z2 = cv2.GaussianBlur(T[lab], (0, 0), 1.5); far = np.uint8((lz > z2+.06) & (ins == 0) & (big > 0) & (a > .02)); lz = np.where(far > 0, z2, lz)
+        if i == 0 and os.path.exists(O+'who.png'):                                          # people: up to their outline the distance of their inside, and right beside them that of what is beside them
+            w = np.float32(cv2.imread(O+'who.png', 0))/255.; q = (a.shape[1]-w.shape[1])//2; w = cv2.copyMakeBorder(w, q, q, q, q, cv2.BORDER_REPLICATE); near = lambda ins: (lambda d_l: (lambda T_: (T_.__setitem__(d_l[1][ins > 0], lz[ins > 0]), cv2.GaussianBlur(T_[d_l[1]], (0, 0), 1.5))[1])(np.zeros(d_l[1].max()+1, np.float32)))(cv2.distanceTransformWithLabels(1-ins, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL))
+            k_ = np.ones((29, 29), np.uint8); ins = cv2.erode(np.uint8(w > .6), k_); big = cv2.dilate(ins, np.ones((47, 47), np.uint8)) > 0
+            if ins.any(): z2 = near(ins); lz = np.where((w > .5) & (ins == 0) & big & (lz > z2+.05), z2, lz).astype(np.float32)
+            out = cv2.erode(np.uint8((w < .25) & (a > .5)), np.ones((23, 23), np.uint8)); big = cv2.dilate(out, np.ones((39, 39), np.uint8)) > 0
+            if out.any(): z2 = near(out); lz = np.where((w < .35) & (a > .4) & (out == 0) & big & (lz < z2-.05), z2, lz).astype(np.float32)
         A = np.float32(np.ones_like(a) if i == L-1 else a)
         for r, s2 in ((18, 1/(2*13.**2)), (9, 1/(2*11.**2))):
             q = 9 if r > 9 else 7; e = np.ones((q, q), np.uint8); zone = np.uint8((cv2.dilate(lz, e)-cv2.erode(lz, e)) > .115); zone = cv2.dilate(zone, np.ones((11, 11) if r > 9 else (5, 5), np.uint8)); zone &= np.uint8(A > .02); o = np.empty_like(lz); mode(lz, C, A, zone, r, 3 if r > 9 else 2, np.float32(s2), o); lz = o

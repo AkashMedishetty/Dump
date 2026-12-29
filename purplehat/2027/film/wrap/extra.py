@@ -20,7 +20,7 @@ def turn(film, X, Y, kind, u, L, f, H, A, K):
     if kind in ('tiles', 'prism', 'beams', 'twist', 'drum', 'liquid', 'kaleido'):
         h = min(H, 1920); a = held(film, X, t0, h, K); b = w.shown(Y, f, h, 6); small = None
         if kind == 'drum': P, T8 = w.pictures(); N = list(P); small = np.stack([T8[P[n][1]] for n in N[A.get('from', 0)::max(1, len(N)//14)][:14]])
-        if kind == 'kaleido': soft = lambda x, m: x/(1+1.5*m*np.maximum(x@hdr.LUMA, 0))[..., None]; a, b = soft(a, st(u/.22)), soft(b, st((1-u)/.22))              # calmer light while the pattern turns (no flashes)
+        if kind == 'kaleido': soft = lambda x, m: x/(1+3.5*m*np.maximum(x@hdr.LUMA, 0))[..., None]; a, b = soft(a, st(u/.22)), soft(b, st((1-u)/.22))              # calmer light while the pattern turns (no flashes)
         I = new.draw(kind, u*L, L, h, max(3, K//2), a, b, A, w.BLUE, small, w.SHUT); return I if h == H else np.maximum(w.crisp(cv2.resize(I, (W, H), interpolation=cv2.INTER_CUBIC), .2, 2.2), 0)
     if kind == 'through':                                                                 # the lens flies into the person: A at = (u, v) of the point it aims at, big = how large the person becomes
         h = min(H, 1920); wd = int(round(h*w.ASP)); a = w.shown(X, f, h, 6); m = matte(X, f, h); b = w.shown(Y, f, h, 6); cx, cy = A.get('at', (.5, .5))[0]*wd, A.get('at', (.5, .5))[1]*h; Z = A.get('big', 14.); F = np.zeros((h, wd, 3), np.float32); n = 5
