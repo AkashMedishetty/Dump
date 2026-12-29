@@ -78,6 +78,19 @@ def chart(out):
     for y in range(20, 960, 48):
         for x in range(4, 540, 60): t = '%.1f' % np.median(q[max(0, y-6):y+6, x:x+24]); cv2.putText(D, t, (x, y), 0, .42, (0, 0, 0), 3); cv2.putText(D, t, (x, y), 0, .42, (255, 255, 255), 1)
     cv2.imwrite(out+'/map.jpg', np.hstack([I, D]), [1, 88])
+def auto(z, who):
+    """Where to cut: the three groups of distances that lie farthest apart (Otsu, two thresholds, on the logarithm). A gap counts only if both sides are large enough."""
+    q = np.log(cv2.resize(z, (270, 480), interpolation=cv2.INTER_NEAREST).ravel()); lo, hi = np.quantile(q, (.004, .996)); h, e = np.histogram(np.clip(q, lo, hi), 96); p = h/h.sum(); c = (e[1:]+e[:-1])/2; P, M = np.cumsum(p), np.cumsum(p*c); best = (0, None)
+    for i in range(4, 90):
+        for j in range(i+4, 95):
+            w = np.array([P[i], P[j]-P[i], 1-P[j]]); m = np.array([M[i], M[j]-M[i], M[-1]-M[j]])
+            if w.min() < .05: continue
+            v = float((w*(m/w-M[-1])**2).sum()); best = (v, (i, j)) if v > best[0] else best
+    if best[1] is None: return [float(np.exp(np.median(q)))]
+    # each cut moves into the emptiest place nearby
+    out = []
+    for i in best[1]: a, b = max(2, i-7), min(93, i+8); g = np.convolve(p, np.ones(3)/3, 'same')[a:b]; out.append(float(np.exp(c[a+int(g.argmin())])))
+    return sorted(out) if out[1] > out[0]*1.18 else [out[0]]
 def main(out, cuts, who=()):
     """The layers; called again with other cuts it takes a few seconds."""
-    import pickle; t = time.time(); f, z, m = pickle.load(open(out+'/base.pkl', 'rb')); L = split(f, z, cuts, m, who); store(out, f, z, L, cuts); sheet(out+'/see.jpg', f, z, L, m); print(out, '%d x %d' % z.shape[::-1], 'distance %.1f to %.1f m' % (np.quantile(z, .01), np.quantile(z, .99)), 'layers cover', [round(float((q[1] > .5).mean()), 2) for q in L], 'error %.2f' % np.abs(over(L)-np.float32(f)).mean(), '%.0f s' % (time.time()-t))
+    import pickle; t = time.time(); f, z, m = pickle.load(open(out+'/base.pkl', 'rb')); cuts = auto(z, m) if cuts == 'auto' else cuts; L = split(f, z, cuts, m, who); store(out, f, z, L, cuts); sheet(out+'/see.jpg', f, z, L, m); print(out, 'cuts', np.round(cuts, 2), '%d x %d' % z.shape[::-1], 'distance %.1f to %.1f m' % (np.quantile(z, .01), np.quantile(z, .99)), 'layers cover', [round(float((q[1] > .5).mean()), 2) for q in L], 'error %.2f' % np.abs(over(L)-np.float32(f)).mean(), '%.0f s' % (time.time()-t))

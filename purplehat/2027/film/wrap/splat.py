@@ -1,7 +1,7 @@
 """Gaussian splats on the processor: millions of small soft ellipsoids, each with place, shape, colour and opacity, sorted by distance and laid over each other. Movement blur and depth of field are worked out exactly in every splat
 (the blur of a Gaussian is a Gaussian), so one look per picture is enough, however fast it moves.
 World as in film.py: metres, the phone at 0, 0, 0, looking along +y, z up. All colours are light (hdr.py)."""
-import math, numpy as np
+import math, numpy as np, cv2
 from numba import njit
 @njit(fastmath=True, cache=True)
 def order(z, n, bins=1 << 16):
@@ -49,7 +49,7 @@ def front(sel, Q, Z, D):
             for x in range(x0, x1+1):
                 if d < D[y, x]: D[y, x] = d
 @njit(fastmath=True, cache=True)
-def surface(sel, Q, Z, C, a, D, eps, B, cut):
+def surface(sel, Q, Z, C, a, D, Dp, eps, B, cut):
     """A closed surface of splats: every point is the weighted mean of what lies on it. B: light x 3, opacity, weight. Nothing shines through, no pattern, no sorting."""
     H, W = D.shape
     for j in range(sel.shape[0]):
@@ -59,7 +59,7 @@ def surface(sel, Q, Z, C, a, D, eps, B, cut):
         for y in range(y0, y1+1):
             dy = y-Y; b = 2*qb*dy; c = qc*dy*dy
             for x in range(x0, x1+1):
-                if lim > D[y, x]: continue
+                if lim > D[y, x] or lim > Dp[y, x]: continue
                 dx = x-X; e = (qa*dx+b)*dx+c
                 if e < cut: g = math.exp(-.5*e)*w0; B[y, x, 0] += c0*g; B[y, x, 1] += c1*g; B[y, x, 2] += c2*g; B[y, x, 3] += al*g; B[y, x, 4] += g
 @njit(fastmath=True, cache=True)
@@ -70,7 +70,7 @@ def lay(B, F, A, full):
         for x in range(W):
             w = B[y, x, 4]
             if w < 1e-4: continue
-            q = 1./w; k = min(1., w/full); al = B[y, x, 3]*q*k; q *= k; F[y, x, 0] = F[y, x, 0]*(1-al)+B[y, x, 0]*q; F[y, x, 1] = F[y, x, 1]*(1-al)+B[y, x, 1]*q; F[y, x, 2] = F[y, x, 2]*(1-al)+B[y, x, 2]*q; A[y, x] *= 1-al
+            q = 1./w; k = min(1., w/(.55*full)); al = B[y, x, 3]*q*k; q *= k; F[y, x, 0] = F[y, x, 0]*(1-al)+B[y, x, 0]*q; F[y, x, 1] = F[y, x, 1]*(1-al)+B[y, x, 1]*q; F[y, x, 2] = F[y, x, 2]*(1-al)+B[y, x, 2]*q; A[y, x] *= 1-al
 @njit(fastmath=True, cache=True)
 def blend(O, Q, Z, C, a, F, A, D, hard):
     """Free splats, far to near, over F (light) and A; hidden by the surface D. hard: 0 soft Gaussians, 1 discs with a firm edge."""
@@ -103,9 +103,17 @@ class Picture:
     def __init__(s, H, ground, asp=9/16., wide=1.389, focus=3., lens=0., aa=.36):
         s.H, s.W = H, int(round(H*asp)); s.fx = s.W*wide; s.F = np.zeros((s.H, s.W, 3), np.float32)+np.float32(ground); s.A = np.ones((s.H, s.W), np.float32); s.D = np.full((s.H, s.W), 1e9, np.float32); s.focus, s.lens, s.aa = focus, lens, aa
     def eye(s, P0, P1, U, V, aa=None): Q = np.empty((len(P0), 8), np.float32); Z = np.empty(len(P0), np.float32); project(P0, P1, U, V, s.fx, s.W/2-.5, s.H/2-.5, s.W, s.H, s.focus, s.lens, aa or s.aa, Q, Z); return Q, Z
-    def solid(s, Q, Z, C, a, sel, eps=.035, cut=6.5, keep=True):
+    def solid(s, Q, Z, C, a, sel, eps=.035, cut=6.5, keep=True, fill=True):
         if not len(sel): return
-        D = np.full((s.H, s.W), 1e9, np.float32); front(sel, Q, Z, D); B = np.zeros((s.H, s.W, 5), np.float32); surface(sel, Q, Z, C, a, D, eps, B, cut); lay(B, s.F, s.A, FULL)
+        D = np.full((s.H, s.W), 1e9, np.float32); front(sel, Q, Z, D); r = 1+2*max(1, int(round(s.H/960.))); k = np.ones((r, r), np.uint8); D = cv2.dilate(cv2.erode(D, k), k)              # small gaps in the surface do not let through what lies behind it
+        B = np.zeros((s.H, s.W, 5), np.float32); surface(sel, Q, Z, C, a, D, s.D, eps, B, cut)
+        if fill: s.close(B, D)
+        lay(B, s.F, s.A, FULL)
         if keep: m = B[..., 3] > .5*FULL; s.D[m] = np.minimum(s.D[m], D[m]*1.0)
+    def close(s, B, D):
+        """Small holes in a surface are filled from their surroundings."""
+        m = np.uint8(B[..., 4] > .35*FULL); r = max(3, int(round(s.H*.0068))); e = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2*r+1, 2*r+1)); h = cv2.morphologyEx(cv2.copyMakeBorder(m, r, r, r, r, cv2.BORDER_REPLICATE), cv2.MORPH_CLOSE, e)[r:-r, r:-r] > m; h &= cv2.blur(np.float32(m), (6*r+1, 6*r+1)) > .58                 # only true holes: most of the surroundings are there
+        if not h.any(): return
+        ys, xs = np.nonzero(h); y0, y1, x0, x1 = max(0, ys.min()-3*r), min(s.H, ys.max()+3*r+1), max(0, xs.min()-3*r), min(s.W, xs.max()+3*r+1); b = B[y0:y1, x0:x1]; hh = h[y0:y1, x0:x1]; g = cv2.blur(cv2.blur(b, (2*r+1, 2*r+1)), (r|1, r|1)); w = np.maximum(g[..., 4], 1e-6); f = (g/w[..., None])[hh]*FULL; k = np.minimum(b[..., 4][hh]/FULL, 1.)[:, None]; b[hh] = b[hh]*k+f*(1-k*k); d = D[y0:y1, x0:x1]; dd = cv2.erode(d, e); d[hh] = np.minimum(d[hh], dd[hh])
     def free(s, Q, Z, C, a, sel, hard=0.):
         if len(sel): O = order(Z[sel], len(sel)); blend(np.int32(sel)[O], Q, Z, C, a, s.F, s.A, s.D, hard)
