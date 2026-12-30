@@ -137,7 +137,10 @@ class Shot:
 def colours(sh, f, sel, H, fade=1.):
     c = sh.c; C = np.empty((len(sel), 3), np.float32); B.tint(c.C, c.L, c.W, sel, np.float32(sh.still(f)*fade), np.float32(sh.q.get('dark', .60)), np.float32(sh.q.get('own', 1.08)), C)
     for i, (a, b, step) in enumerate(sh.q.get('cut', [])):                                      # inside the people: another picture of the year on every step, all equally bright
-        if a <= f < b: L, T8 = pictures(); names = sh.q.get('with') or list(L); j = int((f-a)/step); m = L[names[(j*7+i*3+sh.q.get('seed', 0)) % len(names)]]; T = T8[m[int((f-a)*1.25) % len(m)]]; T = even(T); x = (f-a)/step-j; k = np.float32(min(1., x*step/.8+.25, (b-f)/2.5)); B.window(C, c.W, c.u, c.v, sel, c.box, T, k, C)
+        if not a <= f < b: continue
+        L, T8 = pictures(); names = sh.q.get('with') or list(L); j = int((f-a)/step); x = min(1., f-a-j*step+.25); x = x*x*(3-2*x); out = min(1., (b-f)/2.5)
+        for l, k in ((j-1, 1.), (j, x)):                                                        # each picture comes out of the one before it, never through the person again (no flicker)
+            if l >= 0 and (l == j or x < 1): m = L[names[(l*7+i*3+sh.q.get('seed', 0)) % len(names)]]; B.window(C, c.W, c.u, c.v, sel, c.box, even(T8[m[int((f-a)*1.25) % len(m)]]), np.float32(k*out), C)
     return C
 def even(T, to=.34):
     """The same light everywhere in a picture, large areas only: when pictures change ten times a second, colours and shapes change, not the brightness (no flashes)."""
