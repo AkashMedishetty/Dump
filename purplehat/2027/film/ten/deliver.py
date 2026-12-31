@@ -22,7 +22,7 @@ def put(path, data, why):
             if i: time.sleep(min(60, 5*2**i)); light()
             h = git('hash-object', '-w', '--stdin', data=data)
             if there(path) == h: return 'was there'
-            git('update-index', '--add', '--cacheinfo', '100644,%s,%s' % (h, path)); c = git('-c', 'user.name=laptop', '-c', 'user.email=laptop@localhost', 'commit-tree', git('write-tree', '--missing-ok'), '-p', 'HEAD', '-m', why); git('update-ref', 'refs/heads/main', c); git('push', '-q', 'origin', 'main:main'); return 'sent'
+            git('update-index', '--add', '--cacheinfo', '100644,%s,%s' % (h, path)); c = git('-c', 'user.name=laptop', '-c', 'user.email=laptop@localhost', 'commit-tree', git('write-tree', '--missing-ok'), '-p', 'HEAD', '-m', why); git('update-ref', 'refs/heads/main', c); git('-c', 'pack.window=0', 'push', '-q', 'origin', 'main:main'); return 'sent'
         except Stop as e: err = e; print('  try %d: %s' % (i+1, e), flush=True)
     raise SystemExit('NOT DELIVERED: %s' % err)
 def deliver(file, folder, name):
