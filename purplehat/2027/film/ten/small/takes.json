@@ -34,7 +34,9 @@
  "first": [
   "nr-4k-room",
   "nr-4k-room-film",
+  "nr-4k-room-send",
   "nr-4k-late",
-  "nr-4k-late-film"
+  "nr-4k-late-film",
+  "nr-4k-late-send"
  ]
 }
