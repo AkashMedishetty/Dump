@@ -11,6 +11,17 @@
 >
 > Who is in your next room?
 
+## If it goes out on 1 January
+
+The film itself never says "tonight", only the caption does. So it also works on the morning after:
+
+> Your message travelled 40,075 km last night.
+> Ma was five metres away.
+>
+> Who is in your next room?
+
+First comment by us, then: "Now say it out loud. What did you get back?"
+
 ## Two more to choose from
 
 > "Happy new year, Ma."
