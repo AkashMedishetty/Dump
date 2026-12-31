@@ -1,6 +1,6 @@
 """Another film as a guest of the helper that renders this one (farm.py): its shots appear in the list of cuts under names that begin with nr-, their pictures are numbered from 2000 on.
-run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together; nr-fps is the flight through the telephone in 60 pictures a second, to compare (../smooth.py); nr-post is the version to post (post.py); nr-4k-room, nr-4k-late and nr-4k-small are the films in 4K (../big.py), nr-4k-room-film and so on put them together, nr-4k-room-send and so on deliver them."""
-import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM, FPS, POST = 2000, 3000, 4000, 5000, 6000; BIG = dict(room=(10000, 912), small=(20000, 1128), late=(40000, 1200)); LATE = (('l01_door', 0, 96), ('l12_light', 828, 888), ('l13_in', 888, 960), ('l16_ducks', 1116, 1200)); LN = 30000; SEND = dict(room='PhE-The-next-room-38s-4K.mp4', late='PhE-Sorry-were-late-50s-4K.mp4'); LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
+run.py hands such a name over to main(). nr-try is one picture of every shot, to see whether everything runs on that computer; nr-film puts the finished film together; nr-fps is the flight through the telephone in 60 pictures a second, to compare (../smooth.py); nr-post is the version to post (post.py); nr-4k-room, nr-4k-late and nr-4k-small are the films in 4K (../big.py), nr-4k-room-film and so on put them together, nr-4k-room-send and so on deliver them; nr-4k-week-send delivers "Which week is yours?", which tools/master.py finished in 4K on that computer long ago."""
+import sys, os, json, glob, shutil, subprocess as sp, time; H = os.path.dirname(os.path.abspath(__file__)); OFF, TRY, FILM, FPS, POST = 2000, 3000, 4000, 5000, 6000; BIG = dict(room=(10000, 912), small=(20000, 1128), late=(40000, 1200)); LATE = (('l01_door', 0, 96), ('l12_light', 828, 888), ('l13_in', 888, 960), ('l16_ducks', 1116, 1200)); LN = 30000; SEND = dict(room='PhE-The-next-room-38s-4K.mp4', late='PhE-Sorry-were-late-50s-4K.mp4', week='PhE-Which-week-is-yours-33s-4K.mp4'); LIST = H+'/../nextroom/laptop.json'; TAG = 'nr'
 def jobs(): return json.load(open(LIST, encoding='utf-8'))
 def cuts(which):
     """What the helper sees: which = 'try', 'shots' or 'film'."""
@@ -12,9 +12,14 @@ def cuts(which):
     if 'post' in which: o.append(('nr-post', POST, POST+1))
     if 'late' in which: o += [('nr-late-'+s, LN+a, LN+b) for s, a, b in LATE]+[('nr-late-film', LN+5000, LN+5001)]
     for k, (n, m) in BIG.items(): o += [('nr-4k-'+k, n, n+m), ('nr-4k-%s-film' % k, n+5000, n+5001)]+([('nr-4k-%s-send' % k, n+6000, n+6001)] if k in SEND else []) if '4k-'+k in which else []
+    if '4k-week' in which: o.append(('nr-4k-week-send', 50000, 50001))
     return tuple(o)
 def call(c, log): return sp.run([sys.executable, '-W', 'ignore', *c], env={**os.environ, **jobs().get('env', {}), 'PYTHONUTF8': '1'}, stdin=sp.DEVNULL, stdout=open(log, 'w'), stderr=sp.STDOUT).returncode
 def tail(log): return open(log, encoding='utf-8', errors='ignore').read()[-1800:]
+def finished(title):
+    """The 4K master of a film that tools/master.py has made on this computer, or '' and what was found instead."""
+    F = 'PurpleHat 2027 films in 4K'; D = [d for d in [os.environ.get('MASTERS', ''), os.path.join(os.path.expanduser('~'), F)]+[c+':/'+F for c in 'CDEFGH' if os.name == 'nt'] if d and os.path.isdir(d)]; M = [f for d in D for f in sorted(glob.glob(glob.escape(d)+'/*4K 2160x3840.mp4'))]
+    return next((f for f in M if title in os.path.basename(f)), ''), 'NOT DELIVERED: %d folders "%s" here, %d films in 4K in them, none is called "%s"' % (len(D), F, len(M), title)
 def main(name, f0, f1, pct, spp, out, *_):
     name = name[3:]; f0, f1 = int(f0), int(f1); os.makedirs(out, exist_ok=True); J = jobs(); send = os.path.join(os.path.dirname(out), 'send'); os.makedirs(send, exist_ok=True); fill = lambda S, a, b: [w.replace('{a}', str(a)).replace('{b}', str(b)) for w in S['run']]
     if name == 'try':
@@ -45,9 +50,12 @@ def main(name, f0, f1, pct, spp, out, *_):
         for f in range(f0, f1): p = '%s/%04d.jpg' % (d, f-LN); os.path.exists(p) and shutil.copyfile(p, '%s/%04d.jpg' % (out, f)); n += os.path.exists(p)
         print(tail(log)); sys.exit(1 if r or n < f1-f0 else 0)
     if name[:3] == '4k-':
-        k = name.split('-')[1]; n, m = BIG[k]; log = out+'/run.log'
+        k = name.split('-')[1]; n, m = BIG.get(k, (0, 0)); log = out+'/run.log'
         if name.endswith('-send'):                                                             # the finished film into the person's private repository (../deliver.py)
-            r = call(['ten/deliver.py', os.environ.get('WORK4', '/opt/phe/work/4k')+'/%s/film.mp4' % k, 'films/new-year/4K', SEND[k]], log); print(tail(log)); json.dump(dict(film=SEND[k], delivered=not r, note=tail(log)), open(send+'/nr-4k-send.json', 'w'), indent=1)
+            file, no = finished('Which week is yours') if k == 'week' else (os.environ.get('WORK4', '/opt/phe/work/4k')+'/%s/film.mp4' % k, '')
+            if file: r = call(['ten/deliver.py', file, 'films/new-year/4K', SEND[k]], log)
+            else: r = 1; open(log, 'w').write(no)
+            print(tail(log)); json.dump(dict(film=SEND[k], delivered=not r, note=tail(log)), open(send+'/nr-4k-send.json', 'w'), indent=1)
             if not r: import numpy as np, cv2; cv2.imwrite('%s/%04d.jpg' % (out, f0), np.full((960, 540, 3), (30, 140, 30), np.uint8))
             sys.exit(r)
         if name.endswith('-film'):
